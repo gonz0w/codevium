@@ -1,6 +1,6 @@
 {
   "scope": "R03 R04 R07 R08 synthetic research fixtures; process loss, not power-loss/native-provider qualification",
-  "source_revision": "2183992344ce8d01e78891dc321950ecbf9e72a1",
+  "source_revision": "44311d6e6e3afd78e9d470b2645312faf30897db",
   "fixture_worktree_clean": true,
   "toolchain": "go version go1.27.2 darwin/arm64",
   "host": "Darwin/arm64",
@@ -14,19 +14,22 @@
   "input_sha256": {
     ".go-version": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
     ".python-version": "922fe0c3de073b01988e23348ea184456161678c5e329e6f34be89be24383f93",
-    "docs/research/state-composition/experiments/composition_evidence_test.go": "0100ee57e7b0ad942e114225ed11ba2e4ea105ee0d04843026e8886bbb2e2f06",
+    "docs/research/state-composition/experiments/composition_evidence_test.go": "c882f5c4bebf8997e0126de5579002066fefd74c178b4c77c443b358914dce17",
     "docs/research/state-composition/experiments/go.mod": "6ef8c40e796fd73b874ecee654ac4fbc054c39792e38a85fc5f02e88f9eafd51",
     "docs/research/state-composition/experiments/pins.json": "34ce865aefe98710e83974d4533f5258c9227dc120b94fed335790577a4dc12c",
-    "docs/research/state-composition/experiments/protocol_test.go": "f4501066a5c94b88115bbbada2af348720cea45ccbc3afbe4a41ff315be5f7ed",
+    "docs/research/state-composition/experiments/protocol_test.go": "5faf5a9bbb5280ba3ba64152641f9681981f50343515bab074b68bc857408989",
     "docs/research/state-composition/experiments/storage_test.py": "2a73f24d887d3b1bae7b12bbacbf00a643068ff1753dfadacf2b82177530ca13",
     "tools/bootstrap-go.py": "888deb0b5874d223aeca313b3720f02db4ea33d3d646186fc4fad8a036266f84",
     "tools/go-artifacts.json": "dcef028a766edad9a8c702f9813330a484c6d168c5a3ec2af73645bc6ff84125",
-    "tools/research-check.py": "31f6cbe47e6055e3ffeb1c710e362a625cae46fff9ffa86545c343e96ee29484"
+    "tools/research-check.py": "7c6a171171c1b9af9aff9aa817fe7f86d1632d4f70ed71e736836f6145c60cf4"
   },
   "passed_tests_and_subtests": [
     "TestAgentCheckpointReplacementAndReplay",
     "TestAgentDelegationAndParentCancellation",
     "TestAgentPersistenceFailureDoesNotPublishMemoryMutation",
+    "TestAgentProfilesDiscoverSameContractWithoutEffectAuthority",
+    "TestAgentProfilesDiscoverSameContractWithoutEffectAuthority/cloud",
+    "TestAgentProfilesDiscoverSameContractWithoutEffectAuthority/local",
     "TestAgentPublicationsBindOwnerAndSourceRevision",
     "TestAgentRejectsImpersonationMalformedAndStaleRequests",
     "TestCompositionFindsBehavioralConflictAndRepairs",
@@ -62,7 +65,8 @@
     "TestEvidenceRejectsForgeryRevocationAndSubstitution/revoked",
     "TestEvidenceRejectsForgeryRevocationAndSubstitution/schema",
     "TestEvidenceRejectsForgeryRevocationAndSubstitution/tampered",
-    "TestEvidenceRejectsForgeryRevocationAndSubstitution/unknown-issuer"
+    "TestEvidenceRejectsForgeryRevocationAndSubstitution/unknown-issuer",
+    "TestSharedFileConflictRequiresExplicitRepair"
   ],
   "observations": [],
   "cleanup": "Go testing.T and Python TemporaryDirectory cleanup; SQLite workers killed and communicated; watchdogs cancelled and joined",
