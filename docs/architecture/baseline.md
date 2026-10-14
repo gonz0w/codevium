@@ -97,3 +97,7 @@ the healthy operation of the same deployment being repaired.
 Keep one small control authority until measured coordination, contention or
 recovery requirements justify separation. R10 measures agent workload costs;
 additional services and distributed mechanisms need evidence and an ADR.
+
+[K02](../implementation/agent-work.md) implements the current local machine
+contract, durable ownership/context and security activation. Provider recovery
+remains blocked until K03; source proposals cannot self-accept or execute.
