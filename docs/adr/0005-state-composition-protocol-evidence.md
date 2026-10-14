@@ -48,10 +48,16 @@ requires another measured design with explicit recovery and authority semantics.
 The SQL, HTTP and evidence fixtures are separate experiments, not an integrated
 kernel. The complete M2 design must combine them in one authoritative store,
 specify transport and artifact schemas, and admit dependency/platform support.
-R09–R12 remain open; R13 admission is still required before product implementation.
+At this decision, R09–R12 and R13 remained required before product implementation.
 
 ## Revisit triggers
 
 Native Go binding admission fails; measured workload exceeds the local writer or
 content-store budget; independent contract coverage cannot support safe promotion;
 or required multi-host/provider semantics exceed these single-authority boundaries.
+
+## Follow-up
+
+[ADR 0007](0007-local-kernel-admission.md) subsequently admits the bounded M2
+packet with native Go binding/transport evidence. K01–K05 product qualification
+remains separate from the constituent experiments recorded here.

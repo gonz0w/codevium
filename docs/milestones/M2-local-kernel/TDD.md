@@ -1,6 +1,6 @@
 # M2 independent test and qualification design
 
-Status: Admission candidate pending clean evidence; [admission record](admission.md). Product tests are
+Status: Admitted for bounded implementation; [admission record](admission.md). Product tests are
 unimplemented until K01–K05 record passing evidence. Related: [PRD](PRD.md),
 [EDD](EDD.md), [schema](schema.sql), [numeric gates](budgets.json).
 
@@ -157,7 +157,8 @@ The separate 32-agent/1-MiB research matrix is comparative pressure, not an M2 S
 
 Measure control and trusted-build RSS independently with bounded native macOS
 process sampling; report CPU user/system seconds and sampling period (<= 50 ms),
-plus `getrusage` child usage at wait. Go heap is additional diagnostic data, never
+plus `getrusage` child usage at wait. Enforce <= 30 CPU seconds for the control
+process and <= 180 CPU seconds for the trusted build per full scenario. Go heap is additional diagnostic data, never
 a replacement for RSS. Measure actual project bytes including DB/WAL/SHM, retained
 source/artifacts, staging, security/provider state and logs; avoid double-counting
 hard links, and list exclusions. External pinned tool caches are reported separately

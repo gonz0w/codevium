@@ -1,6 +1,6 @@
 # M2 design admission experiments
 
-Status: Native criteria satisfied; clean-record admission candidate for R13. Starting revision: `2ce0de0`. Date: October 14, 2026.
+Status: R13 native criteria satisfied; M2 design admitted in the current candidate. Starting revision: `2ce0de0`. Date: October 14, 2026.
 One design/admission PR; no product implementation before the complete packet is admitted.
 
 Resolve the outstanding choices with a bounded native macOS ARM64 spike:

@@ -1,6 +1,8 @@
 # State and consistency research contract
 
-Status: requirements for R02, R03, R04, and R05; storage and algorithms are open.
+Status: original research requirements for R02/R03/R04/R05. The
+[admitted M2 EDD](../milestones/M2-local-kernel/EDD.md) now selects the bounded
+storage/algorithm contracts; these invariants remain governing inputs.
 
 ## State classes
 

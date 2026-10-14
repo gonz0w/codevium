@@ -1,6 +1,6 @@
 # M2 local kernel engineering design
 
-Status: Admission candidate pending clean evidence; [admission record](admission.md).
+Status: Admitted for bounded implementation; [admission record](admission.md).
 Inputs: [PRD](PRD.md), [TDD](TDD.md), ADRs 0003–0007 and R01–R12 evidence.
 Canonical format-1 DDL: [schema.sql](schema.sql). Limits: [budgets.json](budgets.json).
 This is the complete bounded design; it is not a claim of implemented behavior.
@@ -52,7 +52,10 @@ than hash a second interpretation. Request JSON may differ in harmless whitespac
 or field order; derive its payload digest from the decoded canonical command.
 Reject duplicate keys, unknown/case-aliased keys, invalid UTF-8 and trailing data.
 
-A tree manifest contains `{path,kind,mode,blob}` entries; a directory has null blob.
+A tree manifest is a path-sorted array of `{path,kind,mode,blob}` entries; a
+directory has null blob. Every non-root parent directory has an explicit entry;
+root permissions belong to the private scratch environment, not an implicit source
+entry. Limit total entries to 1,000 and the canonical manifest to 1 MiB.
 Initial paths use ASCII letters/digits, `.`, `_`, `-` and `/`, maximum 255 bytes,
 with no absolute/empty/dot/dot-dot components or case-fold collisions. A parent
 cannot be both a file/symlink and another entry's directory. File modes are 0644
@@ -70,7 +73,15 @@ publication. Failed output is quarantined/removed and never becomes accepted sta
 This prevents source path mistakes within trusted fixture work; it is not an OS
 isolation claim or authority to execute those bytes.
 
-Revisions bind change ID, parent revision, tree and sorted immutable dependencies.
+A revision's canonical record is `{change_id,dependencies,parent_id,tree_id}`.
+Its dependency envelope (stored in `revisions.dependencies`) has sorted `reads`,
+`revisions` and `writes`: reads are `{path,version}`, revisions are immutable IDs,
+writes are changed paths derived/verified against the parent tree. Read versions
+hash `codevium/read/v1` + NUL + canonical `{blob,exists,kind,members,mode,path}`;
+absence uses null blob/kind/mode and empty members, while directory members list
+sorted immediate child names/kinds. Record preimages for every changed path and
+explicit relevant reads; candidate completeness claims cannot reduce full validation.
+Revisions bind change ID, parent revision, tree and immutable dependencies.
 Compositions bind objective, accepted base, resulting tree and sorted member
 revision IDs. Explicit read versions include absence and directory membership.
 Apply whole-path edits to a fresh view, reject stale reads/conflicting writers,
@@ -165,7 +176,11 @@ typed blob digest, inserts the immutable blob and deletes staging rows atomicall
 An existing complete blob is verified/reused; an empty blob has a special final
 zero-byte command with no chunk row. Incomplete uploads cannot be source references.
 Uploads count against state/budget limits and expire through authorized cleanup.
-`publish-revision` takes change, parent/tree/dependency/read-set references;
+`publish-revision` takes change ID, parent ID, expected tree ID, a manifest blob
+reference and a dependency-envelope blob reference. Verify canonical metadata,
+complete referenced blobs, computed tree/revision identities and parent-derived
+write paths, then insert tree/entries/revision together. Metadata blobs use the same
+bounded upload protocol; there is no unreachable separate tree-creation API.
 `compose` takes accepted-base and member IDs; `materialize` takes revision/tree
 and an opaque controller-allocated scratch ID, never an agent-selected host path.
 `history`/`inspect` use stable cursors and <= 100 entries, and return blob bytes in

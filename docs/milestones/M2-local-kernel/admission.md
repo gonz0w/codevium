@@ -1,6 +1,6 @@
 # M2 design admission record
 
-Status: Candidate pending the clean input-bound native result record.
+Status: Admitted for the bounded M2 implementation defined by this packet.
 Date: October 14, 2026. Actor: Codevium project agent under the owner's repeated
 instruction to continue research and execution. No additional human admission
 step is required by AGENTS.md or the document lifecycle.
@@ -36,9 +36,17 @@ are the complete bounded implementation contract.
 
 ## Evidence record
 
-Pending exact-source recording. The final record will bind executable inputs,
-DDL, dependency/security review, compiler/SDK/OS and actual tests. The accepted
-packet/evidence hashes will be retained in `admission.json` beside this document.
+Native evidence was executed from clean signed source `f9327aa6fb29209b55388c044b9c17e3d60e8d02`.
+[The recorded results](../../research/admission/results.json) pass 12 tests and
+9 subtests with formatting, vet, Staticcheck v0.8.2 and race checks. They bind
+actual compiler/SDK/OS, module/core identity, DDL and the exact-source security
+review. The earlier kernel lane passes 21 tests/25 subtests; state/composition
+passes 20 tests/113 subtests and 11 SQLite cases. Foundation checks also pass.
+
+The [machine-readable admission](admission.json) binds accepted packet and evidence
+hashes, research prerequisites, actor/scope and remaining implementation gates.
+The agent admits this design on that evidence; it does not mark a product gate
+passing. All required local choices are resolved, and deferred scope is explicit.
 
 ## Remaining implementation and qualification
 

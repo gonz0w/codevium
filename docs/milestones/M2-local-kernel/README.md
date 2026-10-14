@@ -1,6 +1,6 @@
 # M2 local autonomous kernel packet
 
-Status: Admission candidate; clean evidence record pending. Issue R13.
+Status: Admitted for bounded implementation, October 14, 2026. Issue R13.
 This packet follows the merged R01–R12 research and ADRs 0003–0007.
 
 - [PRD: outcome, supported scope and requirements](PRD.md)

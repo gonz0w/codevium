@@ -7,7 +7,7 @@ reproducible tools, behavior-focused tests, and evidence for the actual revision
 
 Pin one supported Go version per admitted implementation slice. The inherited
 starting pin is `.go-version`; there is no product Go module or runtime yet.
-The isolated research modules contain test-only fixtures; embedded database
+The isolated research modules contain test-only fixtures; earlier embedded database
 experiments use Python's standard-library binding with an explicit SQLite runtime
 identity. The R13 [native admission](../research/admission/README.md) separately
 selects a checksum-pinned Go SQLite binding for the local proof, with actual

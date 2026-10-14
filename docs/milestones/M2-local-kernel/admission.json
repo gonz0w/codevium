@@ -1,0 +1,92 @@
+{
+  "schema": "codevium.design-admission/v1",
+  "status": "admitted-for-bounded-implementation",
+  "date": "2026-10-14",
+  "actor": "Codevium project agent",
+  "authority": "Owner instruction to continue; AGENTS.md 3/4 and document-lifecycle admission authority",
+  "native_evidence_source_revision": "f9327aa6fb29209b55388c044b9c17e3d60e8d02",
+  "prerequisites": [
+    {
+      "issues": [
+        "R01",
+        "R02",
+        "R05",
+        "R06"
+      ],
+      "pr": 23,
+      "accepted_revision": "750ce9dfc0302e341e0491e5c792864bb50951dd"
+    },
+    {
+      "issues": [
+        "R03",
+        "R04",
+        "R07",
+        "R08"
+      ],
+      "pr": 25,
+      "accepted_revision": "22f7b6efbc3e8954a8f11ccc5f3ff4d5ebc76666"
+    },
+    {
+      "issues": [
+        "R09",
+        "R10",
+        "R11",
+        "R12"
+      ],
+      "pr": 26,
+      "accepted_revision": "2ce0de09b1bfae8ffbfe3ef38050f4a4910b4e90"
+    }
+  ],
+  "prerequisite_issue_state_observed": "all R01-R12 closed on 2026-10-14",
+  "document_sha256": {
+    "docs/milestones/M2-local-kernel/PRD.md": "b88670057bb85eb4e6b7a6dc314e2c759d59d3b4673f3510869249ce90b01c8e",
+    "docs/milestones/M2-local-kernel/EDD.md": "c8255906ce2ce1d4caf9c279ee74a7f645924a21128c933d41284decc96423bb",
+    "docs/milestones/M2-local-kernel/TDD.md": "a91c38a02e2440965b89b5e5fb2ed1ab8c97757c44cadcc00d7eab210451d7a9",
+    "docs/milestones/M2-local-kernel/README.md": "9abd0d2f869aeb73aa29a866777c677cc79ec1e54f6ca12b8c551ac25b434ac4",
+    "docs/milestones/M2-local-kernel/admission.md": "4eb683d2783496d27c944c02e64d8512693ae25f3db4beb8b3aae3714ce4b574",
+    "docs/milestones/M2-local-kernel/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
+    "docs/milestones/M2-local-kernel/budgets.json": "779fe823150e5766e4d697144390ccb1b5430b1a2a15f538e381dfbc650037c9",
+    "docs/adr/0007-local-kernel-admission.md": "5611d18e475323b5b800af97f0427646b300a5fb36b818d4f748619f994d287d"
+  },
+  "evidence_sha256": {
+    "docs/research/kernel-contracts/results.json": "41b5e42659c9b8b978edcb565778036a719582288cf7c8df51ac3b4f410d238b",
+    "docs/research/state-composition/results.json": "e5368b245d38ae8251d9138bc0fe4f8445509a19543c07b47e295cec18abec35",
+    "docs/research/admission/results.json": "da00fadafe64a7d84fbca5ee1d7591816203bc626829643932409caae1e37a55",
+    "docs/research/admission/security-review.json": "5723acb028dcb4003b5a1192fbcda85e9a03813ee17166967517a3e2b0b5d7f7"
+  },
+  "required_product_tests": [
+    "CV-T01",
+    "CV-T02",
+    "CV-T03",
+    "CV-T04",
+    "CV-T05",
+    "CV-T06",
+    "CV-T07",
+    "CV-T08",
+    "CV-T09",
+    "CV-T10",
+    "CV-T11",
+    "CV-T12",
+    "CV-T14",
+    "CV-T15",
+    "CV-T16"
+  ],
+  "deferred": [
+    "CV-T13 browser console",
+    "arbitrary candidate execution",
+    "real cloud hosting/providers",
+    "native BSD isolation",
+    "multi-host authority",
+    "production secrets/encryption and hostile restore",
+    "power-loss qualification"
+  ],
+  "implementation_issues": [
+    "K01",
+    "K02",
+    "K03",
+    "K04",
+    "K05"
+  ],
+  "implemented_product_gates_passed": [],
+  "required_routine_human_approvals": 0
+}

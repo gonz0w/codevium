@@ -1,6 +1,6 @@
 # M2 local autonomous kernel requirements
 
-Status: Admission candidate pending clean evidence; see
+Status: Admitted for bounded implementation; see
 [the admission record](admission.md). Issue R13, implementation K01–K05.
 Related: [EDD](EDD.md), [TDD](TDD.md), [budgets](budgets.json).
 Admitted behavior remains unimplemented until its exact-candidate tests pass.
@@ -27,6 +27,8 @@ The CLI and synthetic local/cloud profiles use the same authenticated protocol.
   [admission experiments](../../research/admission/README.md).
 - One exclusive local authority and one SQLite database with colocated blobs.
   Local filesystems only; no shared/network filesystem or concurrent host writers.
+- Retain <= 32 MiB of accepted source across the proof history; current trees have
+  <= 50 files with <= 64 KiB each. The managed-state cap also includes metadata/artifacts.
 - Immutable snapshot trees, stable change identity, revision dependencies and
   conservative whole-path read/write preconditions. Preserve conflicts and repairs.
 - Three deterministic agents, at most eight active work items, two synthetic

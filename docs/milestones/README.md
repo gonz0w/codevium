@@ -14,7 +14,8 @@ their prerequisites have produced evidence.
 | M5 Autonomous operation | Coordinate multiple execution hosts and maintain bounded objectives unattended. | Measured concurrency, authority, recovery, backup and long-running maintenance gates. |
 
 M0 tooling is authorized foundation work. M1 is the first active research queue.
-M2 cannot begin as production implementation until R13 records design admission.
+The [M2 packet](M2-local-kernel/README.md) records R13 admission in the current
+candidate. K01–K05 may implement that bounded contract; qualification remains open.
 Small disposable spikes remain allowed under their research issue contracts.
 
 The stable M4 name records the first lab target, not a mandatory product provider.
