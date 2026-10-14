@@ -1,6 +1,7 @@
 # Kernel contract research batch
 
-Status: Research criteria satisfied; bundled PR pending merge. Issues: R01, R02, R05, R06. Starting revision:
+Status: Research completed in [PR 23](https://github.com/gonz0w/codevium/pull/23).
+Issues: R01, R02, R05, R06. Starting revision:
 `5ed665709b58eca9862b0e0f99f45bbe77ac0143`. Date: October 14, 2026.
 
 This batch establishes bounded design inputs for M2 in one PR. It compares source

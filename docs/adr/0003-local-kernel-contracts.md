@@ -53,6 +53,9 @@ must bind authenticated protocol messages and evidence to these identities.
 R09–R12 retain their platform/provider/workload/UI research scope. R13 must admit
 the full M2 PRD/EDD/TDD before production implementation begins.
 
+The follow-up bounded storage/composition/protocol/evidence selections are
+recorded in [ADR 0005](0005-state-composition-protocol-evidence.md).
+
 The fixtures are synthetic, single-driver models. They establish process-loss
 and contract observations on macOS ARM64, not a product storage engine, production
 API, distributed scheduler, runner sandbox, power-loss guarantee or FWS support.

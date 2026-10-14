@@ -10,3 +10,5 @@ the pinned toolchain, formatting and vet, then runs tests under the race detecto
 with Go's test cache disabled. It writes a sanitized report under ignored
 `.tools/research/`. Use `python3 tools/research-check.py --record` from a clean
 fixture commit to update the tracked evidence record after changing fixture inputs.
+During development, `--explore` runs changed inputs and writes only ignored reports;
+it never rewrites the tracked result or bypasses the default CI digest check.

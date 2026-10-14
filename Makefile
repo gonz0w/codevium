@@ -24,6 +24,7 @@ research-tools:
 
 research: research-tools
 	python3 tools/research-check.py
+	python3 tools/research-check.py --batch state-composition
 
 hooks:
 	git config core.hooksPath .githooks

@@ -20,6 +20,13 @@ research gate, not the product Go quality lane. M2 adds pinned product analysis
 tools and its admitted unit/component/failure tests; native BSD, integration,
 and provider gates are qualified at their milestones.
 
+Both research batches run. The state/composition lane also executes SQLite
+transaction/backup/GC/replication experiments through Python's standard library.
+It checks the actual Python/SQLite version and SQLite source ID against the
+reviewed macOS runtime pins in its experiment directory. Another linked runtime
+requires a reviewed profile and refreshed evidence; passing Go tests alone does
+not bypass that gate or establish native BSD database support.
+
 ## Runner trust and operation
 
 Jobs require `self-hosted`, `macOS`, `ARM64`, and `codevium-local`. A fixed
