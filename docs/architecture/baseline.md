@@ -65,7 +65,11 @@ input-bound validation attestations. SQLite's Go binding/native support and
 production transport identity remain explicit M2 admission items. The fixtures
 are separate experiments; their integration is not a product runtime.
 
-R09–R12 now provide the remaining isolation, workload/budget, FWS and UI inputs.
+The [qualification batch](../research/qualification/README.md) provides the
+R09–R12 isolation, measured workload/budget, actual suite capability and optional
+console inputs. [ADR 0006](../adr/0006-bounded-proof-qualification.md) limits M2
+to trusted fixed fixtures and synthetic adapters; shared-file repair costs are
+measured rather than treated as a final scalable editing representation.
 R13 must admit the integrated PRD/EDD/TDD before M2 implementation.
 
 No graph database, message broker, external workflow platform, DSL, or distributed

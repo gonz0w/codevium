@@ -7,6 +7,7 @@
 | [0003](0003-local-kernel-contracts.md) | Accepted for M2 design input | Source, authority, execution and infrastructure contract boundaries. |
 | [0004](0004-agent-first-software-factory.md) | Accepted product direction | Public agent-first factory, provider-neutral delivery, local/cloud agents and measured efficiency. |
 | [0005](0005-state-composition-protocol-evidence.md) | Accepted for M2 design input | Transactional storage, composition, agent handoff and evidence verification. |
+| [0006](0006-bounded-proof-qualification.md) | Accepted for M2 design input | Trusted fixture execution, measured editing limits, provider readiness and optional console. |
 
 Research findings become decisions through an ADR with evidence, consequences,
 and a revisit trigger. ADR 0005 selects bounded SQLite storage semantics with

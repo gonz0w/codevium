@@ -1,6 +1,6 @@
 # State composition protocol and evidence research
 
-Status: Research criteria satisfied; bundled PR pending merge. Issues: R03, R04, R07, R08. Starting revision:
+Status: Research completed in [PR 25](https://github.com/gonz0w/codevium/pull/25). Issues: R03, R04, R07, R08. Starting revision:
 `750ce9d` (merged kernel contract research), aligned with the factory direction in
 `d71103c`. Scope: one control authority,
 synthetic agents and provider effects, and local macOS ARM64 experiments.
@@ -42,3 +42,8 @@ input hashes; exploration does not bypass the required verification lane.
 Read the [findings](findings.md), [semantic contracts](contracts.md),
 [recorded results](results.json), and
 [ADR 0005](../../adr/0005-state-composition-protocol-evidence.md).
+
+The [qualification follow-up](../qualification/README.md) extends this same Go
+module with placement/dependency tests and a measured 72-case composition workload.
+The shared result record binds those inputs and the read-only suite inventory;
+it still does not qualify a product runtime or real execution/provider boundary.

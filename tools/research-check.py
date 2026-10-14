@@ -37,11 +37,16 @@ def main():
     binary = ROOT / '.tools/go/bin/go'
     if not binary.exists():
         sys.exit('Run make research-tools first.')
-    fixture_inputs = [path for path in FIXTURES.rglob('*') if path.is_file() and
-                      '__pycache__' not in path.parts and path.suffix not in ('.md', '.pyc')]
-    inputs = sorted(fixture_inputs + [ROOT / '.go-version', ROOT / '.python-version',
-                    ROOT / 'tools/go-artifacts.json', ROOT / 'tools/bootstrap-go.py', Path(__file__).resolve()])
-    digests = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in inputs}
+    def input_digests():
+        fixture_inputs = [path for path in FIXTURES.rglob('*') if path.is_file() and
+                          '__pycache__' not in path.parts and path.suffix not in ('.md', '.pyc')]
+        if args.batch == 'state-composition':
+            fixture_inputs += [ROOT / 'tools/inventory-suite.py',
+                               ROOT / 'docs/research/qualification/suite-sources.json']
+        inputs = sorted(fixture_inputs + [ROOT / '.go-version', ROOT / '.python-version',
+                        ROOT / 'tools/go-artifacts.json', ROOT / 'tools/bootstrap-go.py', Path(__file__).resolve()])
+        return {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in inputs}
+    digests = input_digests()
     paths = list(digests)
     source_revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     dirty = subprocess.check_output(['git', 'status', '--porcelain', '--', *paths], cwd=ROOT, text=True).strip()
@@ -76,13 +81,29 @@ def main():
     if any(event['Action'] == 'skip' for event in events):
         sys.exit('Research evidence cannot include skipped fixtures.')
     passed = sorted(event['Test'] for event in events if event['Action'] == 'pass' and 'Test' in event and event['Test'] != 'TestWorkerProcess')
+    workloads = []
+    for event in events:
+        line = event.get('Output', '')
+        if 'WORKLOAD_JSON ' in line:
+            workloads.append(json.loads(line.split('WORKLOAD_JSON ', 1)[1]))
     required = ({'TestSourceRoundTrip', 'TestAuthorityRechecksImmediatelyBeforeDispatch',
                  'TestProcessLossAcrossEffectBoundaries', 'TestNativeInfrastructureLifecycle'} if args.batch == 'kernel-contracts' else
                 {'TestCompositionFindsBehavioralConflictAndRepairs', 'TestSharedFileConflictRequiresExplicitRepair',
+                 'TestCompositionWorkloadMeasurements', 'TestProviderNeutralDependenciesAndPartialFailure',
+                 'TestDependencyPreflightReadinessAndAuthority', 'TestPlacementRequiresVerifiedCapabilities',
+                 'TestDependencyReobservesReadinessAndRejectsForeignBinding',
                  'TestAgentProfilesDiscoverSameContractWithoutEffectAuthority', 'TestAgentCheckpointReplacementAndReplay',
                  'TestEvidenceRejectsForgeryRevocationAndSubstitution'})
     if not required.issubset(passed):
         sys.exit('Required research experiments did not execute.')
+    if args.batch == 'state-composition':
+        profile = json.loads((FIXTURES / 'workload.json').read_text())
+        expected = {(mode, size, agents, repetition)
+                    for mode in ('independent', 'shared') for size in profile['file_bytes']
+                    for agents in profile['concurrency'] for repetition in range(profile['repetitions'])}
+        observed = [(row['mode'], row['file_bytes'], row['agents'], row['repetition']) for row in workloads]
+        if set(observed) != expected or len(observed) != len(expected):
+            sys.exit('Composition workload matrix incomplete or duplicated.')
     storage = None
     if args.batch == 'state-composition':
         storage_report = output / 'sqlite-storage.json'
@@ -96,7 +117,7 @@ def main():
                             'test_policy_and_trust_are_rechecked_inside_acceptance_transaction'}
         if not required_storage.issubset({name.rsplit('.', 1)[-1] for name in storage['passed']}):
             sys.exit('Required storage experiments did not execute.')
-    after = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in inputs}
+    after = input_digests()
     if after != digests or subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip() != source_revision:
         sys.exit('Fixture inputs or source revision changed during execution; rerun on stable inputs.')
     report = {
@@ -112,6 +133,8 @@ def main():
         'cleanup': 'testing.T temporary directories removed; checkpoint workers killed and waited; replacement workers waited',
     }
     if storage is not None:
+        report['followup_scope'] = 'R09 R10 qualification research; suite inventory and console mapping are documented separately'
+        report['workloads'] = workloads
         report['storage'] = storage
         report['commands'].append('python3 storage_test.py --report <sanitized-output>')
         report['cleanup'] = 'Go testing.T and Python TemporaryDirectory cleanup; SQLite workers killed and communicated; watchdogs cancelled and joined'

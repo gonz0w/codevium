@@ -1,0 +1,75 @@
+{
+  "schema": "suite-source-inventory/v1",
+  "date": "2026-10-14",
+  "method": "git show <pinned-revision>:<file>; read-only; no sibling code execution or service calls",
+  "sources": [
+    {
+      "name": "fws-core",
+      "reference_path": "~/DEV/FWS/bsdcloud-core",
+      "revision": "46713e661fcd7c0588d4be3c6f7b869cfc7c38f3",
+      "committed_file_sha256": {
+        "README.md": "7849dbc9a92ab481bace318fe8f9ac5447dae2740abb23737a144d053d83f90c",
+        ".go-version": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
+        "Makefile": "67a2351bcbc89b72959b6eb8dec723dbaefe24c213f8e946b5166b8a66ae64dc",
+        "docs/engineering/standards.md": "fd95ec498c68acc1abe26db04c2eac5e4882bfe053f6396c6f27f1d09daee071",
+        "docs/milestones/M1-compatibility-identity/operation-scope.md": "98abd85b40fbd42377eba873116ff4aa924aecaf112f099edd55a5879f28ec8c",
+        "internal/queryapi/handler.go": "b93a7315cd9385e88140747233c3fe2e8c8d531fdf2aaebcb810e09b83d3e3bd",
+        "internal/identity/store.go": "90c551610e81725f9202730d99bd261631d39d431114438056e724424af376b2",
+        "internal/devserver/server.go": "fcaf0aa151292000e3a42890cbe458dd32ac96701651afe8690db59c3def9921"
+      },
+      "uncommitted_reference_files_excluded": false
+    },
+    {
+      "name": "fws-console",
+      "reference_path": "~/DEV/FWS/bsdcloud-console",
+      "revision": "fdb5bfd84bc1ec24d04aab00bd37617b234ea396",
+      "committed_file_sha256": {
+        "README.md": "efeb928c9cf630ad65af4bce7e37265141c513f9a1f6d14d1e508f76310a8c01",
+        "docs/aws-familiar-ux.md": "8369a7732acd14cb50b9a2ba6a9d7c86c1d08de2f2a6c75e250789b7d7cf4bdf"
+      },
+      "uncommitted_reference_files_excluded": true
+    },
+    {
+      "name": "dns",
+      "reference_path": "~/DNS",
+      "revision": "33c95c1609e38ea69e75ba3b2e347e8e604176e5",
+      "committed_file_sha256": {
+        "README.md": "c902a17f605c0c630e732134f0af2c57f231bed9aedfc1d6a1481e546f2eecb4",
+        ".go-version": "a8844fbc8c3eb51c26ed00aec4cd5a5a9d647f849c6ead07bcc83ed24c4a7718",
+        "Makefile": "f1a6e16ad5a13fcb5e8cbcc69b211b9597a90e14d700a694c48247d4fcc895d5",
+        "docs/engineering/development.md": "8a4cc11541a5544395c713ce38eff47064716780a5fe1d51d3ae07c282b397ee",
+        "docs/ui/baseline.md": "ae88450cb83366de169a3c9dcf36a205a4c5f938f4b1d5b46f93f2edeac675bd"
+      },
+      "uncommitted_reference_files_excluded": true
+    },
+    {
+      "name": "nas",
+      "reference_path": "~/DEV/NAS",
+      "revision": "97d2781f37325938003ca63206ae46409ea8f0b3",
+      "committed_file_sha256": {
+        "README.md": "b4c48033f57e605df2b82838995d29bb638e1790f5b74737b8023e5b001d91f7",
+        "internal/admin/http.go": "ffd2713e52e3e46775d35a75cb15b1ae53395e449e43057e9678ea43a3dcc86e"
+      },
+      "uncommitted_reference_files_excluded": false
+    },
+    {
+      "name": "waf",
+      "reference_path": "~/WAF",
+      "revision": "7e34dd5fd243a96c5ecd69bba9f31cd5f6ff24d0",
+      "committed_file_sha256": {
+        "README.md": "328ed786f9057eb9ff8c0672f95633f1afe764aa46d8f80a676218902f4b7c1a"
+      },
+      "uncommitted_reference_files_excluded": false
+    },
+    {
+      "name": "edgewall",
+      "reference_path": "~/DEV/EdgeWall/arxwall-core",
+      "revision": "9cb27d09159c24e9177de93d9acbe9642e3e7b96",
+      "committed_file_sha256": {
+        "README.md": "3f323409e3b10a4fb43efe6bbb07af4379952396626b1b897fd78bda92cf46ca",
+        "internal/management/server.go": "4d22fbf85a8bea8bdc420f0431093d7dffdfc0d120dd16ed0458e75fedf7215a"
+      },
+      "uncommitted_reference_files_excluded": false
+    }
+  ]
+}

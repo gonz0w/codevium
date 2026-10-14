@@ -11,9 +11,12 @@ does not authorize paid infrastructure or mutation of sibling systems by itself.
 [The kernel contract batch](../../research/kernel-contracts/README.md) satisfies
 R01, R02, R05 and R06 research criteria with executable fixtures and ADR 0003,
 merged in PR 23. The [state/composition batch](../../research/state-composition/README.md)
-satisfies R03, R04, R07 and R08 in the current candidate through real embedded
-transactions, composition/agent/evidence fixtures and ADR 0005. Those four issues
-remain open until its bundled PR merges. R09–R12 and R13 remain outstanding;
+satisfies R03, R04, R07 and R08 in merged PR 25 through real embedded
+transactions, composition/agent/evidence fixtures and ADR 0005.
+The [qualification batch](../../research/qualification/README.md) satisfies
+R09–R12 in the current candidate with placement/dependency fixtures, measured
+composition workloads, suite capability inventory and optional console mapping
+under ADR 0006. Those issues close when the bundled PR merges. R13 remains;
 the full M2 design is not admitted.
 
 ## Outputs
