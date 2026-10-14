@@ -88,6 +88,34 @@
     "O01": {
       "number": 22,
       "url": "https://github.com/gonz0w/codevium/issues/22"
+    },
+    "P01": {
+      "number": 30,
+      "url": "https://github.com/gonz0w/codevium/issues/30"
+    },
+    "G01": {
+      "number": 31,
+      "url": "https://github.com/gonz0w/codevium/issues/31"
+    },
+    "G02": {
+      "number": 32,
+      "url": "https://github.com/gonz0w/codevium/issues/32"
+    },
+    "G03": {
+      "number": 33,
+      "url": "https://github.com/gonz0w/codevium/issues/33"
+    },
+    "I01": {
+      "number": 34,
+      "url": "https://github.com/gonz0w/codevium/issues/34"
+    },
+    "O02": {
+      "number": 35,
+      "url": "https://github.com/gonz0w/codevium/issues/35"
+    },
+    "S01": {
+      "number": 36,
+      "url": "https://github.com/gonz0w/codevium/issues/36"
     }
   }
 }

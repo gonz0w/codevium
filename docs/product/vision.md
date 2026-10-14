@@ -31,6 +31,17 @@ optional boundaries, and the inspection console is an optional client.
 | CV-014 | Keep core source, execution and planning independent of a named provider or lab topology; expose unsupported adapter operations explicitly. |
 | CV-015 | Coordinate code, build, validation, resource dependencies, rollout and repair in one native lifecycle without mandatory external source, IaC or CI orchestration tools. |
 | CV-016 | Define and meet measured latency, throughput, resource-cost, conflict/repair and recovery budgets for declared agent workloads before claiming performance or scale. |
+| CV-017 | Provide project namespaces, scoped membership/work, versioned documents/decisions and authorized machine discovery/history with explicit isolation boundaries. |
+| CV-018 | Own native build/action execution definitions, artifacts/provenance, releases and scoped execution secrets with qualified access, lifetime and retention boundaries. |
+| CV-019 | Support adoption from existing projects and integrity-checked portable native history with explicit migration losses and no mandatory Git runtime after cutover. |
+| CV-020 | Deliver the first supported service class from concise native declarations mapped to qualified typed resource plans and ongoing lifecycle operations. |
+| CV-021 | Recover and maintain source, work, artifacts and resource state independently of managed deployments, including upgrades, quotas and safe retention. |
+| CV-022 | Develop, validate, release and recover Codevium itself through the native lifecycle without mandatory external forge, Git, CI or IaC orchestration. |
+| CV-023 | Demonstrate replacement benefits through repeated equivalent-outcome comparisons with declared thresholds, complete costs, failures and interventions. |
+
+The [native forge replacement roadmap](forge-replacement.md) scopes the first
+supported project class, requirement owners, comparative proof and bootstrap exit
+gates. These additions do not expand the admitted bounded M2 runtime contract.
 
 ## The system model
 

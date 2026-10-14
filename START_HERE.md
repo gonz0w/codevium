@@ -7,6 +7,12 @@ K01 adds the first runtime capability: [native source storage and CLI](docs/impl
 K02 adds [authenticated agents and durable work](docs/implementation/agent-work.md).
 K03 native infrastructure and K04 governing acceptance are the next capabilities.
 
+The [forge replacement roadmap](docs/product/forge-replacement.md) extends that
+kernel into projects/work/docs, native execution/artifacts/releases/secrets,
+service declarations, migration, operations and self-hosting. P01 records scope;
+the later epics do not block K03/K04 or enlarge the admitted M2 design. Execute
+capability-sized batches, not a separate PR for every issue.
+
 ## First work
 
 1. Read [AGENTS.md](AGENTS.md), [the vision](docs/product/vision.md), and

@@ -24,6 +24,10 @@
     {
       "title": "M5 Autonomous operation",
       "description": "Qualify multiple execution hosts and bounded unattended maintenance and recovery."
+    },
+    {
+      "title": "M6 Native forge replacement",
+      "description": "Qualify Codevium as the native source, work, CI/CD and infrastructure system for a declared project class, including its own development and independent disaster recovery."
     }
   ],
   "issues": [
@@ -491,7 +495,8 @@
       "objective": "Run the complete code-to-infrastructure-to-repair scenario with reproducible failure evidence.",
       "deliverables": [
         "Recorded CV-T01\u2013CV-T12 and CV-T14\u2013CV-T16 matrix, source/artifact identities, complete latency/resource/conflict/recovery samples, cleanup inventory, and restore report; CV-T13 remains the later console gate.",
-        "Implement the admitted M2 contract in docs/milestones/M2-local-kernel/ (PRD, EDD, TDD, schema and budgets); preserve the exact admission scope and record actual qualification separately."
+        "Implement the admitted M2 contract in docs/milestones/M2-local-kernel/ (PRD, EDD, TDD, schema and budgets); preserve the exact admission scope and record actual qualification separately.",
+        "Identify reusable native lifecycle evidence and the fixture-only limits feeding P01/S01 replacement qualification; the bounded kernel proof does not close the forge replacement milestone."
       ],
       "acceptance": [
         "No human approval event occurs during normal execution.",
@@ -518,7 +523,8 @@
       ],
       "acceptance": [
         "Demonstrate process isolation, credential boundaries, cancellation, worker replacement, and cleanup.",
-        "Publish exact supported OS/architecture/capability coverage."
+        "Publish exact supported OS/architecture/capability coverage.",
+        "Qualify bounded action/build execution, result/log transport and cancellation; integrate artifact/secret handling through G02 before real delivery rather than requiring an external Actions service."
       ],
       "timebox": "Design after M2 qualification.",
       "state": "open"
@@ -533,12 +539,15 @@
       ],
       "dependencies": [
         "N01",
-        "R11"
+        "R11",
+        "G02",
+        "I01"
       ],
       "objective": "Qualify provider-neutral service delivery using documented available FWS APIs as the first real lab target, including independently admitted optional dependency adapters.",
       "deliverables": [
         "Just-in-time M4 design, operation matrix, adapter implementation slices, and end-to-end evidence.",
-        "Provider-independent dependency/partial-failure contract and per-adapter qualification, with WAF/NAS/EdgeWall included only when actual capabilities and admitted scope warrant them."
+        "Provider-independent dependency/partial-failure contract and per-adapter qualification, with WAF/NAS/EdgeWall included only when actual capabilities and admitted scope warrant them.",
+        "Use G02 exact-artifact/release/secret contracts and I01 service declarations in one native delivery flow; record actual available APIs and keep sibling project changes out of scope."
       ],
       "acceptance": [
         "Run provisioning, release, health verification, drift, recovery, and teardown against actual available FWS services.",
@@ -558,11 +567,13 @@
         "area/operations"
       ],
       "dependencies": [
-        "D01"
+        "D01",
+        "O02"
       ],
       "objective": "Measure coordinated autonomous work across execution hosts with bounded repair and disaster recovery.",
       "deliverables": [
-        "Just-in-time M5 design and measured workload, failure, authority, backup, and retention qualification."
+        "Just-in-time M5 design and measured workload, failure, authority, backup, and retention qualification.",
+        "Consume O02 recovery, upgrade, retention and quota implementation in multi-host qualification; feed exact platform/provider and intervention evidence into S01."
       ],
       "acceptance": [
         "Meet admitted concurrency and recovery budgets without mandatory human handoffs.",
@@ -571,6 +582,201 @@
         "Measure local/cloud agent coordination, throughput, resource growth and repair costs against declared workloads; support claims identify actual hosting, execution and provider coverage."
       ],
       "timebox": "Design after real delivery qualification.",
+      "state": "open"
+    },
+    {
+      "id": "P01",
+      "title": "docs(product): define forge replacement coverage and bootstrap exit gates",
+      "milestone": "M6 Native forge replacement",
+      "labels": [
+        "decision",
+        "area/product"
+      ],
+      "dependencies": [
+        "R13"
+      ],
+      "objective": "Make replacement of the source forge, CI/CD and infrastructure toolchain a traceable product outcome with a bounded first supported project class.",
+      "deliverables": [
+        "A native-forge replacement roadmap linked from the vision, milestones and execution guide, with stable requirements and issue ownership.",
+        "Explicit minimum coverage for projects/work/docs, source migration, execution/actions, artifacts/releases/secrets, native infrastructure and operations.",
+        "A self-hosting exit gate and a comparison method covering verified outcomes, configuration, interventions, resource cost and injected failures; record current implementation limits."
+      ],
+      "acceptance": [
+        "Every replacement requirement maps to an issue and a concrete qualification gate; new work does not silently expand the admitted M2 runtime.",
+        "The first target is agent-built Go services and Codevium itself, delivered through qualified FWS operations; unsupported targets remain explicit.",
+        "Git, hosted forges, external Actions/workflow services, Terraform/OpenTofu and Argo are optional integrations in the native lifecycle; routine human approval is absent.",
+        "Related work is grouped into capability-sized PRs, with K03/K04/K05 still the immediate kernel queue."
+      ],
+      "timebox": "One coherent roadmap and issue-publication change; detailed runtime designs remain just in time.",
+      "state": "open"
+    },
+    {
+      "id": "G01",
+      "title": "epic(forge): implement projects work documents and authorized discovery",
+      "milestone": "M6 Native forge replacement",
+      "labels": [
+        "epic",
+        "area/forge"
+      ],
+      "dependencies": [
+        "P01",
+        "K05",
+        "G02"
+      ],
+      "objective": "Give agents a native project home for source, objectives, decisions, documentation and discovery with enforced project boundaries.",
+      "deliverables": [
+        "Admitted PRD/EDD/TDD for project namespaces, principal membership/roles, scoped objectives, versioned project documents and bounded authorized search/history APIs.",
+        "Machine CLI/API flows for project creation, work discovery, dependency assignment and evidence-linked decisions; optional Go/HTMX views use the same API and suite CSS.",
+        "A migration path from the single-objective authority and an explicit first-release tenant/isolation model; later organization features are scoped separately."
+      ],
+      "acceptance": [
+        "Run two projects concurrently and prove source, work, search, artifacts and events cannot be read or mutated across unauthorized project boundaries.",
+        "Agents can discover work, publish a versioned decision/document, query its source/evidence links and resume after restart without a GitHub issue or UI session.",
+        "Role changes and revocation take effect on subsequent commands and execution; tests include stale sessions and project deletion/retention boundaries.",
+        "Declare supported namespace/member/project limits and meet admitted latency/storage budgets; a console is not required for normal progress."
+      ],
+      "timebox": "Admit one project-to-delivery slice after K05; split implementation only at working capability boundaries.",
+      "state": "open"
+    },
+    {
+      "id": "G02",
+      "title": "epic(delivery): implement artifacts releases and scoped execution secrets",
+      "milestone": "M3 Native runners",
+      "labels": [
+        "epic",
+        "area/delivery"
+      ],
+      "dependencies": [
+        "P01",
+        "N01"
+      ],
+      "objective": "Own the artifacts, execution credentials and release records needed for native CI/CD and real-provider delivery.",
+      "deliverables": [
+        "Admitted design and implementation for content-addressed artifact storage, exact-input provenance, release/environment records and scoped secret references/delivery.",
+        "Qualified runner integration for logs/results and reusable build/action definitions with pinned identities, declared capabilities and bounded cache retention; select required package/container formats from actual delivery consumers.",
+        "Credential rotation/revocation, artifact access control, retention/GC and backup boundaries; secrets never enter source snapshots, ordinary logs or portable exports."
+      ],
+      "acceptance": [
+        "Build and retrieve an artifact through native interfaces without an external CI/action service; mutation or source/tool/environment mismatch prevents evidence reuse and release.",
+        "A release records exact source composition, artifact, acceptance evidence, infrastructure plan and observed environment; a successful build alone cannot mark delivery healthy.",
+        "Prove unauthorized artifact fetch, expired runner credentials, cancellation, secret/log exposure and unsafe cache reuse are rejected or contained under the admitted threat model.",
+        "Restore required artifacts and provenance with an independent recovery path, and qualify every package/container format claimed; record storage/transfer/cleanup budgets."
+      ],
+      "timebox": "Admit with M3 runner evidence and deliver one artifact-to-release path before D01; defer format breadth.",
+      "state": "open"
+    },
+    {
+      "id": "G03",
+      "title": "epic(migration): import existing projects and export portable native history",
+      "milestone": "M6 Native forge replacement",
+      "labels": [
+        "epic",
+        "area/migration"
+      ],
+      "dependencies": [
+        "P01",
+        "K05",
+        "G01",
+        "G02"
+      ],
+      "objective": "Let existing projects adopt native source/work history and recover or leave without a mandatory external Git runtime.",
+      "deliverables": [
+        "Admitted Git import and optional export/mirror boundary preserving supported content/history/identity mappings with explicit unsupported constructs.",
+        "Versioned portable native project export/import covering source, work, documents, evidence and artifact references with integrity checks and declared external resource bindings.",
+        "Machine CLI/editor workspace compatibility for the first project class; migration retries, cutover ownership and read-only legacy archive policy."
+      ],
+      "acceptance": [
+        "Import Codevium and a representative existing Go project; verify selected tree contents, history mappings, binary/path constraints and independently reported losses.",
+        "After cutover, create, compose, validate and deliver a native change with Git and the original forge unavailable; any export mirror is a derived output.",
+        "Restore a portable project export on a clean supported authority, verify history/evidence integrity, exclude private credentials and reconcile external resources before effects resume.",
+        "Reject tampered archives and invalid paths; interrupted/repeated import does not duplicate authoritative changes or infrastructure effects."
+      ],
+      "timebox": "One migration/cutover capability after K05; do not promise every Git object or forge feature.",
+      "state": "open"
+    },
+    {
+      "id": "I01",
+      "title": "epic(infra): deliver services from concise native resource declarations",
+      "milestone": "M4 FWS delivery",
+      "labels": [
+        "epic",
+        "area/infrastructure"
+      ],
+      "dependencies": [
+        "P01",
+        "K05",
+        "R11"
+      ],
+      "objective": "Extend the proven native planner into a small service-level interface owning code, infrastructure and deployment as one lifecycle.",
+      "deliverables": [
+        "Just-in-time admitted desired-service schema and capability negotiation for artifact, execution, configuration, storage, networking, health, budget and retirement as supported by actual targets.",
+        "Mapping from a service declaration to typed versioned plans and owned resource bindings, with observe/import/drift/replace/delete and explicit unsupported operations.",
+        "An executable service example and dependency/partial-failure qualification shared with D01; adapters keep target API ownership and independent recovery limits."
+      ],
+      "acceptance": [
+        "A first supported service can be declared and delivered without mandatory workflow YAML, Terraform/OpenTofu, Argo or arbitrary generated infrastructure programs.",
+        "Changing a declaration produces an inspectable exact-input plan and rejects stale observations, changed authority, exceeded budgets and unsupported capabilities before new effects.",
+        "Demonstrate discovery/import, lost-result reconciliation, bounded drift repair, replacement and retirement/cleanup on qualified operations; no duplicate resources or invented global rollback.",
+        "Measure authored configuration and operator/agent steps for the same service outcome; list unsupported FWS operations as blockers rather than implementing them in sibling projects."
+      ],
+      "timebox": "Design after K05 and actual provider inventory; integrate one useful service capability with D01.",
+      "state": "open"
+    },
+    {
+      "id": "O02",
+      "title": "epic(operations): implement independent recovery upgrades and retention",
+      "milestone": "M5 Autonomous operation",
+      "labels": [
+        "epic",
+        "area/operations"
+      ],
+      "dependencies": [
+        "P01",
+        "D01"
+      ],
+      "objective": "Make the native forge recoverable and maintainable independently of the infrastructure it manages.",
+      "deliverables": [
+        "Admitted operational design and implementation for source/work/artifact/resource backup and restore, schema upgrades, credential recovery, quotas and safe retention/GC.",
+        "A minimal independently stored recovery bundle and runbook, audit/health signals, recovery ordering and provider inventory reconciliation before effect dispatch.",
+        "Declared RPO/RTO, retention, disk/resource and upgrade/rollback budgets plus adversarial failure fixtures consumed by O01 qualification."
+      ],
+      "acceptance": [
+        "On a clean supported host, recover from an independent bundle while the original authority and its managed deployment are unavailable; restore historical identity without reviving revoked authority.",
+        "Reconcile uncertain external effects before new mutations, retain unresolved cleanup debt and prove artifact/source/resource reference safety during GC.",
+        "Qualify interrupted upgrades, disk exhaustion, backup corruption and credential rotation, with explicit supported upgrade/recovery paths and measured budgets.",
+        "Audit and operational health remain accessible through authenticated machine interfaces without depending on the optional console."
+      ],
+      "timebox": "Implement one independent recovery/upgrade path after real delivery; O01 qualifies multi-host and unattended behavior.",
+      "state": "open"
+    },
+    {
+      "id": "S01",
+      "title": "epic(factory): qualify self-hosted forge replacement and comparative outcomes",
+      "milestone": "M6 Native forge replacement",
+      "labels": [
+        "epic",
+        "area/factory"
+      ],
+      "dependencies": [
+        "G01",
+        "G02",
+        "G03",
+        "I01",
+        "O01"
+      ],
+      "objective": "Prove that Codevium can develop, validate, release and operate itself and a representative Go service through native contracts.",
+      "deliverables": [
+        "Admitted end-to-end qualification packet tracing CV-001 through CV-023 for the declared project class and actual platform/provider coverage.",
+        "A native Codevium project with objectives/docs/source, concurrent agents, governed builds/tests, artifacts, releases, service plans, health and ongoing repair; external Git hosting may receive an optional mirror.",
+        "Reproducible native and existing-toolchain baseline runs using the same inputs, independent acceptance oracle, failure schedule, resources and explicitly recorded setup/support costs."
+      ],
+      "acceptance": [
+        "From an independently available recovery bundle, bootstrap and complete a source-to-healthy-FWS-release objective with GitHub/Gitea/Forgejo/GitLab, external Actions/workflow services, Git, Terraform/OpenTofu and Argo unavailable to the native run.",
+        "Replace an agent, introduce a semantic composition conflict, drop a provider result, interrupt a runner and inject drift; recover within admitted authority/budgets without routine human approvals or duplicate effects.",
+        "Record verified completion time, compute/storage cost, authored configuration, agent repair effort, human interventions, leaked resources and stale effects across repeated trials, including failed/blocked outcomes.",
+        "Freeze comparison budgets and success thresholds before trials, report unfavorable results and actual native/export/provider coverage, and independently restore the release without a healthy managed control deployment."
+      ],
+      "timebox": "Qualify after the prerequisite capabilities; use one integrated outcome PR rather than PRs per test or document.",
       "state": "open"
     }
   ]
