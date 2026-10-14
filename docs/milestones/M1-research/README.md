@@ -1,6 +1,6 @@
 # Research milestone
 
-Status: Researching. Scope: R01–R13 in [the backlog](../../backlog/README.md).
+Status: Research complete and M2 admitted in the current candidate. Scope: R01–R13 in [the backlog](../../backlog/README.md).
 
 The milestone selects an implementable contract for the local autonomous proof.
 Research can proceed from its issue contract and proposed timebox. The milestone
@@ -14,10 +14,12 @@ merged in PR 23. The [state/composition batch](../../research/state-composition/
 satisfies R03, R04, R07 and R08 in merged PR 25 through real embedded
 transactions, composition/agent/evidence fixtures and ADR 0005.
 The [qualification batch](../../research/qualification/README.md) satisfies
-R09–R12 in the current candidate with placement/dependency fixtures, measured
+R09–R12 in merged PR 26 with placement/dependency fixtures, measured
 composition workloads, suite capability inventory and optional console mapping
-under ADR 0006. Those issues close when the bundled PR merges. R13 remains;
-the full M2 design is not admitted.
+under ADR 0006. R13's [native admission](../../research/admission/README.md)
+adds driver/TLS/security evidence and the [admitted M2 packet](../M2-local-kernel/README.md)
+under ADR 0007. R13 closes when this admission PR merges; implementation gates
+K01–K05 remain open and unpassed.
 
 ## Outputs
 

@@ -1,0 +1,17 @@
+# M2 local autonomous kernel packet
+
+Status: Admitted for bounded implementation, October 14, 2026. Issue R13.
+This packet follows the merged R01–R12 research and ADRs 0003–0007.
+
+- [PRD: outcome, supported scope and requirements](PRD.md)
+- [EDD: authoritative state, protocol, scheduler, effects and recovery](EDD.md)
+- [TDD: independent tests, failure injections and quantitative gates](TDD.md)
+- [Format-1 schema](schema.sql)
+- [Machine-readable numerical budgets](budgets.json)
+- [Admission decision and evidence](admission.md)
+
+The first implementation sequence is K01 source/store, K02 work/identity/protocol,
+K03 native plans/synthetic providers, K04 governed build/evidence/promotion, then
+K05 integrated qualification. Batch related capabilities rather than splitting
+packages or experiments into separate PRs. No runtime is implemented by this packet.
+Native driver/TLS evidence is in the [admission research](../../research/admission/README.md).

@@ -55,3 +55,9 @@ Revisit when workload/repair cost exceeds admitted limits, native facility
 qualification changes the supported execution scope, or actual provider APIs
 satisfy an admitted service lifecycle. Do not relax fencing or independent
 acceptance to make a benchmark or demonstration pass.
+
+## Follow-up
+
+[ADR 0007](0007-local-kernel-admission.md) resolves the remaining local admission
+items in a complete M2 packet. Native mechanism tests do not qualify broader
+execution, providers, platforms or an implemented factory.

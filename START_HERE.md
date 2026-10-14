@@ -1,8 +1,9 @@
 # Starting research and execution
 
 Codevium's first objective is to establish an executable contract for autonomous
-software and infrastructure work. The current work queue is M1 research; product
-implementation begins with the bounded M2 proof after its designs are admitted.
+software and infrastructure work. R01–R12 research is merged and R13 admits the bounded
+[M2 design packet](docs/milestones/M2-local-kernel/README.md) in the current candidate.
+K01 is the first runtime implementation capability.
 
 ## First work
 
@@ -14,7 +15,9 @@ implementation begins with the bounded M2 proof after its designs are admitted.
    [state/composition batch](docs/research/state-composition/README.md) covers
    R03/R04/R07/R08, merged in PR 25. The
    [qualification batch](docs/research/qualification/README.md) covers R09–R12
-   in one candidate. R13 design admission remains before product implementation.
+   merged in PR 26. R13's [native admission](docs/research/admission/README.md)
+   resolves the remaining choices. Read the [M2 packet](docs/milestones/M2-local-kernel/README.md)
+   and implement K01, then coherent K02–K05 capabilities with their admitted gates.
 3. Claim a coherent issue or related batch in GitHub. Record the candidate
    revision, experiment scope, resource budget, and intended output before a spike.
 4. Follow the [research protocol](docs/process/research.md). Store reusable

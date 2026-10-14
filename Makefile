@@ -21,10 +21,12 @@ verify: check lint test secrets research
 
 research-tools:
 	python3 tools/bootstrap-go.py
+	python3 tools/bootstrap-admission.py
 
 research: research-tools
 	python3 tools/research-check.py
 	python3 tools/research-check.py --batch state-composition
+	python3 tools/research-check.py --batch admission
 
 hooks:
 	git config core.hooksPath .githooks

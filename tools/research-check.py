@@ -25,7 +25,7 @@ def execute(command, environment, **kwargs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--batch', choices=('kernel-contracts', 'state-composition'), default='kernel-contracts')
+    parser.add_argument('--batch', choices=('kernel-contracts', 'state-composition', 'admission'), default='kernel-contracts')
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--record', action='store_true', help='record evidence from a clean fixture source commit')
     mode.add_argument('--explore', action='store_true', help='test changed inputs; write only ignored exploratory output')
@@ -43,6 +43,11 @@ def main():
         if args.batch == 'state-composition':
             fixture_inputs += [ROOT / 'tools/inventory-suite.py',
                                ROOT / 'docs/research/qualification/suite-sources.json']
+        if args.batch == 'admission':
+            fixture_inputs += [ROOT / 'tools/bootstrap-admission.py',
+                               ROOT / 'tools/scan-admission.py',
+                               ROOT / 'docs/milestones/M2-local-kernel/schema.sql',
+                               ROOT / 'docs/research/admission/security-review.json']
         inputs = sorted(fixture_inputs + [ROOT / '.go-version', ROOT / '.python-version',
                         ROOT / 'tools/go-artifacts.json', ROOT / 'tools/bootstrap-go.py', Path(__file__).resolve()])
         return {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in inputs}
@@ -61,13 +66,42 @@ def main():
     temporary.mkdir(parents=True, exist_ok=True)
     environment = dict(os.environ)
     environment.update({
+        'PATH': str(binary.parent) + os.pathsep + environment.get('PATH', ''),
         'GOTOOLCHAIN': 'local', 'GOENV': 'off', 'GOWORK': 'off', 'GOFLAGS': '-mod=readonly',
         'GOMAXPROCS': '4', 'GOPROXY': 'off', 'GOSUMDB': 'off',
         'GOCACHE': str(ROOT / '.tools/go-build-cache'), 'GOMODCACHE': str(ROOT / '.tools/go-mod-cache'),
         'TMPDIR': str(temporary), 'GOTMPDIR': str(temporary),
     })
-    for name in ('CV_RESEARCH_WORKER', 'CV_RESEARCH_ROOT', 'CV_RESEARCH_STOP'):
+    for name in ('CV_RESEARCH_WORKER', 'CV_RESEARCH_ROOT', 'CV_RESEARCH_STOP',
+                 'CV_ADMISSION_WORKER', 'CV_ADMISSION_DB', 'CV_ADMISSION_POINT'):
         environment.pop(name, None)
+    native_profile = None
+    if args.batch == 'admission':
+        pins = json.loads((FIXTURES / 'pins.json').read_text())
+        security = json.loads((FIXTURES.parent / 'security-review.json').read_text())
+        if any(hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest
+               for name, digest in security['input_sha256'].items()):
+            sys.exit('Security review inputs changed; rerun tools/scan-admission.py explicitly.')
+        compiler = subprocess.check_output([pins['profile']['cc'], '--version'], text=True).splitlines()[0]
+        sdk = subprocess.check_output(['xcrun', '--show-sdk-version'], text=True).strip()
+        if (platform.system(), platform.machine(), compiler, sdk, platform.mac_ver()[0], platform.release()) != ('Darwin', 'arm64', pins['profile']['compiler_first_line'], pins['profile']['sdk'], pins['profile']['os_version'], pins['profile']['kernel']):
+            sys.exit('Admission platform/compiler/SDK does not match the reviewed profile.')
+        for key in list(environment):
+            if key.startswith('CGO_') or key in ('CC', 'CXX', 'SDKROOT', 'CPATH', 'LIBRARY_PATH', 'GOEXPERIMENT', 'GOARCH', 'GOOS'):
+                environment.pop(key, None)
+        environment.update({'CGO_ENABLED': '1', 'CC': pins['profile']['cc'],
+                            'GOFLAGS': '-mod=readonly -tags=' + pins['profile']['tags']})
+        execute([str(binary), 'mod', 'verify'], environment)
+        analysis = pins['staticcheck']
+        analyzer = ROOT / '.tools/admission-bin/staticcheck'
+        expected = '\tmod\t' + analysis['module'] + '\t' + analysis['version'] + '\t' + analysis['sum']
+        if expected not in execute([str(binary), 'version', '-m', str(analyzer)], environment).splitlines():
+            sys.exit('Staticcheck pin mismatch; run make research-tools.')
+        execute([str(analyzer), '-tags=' + pins['profile']['tags'], './...'], environment)
+        native_profile = {'compiler': compiler, 'sdk': sdk, 'os_version': platform.mac_ver()[0],
+                          'cgo': True, 'tags': pins['profile']['tags'],
+                          'staticcheck': execute([str(analyzer), '-version'], environment).strip(),
+                          'modules': execute([str(binary), 'list', '-m', 'all'], environment).splitlines()}
     actual_version = execute([str(binary), 'version'], environment).strip()
     if not actual_version.startswith(f'go version go{version} '):
         sys.exit('Research toolchain does not match .go-version.')
@@ -80,7 +114,7 @@ def main():
     events = [json.loads(line) for line in transcript.splitlines() if line.strip()]
     if any(event['Action'] == 'skip' for event in events):
         sys.exit('Research evidence cannot include skipped fixtures.')
-    passed = sorted(event['Test'] for event in events if event['Action'] == 'pass' and 'Test' in event and event['Test'] != 'TestWorkerProcess')
+    passed = sorted(event['Test'] for event in events if event['Action'] == 'pass' and 'Test' in event and event['Test'] not in ('TestWorkerProcess', 'TestAdmissionWorker'))
     workloads = []
     for event in events:
         line = event.get('Output', '')
@@ -94,6 +128,14 @@ def main():
                  'TestDependencyReobservesReadinessAndRejectsForeignBinding',
                  'TestAgentProfilesDiscoverSameContractWithoutEffectAuthority', 'TestAgentCheckpointReplacementAndReplay',
                  'TestEvidenceRejectsForgeryRevocationAndSubstitution'})
+    if args.batch == 'admission':
+        required = {'TestDriverIdentityAndRestrictions', 'TestDriverTransactionsReplayAndCompetingWriters',
+                    'TestDriverRollbackAndTrustRecheck', 'TestDriverContextCancellation', 'TestDriverProcessLoss',
+                    'TestDriverBackupRestoreAndActivationFencing', 'TestSecurityJournalPublicationFailsClosed',
+                    'TestSchemaImmutableAcceptedSource', 'TestMutualTLSCurrentIdentityAndConnectionRevocation',
+                    'TestMutualTLSRejectsTLS12',
+                    'TestMutualTLSRejectsMissingForeignUnknownAndAliasedIdentity',
+                    'TestMutualTLSRejectsExpiredIdentityOnReusedConnection'}
     if not required.issubset(passed):
         sys.exit('Required research experiments did not execute.')
     if args.batch == 'state-composition':
@@ -121,7 +163,7 @@ def main():
     if after != digests or subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip() != source_revision:
         sys.exit('Fixture inputs or source revision changed during execution; rerun on stable inputs.')
     report = {
-        'scope': ('R01 R02 R05 R06' if args.batch == 'kernel-contracts' else 'R03 R04 R07 R08') + ' synthetic research fixtures; process loss, not power-loss/native-provider qualification',
+        'scope': {'kernel-contracts': 'R01 R02 R05 R06', 'state-composition': 'R03 R04 R07 R08', 'admission': 'R13 native macOS driver and loopback TLS admission'}[args.batch] + ' research fixtures; process loss, not power-loss/native-provider qualification',
         'source_revision': source_revision,
         'fixture_worktree_clean': not bool(dirty),
         'toolchain': actual_version, 'host': platform.system() + '/' + platform.machine(),
@@ -138,6 +180,12 @@ def main():
         report['storage'] = storage
         report['commands'].append('python3 storage_test.py --report <sanitized-output>')
         report['cleanup'] = 'Go testing.T and Python TemporaryDirectory cleanup; SQLite workers killed and communicated; watchdogs cancelled and joined'
+    if native_profile is not None:
+        report['native_profile'] = native_profile
+        report['network'] = 'ephemeral loopback mutual TLS only; pinned driver already cached; GOPROXY=off/GOSUMDB=off; advisory queries recorded separately'
+        report['commands'].append('go mod verify; go list -m all; compiler/SDK identity checks')
+        report['commands'].append('staticcheck ' + pins['staticcheck']['version'] + ' -tags=sqlite_omit_load_extension ./...')
+        report['cleanup'] = 'Go temporary databases removed; killed workers waited; TLS listeners and transports closed; no provider effects'
     encoded = json.dumps(report, indent=2) + '\n'
     (output / (args.batch + '.json')).write_text(encoded)
     if args.record:

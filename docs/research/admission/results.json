@@ -1,0 +1,69 @@
+{
+  "scope": "R13 native macOS driver and loopback TLS admission research fixtures; process loss, not power-loss/native-provider qualification",
+  "source_revision": "f9327aa6fb29209b55388c044b9c17e3d60e8d02",
+  "fixture_worktree_clean": true,
+  "toolchain": "go version go1.27.2 darwin/arm64",
+  "host": "Darwin/arm64",
+  "commands": [
+    "gofmt -l <fixtures>",
+    "go vet ./...",
+    "go test -race -count=1 -timeout=60s -json ./...",
+    "go mod verify; go list -m all; compiler/SDK identity checks",
+    "staticcheck v0.8.2 -tags=sqlite_omit_load_extension ./..."
+  ],
+  "network": "ephemeral loopback mutual TLS only; pinned driver already cached; GOPROXY=off/GOSUMDB=off; advisory queries recorded separately",
+  "input_sha256": {
+    ".go-version": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
+    ".python-version": "922fe0c3de073b01988e23348ea184456161678c5e329e6f34be89be24383f93",
+    "docs/milestones/M2-local-kernel/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
+    "docs/research/admission/experiments/driver-LICENSE.txt": "afa48e5e64dc610298d80b010ae7a3450f61a79500a9f1d1697ff6dcbbfa1f72",
+    "docs/research/admission/experiments/go.mod": "259049a29f3d17066dfd3e89d744a7ac705f0a2fc53de97936fd5c370bf11799",
+    "docs/research/admission/experiments/go.sum": "9eb975c181ebee792e06f732fc13ef81acad0779d94731f75133ad2bba52c5ca",
+    "docs/research/admission/experiments/pins.json": "024af2a96e4da30e2359827c7c4046a16008617e24ab887057acbf747b1c8437",
+    "docs/research/admission/experiments/storage_test.go": "738d6e220c6519fee79da806b66a85e7841782399fe1c500198a8c1cb65cf176",
+    "docs/research/admission/experiments/transport_test.go": "1cbbde2c4c3840de03751a8df0f026856478370925477358866cddf17697ad37",
+    "docs/research/admission/security-review.json": "5723acb028dcb4003b5a1192fbcda85e9a03813ee17166967517a3e2b0b5d7f7",
+    "tools/bootstrap-admission.py": "3f94b2d71308b17b049b332c24bfba30a37b9a36a0ba22849ab9ec81e4d6d882",
+    "tools/bootstrap-go.py": "888deb0b5874d223aeca313b3720f02db4ea33d3d646186fc4fad8a036266f84",
+    "tools/go-artifacts.json": "dcef028a766edad9a8c702f9813330a484c6d168c5a3ec2af73645bc6ff84125",
+    "tools/research-check.py": "92c2f06842881185a5fb1c4004e93fcad32679040997b107f945110ce1765edb",
+    "tools/scan-admission.py": "c93ba9ad2d5f5061e213a97d427ef00910f7f784ec98983841ebae7710fd868d"
+  },
+  "passed_tests_and_subtests": [
+    "TestDriverBackupRestoreAndActivationFencing",
+    "TestDriverContextCancellation",
+    "TestDriverIdentityAndRestrictions",
+    "TestDriverProcessLoss",
+    "TestDriverProcessLoss/after",
+    "TestDriverProcessLoss/before",
+    "TestDriverRollbackAndTrustRecheck",
+    "TestDriverRollbackAndTrustRecheck/late-write",
+    "TestDriverRollbackAndTrustRecheck/policy",
+    "TestDriverRollbackAndTrustRecheck/trust",
+    "TestDriverTransactionsReplayAndCompetingWriters",
+    "TestMutualTLSCurrentIdentityAndConnectionRevocation",
+    "TestMutualTLSRejectsExpiredIdentityOnReusedConnection",
+    "TestMutualTLSRejectsMissingForeignUnknownAndAliasedIdentity",
+    "TestMutualTLSRejectsMissingForeignUnknownAndAliasedIdentity/aliased",
+    "TestMutualTLSRejectsMissingForeignUnknownAndAliasedIdentity/foreign-ca",
+    "TestMutualTLSRejectsMissingForeignUnknownAndAliasedIdentity/missing",
+    "TestMutualTLSRejectsMissingForeignUnknownAndAliasedIdentity/unregistered",
+    "TestMutualTLSRejectsTLS12",
+    "TestSchemaImmutableAcceptedSource",
+    "TestSecurityJournalPublicationFailsClosed"
+  ],
+  "observations": [],
+  "cleanup": "Go temporary databases removed; killed workers waited; TLS listeners and transports closed; no provider effects",
+  "native_profile": {
+    "compiler": "Apple clang version 21.0.0 (clang-2100.3.20.102)",
+    "sdk": "27.0",
+    "os_version": "27.0",
+    "cgo": true,
+    "tags": "sqlite_omit_load_extension",
+    "staticcheck": "staticcheck 2026.2.2 (0.8.2)",
+    "modules": [
+      "codevium.local/research/admission",
+      "github.com/mattn/go-sqlite3 v1.14.52"
+    ]
+  }
+}

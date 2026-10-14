@@ -386,7 +386,8 @@
       "objective": "Implement the native source/change store selected by the M2 design.",
       "deliverables": [
         "Minimal Go module and pinned analysis toolchain.",
-        "Revision/content persistence, integrity checks, materialization, candidate identity and recovery."
+        "Revision/content persistence, integrity checks, materialization, candidate identity and recovery.",
+        "Implement the admitted M2 contract in docs/milestones/M2-local-kernel/ (PRD, EDD, TDD, schema and budgets); preserve the exact admission scope and record actual qualification separately."
       ],
       "acceptance": [
         "Satisfy admitted CV-T01 and source portions of CV-T11.",
@@ -409,7 +410,8 @@
       ],
       "objective": "Coordinate deterministic agents through persisted objectives and fenced work ownership.",
       "deliverables": [
-        "Admitted control API, objective transitions, agent fixtures, leases/epochs, and effect-time authority checks."
+        "Admitted control API, objective transitions, agent fixtures, leases/epochs, and effect-time authority checks.",
+        "Implement the admitted M2 contract in docs/milestones/M2-local-kernel/ (PRD, EDD, TDD, schema and budgets); preserve the exact admission scope and record actual qualification separately."
       ],
       "acceptance": [
         "Satisfy admitted CV-T04 and CV-T07 including process replacement.",
@@ -433,7 +435,8 @@
       "objective": "Implement native provisioning and reconciliation using the admitted deterministic provider.",
       "deliverables": [
         "Plan execution, resource bindings, provider operation records, drift and teardown.",
-        "Ambiguous-result and failure injection controls."
+        "Ambiguous-result and failure injection controls.",
+        "Implement the admitted M2 contract in docs/milestones/M2-local-kernel/ (PRD, EDD, TDD, schema and budgets); preserve the exact admission scope and record actual qualification separately."
       ],
       "acceptance": [
         "Satisfy admitted CV-T05, CV-T06, and CV-T09.",
@@ -456,7 +459,8 @@
       ],
       "objective": "Evaluate composed candidates and promote only exact inputs satisfying the independent contract and authority.",
       "deliverables": [
-        "Composition identity, evidence records, invalidation, artifacts, and repair assignment."
+        "Composition identity, evidence records, invalidation, artifacts, and repair assignment.",
+        "Implement the admitted M2 contract in docs/milestones/M2-local-kernel/ (PRD, EDD, TDD, schema and budgets); preserve the exact admission scope and record actual qualification separately."
       ],
       "acceptance": [
         "Satisfy admitted CV-T02, CV-T03, and CV-T08.",
@@ -480,7 +484,8 @@
       ],
       "objective": "Run the complete code-to-infrastructure-to-repair scenario with reproducible failure evidence.",
       "deliverables": [
-        "Recorded CV-T01–CV-T12 and CV-T14–CV-T16 matrix, source/artifact identities, complete latency/resource/conflict/recovery samples, cleanup inventory, and restore report; CV-T13 remains the later console gate."
+        "Recorded CV-T01–CV-T12 and CV-T14–CV-T16 matrix, source/artifact identities, complete latency/resource/conflict/recovery samples, cleanup inventory, and restore report; CV-T13 remains the later console gate.",
+        "Implement the admitted M2 contract in docs/milestones/M2-local-kernel/ (PRD, EDD, TDD, schema and budgets); preserve the exact admission scope and record actual qualification separately."
       ],
       "acceptance": [
         "No human approval event occurs during normal execution.",

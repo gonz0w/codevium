@@ -68,3 +68,14 @@ Uncommitted sibling changes are excluded. Reproduction is read-only via
 handbooks and OpenBSD [pledge](https://man.openbsd.org/pledge.2) /
 [unveil](https://man.openbsd.org/unveil.2) manual pages, accessed October 14, 2026.
 They are comparison inputs, not Codevium native qualification.
+
+## Native admission batch
+
+The [R13 findings](admission/findings.md) review the checksum-pinned MIT
+`github.com/mattn/go-sqlite3 v1.14.52` / SQLite 3.53.4, native macOS/Clang/SDK,
+Go 1.27.2, Staticcheck v0.8.2 and govulncheck v1.9.0. Exact module/core/license
+hashes are in [pins](admission/experiments/pins.json). [Security review](admission/security-review.json)
+binds dated official Go advisory responses and source/linked-binary SBOMs;
+[results](admission/results.json) bind native driver/TLS tests and the schema.
+All primary references and version/security limits are recorded in the findings.
+These are local admission mechanisms, not BSD/provider/product qualification.

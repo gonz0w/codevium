@@ -18,7 +18,7 @@ Azure, AWS and other providers can integrate through qualified adapters. Lab
 services and checkout paths are not product prerequisites. No real provider
 support is implemented yet.
 
-**Current stage:** repository foundation and research. There is no product
+**Current stage:** M2 design admitted in the current candidate; runtime implementation starts with K01. There is no product
 runtime, native source store, infrastructure engine, or deployment support yet.
 The agreed product direction is recorded; implementation choices are research
 questions until supported by experiments and adopted in design records.
@@ -30,7 +30,10 @@ The [next research batch](docs/research/state-composition/README.md) adds embedd
 transaction/restore tests, composition failure/repair, agent handoff and evidence
 verification. The [qualification follow-up](docs/research/qualification/README.md)
 adds measured composition workloads, runner boundaries, actual suite capabilities
-and optional console mapping. These remain research fixtures rather than product packages.
+and optional console mapping. [Native admission](docs/research/admission/README.md)
+resolves the Go SQLite binding, transport and restore boundaries. The
+[M2 PRD/EDD/TDD](docs/milestones/M2-local-kernel/README.md) now admit the first
+bounded implementation; these existing experiments remain test-only fixtures.
 
 ## Start here
 

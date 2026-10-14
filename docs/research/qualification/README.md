@@ -1,6 +1,6 @@
 # Qualification, budgets, suite and console research
 
-Status: Research criteria satisfied in the current candidate; bundled PR pending merge. Issues: R09, R10, R11, R12. Starting revision: `22f7b6e`.
+Status: Research completed in [PR 26](https://github.com/gonz0w/codevium/pull/26). Issues: R09, R10, R11, R12. Starting revision: `22f7b6e`.
 One consolidated branch/PR. Product implementation still requires R13 admission.
 
 ## Plan and limits
@@ -49,4 +49,5 @@ qualify isolation. R10 records actual composition measurements, defines numerica
 M2 targets and covers CV-T01–CV-T12/CV-T14–CV-T16 with explicit integration gates.
 R11 identifies real versus absent suite operations and future integration budgets.
 R12 maps optional API facts and accessible update behavior; real UI tests remain
-the console slice. R13 is the remaining admission task before product execution.
+the console slice. R13 subsequently admits the [M2 implementation packet](../../milestones/M2-local-kernel/README.md);
+product qualification remains K01–K05.
