@@ -4,7 +4,8 @@ Status: research hypotheses except the product and stack direction adopted in
 [ADR 0001](../adr/0001-product-direction.md) and
 [ADR 0002](../adr/0002-repository-foundation.md), clarified by
 [ADR 0004](../adr/0004-agent-first-software-factory.md), and the bounded kernel design
-inputs adopted in [ADR 0003](../adr/0003-local-kernel-contracts.md).
+inputs adopted in [ADR 0003](../adr/0003-local-kernel-contracts.md) and
+[ADR 0005](../adr/0005-state-composition-protocol-evidence.md).
 
 ## Logical components
 
@@ -57,10 +58,15 @@ manifests with explicit change revisions, an explicit persisted operation state
 machine, scoped effect-time authority, and typed native infrastructure plans as
 M2 design inputs. It does not admit M2 implementation.
 
-R03 compares embedded and service-backed metadata plus content storage, backup,
-garbage collection, and synchronization. R04/R08 define composition, independent
-acceptance and evidence validity. R07 establishes a transport-neutral agent
-protocol, with HTTP/CLI and optional MCP integration evaluated as clients.
+The [state/composition batch](../research/state-composition/README.md) selects
+SQLite with colocated content for the bounded proof, conservative independent
+composition validation, command/checkpoint semantics mapped to HTTP/CLI, and
+input-bound validation attestations. SQLite's Go binding/native support and
+production transport identity remain explicit M2 admission items. The fixtures
+are separate experiments; their integration is not a product runtime.
+
+R09–R12 now provide the remaining isolation, workload/budget, FWS and UI inputs.
+R13 must admit the integrated PRD/EDD/TDD before M2 implementation.
 
 No graph database, message broker, external workflow platform, DSL, or distributed
 consensus implementation has been selected. Elixir is an option if an experiment demonstrates

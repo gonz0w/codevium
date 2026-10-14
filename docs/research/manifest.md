@@ -32,3 +32,23 @@ documentation, not installed engine versions. The experiments use no third-party
 runtime libraries; the Go archive is pinned in `tools/go-artifacts.json`.
 Executable input hashes and the actual toolchain are recorded in
 [results.json](kernel-contracts/results.json).
+
+## State composition batch
+
+The October 14 [state/composition findings](state-composition/findings.md) compare
+SQLite's [WAL](https://sqlite.org/wal.html), [atomic commit](https://sqlite.org/atomiccommit.html),
+[backup](https://sqlite.org/backup.html), [corruption guidance](https://sqlite.org/howtocorrupt.html)
+and [license](https://sqlite.org/copyright.html) with
+[PostgreSQL 18 isolation](https://www.postgresql.org/docs/18/transaction-iso.html).
+They also use [SLSA v1.2 provenance](https://slsa.dev/spec/v1.2/provenance),
+[verification](https://slsa.dev/spec/v1.2/verifying-artifacts),
+[DSSE protocol 1.0.2](https://github.com/secure-systems-lab/dsse/blob/master/protocol.md)
+and [Go TLS verification](https://pkg.go.dev/crypto/tls#Config.VerifyConnection).
+All were accessed October 14, 2026. Living documentation is a comparison source;
+no PostgreSQL service or third-party Go runtime was installed.
+
+[Experiment pins](state-composition/experiments/pins.json) identify the actual
+Python 3.14.7 / SQLite 3.53.4 runtime and SQLite source ID. Go remains 1.27.2.
+[Results](state-composition/results.json) bind those identities and executable
+inputs. Neither the Python binding nor the metadata proposal admits a product
+Go driver or establishes native BSD behavior.

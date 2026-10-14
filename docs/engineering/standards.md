@@ -7,7 +7,9 @@ reproducible tools, behavior-focused tests, and evidence for the actual revision
 
 Pin one supported Go version per admitted implementation slice. The inherited
 starting pin is `.go-version`; there is no product Go module or runtime yet.
-The isolated research module contains test-only fixtures. Require
+The isolated research modules contain test-only fixtures; embedded database
+experiments use Python's standard-library binding with an explicit SQLite runtime
+identity. No product database driver is selected by that binding. Require
 gofmt, vet, ordinary tests, focused staticcheck, govulncheck, and reviewed security
 analysis. Use race tests where supported and meaningful, and fuzz parsers and
 security boundaries. Pin analysis tools before enabling the first Go lane.

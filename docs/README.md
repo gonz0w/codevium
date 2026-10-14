@@ -21,6 +21,7 @@
 - [Source manifest](research/manifest.md)
 - [Initial findings](research/2026-10-14-foundation.md)
 - [Kernel contract findings and experiments](research/kernel-contracts/README.md)
+- [State composition protocol and evidence findings](research/state-composition/README.md)
 - [Backlog](backlog/README.md)
 - [Research process](process/research.md)
 - [Document lifecycle](process/document-lifecycle.md)

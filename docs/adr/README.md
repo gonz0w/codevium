@@ -6,8 +6,10 @@
 | [0002](0002-repository-foundation.md) | Accepted | Suite-aligned repository, stack direction, and bootstrap CI. |
 | [0003](0003-local-kernel-contracts.md) | Accepted for M2 design input | Source, authority, execution and infrastructure contract boundaries. |
 | [0004](0004-agent-first-software-factory.md) | Accepted product direction | Public agent-first factory, provider-neutral delivery, local/cloud agents and measured efficiency. |
+| [0005](0005-state-composition-protocol-evidence.md) | Accepted for M2 design input | Transactional storage, composition, agent handoff and evidence verification. |
 
 Research findings become decisions through an ADR with evidence, consequences,
-and a revisit trigger. Storage engines, event buses, declaration syntax, and
-distributed consistency remain open. ADR 0003 selects an explicit state-machine
-approach for the bounded local proof without adopting an external workflow platform.
+and a revisit trigger. ADR 0005 selects bounded SQLite storage semantics with
+Go binding/native admission still required. Event buses, declaration syntax,
+distributed consistency and production transport details remain open. ADR 0003
+selects an explicit local state machine without an external workflow platform.
