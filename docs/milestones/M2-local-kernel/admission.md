@@ -1,0 +1,50 @@
+# M2 design admission record
+
+Status: Candidate pending the clean input-bound native result record.
+Date: October 14, 2026. Actor: Codevium project agent under the owner's repeated
+instruction to continue research and execution. No additional human admission
+step is required by AGENTS.md or the document lifecycle.
+
+## Prerequisites and decision scope
+
+R01–R12 are closed in GitHub as observed October 14. Their evidence is merged:
+
+| Research | Accepted source | Decisions |
+|---|---|---|
+| R01/R02/R05/R06, PR 23 | `750ce9dfc0302e341e0491e5c792864bb50951dd` | ADR 0003: immutable source, authority, recovery and typed native plans. |
+| R03/R04/R07/R08, PR 25 | `22f7b6efbc3e8954a8f11ccc5f3ff4d5ebc76666` | ADR 0005: SQLite semantics, composition, protocol and evidence. |
+| R09–R12, PR 26 | `2ce0de09b1bfae8ffbfe3ef38050f4a4910b4e90` | ADR 0006: trusted execution scope, measured repair cost, provider gaps and optional console. |
+
+ADR 0004 governs the provider-neutral agent-first product direction. ADR 0007
+selects the remaining driver/platform/transport/restore choices. The [PRD](PRD.md),
+[EDD](EDD.md), [TDD](TDD.md), [schema](schema.sql) and [budgets](budgets.json)
+are the complete bounded implementation contract.
+
+## Admission criteria
+
+- Required storage/binding/platform, transaction/backup, transport/current identity,
+  state/schema, scheduler/clock, effect/partial-failure, fixture/oracle and budget
+  choices are fixed, with alternatives and revisit triggers.
+- All CV-001–CV-016 map to tests/issues. CV-T01–CV-T12/CV-T14–CV-T16 are required
+  integrated M2 gates; optional CV-T13 is explicitly deferred to real console work.
+- Native driver/TLS probe, security snapshot and all earlier fixtures pass on the
+  declared profile. The evidence record must name a clean committed executable
+  source revision before this candidate becomes admitted.
+- The proof requires no model vendor, lab service, external Git/IaC/CI orchestrator
+  or routine approval event. It does not qualify arbitrary source execution,
+  production credentials, cloud hosting, native BSD or real provider deployment.
+
+## Evidence record
+
+Pending exact-source recording. The final record will bind executable inputs,
+DDL, dependency/security review, compiler/SDK/OS and actual tests. The accepted
+packet/evidence hashes will be retained in `admission.json` beside this document.
+
+## Remaining implementation and qualification
+
+K01–K05 remain open and unpassed. The permission granted is to implement and test
+the bounded design, not to claim it already works or to run a real deployment.
+Each actual component and integrated gate must produce source-bound results.
+A new dependency/platform, broader authority or materially changed contract
+requires a recorded design change and applicable evidence. Performance targets
+are enforceable future gates, not observed runtime SLOs.

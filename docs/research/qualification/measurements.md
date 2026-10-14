@@ -3,7 +3,7 @@
 Source inputs: `bb64839d77d26944560bf959e2f5a21a2e9b96f5`. Host: `Darwin/arm64`.
 Result record SHA-256: `4d1c9dd4c43ab48a8821f698c6b3dd9a0da1e525b6c30fb15d866a48286ef454`.
 
-These values summarize the committed [72-row result record](../state-composition/results.json).
+These values summarize the PR 26 [72-row result record](https://github.com/gonz0w/codevium/blob/2ce0de09b1bfae8ffbfe3ef38050f4a4910b4e90/docs/research/state-composition/results.json).
 Three repetitions per profile; race instrumentation enabled. All edits survived.
 Exploratory guardrails met: 72 / 72 samples.
 

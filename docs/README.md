@@ -23,6 +23,8 @@
 - [Kernel contract findings and experiments](research/kernel-contracts/README.md)
 - [State composition protocol and evidence findings](research/state-composition/README.md)
 - [Qualification, measured budgets, suite capabilities and console](research/qualification/README.md)
+- [M2 design packet](milestones/M2-local-kernel/README.md)
+- [Native dependency and transport admission](research/admission/README.md)
 - [Backlog](backlog/README.md)
 - [Research process](process/research.md)
 - [Document lifecycle](process/document-lifecycle.md)

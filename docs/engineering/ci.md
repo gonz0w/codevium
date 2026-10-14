@@ -15,12 +15,12 @@ required jobs or passing skipped validation gates.
 The same local entry point is `make verify`. Its research lane installs the
 suite-pinned Go archive, checks formatting/vet, verifies recorded fixture input
 digests, and runs the isolated standard-library fixtures with the race detector
-and test cache disabled. Experiments have no provider/network calls. This is a
+and test cache disabled. The earlier experiments have no provider/network calls. This is a
 research gate, not the product Go quality lane. M2 adds pinned product analysis
 tools and its admitted unit/component/failure tests; native BSD, integration,
 and provider gates are qualified at their milestones.
 
-Both research batches run. The state/composition lane also executes SQLite
+The kernel and state/composition batches both run. The state/composition lane also executes SQLite
 transaction/backup/GC/replication experiments through Python's standard library.
 It checks the actual Python/SQLite version and SQLite source ID against the
 reviewed macOS runtime pins in its experiment directory. Another linked runtime
@@ -83,3 +83,22 @@ The input inventory is rescanned after execution, including newly added files.
 Product performance, real isolation and provider gates remain separate.
 The pinned suite manifest/generator are input-bound; CI does not inspect or run
 sibling repositories. See [the qualification plan](../research/qualification/README.md).
+
+## Native design admission lane
+
+`make research-tools` also verifies the checksum-pinned SQLite module, native
+macOS 27.0 ARM64 / Clang 21 / SDK 27 profile and pinned Staticcheck v0.8.2.
+Preparation may download the reviewed module/tool sources through Go's verified
+proxy/sum database; execution disables the proxy. `make verify` runs the third
+`--batch admission` lane: real cgo SQLite transactions/process loss/backup/restore,
+security-journal mismatch, immutable rows, cancellation and ephemeral loopback TLS
+identity/revocation/expiry. It runs formatting, vet, Staticcheck and race checks.
+No provider, public listener, container or sibling code is invoked. A profile
+change requires reviewed pins and native evidence, rather than skipping the lane.
+
+`python3 tools/scan-admission.py` is an explicit networked security-review action,
+separate from ordinary CI. It records source and actual-linked-binary SBOM/Go
+advisory results and exact input hashes. The binary scan must include the cgo
+driver. CI binds the dated record; it does not silently turn it into a current
+scan or claim that Go analysis covers bundled C. Product qualification repeats
+that scan against implemented runtime code.
