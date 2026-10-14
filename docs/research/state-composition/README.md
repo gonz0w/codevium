@@ -1,7 +1,8 @@
 # State composition protocol and evidence research
 
 Status: Research criteria satisfied; bundled PR pending merge. Issues: R03, R04, R07, R08. Starting revision:
-`750ce9d` (merged kernel contract research). Scope: one control authority,
+`750ce9d` (merged kernel contract research), aligned with the factory direction in
+`d71103c`. Scope: one control authority,
 synthetic agents and provider effects, and local macOS ARM64 experiments.
 
 This batch tests the transaction, validation and trust boundaries needed to
@@ -13,8 +14,8 @@ one branch/PR. Product implementation still requires R13 admission.
 | Issue | Experiment | Decision criteria |
 |---|---|---|
 | R03 | Real SQLite transactions, killed writers, backup/restore, blob reachability and snapshot replication | Atomic accepted-state/intent/reservation updates; no dangling content; restore retains unfinished effects. |
-| R04 | Separate source changes and an independent session/cache oracle | Detect a clean textual composition that fails behavior; invalidate stale reads and require full validation for unknown impact. |
-| R07 | Signed command envelopes and in-memory HTTP handlers with persisted checkpoints | Derive identity from verified credentials, fence replaced agents, scope child work, preserve retries and recovery context. |
+| R04 | Separate source changes, shared-file repair and an independent session/cache oracle | Detect behavioral conflicts; reject stale shared-file edits; preserve both edits through explicit repair; hand workload measurement to R10. |
+| R07 | Signed command envelopes, local/cloud profiles and in-memory HTTP handlers with persisted checkpoints | Discover the same contract; derive identity from credentials rather than hosting; fence replacements, scope child work and preserve recovery context. |
 | R08 | Signed input/artifact attestations and independent verification | Reject forged/revoked issuers, substituted artifacts, incompatible input bindings and incorrect evidence classes. |
 
 ## Budget and reproduction

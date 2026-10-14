@@ -78,7 +78,8 @@ def main():
     passed = sorted(event['Test'] for event in events if event['Action'] == 'pass' and 'Test' in event and event['Test'] != 'TestWorkerProcess')
     required = ({'TestSourceRoundTrip', 'TestAuthorityRechecksImmediatelyBeforeDispatch',
                  'TestProcessLossAcrossEffectBoundaries', 'TestNativeInfrastructureLifecycle'} if args.batch == 'kernel-contracts' else
-                {'TestCompositionFindsBehavioralConflictAndRepairs', 'TestAgentCheckpointReplacementAndReplay',
+                {'TestCompositionFindsBehavioralConflictAndRepairs', 'TestSharedFileConflictRequiresExplicitRepair',
+                 'TestAgentProfilesDiscoverSameContractWithoutEffectAuthority', 'TestAgentCheckpointReplacementAndReplay',
                  'TestEvidenceRejectsForgeryRevocationAndSubstitution'})
     if not required.issubset(passed):
         sys.exit('Required research experiments did not execute.')

@@ -90,6 +90,24 @@ claim. The M2 default is conservative full composition validation; sophisticated
 dependency discovery and selective-test soundness remain future work. The oracle
 exercises modeled session behavior, not a generated/compiled application service.
 
+The shared-file fixture gives two agents different-field edits based on the same
+whole-file version. It conservatively rejects the second stale edit, then accepts
+an explicit repair based on the first revision that preserves both edits. The
+repair gets a new composition identity and still needs independent behavioral
+validation. This establishes a safe fallback, not an efficient final editing model.
+
+R10 must compare this fallback with finer-grained approaches under ADR 0004:
+
+| Workload | Required measurements and correctness checks |
+|---|---|
+| Independent files versus disjoint fields in one file | Sweep 1, 2, 8 and 32 concurrent synthetic agents and 1 KiB, 64 KiB and 1 MiB files; count conflicts, repair attempts and preserved edits. |
+| Overlapping fields and dependency chains | Measure acceptance/repair latency distributions, useful accepted changes per second, CPU, memory and bytes retained; reject stale predecessors and lost updates. |
+| Behavioral conflict after textual repair | Include the session/cache oracle; measure end-to-end time and validation/repair cost until independent acceptance succeeds. |
+
+Those are proposed workload dimensions, not executed benchmarks or numeric
+performance budgets. R10 must set workload-specific budgets and report observed
+results before choosing a scalable editing representation.
+
 ## Agent command and handoff contract
 
 The in-memory HTTP fixture verifies signed envelopes before deriving the caller's
@@ -108,6 +126,16 @@ candidate or verification of an attestation.
 Authorized inspection exposes current versions and checkpoint/publication references
 without requiring the stale mutation preconditions the caller is trying to refresh.
 The replacement fixture discovers the current version before claiming the task.
+
+Synthetic local and cloud client profiles, with distinct model metadata, discover
+the same schema and command capabilities through the authenticated endpoint.
+Discovery requires scope but not stale mutation preconditions. The cloud profile
+cannot bypass ownership; after expiry it reloads the factory's persisted context,
+claims a new epoch and checkpoints through the same command contract. Neither
+profile can dispatch provider effects through this agent endpoint. Placement/model
+metadata stays on the client and never becomes server authority. This addresses
+CV-013/CV-T14 at the contract-fixture level; real hosting, credential isolation and
+effect execution qualification remain separate R09/R13 work.
 
 Delegation grants a registered child identity a narrower task scope and inherited
 deadline. The child cannot mutate its parent. Parent cancellation denies subsequent
@@ -157,8 +185,8 @@ determine whether that issuer's evidence deserves trust.
 | Issue | Evidence | Result |
 |---|---|---|
 | R03 | SQLite writer/restore/GC/replication/migration fixtures; transaction point and confidentiality/retention/driver limits. | Select bounded embedded storage semantics, with explicit native/driver admission. |
-| R04 | Behavioral conflict/repair, stale reads, absence, competing writers and oracle protection. | Select conservative composition validation with protected acceptance. |
-| R07 | Verified principal binding, restart/replay, replacement, child scope, cancellation and publication preconditions. | Select the command/handoff semantic contract and HTTP/CLI mapping. |
+| R04 | Behavioral and shared-file conflict/repair, stale reads, absence, competing writers, oracle protection and explicit R10 workload handoff. | Select conservative composition validation with protected acceptance; measure repair cost before scale claims. |
+| R07 | Verified principal binding, local/cloud capability discovery and replacement, restart/replay, child scope, cancellation and publication preconditions. | Select the placement-neutral command/handoff semantic contract and HTTP/CLI mapping (CV-013/CV-T14). |
 | R08 | Typed signatures, trust epochs/scopes/classes, complete input bindings and artifact verification. | Select input-bound validation attestations and revalidation at acceptance. |
 
 R09–R12 remain open. R13 must resolve the Go binding/platform and transport details,

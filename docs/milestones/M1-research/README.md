@@ -12,7 +12,7 @@ does not authorize paid infrastructure or mutation of sibling systems by itself.
 R01, R02, R05 and R06 research criteria with executable fixtures and ADR 0003,
 merged in PR 23. The [state/composition batch](../../research/state-composition/README.md)
 satisfies R03, R04, R07 and R08 in the current candidate through real embedded
-transactions, composition/agent/evidence fixtures and ADR 0004. Those four issues
+transactions, composition/agent/evidence fixtures and ADR 0005. Those four issues
 remain open until its bundled PR merges. R09–R12 and R13 remain outstanding;
 the full M2 design is not admitted.
 

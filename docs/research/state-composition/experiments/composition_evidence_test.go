@@ -189,6 +189,28 @@ func TestCompositionPreservesAbsenceAndConflictingWriterAssumptions(t *testing.T
 	}
 }
 
+func TestSharedFileConflictRequiresExplicitRepair(t *testing.T) {
+	const file = "session/config"
+	base := map[string]string{file: "expiry=10\ncache=0\n"}
+	a := sourceChange{ID: "expiry", Reads: map[string]string{file: readVersion(base, file)}, Writes: map[string]string{file: "expiry=5\ncache=0\n"}}
+	b := sourceChange{ID: "cache", Reads: map[string]string{file: readVersion(base, file)}, Writes: map[string]string{file: "expiry=10\ncache=8\n"}}
+	if _, _, err := compose(base, []sourceChange{a, b}); err == nil {
+		t.Fatal("disjoint edits to one stale whole-file version silently composed")
+	}
+	predecessor, _, err := compose(base, []sourceChange{a})
+	if err != nil {
+		t.Fatal(err)
+	}
+	repair := sourceChange{ID: "cache-repair", Reads: map[string]string{file: readVersion(predecessor, file)}, Writes: map[string]string{file: "expiry=5\ncache=8\n"}}
+	view, _, err := compose(base, []sourceChange{a, repair})
+	if err != nil || view[file] != "expiry=5\ncache=8\n" {
+		t.Fatal("explicit repair lost a member's edit", err)
+	}
+	if compositionIdentity(view, []sourceChange{a, b}) == compositionIdentity(view, []sourceChange{a, repair}) {
+		t.Fatal("repair reused the stale composition identity")
+	}
+}
+
 type bindings struct {
 	Source, Composition, Artifact, Policy, Oracle, Tools, Environment, Capabilities, TrustScope string
 }

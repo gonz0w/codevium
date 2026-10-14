@@ -49,6 +49,11 @@ rejects stale reads and unresolved competing writes; dependent overwrites identi
 their predecessor. An unknown footprint requires the full governing acceptance
 suite. Only trusted analysis can reduce that scope.
 
+Disjoint edits within a whole-file dependency can still conflict. Preserve both
+proposals, require an explicit repair against the accepted predecessor, then rerun
+acceptance. R10 measures conflict frequency, repair cost and useful throughput
+before this conservative fallback becomes a final source editing choice.
+
 Acceptance checks the exact composed view against independently versioned rules.
 Candidate-provided tests are additional evidence. Ordinary coding authority cannot
 replace governing policy/oracle files. Failed validation produces a repair task
@@ -69,6 +74,12 @@ operations expose capabilities and current versions; claim/checkpoint/publicatio
 delegation and cancellation use explicit preconditions. MCP can be an adapter,
 not authoritative session state. Publication of an evidence reference proposes
 evidence; it does not bypass verification.
+
+Local and cloud clients discover the same schema/capabilities and use identical
+authenticated preconditions. Hosting location and model vendor confer no ownership,
+provider credentials or effect-dispatch rights. Authoritative recovery context
+lives in the factory, not a client session (CV-013/CV-T14). Native agent hosting
+and the separate scoped effect executor require their own qualification.
 
 Persist checkpoints and request receipts so replacement agents can resume without
 private conversation history. Checkpoints identify source/candidates, dependencies,

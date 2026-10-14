@@ -35,6 +35,8 @@ type replay struct {
 type response struct {
 	Category, Checkpoint, Candidate, Evidence string
 	Epoch, Version                            int
+	Schema                                    string
+	Capabilities                              []string
 }
 type protocolState struct {
 	Tasks  map[string]taskState
@@ -179,6 +181,12 @@ func (p *protocol) ServeHTTP(w http.ResponseWriter, request *http.Request) {
 		fail(404, "unknown-task")
 		return
 	}
+	if c.Action == "discover" {
+		_ = json.NewEncoder(w).Encode(response{Schema: "commands/v1", Capabilities: []string{
+			"discover", "get", "claim", "checkpoint", "publish-candidate", "publish-evidence", "delegate", "cancel",
+		}})
+		return
+	}
 	if c.Action == "get" {
 		_ = json.NewEncoder(w).Encode(response{Checkpoint: task.Checkpoint, Candidate: task.Candidate, Evidence: task.Evidence, Epoch: task.Epoch, Version: task.Version})
 		return
@@ -276,6 +284,54 @@ func send(p *protocol, agent string, c command) *httptest.ResponseRecorder {
 
 func baseCommand(id, action string, version, epoch int) command {
 	return command{Schema: "commands/v1", ID: id, Objective: "objective", Task: "task", Action: action, Version: version, Epoch: epoch, Expires: 20}
+}
+
+func TestAgentProfilesDiscoverSameContractWithoutEffectAuthority(t *testing.T) {
+	// Placement and model are client metadata, absent from the authority schema.
+	profiles := []struct{ Agent, Placement, Model string }{
+		{"agent-A", "local", "model-one"}, {"agent-B", "cloud", "model-two"},
+	}
+	file := t.TempDir() + "/protocol.json"
+	p := newProtocol(t, file)
+	var contract response
+	for i, profile := range profiles {
+		t.Run(profile.Placement, func(t *testing.T) {
+			result := send(p, profile.Agent, baseCommand("discover", "discover", 0, 0))
+			var found response
+			if result.Code != 200 || json.Unmarshal(result.Body.Bytes(), &found) != nil || found.Schema != "commands/v1" || len(found.Capabilities) != 8 {
+				t.Fatal("client could not discover the machine contract", result.Body.String())
+			}
+			if i == 0 {
+				contract = found
+			} else if identity(found) != identity(contract) {
+				t.Fatal("placement or model changed the contract")
+			}
+			if result := send(p, profile.Agent, baseCommand("effect", "provider:mutate", 1, 1)); result.Code == 200 {
+				t.Fatal("agent hosting granted provider effect authority")
+			}
+		})
+	}
+	c := baseCommand("local-checkpoint", "checkpoint", 1, 1)
+	c.Payload = "source-v1; candidate-A; pending operation-A"
+	if result := send(p, profiles[0].Agent, c); result.Code != 200 {
+		t.Fatal(result.Body.String())
+	}
+	if result := send(p, profiles[1].Agent, baseCommand("premature", "checkpoint", 2, 1)); result.Code != 409 {
+		t.Fatal("cloud placement bypassed task ownership")
+	}
+	p = newProtocol(t, file)
+	p.Now = 5
+	result := send(p, profiles[1].Agent, baseCommand("claim", "claim", 2, 0))
+	var recovered response
+	if result.Code != 200 || json.Unmarshal(result.Body.Bytes(), &recovered) != nil || recovered.Checkpoint != c.Payload || recovered.Epoch != 2 {
+		t.Fatal("cloud-profile replacement required private session state", result.Body.String())
+	}
+	if result := send(p, profiles[1].Agent, baseCommand("cloud-checkpoint", "checkpoint", 3, 2)); result.Code != 200 {
+		t.Fatal("cloud profile could not use the same mutation contract", result.Body.String())
+	}
+	if _, err := os.ReadFile(file); err != nil {
+		t.Fatal("factory did not retain authoritative state", err)
+	}
 }
 
 func TestAgentCheckpointReplacementAndReplay(t *testing.T) {

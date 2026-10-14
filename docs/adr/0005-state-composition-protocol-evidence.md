@@ -9,6 +9,10 @@ Evidence: [findings](../research/state-composition/findings.md),
 
 ## Decision
 
+Apply the public, provider-neutral factory direction in
+[ADR 0004](0004-agent-first-software-factory.md). The core experiments require no
+lab service, model vendor or external orchestration product.
+
 Select embedded SQLite with colocated content-addressed BLOBs for the bounded
 local storage design. A single transaction owns accepted metadata, operation
 intent, accounting and request identity. Require a separately admitted Go binding
@@ -18,12 +22,16 @@ binding used in research is not a product dependency selection.
 Use independent acceptance over the actual composition. Track positive/negative
 read dependencies; preserve conflicts and explicit predecessor relationships.
 Unknown impact selects full validation. A candidate cannot replace its oracle.
+Whole-file dependencies require explicit repair even for disjoint-field edits;
+R10 must measure that cost before adopting a final source editing representation.
 
 Use a transport-neutral command/checkpoint contract mapped to HTTP/JSON and a CLI.
 Bind principal identity, task/source versions and execution epochs to mutations.
 Persist recovery context and replay receipts. Child authority only narrows its
 parent; cancellation retains unfinished-effect information. Product transport
 authentication and credential lifecycle must be specified in M2 admission.
+Local/cloud profiles discover and use the same contract; hosting does not grant
+effect execution authority or make private session history authoritative.
 
 Bind validation evidence to exact inputs and actual artifacts, typed signing
 purpose, current trusted issuer epoch/scope/class, coverage and freshness. Recheck
