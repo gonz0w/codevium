@@ -8,7 +8,7 @@ their prerequisites have produced evidence.
 |---|---|---|
 | M0 Foundation | Reproducible repository, docs, issues, and active CI. | Local checks and exact-revision CI pass; protections supported/applied or limitation recorded. |
 | M1 Research | Resolve source, execution, authority, infrastructure and evidence contracts. | R01–R13 evidence and decisions; admitted M2 PRD/EDD/TDD. |
-| M2 Local kernel proof | Run the autonomous proving scenario with native source state and a synthetic provider. | CV-T01–CV-T11 within the admitted scope, with deterministic failure injection. |
+| M2 Local kernel proof | Run the autonomous proving scenario with native source state and a synthetic provider. | CV-T01–CV-T12 and CV-T14–CV-T16 within the admitted scope, with deterministic failures and measured budgets. |
 | M3 Native runners | Isolated real execution on qualified BSD targets. | Native security/lifetime/recovery evidence and declared operation coverage. |
 | M4 FWS delivery | Qualify provider-neutral delivery, using available FWS APIs for the first real lab target. | Per-adapter operation matrix and end-to-end dependency, partial-failure, drift, recovery and cleanup evidence. |
 | M5 Autonomous operation | Coordinate multiple execution hosts and maintain bounded objectives unattended. | Measured concurrency, authority, recovery, backup and long-running maintenance gates. |

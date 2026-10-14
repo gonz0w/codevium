@@ -1,6 +1,6 @@
 {
   "scope": "R01 R02 R05 R06 synthetic research fixtures; process loss, not power-loss/native-provider qualification",
-  "source_revision": "44311d6e6e3afd78e9d470b2645312faf30897db",
+  "source_revision": "bb64839d77d26944560bf959e2f5a21a2e9b96f5",
   "fixture_worktree_clean": true,
   "toolchain": "go version go1.27.2 darwin/arm64",
   "host": "Darwin/arm64",
@@ -20,7 +20,7 @@
     "docs/research/kernel-contracts/experiments/source_test.go": "8cb2bbe210d3c0106b9adb505f2a72a66d6b05d5d5fdd5e7020e48290c58d9fd",
     "tools/bootstrap-go.py": "888deb0b5874d223aeca313b3720f02db4ea33d3d646186fc4fad8a036266f84",
     "tools/go-artifacts.json": "dcef028a766edad9a8c702f9813330a484c6d168c5a3ec2af73645bc6ff84125",
-    "tools/research-check.py": "7c6a171171c1b9af9aff9aa817fe7f86d1632d4f70ed71e736836f6145c60cf4"
+    "tools/research-check.py": "c33897169a6a9838498d1665411a0118106d34e7a789f2c59e9d4af57aceb18f"
   },
   "passed_tests_and_subtests": [
     "TestAuthorityBudgetAndAmbiguousEffect",

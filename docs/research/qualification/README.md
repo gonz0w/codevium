@@ -38,6 +38,7 @@ A local run has a 120-second process watchdog and the Go suite's 60-second timeo
 ## Findings and decisions
 
 - [Runner boundaries and native qualification plan](runner-boundaries.md)
+- [Recorded composition observations](measurements.md)
 - [Measured workload method, proposed budgets and failure traceability](budgets-and-failures.md)
 - [Pinned suite capabilities and deployment blockers](suite-capabilities.md)
 - [Optional console wireframe and API facts](console.md)
