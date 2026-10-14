@@ -18,12 +18,12 @@ Azure, AWS and other providers can integrate through qualified adapters. Lab
 services and checkout paths are not product prerequisites. No real provider
 support is implemented yet.
 
-**Current stage:** K01 implements a native immutable source store and owner-only
-local CLI in this candidate. Snapshot, inspect, history, structural composition,
-private materialization, integrity checks and source-only backup/restore work
-without Git. See [the source-store guide](docs/implementation/source-store.md).
-Agent authority/scheduling, governing acceptance, execution, infrastructure and
-deployment remain K02–K05 work; no real provider support is implemented.
+**Current stage:** K01/K02 provide a native immutable source store, a protected
+local authority and authenticated agent clients. Three deterministic agents publish
+source proposals through mutual TLS, retain checkpoints and recover across control
+replacement. See [the agent/work guide](docs/implementation/agent-work.md).
+Governing acceptance, source execution, infrastructure and delivery remain K03–K05
+work; no real provider support is implemented.
 
 The [first kernel research batch](docs/research/kernel-contracts/README.md)
 contains executable source/authority/recovery/infrastructure fixtures and bounded
@@ -76,8 +76,9 @@ tools/            pinned foundation checks and repository operations
 ```
 
 `cmd/codevium/` contains the local CLI. `internal/source/` owns canonical identities
-and filesystem rules; `internal/store/` owns SQLite persistence, composition and
-source recovery. [Implementation evidence](docs/implementation/source-results.json)
+and filesystem rules; `internal/store/` owns SQLite persistence, source/work and recovery. Security,
+wire, transport and deterministic client packages implement the bounded agent
+contract. [Current implementation evidence](docs/implementation/work-results.json)
 is separate from the research/admission records.
 
 ## Local checks

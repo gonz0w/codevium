@@ -19,6 +19,10 @@ func run(args []string, out, diagnostic io.Writer) error {
 		return errors.New("usage: codevium init|snapshot|inspect|history|materialize|compose|verify|backup|restore --root PATH")
 	}
 	switch args[0] {
+	case "init-authority", "serve", "command", "revoke", "rotate", "backup-authority", "restore-authority", "agent-fixture":
+		return authorityRun(args, out, diagnostic)
+	}
+	switch args[0] {
 	case "init", "snapshot", "inspect", "history", "materialize", "compose", "verify", "backup", "restore":
 	default:
 		return errors.New("unsupported command")
@@ -43,6 +47,9 @@ func run(args []string, out, diagnostic io.Writer) error {
 	}
 	if flags.NArg() != 0 || *root == "" {
 		return errors.New("--root required; positional arguments unsupported")
+	}
+	if args[0] != "init" && args[0] != "restore" && args[0] != "verify" && protected(*root) {
+		return errors.New("protected authority: use the authenticated command client")
 	}
 	var s *store.Store
 	var e error
@@ -95,7 +102,11 @@ func run(args []string, out, diagnostic io.Writer) error {
 			CompositionID string `json:"composition_id"`
 		}{id}
 	case "verify":
-		e = s.Verify()
+		if protected(*root) {
+			e = s.VerifyAuthority()
+		} else {
+			e = s.Verify()
+		}
 		result = struct {
 			Valid bool `json:"valid"`
 		}{e == nil}

@@ -1,0 +1,180 @@
+// SPDX-License-Identifier: BSD-3-Clause
+// Package fixture drives deterministic source proposals through the real machine
+// contract. It never builds/executes source or supplies governing acceptance.
+package fixture
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"time"
+
+	"github.com/gonz0w/codevium/internal/source"
+	"github.com/gonz0w/codevium/internal/store"
+	"github.com/gonz0w/codevium/internal/transport"
+	"github.com/gonz0w/codevium/internal/wire"
+)
+
+func request(action, objective string, payload any, now time.Time) (wire.Command, error) {
+	id, e := source.NewID()
+	if e != nil {
+		return wire.Command{}, e
+	}
+	b, e := source.Canonical(payload)
+	return wire.Command{Action: action, ObjectiveID: &objective, Payload: b, RequestID: id, Schema: "codevium.commands/v1", ExpiresUnix: now.Unix() + 60}, e
+}
+func Run(ctx context.Context, client *transport.Client, objective, taskID string) (store.Task, error) {
+	return RunWithClock(ctx, client, objective, taskID, time.Now)
+}
+
+func RunWithClock(ctx context.Context, client *transport.Client, objective, taskID string, clock func() time.Time) (store.Task, error) {
+	inspect, e := request("inspect", objective, struct {
+		ID     *string `json:"id"`
+		Kind   string  `json:"kind"`
+		Offset int     `json:"offset"`
+	}{&taskID, "task", 0}, clock())
+	if e != nil {
+		return store.Task{}, e
+	}
+	response, e := client.Do(ctx, inspect)
+	if e != nil {
+		return store.Task{}, e
+	}
+	var task store.Task
+	if e = json.Unmarshal(response.Data, &task); e != nil {
+		return task, e
+	}
+	if task.State == "complete" {
+		return task, nil
+	}
+	incarnation := response.Incarnation
+	mutate := func(action string, payload any) (wire.Response, error) {
+		command, e := request(action, objective, payload, clock())
+		if e != nil {
+			return wire.Response{}, e
+		}
+		command.TaskID = &task.ID
+		command.BaseRevision = task.SourceRevision
+		command.ExpectedVersion = task.Version
+		command.WorkerEpoch = task.OwnerEpoch
+		command.Incarnation = &incarnation
+		response, e := client.Do(ctx, command)
+		if e == nil {
+			task.Version = response.Versions.Task
+		}
+		return response, e
+	}
+	response, e = mutate("claim", struct{}{})
+	if e != nil {
+		return task, e
+	}
+	if e = json.Unmarshal(response.Data, &task); e != nil {
+		return task, e
+	}
+	response, e = mutate("checkpoint", struct {
+		Context json.RawMessage `json:"context"`
+	}{json.RawMessage(`{"phase":"prepare-source-proposal","schema":"codevium.fixture-context/v1"}`)})
+	if e != nil {
+		return task, e
+	}
+	if e = json.Unmarshal(response.Data, &task); e != nil {
+		return task, e
+	}
+	if task.SourceRevision == nil {
+		return task, errors.New("fixture baseline missing")
+	}
+	inspect, e = request("inspect", objective, struct {
+		ID     *string `json:"id"`
+		Kind   string  `json:"kind"`
+		Offset int     `json:"offset"`
+	}{task.SourceRevision, "revision", 0}, clock())
+	if e != nil {
+		return task, e
+	}
+	response, e = client.Do(ctx, inspect)
+	if e != nil {
+		return task, e
+	}
+	var baseline struct {
+		Revision source.Revision `json:"revision"`
+		Tree     source.Tree     `json:"tree"`
+	}
+	if e = json.Unmarshal(response.Data, &baseline); e != nil {
+		return task, e
+	}
+	if len(baseline.Tree) != 0 {
+		return task, errors.New("K02 fixture requires its empty source baseline")
+	}
+	upload := func(b []byte) (string, error) {
+		id := source.ID("blob", b)
+		if len(b) == 0 {
+			_, e := mutate("put-blob", store.Chunk{BlobID: id, Bytes: []byte{}, Final: true})
+			return id, e
+		}
+		for offset := 0; offset < len(b); {
+			end := min(offset+32768, len(b))
+			if _, e := mutate("put-blob", store.Chunk{BlobID: id, Bytes: b[offset:end], Final: end == len(b), Offset: offset, TotalBytes: len(b)}); e != nil {
+				return "", e
+			}
+			offset = end
+		}
+		return id, nil
+	}
+	content := []byte("source-only deterministic " + task.Checkpoint.Role + " proposal\n")
+	blob, e := upload(content)
+	if e != nil {
+		return task, e
+	}
+	tree := source.Tree{{Blob: &blob, Kind: "file", Mode: 0644, Path: task.Checkpoint.Role + ".txt"}}
+	manifest, e := source.Canonical(tree)
+	if e != nil {
+		return task, e
+	}
+	manifestID, e := upload(manifest)
+	if e != nil {
+		return task, e
+	}
+	deps, e := source.NewDependencies(baseline.Tree, tree, nil, nil)
+	if e != nil {
+		return task, e
+	}
+	depBytes, e := source.Canonical(deps)
+	if e != nil {
+		return task, e
+	}
+	depsID, e := upload(depBytes)
+	if e != nil {
+		return task, e
+	}
+	treeID, e := source.ObjectID("tree", tree)
+	if e != nil {
+		return task, e
+	}
+	change, e := source.NewID()
+	if e != nil {
+		return task, e
+	}
+	response, e = mutate("publish-revision", struct {
+		ChangeID         string  `json:"change_id"`
+		DependenciesBlob string  `json:"dependencies_blob"`
+		Intent           string  `json:"intent"`
+		ManifestBlob     string  `json:"manifest_blob"`
+		ParentID         *string `json:"parent_id"`
+		TreeID           string  `json:"tree_id"`
+	}{change, depsID, "deterministic " + task.Checkpoint.Role + " proposal", manifestID, task.SourceRevision, treeID})
+	if e != nil {
+		return task, e
+	}
+	var published store.Published
+	if e = json.Unmarshal(response.Data, &published); e != nil {
+		return task, e
+	}
+	response, e = mutate("publish-candidate", struct {
+		RevisionID string `json:"revision_id"`
+	}{published.RevisionID})
+	if e != nil {
+		return task, e
+	}
+	e = json.Unmarshal(response.Data, &task)
+	return task, e
+}

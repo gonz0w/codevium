@@ -9,10 +9,11 @@ from pathlib import Path
 import platform
 import subprocess
 import tempfile
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 PINS = ROOT / 'docs/research/admission/experiments/pins.json'
-REPORT = ROOT / 'docs/implementation/source-results.json'
+REPORT = ROOT / 'docs/implementation/work-results.json'
 SECURITY = ROOT / 'docs/implementation/security-review.json'
 
 
@@ -46,7 +47,16 @@ def environment():
 def run(args, env, timeout=180):
     result = subprocess.run(args, cwd=ROOT, env=env, text=True, capture_output=True, timeout=timeout)
     if result.returncode:
-        raise SystemExit(result.stdout + result.stderr)
+        raw = result.stdout + result.stderr
+        (ROOT / '.tools/product-failure.log').write_text(raw)
+        try:
+            events = [json.loads(line) for line in result.stdout.splitlines()]
+            lines = [e.get('Output', '') for e in events if e.get('OutputType') == 'error' or re.search(r'--- FAIL|DATA RACE|panic:|\.go:\d+:', e.get('Output', ''))]
+            lines += [str(e.get('Package', '')) + ':' + str(e.get('Test', '')) + ' failed\n' for e in events if e.get('Action') == 'fail']
+            raw = ''.join(lines) + result.stderr if lines else raw
+        except (ValueError, TypeError):
+            pass
+        raise SystemExit(raw)
     return result.stdout
 
 
@@ -77,6 +87,95 @@ def exercise_cli(binary, env):
         if call('history', root=restored) != history or not call('verify', root=restored)['valid']:
             raise SystemExit('Compiled CLI restore changed history or failed integrity.')
     return ['init', 'snapshot', 'inspect', 'history', 'materialize', 'backup', 'restore', 'history(restored)', 'verify(restored)']
+
+
+def exercise_authority(binary, env):
+    with tempfile.TemporaryDirectory(prefix='work-cli-', dir=ROOT / '.tools') as directory:
+        root = Path(directory) / 'authority'
+        initialization = json.loads(run([binary, 'init-authority', '--root', str(root)], env))
+        objective = initialization['objective_id']
+        credentials = initialization['credentials']
+        server = None
+        def start():
+            process = subprocess.Popen([binary, 'serve', '--root', str(root), '--listen', '127.0.0.1:0'], cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            # Native listen/startup is bounded independently of stdout consumption.
+            import select
+            ready, _, _ = select.select([process.stdout], [], [], 10)
+            if not ready:
+                process.kill()
+                process.wait(timeout=5)
+                raise SystemExit('Compiled authority did not publish readiness.')
+            line = process.stdout.readline()
+            if not line:
+                diagnostic = process.stderr.read()
+                process.wait(timeout=5)
+                raise SystemExit('Compiled authority failed startup: ' + diagnostic)
+            return process, json.loads(line)
+        def stop(process, kill=False):
+            if kill:
+                process.kill()
+            else:
+                process.terminate()
+            try:
+                process.communicate(timeout=10)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.communicate(timeout=5)
+                raise SystemExit('Compiled authority failed owned-process cleanup.')
+        try:
+            server, readiness = start()
+            endpoint = readiness['endpoint']
+            def call(action, payload, label='controller', mutation=False):
+                import time
+                import uuid
+                command = {'action': action, 'base_revision': None, 'expires_unix': int(time.time()) + 45,
+                           'expected_version': 0, 'incarnation': None, 'objective_id': objective,
+                           'payload': payload, 'request_id': uuid.uuid4().hex, 'schema': 'codevium.commands/v1',
+                           'task_id': None, 'worker_epoch': 0}
+                if mutation:
+                    view = call('inspect', {'id': None, 'kind': 'objective', 'offset': 0})
+                    command.update({'base_revision': view['data']['objective']['accepted_revision'],
+                                    'expected_version': view['versions']['objective'], 'incarnation': view['incarnation']})
+                request = Path(directory) / 'request.json'
+                request.write_text(json.dumps(command))
+                return json.loads(run([binary, 'command', '--endpoint', endpoint, '--credential', credentials[label], '--request', str(request)], env))
+            call('create-objective', {'budget': 32, 'deadline': 120}, mutation=True)
+            view = call('inspect', {'id': None, 'kind': 'objective', 'offset': 0})
+            tasks = view['data']['tasks']
+            before_incarnation = view['incarnation']
+            results = []
+            results.append(json.loads(run([binary, 'agent-fixture', '--endpoint', endpoint, '--credential', credentials['agent-a'], '--objective', objective, '--task', tasks[0]['id']], env)))
+            stop(server, kill=True)
+            server = None
+            server, readiness = start()
+            endpoint = readiness['endpoint']
+            view = call('inspect', {'id': None, 'kind': 'objective', 'offset': 0})
+            if view['incarnation'] == before_incarnation:
+                raise SystemExit('Compiled authority restart reused its incarnation.')
+            saved = next(t for t in view['data']['tasks'] if t['id'] == tasks[0]['id'])
+            if saved['checkpoint']['candidate'] != results[0]['checkpoint']['candidate']:
+                raise SystemExit('Killed compiled authority lost durable candidate context.')
+            for i, label in ((1, 'agent-b'), (2, 'agent-c')):
+                results.append(json.loads(run([binary, 'agent-fixture', '--endpoint', endpoint, '--credential', credentials[label], '--objective', objective, '--task', tasks[i]['id']], env)))
+            baseline = view['data']['objective']['accepted_revision']
+            members = [t['checkpoint']['candidate'] for t in results]
+            if any(t['state'] != 'complete' or t['checkpoint']['candidate'] is None for t in results):
+                raise SystemExit('Compiled deterministic agents did not durably publish candidates.')
+            call('compose', {'base': baseline, 'members': members}, mutation=True)
+            for _ in range(3):
+                call('step', {'advance': 0}, mutation=True)
+            final = call('inspect', {'id': None, 'kind': 'objective', 'offset': 0})['data']['objective']
+            if final['state'] != 'blocked' or final['block_reason'] != 'independent-validation-unavailable' or final['accepted_revision'] != baseline:
+                raise SystemExit('Source-only fixture invented governing acceptance or delivery.')
+            stop(server)
+            server = None
+        finally:
+            if server is not None:
+                stop(server)
+    return {'agents': 3, 'actual_tls': True, 'killed_and_restarted_server': True,
+            'candidate_context_preserved': True, 'new_incarnation': True,
+            'structural_composition_only': True, 'final_reason': 'independent-validation-unavailable',
+            'source_executions': 0, 'provider_effects': 0, 'owned_processes_after_cleanup': 0}
 
 
 def main():
@@ -129,8 +228,9 @@ def main():
     binary = str(ROOT / '.tools/codevium')
     run([go, 'build', '-trimpath', '-buildvcs=false', '-o', binary, './cmd/codevium'], env)
     cli_commands = exercise_cli(binary, env)
-    for target in ('FuzzCanonicalTree', 'FuzzSymlinkBoundary'):
-        run([go, 'test', './internal/source', '-run=^$', '-fuzz=^' + target + '$', '-fuzztime=5s', '-parallel=2'], env)
+    authority = exercise_authority(binary, env)
+    for package, target in (('./internal/source', 'FuzzCanonicalTree'), ('./internal/source', 'FuzzSymlinkBoundary'), ('./internal/wire', 'FuzzCommandEnvelope')):
+        run([go, 'test', package, '-run=^$', '-fuzz=^' + target + '$', '-fuzztime=5s', '-parallel=2'], env)
     if inputs() != before:
         raise SystemExit('Product inputs changed while executing; repeat checks.')
     report = {'candidate': run(['git', 'rev-parse', 'HEAD'], env).strip(),
@@ -138,16 +238,18 @@ def main():
               'os': platform.platform(), 'umask': run(['/bin/sh', '-c', 'umask'], env).strip(), 'compiler': run([profile['cc'], '--version'], env).splitlines()[0],
               'sdk': run(['xcrun', '--show-sdk-version'], env).strip(),
               'driver': 'github.com/mattn/go-sqlite3 v1.14.52; bundled SQLite 3.53.4',
-              'tags': profile['tags'], 'compiled_cli_commands': cli_commands,
+              'tags': profile['tags'], 'compiled_cli_commands': cli_commands, 'compiled_authority': authority,
               'binary_sha256': hashlib.sha256(Path(binary).read_bytes()).hexdigest(), 'race_packages': packages, 'passed_tests_including_subtests_and_fuzz_seeds': passed,
               'commands': ['gofmt -l', 'go mod verify', 'go vet ./...', 'staticcheck ./...',
                            'go test -count=1 -race -json ./...', 'go build -trimpath -buildvcs=false ./cmd/codevium',
                            'go test -fuzz=FuzzCanonicalTree -fuzztime=5s -parallel=2',
-                           'go test -fuzz=FuzzSymlinkBoundary -fuzztime=5s -parallel=2'],
-              'limits': 'K01 source-only native component evidence. Five-second fuzz smoke runs are not exhaustive. No authenticated agent operations, independent acceptance, execution, provider effects, full authority restore, performance SLO or integrated M2 qualification.'}
+                           'go test -fuzz=FuzzSymlinkBoundary -fuzztime=5s -parallel=2',
+                           'go test -fuzz=FuzzCommandEnvelope -fuzztime=5s -parallel=2',
+                           'compiled CLI: private authority, real mutual TLS, three agents, killed server/restart, structural composition, blocked acceptance, cleanup'],
+              'limits': 'K01/K02 native source/work/identity component evidence. Five-second fuzz smoke runs are not exhaustive. Authenticated local agent operations and work/security restore only. No independent acceptance, source execution, provider effects/reconciliation, performance SLO or integrated M2 qualification.'}
     target = REPORT if args.record else ROOT / '.tools/product-results.json'
     target.write_text(json.dumps(report, indent=2) + '\n')
-    print(f'Product: {len(packages)} race-tested packages, {len(passed)} passing cases; build, vet, Staticcheck and two bounded fuzz targets passed.')
+    print(f'Product: {len(packages)} race-tested packages, {len(passed)} passing cases; build, vet, Staticcheck and three bounded fuzz targets passed; compiled TLS agent/restart fixture passed.')
 
 
 if __name__ == '__main__':

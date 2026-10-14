@@ -413,7 +413,8 @@
       "deliverables": [
         "Admitted control API, objective transitions, agent fixtures, leases/epochs, and effect-time authority checks.",
         "Implement the admitted M2 contract in docs/milestones/M2-local-kernel/ (PRD, EDD, TDD, schema and budgets); preserve the exact admission scope and record actual qualification separately.",
-        "Replace the K01 owner-only agent-operation facade with authenticated transport; integrate source/chunk primitives inside the current security, charter, request and accounting transaction. Implement full current-security activation/restore before enabling dispatch."
+        "Replace the K01 owner-only agent-operation facade with authenticated transport; integrate source/chunk primitives inside the current security, charter, request and accounting transaction. Implement full current-security activation/restore before enabling dispatch.",
+        "K02 actual machine/client, identity, work and current-security recovery evidence and shared-gate limits are recorded in docs/implementation/agent-work.md and work-results.json; provider recovery/dispatch and independent acceptance remain K03/K04/K05."
       ],
       "acceptance": [
         "Satisfy admitted CV-T04 and CV-T07 including process replacement.",
@@ -438,7 +439,8 @@
       "deliverables": [
         "Plan execution, resource bindings, provider operation records, drift and teardown.",
         "Ambiguous-result and failure injection controls.",
-        "Implement the admitted M2 contract in docs/milestones/M2-local-kernel/ (PRD, EDD, TDD, schema and budgets); preserve the exact admission scope and record actual qualification separately."
+        "Implement the admitted M2 contract in docs/milestones/M2-local-kernel/ (PRD, EDD, TDD, schema and budgets); preserve the exact admission scope and record actual qualification separately.",
+        "Integrate K02 current-security/incarnation/task/budget checks with operation intent and effect-time dispatch. Replace provider-recovery-unavailable only after real synthetic provider fences, inventory, reservations and orphan reconciliation pass; retain prior phase and unknown effects."
       ],
       "acceptance": [
         "Satisfy admitted CV-T05, CV-T06, and CV-T09.",
@@ -463,7 +465,8 @@
       "deliverables": [
         "Composition identity, evidence records, invalidation, artifacts, and repair assignment.",
         "Implement the admitted M2 contract in docs/milestones/M2-local-kernel/ (PRD, EDD, TDD, schema and budgets); preserve the exact admission scope and record actual qualification separately.",
-        "Wire the K01 internal accepted-head CAS to independent evidence and current epochs in one transaction with request receipts, reservation and plan intents; structural source composition alone cannot promote."
+        "Wire the K01 internal accepted-head CAS to independent evidence and current epochs in one transaction with request receipts, reservation and plan intents; structural source composition alone cannot promote.",
+        "Replace K02 independent-validation-unavailable using only governed fixed service builds and independent evidence; source-only role fixtures and complete proposal tasks do not establish accepted source or delivery."
       ],
       "acceptance": [
         "Satisfy admitted CV-T02, CV-T03, and CV-T08.",

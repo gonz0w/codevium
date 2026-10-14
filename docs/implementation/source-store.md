@@ -6,6 +6,10 @@ remain the admission boundary. [Recorded native checks](source-results.json) and
 [the runtime advisory review](security-review.json) bind exact executable inputs;
 they do not qualify the rest of M2.
 
+K02 adds [the authenticated work protocol](agent-work.md) and the active product
+record. This guide/record describe the K01 slice; protected roots now route ordinary
+source operations through the machine API. Unprotected K01 projects remain usable.
+
 ## Build and use
 
 The first supported test profile is the admitted macOS 27.0 ARM64 / Apple Clang

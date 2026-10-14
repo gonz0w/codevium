@@ -107,12 +107,14 @@ that scan against implemented runtime code.
 
 `make product` prepares the admitted tools and runs `tools/product-check.py`:
 root-module formatting, module integrity, vet, pinned Staticcheck, uncached race
-unit/component/process-loss tests, CLI build and two five-second fuzz smoke runs.
+unit/component/process-loss tests, CLI build and three five-second fuzz smoke runs. It also launches the compiled TLS authority
+and authenticated agents, kills/restarts the server, checks durable candidate
+context and honest blocked acceptance, and waits for owned process cleanup.
 `make verify` includes this lane. The product schema must match the admitted DDL.
 The tested compiler/SDK/OS and linked SQLite runtime are checked, rather than
 inferred from build tags. Root-module Dependabot updates remain reviewable.
 
-[Product evidence](../implementation/source-results.json) binds a clean executable
+[Current product evidence](../implementation/work-results.json) binds a clean executable
 candidate and all input hashes. `--explore` permits dirty local development without
 writing tracked evidence. After committing inputs, explicitly run
 `python3 tools/scan-product.py`, then `python3 tools/product-check.py --record`.

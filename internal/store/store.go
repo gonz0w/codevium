@@ -35,7 +35,10 @@ type Store struct {
 	lock      *os.File
 	objective string
 	// beforeCommit is an internal failure boundary, never supplied by a client.
-	beforeCommit func(*sql.Tx) error
+	beforeCommit   func(*sql.Tx) error
+	afterJournal   func()
+	commandContext context.Context
+	commandGuard   func(*sql.Tx) error
 }
 
 func private(path string, directory bool) error {
@@ -311,8 +314,8 @@ func (s *Store) check() error {
 	if mode != "wal" {
 		return errors.New("WAL required")
 	}
-	if e := s.db.QueryRow("SELECT authority_id FROM store_meta WHERE singleton=1 AND schema_version=1 AND mode='recovering'").Scan(&s.objective); e != nil {
-		return errors.New("not a source-only recovering store")
+	if e := s.db.QueryRow("SELECT authority_id FROM store_meta WHERE singleton=1 AND schema_version=1 AND mode IN ('recovering','active')").Scan(&s.objective); e != nil {
+		return errors.New("invalid store metadata")
 	}
 	return s.verifySource()
 }
@@ -323,7 +326,7 @@ func (s *Store) transaction(fn func(*sql.Tx) error) error {
 	if e := s.stateSize(); e != nil {
 		return e
 	}
-	tx, e := s.db.BeginTx(context.Background(), nil)
+	tx, e := s.db.BeginTx(s.txContext(), nil)
 	if e != nil {
 		return e
 	}
@@ -368,6 +371,17 @@ func (s *Store) transaction(fn func(*sql.Tx) error) error {
 		if e = s.beforeCommit(tx); e != nil {
 			return e
 		}
+	}
+	if e = s.txContext().Err(); e != nil {
+		return e
+	}
+	if s.commandGuard != nil {
+		if e = s.commandGuard(tx); e != nil {
+			return e
+		}
+	}
+	if e = s.txContext().Err(); e != nil {
+		return e
 	}
 	if e = tx.Commit(); e != nil {
 		return e
@@ -418,3 +432,10 @@ func stringPointer(n sql.NullString) *string {
 	return &n.String
 }
 func validIntent(s string) bool { return len(s) > 0 && len(s) <= 4096 && !strings.ContainsRune(s, 0) }
+
+func (s *Store) txContext() context.Context {
+	if s.commandContext != nil {
+		return s.commandContext
+	}
+	return context.Background()
+}

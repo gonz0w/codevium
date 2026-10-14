@@ -15,8 +15,10 @@ Publication and verification results are recorded below after setup.
 ## Qualification boundaries
 
 K01 provides source storage, structural composition and source-only recovery.
-Agent authority/protocol, infrastructure planning, execution isolation, production
-UI and FWS deployment remain later capabilities. R11 resolved the DNS checkout
+[K02](../implementation/agent-work.md) now provides local mutual-TLS agents,
+checkpoints, leases, restart fencing and current-security/work restore. Infrastructure
+planning, independent acceptance, execution isolation, production UI and FWS
+deployment remain later capabilities. R11 resolved the DNS checkout
 location and pinned all suite references in the qualification manifest.
 
 ## Setup evidence

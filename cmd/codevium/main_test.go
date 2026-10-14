@@ -53,3 +53,21 @@ func TestCLISourceLifecycle(t *testing.T) {
 		}
 	}
 }
+
+func TestProtectedCLIRejectsLocalAgentBypass(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "authority")
+	var output bytes.Buffer
+	if e := run([]string{"init-authority", "--root", root}, &output, &output); e != nil {
+		t.Fatal(e)
+	}
+	for _, command := range []string{"history", "snapshot", "inspect", "compose", "materialize", "backup"} {
+		output.Reset()
+		if run([]string{command, "--root", root}, &output, &output) == nil {
+			t.Fatal("local protected operation bypassed API", command)
+		}
+	}
+	output.Reset()
+	if e := run([]string{"verify", "--root", root}, &output, &output); e != nil {
+		t.Fatal("offline authority integrity failed", e)
+	}
+}
