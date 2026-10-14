@@ -416,6 +416,12 @@ func TestDirectoryMembershipAndCausalCompositionPrerequisites(t *testing.T) {
 	if e := os.WriteFile(filepath.Join(input, "x"), []byte("old"), 0644); e != nil {
 		t.Fatal(e)
 	}
+	if e := os.Chmod(filepath.Join(input, "dir"), 0755); e != nil {
+		t.Fatal(e)
+	}
+	if e := os.Chmod(filepath.Join(input, "x"), 0644); e != nil {
+		t.Fatal(e)
+	}
 	base, e := s.Snapshot(input, "", "baseline directories", nil, nil, nil)
 	if e != nil {
 		t.Fatal(e)
@@ -431,6 +437,9 @@ func TestDirectoryMembershipAndCausalCompositionPrerequisites(t *testing.T) {
 		t.Fatal(e)
 	}
 	if e = os.WriteFile(filepath.Join(input, "dir", "child"), []byte("new"), 0644); e != nil {
+		t.Fatal(e)
+	}
+	if e := os.Chmod(filepath.Join(input, "dir", "child"), 0644); e != nil {
 		t.Fatal(e)
 	}
 	adds, e := s.Snapshot(input, "", "change directory membership", &base.RevisionID, nil, nil)

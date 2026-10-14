@@ -135,7 +135,7 @@ def main():
         raise SystemExit('Product inputs changed while executing; repeat checks.')
     report = {'candidate': run(['git', 'rev-parse', 'HEAD'], env).strip(),
               'input_sha256': before, 'go': actual_go,
-              'os': platform.platform(), 'compiler': run([profile['cc'], '--version'], env).splitlines()[0],
+              'os': platform.platform(), 'umask': run(['/bin/sh', '-c', 'umask'], env).strip(), 'compiler': run([profile['cc'], '--version'], env).splitlines()[0],
               'sdk': run(['xcrun', '--show-sdk-version'], env).strip(),
               'driver': 'github.com/mattn/go-sqlite3 v1.14.52; bundled SQLite 3.53.4',
               'tags': profile['tags'], 'compiled_cli_commands': cli_commands,

@@ -145,8 +145,14 @@ func TestFilesystemRoundTripAndDestinationSafety(t *testing.T) {
 	if e := os.Mkdir(filepath.Join(input, "empty"), 0755); e != nil {
 		t.Fatal(e)
 	}
+	if e := os.Chmod(filepath.Join(input, "empty"), 0755); e != nil {
+		t.Fatal(e)
+	}
 	for name, content := range map[string][]byte{"binary": {0, 255, 10}, "emptyfile": {}, "run": []byte("never executed")} {
 		if e := os.WriteFile(filepath.Join(input, name), content, 0644); e != nil {
+			t.Fatal(e)
+		}
+		if e := os.Chmod(filepath.Join(input, name), 0644); e != nil {
 			t.Fatal(e)
 		}
 	}

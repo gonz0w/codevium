@@ -15,6 +15,9 @@ func TestCLISourceLifecycle(t *testing.T) {
 	if e := os.WriteFile(filepath.Join(input, "file"), []byte("source only"), 0644); e != nil {
 		t.Fatal(e)
 	}
+	if e := os.Chmod(filepath.Join(input, "file"), 0644); e != nil {
+		t.Fatal(e)
+	}
 	call := func(args ...string) map[string]any {
 		t.Helper()
 		var out, diagnostic bytes.Buffer
