@@ -25,6 +25,7 @@
 - [Qualification, measured budgets, suite capabilities and console](research/qualification/README.md)
 - [M2 design packet](milestones/M2-local-kernel/README.md)
 - [Native dependency and transport admission](research/admission/README.md)
+- [Native source store, CLI and implementation traceability](implementation/source-store.md)
 - [Backlog](backlog/README.md)
 - [Research process](process/research.md)
 - [Document lifecycle](process/document-lifecycle.md)

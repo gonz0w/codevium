@@ -74,6 +74,9 @@ R13 now admits the [integrated M2 packet](../milestones/M2-local-kernel/README.m
 under [ADR 0007](../adr/0007-local-kernel-admission.md), with native Go driver and
 mutual-TLS probes. K01–K05 implement and qualify that bounded design; the native
 mechanism evidence is not an integrated product result.
+[K01](../implementation/source-store.md) now implements the native source/store
+component and local CLI; shared authority, evidence, effects and qualification
+remain the later capability gates.
 
 No graph database, message broker, external workflow platform, DSL, or distributed
 consensus implementation has been selected. Elixir is an option if an experiment demonstrates

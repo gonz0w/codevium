@@ -3,7 +3,8 @@
 Codevium's first objective is to establish an executable contract for autonomous
 software and infrastructure work. R01–R12 research is merged and R13 admits the bounded
 [M2 design packet](docs/milestones/M2-local-kernel/README.md) in the current candidate.
-K01 is the first runtime implementation capability.
+K01 adds the first runtime capability: [native source storage and CLI](docs/implementation/source-store.md).
+K02 is the next authority/protocol capability after this implementation merges.
 
 ## First work
 
@@ -17,7 +18,8 @@ K01 is the first runtime implementation capability.
    [qualification batch](docs/research/qualification/README.md) covers R09–R12
    merged in PR 26. R13's [native admission](docs/research/admission/README.md)
    resolves the remaining choices. Read the [M2 packet](docs/milestones/M2-local-kernel/README.md)
-   and implement K01, then coherent K02–K05 capabilities with their admitted gates.
+   and the [K01 implementation guide](docs/implementation/source-store.md), then execute
+   coherent K02–K05 capabilities with their admitted gates.
 3. Claim a coherent issue or related batch in GitHub. Record the candidate
    revision, experiment scope, resource budget, and intended output before a spike.
 4. Follow the [research protocol](docs/process/research.md). Store reusable
