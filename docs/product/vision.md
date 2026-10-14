@@ -1,10 +1,15 @@
-# Autonomous software and infrastructure
+# Agent-first software factory
 
-Codevium owns the lifecycle of an outcome: understand the required capability,
-coordinate agents, evolve code and infrastructure, validate a candidate system,
-deliver it, observe its behavior, and repair it within delegated authority.
+Codevium is a software factory intended for public use, with agents as its
+primary clients. Local and cloud agents use the factory as their durable source
+of work, state, evidence and execution authority. Codevium owns the lifecycle of
+an outcome: understand the required capability, coordinate agents, evolve code
+and infrastructure, validate a candidate system, deliver it, observe its behavior, and repair it within delegated authority.
 Routine progress must not depend on a person managing branches, reviewing every
-change, or connecting separate provisioning and delivery pipelines.
+change, or connecting separate provisioning and delivery pipelines. The product
+should provide this lifecycle without requiring users to assemble Git, Terraform,
+standalone runners and Actions-style workflows. Compatibility integrations are
+optional boundaries, and the inspection console is an optional client.
 
 ## Product requirements
 
@@ -18,10 +23,14 @@ change, or connecting separate provisioning and delivery pipelines.
 | CV-006 | Bind evidence to exact source, composition, tools, environment, policy, and artifacts. |
 | CV-007 | Promote and repair automatically when standing authority and required evidence permit it. |
 | CV-008 | Discover adapter and runner capabilities through a stable machine interface. |
-| CV-009 | Deploy through available FWS service APIs with explicit operation coverage. |
+| CV-009 | Deploy through qualified provider adapters with explicit operation coverage; FWS is the first intended real lab target. |
 | CV-010 | Provide an optional Go and HTMX console using the suite's visual conventions. |
 | CV-011 | Enforce bounded resource use, identity, revocation, and isolation outside model reasoning. |
 | CV-012 | Recover source and execution history from backup and document confidentiality and retention boundaries. |
+| CV-013 | Let local and cloud agents discover, checkpoint and resume work through the same authenticated machine contract, independent of model vendor and UI. |
+| CV-014 | Keep core source, execution and planning independent of a named provider or lab topology; expose unsupported adapter operations explicitly. |
+| CV-015 | Coordinate code, build, validation, resource dependencies, rollout and repair in one native lifecycle without mandatory external source, IaC or CI orchestration tools. |
+| CV-016 | Define and meet measured latency, throughput, resource-cost, conflict/repair and recovery budgets for declared agent workloads before claiming performance or scale. |
 
 ## The system model
 
@@ -46,6 +55,20 @@ Service-level declarations can make common deployments concise. The syntax and
 resource schema remain research questions. Go is the implementation preference,
 not a decision to execute arbitrary Go programs as infrastructure declarations.
 
+## Public product and lab integrations
+
+The core must work independently of the owner's lab. FWS is the first intended
+real delivery target; Azure, AWS and other providers are extension targets through
+the same capability boundaries, with separate qualification. Lab WAF, NAS and
+EdgeWall services illustrate delivery dependencies such as protection policies,
+storage and firewall rules. None is a required component or an implemented
+integration. Provider operations retain their own authority and recovery limits.
+
+A delivery can depend on resources across these systems and must preserve their
+ordering, ownership, partial outcomes and cleanup. A cloud deployment succeeding
+while its firewall update fails is a recorded partial deployment requiring
+reconciliation, not a successful release or a globally rolled-back transaction.
+
 ## Autonomy
 
 An operating charter scopes resources, budgets, allowed effects, promotion rules,
@@ -63,11 +86,16 @@ Humans can set direction, inspect evidence, and intervene as an optional interfa
 The initial proof covers one local control authority and a synthetic provider.
 Universal semantic merge, globally atomic infrastructure changes, every cloud,
 and a production distributed database are outside that proof. Multi-host scale
-and FWS delivery remain explicit later qualification milestones.
+and real-provider delivery remain explicit later qualification milestones, with
+FWS used for the initial lab qualification.
 
 ## Success measures
 
 Measure objective completion, required interventions, recovery after injected
 failures, leaked resources, accepted stale effects, evidence reproducibility,
-time to a verified result, and resource cost. R10 establishes numerical budgets
-and workload definitions before implementation performance claims.
+time to a verified result, and resource cost. Also measure coordination latency,
+throughput, storage growth, contention and shared-file conflict/repair cost as
+agent concurrency rises. R10 establishes numerical budgets and workload definitions
+before implementation performance claims. Lean operation and a small dependency
+footprint constrain design; scale must be demonstrated without weakening authority,
+revision identity, evidence or recovery guarantees.

@@ -41,6 +41,17 @@ outcome-level placeholders and must be decomposed at their milestone start.
 | [D01](https://github.com/gonz0w/codevium/issues/21) | epic(fws): deliver and reconcile a service through FWS APIs | N01, R11 |
 | [O01](https://github.com/gonz0w/codevium/issues/22) | epic(operations): qualify multiple hosts and unattended maintenance | [D01](https://github.com/gonz0w/codevium/issues/21) |
 
+## Product direction coverage
+
+[ADR 0004](../adr/0004-agent-first-software-factory.md) clarifies the public,
+agent-first factory direction. Existing issue identities and dependency edges
+remain stable: R07/R09 cover local/cloud participation and execution boundaries;
+R10 covers provider-independent dependency failures and efficiency budgets;
+R11 inventories FWS and optional lab capabilities; R13 admits the expanded
+requirement/test scope. D01 qualifies the first real lab delivery without making
+FWS or WAF/NAS/EdgeWall mandatory core dependencies. Future Azure/AWS adapters
+require their own admitted scope and actual qualification.
+
 ## Working rules
 
 Record issue ownership before execution. Keep findings and accepted decisions in

@@ -2,9 +2,10 @@
 
 1. Read `README.md`, `CONTRIBUTING.md`, `START_HERE.md`, and the relevant
    milestone/design documents before editing.
-2. Preserve the product objective: autonomous outcomes across source,
-   infrastructure, validation, deployment, and operation. Routine product work
-   must not depend on a human approving each change.
+2. Preserve the product objective: a public, agent-first software factory for
+   autonomous outcomes across source, infrastructure, validation, deployment and
+   operation. Local and cloud agents use the same durable machine contracts.
+   Routine product work must not depend on a human approving each change.
 3. Work from the canonical backlog in `docs/backlog/backlog.json`. Research and
    bounded spikes are authorized by their issue scope. Record evidence and adopt
    decisions before promoting a spike into product implementation.
@@ -15,7 +16,10 @@
    HTMX, and project-owned CSS. Elixir or a significant dependency needs an ADR
    grounded in the requirements it satisfies.
 6. Keep APIs authoritative. The console must not bypass the control API; the
-   FWS adapter must use documented public/Admin boundaries as appropriate.
+   adapters must use documented public/Admin boundaries as appropriate. FWS is
+   the first lab target; WAF, NAS and EdgeWall are optional examples. Keep the
+   core provider-neutral, including future Azure/AWS adapters, and independent
+   of lab paths, model vendors and mandatory external Git/IaC/CI orchestration.
 7. Treat agent statements and generated tests as proposals. Verify acceptance
    with independently specified contracts and recorded execution evidence.
 8. Preserve immutable revision identity, causal dependencies, stale-work
@@ -37,3 +41,7 @@
 15. Batch related research and implementation around a coherent decision or
     working capability. One PR may resolve several issues. Do not create a PR
     per issue, experiment, or document; prioritize completed, tested outcomes.
+16. Keep the factory lean and coherent. Added dependencies and services must
+    justify their operating cost. Define workload and latency, throughput,
+    resource, conflict/repair and recovery budgets before performance or scale
+    claims; qualify actual providers and platforms independently.

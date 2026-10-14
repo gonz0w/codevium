@@ -17,6 +17,16 @@ large frameworks, Kubernetes, or Linux compatibility dependencies without an ADR
 An Elixir component requires a measured problem, operational model, interoperability
 contract, and qualified platform support.
 
+## Efficiency and growth
+
+Keep the implementation lean and coherent: one control authority and the smallest
+runnable deployment until measured constraints justify more services. Evaluate
+new dependencies by the requirement they satisfy and their operating cost.
+R10 defines numerical budgets for coordination latency, throughput, memory,
+storage growth, contention, recovery and shared-file conflict/repair workloads.
+Record actual platform, concurrency and input sizes with results; preserve
+correctness as workloads grow. A distributed design alone is not scale evidence.
+
 ## Interfaces and failure handling
 
 Use typed, versioned configuration and stable machine-readable error categories.

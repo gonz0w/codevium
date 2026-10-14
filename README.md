@@ -1,13 +1,22 @@
 # Codevium
 
-Codevium is an autonomous software and infrastructure system. Give it an
-outcome, resources, and operating boundaries; agents coordinate implementation,
-validation, provisioning, delivery, and maintenance through one durable model.
+Codevium is an agent-first software factory intended for public use. Give it an
+outcome, resources, and operating boundaries; local or cloud agents coordinate
+source changes, validation, infrastructure, delivery, and maintenance through one
+durable model. The factory owns authoritative state across agent replacements.
 
 The central object is a change with intent, immutable revisions, dependencies,
 evidence, and delivery history. Source code, infrastructure, environments, and
 operating policies belong to a versioned system graph. Routine operation is
-designed to proceed without human review or manual pipeline handoffs.
+designed to proceed without human review or manual pipeline handoffs. Users
+should not have to assemble Git, Terraform, standalone runners and Actions-style
+pipelines to obtain that lifecycle; compatibility adapters remain possible.
+
+The core is provider-neutral. FWS is the first intended real lab target; WAF,
+NAS and EdgeWall illustrate optional dependent systems a delivery might configure.
+Azure, AWS and other providers can integrate through qualified adapters. Lab
+services and checkout paths are not product prerequisites. No real provider
+support is implemented yet.
 
 **Current stage:** repository foundation and research. There is no product
 runtime, native source store, infrastructure engine, or deployment support yet.
@@ -20,7 +29,8 @@ design inputs for the local proof. `make verify` includes their pinned Go race l
 
 ## Start here
 
-1. Read [the product direction](docs/product/vision.md) and
+1. Read [the product direction](docs/product/vision.md),
+   [the factory decision](docs/adr/0004-agent-first-software-factory.md), and
    [the proving scenario](docs/product/proving-scenario.md).
 2. Follow [the execution guide](START_HERE.md).
 3. Pick ready work in [the backlog](docs/backlog/README.md) or
@@ -35,6 +45,8 @@ design inputs for the local proof. `make verify` includes their pinned Go race l
 - BSD deployment is a first-class research and validation target.
 - Elixir is eligible when measured requirements justify an ADR.
 - Native infrastructure planning and reconciliation are product capabilities.
+- Machine interfaces serve agents first, independent of model vendor or location.
+- Keep the factory lean; qualify speed, resource cost and scale with measured workloads.
 - Git import/export is a compatibility research topic. Git is currently used to
   develop Codevium, without defining its future source model.
 

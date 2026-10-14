@@ -31,8 +31,11 @@ tests cannot substitute for the applicable contract.
 | CV-T09 | Temporary resources are retired and cleanup failures remain actionable. | CV-005 |
 | CV-T10 | The proving scenario completes without a human approval event. | CV-007 |
 | CV-T11 | Restore preserves reachable accepted state and in-flight effect recovery records. | CV-002, CV-012 |
-| CV-T12 | Adapter capability gaps are explicit and FWS claims match tested operations. | CV-008, CV-009 |
+| CV-T12 | Adapter capability gaps are explicit and claims for FWS or any other provider match tested operations. | CV-008, CV-009, CV-014 |
 | CV-T13 | Optional console uses APIs with authorization, focus and reduced-motion behavior. | CV-010, CV-011 |
+| CV-T14 | Local and cloud agent client profiles use the same authenticated work/checkpoint contract; replacement preserves durable context and scope. | CV-004, CV-011, CV-013 |
+| CV-T15 | Core lifecycle runs without lab services or external Git/IaC/CI orchestration; adapter substitution preserves dependencies and reports partial outcomes and unsupported operations. | CV-005, CV-009, CV-014, CV-015 |
+| CV-T16 | Declared agent workloads meet admitted latency, throughput, resource, conflict/repair and recovery budgets with measured results. | CV-003, CV-016 |
 
 R10 defines reproducible seeds, timing controls, resource budgets, and quantitative
 targets before M2 admission. These are planned acceptance IDs, not passing tests.
@@ -43,3 +46,16 @@ Test evidence records exact source revision, content/composition identities,
 platform, toolchain, dependency versions, environment/trust scope, policy, seed,
 commands, outputs, cleanup, and artifact digests. Native/platform/provider claims
 require native/platform/provider execution. Mocks and cross-builds are labeled.
+
+## Factory direction traceability
+
+[ADR 0004](../adr/0004-agent-first-software-factory.md) adds CV-013 through CV-016.
+R04 specifies shared-file conflict/repair behavior for R10 workload measurement.
+R07/R09 specify CV-T14's protocol, placement and trust boundaries. R06/R11 inform
+CV-T15's adapter and dependency qualification; R10 specifies its independent
+synthetic cases, including failures across adapter boundaries. R10 also sets
+CV-T16's numerical budgets; no unmeasured speed or scale claim is accepted.
+R13 must admit the bounded M2 coverage and name later qualification work. Simulated
+local/cloud client profiles and multiple synthetic adapter instances can validate
+contracts in M2, but do not qualify real cloud agents, lab services or providers.
+Real deployment and multi-host evidence remain M3–M5 work as applicable.

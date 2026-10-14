@@ -2,6 +2,9 @@
 
 Status: Accepted. Date: October 14, 2026. Authority: project owner instruction.
 
+Product audience, agent placement, provider independence and efficiency are
+clarified by [ADR 0004](0004-agent-first-software-factory.md).
+
 ## Context
 
 The owner wants a source and delivery system designed around agents taking

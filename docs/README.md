@@ -3,6 +3,7 @@
 ## Product and architecture
 
 - [Product vision](product/vision.md)
+- [Agent-first software factory decision](adr/0004-agent-first-software-factory.md)
 - [Proving scenario](product/proving-scenario.md)
 - [Vocabulary](product/glossary.md)
 - [Architecture baseline](architecture/baseline.md)

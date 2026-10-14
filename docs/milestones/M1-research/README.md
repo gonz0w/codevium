@@ -20,9 +20,11 @@ use these candidate contracts without treating the full M2 design as admitted.
 - Candidate composition, contract ownership, and evidence validity rules.
 - Durable execution, leases/epochs, external operation semantics, and cancellation.
 - Native infrastructure lifecycle and typed adapter capability contract.
-- Agent interface, delegation/identity rules, and independent acceptance oracle.
-- Runner isolation experiments and actual FWS capability inventory.
-- Reproducible proving workload, numerical budgets, and optional console map.
+- Agent interface for local/cloud clients, delegation/identity rules, and independent acceptance oracle.
+- Runner isolation and placement boundaries; actual FWS and optional lab capability inventory.
+- Provider-neutral delivery dependencies and partial-failure qualification scope.
+- Reproducible agent workloads, latency/throughput/resource/conflict/recovery budgets, and optional console map.
+- CV-013–CV-016 and CV-T14–CV-T16 traceability under ADR 0004.
 
 ## Exit
 

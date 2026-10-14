@@ -7,6 +7,26 @@ Provisioning, validation environments, rollout, and maintenance use the same
 resource lifecycle. Terraform or OpenTofu wrappers may be migration adapters,
 but the core proof must exercise a native planner and provider contract.
 
+## Provider independence and delivery dependencies
+
+The native planner is shared across providers. FWS is the initial real lab target;
+Azure, AWS and other targets may supply qualified adapters without changing the
+core lifecycle or making the lab a prerequisite. No such support is implemented.
+Adapters expose provider-specific capabilities rather than promise every backend
+can provide the same operations or recovery guarantees.
+
+For example, a service delivery might need cloud compute in FWS, storage from a
+NAS, an EdgeWall firewall rule and a WAF policy. These are optional examples of
+resources in a dependency-aware plan, not fixed resource kinds or required
+integrations. Dependency order, readiness, ownership, update/replacement, teardown
+and partial failures must remain visible across adapter boundaries. A failed
+firewall or WAF step after a successful cloud mutation requires explicit forward
+recovery or authorized compensation; it does not imply atomic rollback.
+
+Sibling repositories and local paths are discovery inputs only. Inventory their
+actual APIs before admitting adapters; never infer capabilities or mutate lab
+systems merely from their names or the intended deployment diagram.
+
 ## Resource capability contract
 
 Investigate schema discovery; validation; observation; creation; update;
@@ -42,9 +62,10 @@ the operation blocked or require a narrower automation scope.
 ## Provider progression
 
 M2 uses a deterministic provider simulator with controllable failures. M3 adds
-real isolated runner resources where admitted. M4 targets the FWS capability map
-from R11. Its current IAM/STS work does not imply that compute, network, storage,
-or deployment operations are available. A tested operation matrix controls claims.
+real isolated runner resources where admitted. M4 begins with the FWS lab
+capability map from R11 within a provider-neutral delivery design. FWS's current
+IAM/STS work does not imply that compute, network, storage or deployment
+operations are available. A tested operation matrix controls claims.
 
 Common services should have concise declarations, while the underlying plan
 remains inspectable by agents and operators. Declaration syntax is selected only

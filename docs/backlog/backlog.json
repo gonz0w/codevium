@@ -19,7 +19,7 @@
     },
     {
       "title": "M4 FWS delivery",
-      "description": "Deliver through an explicit matrix of available FWS service operations."
+      "description": "Qualify provider-neutral delivery against available FWS operations as the first real lab target; optional dependency adapters need separate evidence."
     },
     {
       "title": "M5 Autonomous operation",
@@ -132,7 +132,8 @@
       "objective": "How can Codevium integrate large concurrent changes and invalidate stale assumptions without claiming semantic merge?",
       "deliverables": [
         "Dependency/read-set proposal and candidate composition fixtures.",
-        "Independent session-expiration/cache oracle and repair-task shape."
+        "Independent session-expiration/cache oracle and repair-task shape.",
+        "Explicit shared-file conflict and repair behavior for agent compositions, with workloads handed to R10 for cost measurement under ADR 0004."
       ],
       "acceptance": [
         "Detect a textual-clean but behaviorally incompatible composition.",
@@ -196,15 +197,17 @@
         "area/agents"
       ],
       "dependencies": [],
-      "objective": "How do heterogeneous local and remote agents discover work, checkpoint, publish candidates, and hand off durable context?",
+      "objective": "How do local and cloud agents share vendor-independent authenticated work, checkpoint, publication and replacement contracts while the factory owns authoritative state?",
       "deliverables": [
         "Transport-neutral command/event/error contract and HTTP/CLI mapping proposal.",
-        "Agent identity, parent/child task scope, checkpoint, cancellation, and replacement fixtures."
+        "Agent identity, parent/child task scope, checkpoint, cancellation, and replacement fixtures.",
+        "Local/cloud client profiles, capability discovery and explicit separation of agent hosting from effect execution authority (CV-013/CV-T14)."
       ],
       "acceptance": [
         "A replacement agent continues work without a hidden session transcript.",
         "Candidate and evidence publication carry identity and revision preconditions.",
-        "Deterministic fixtures run without a paid model account; optional MCP remains a client integration."
+        "Deterministic fixtures run without a paid model account; optional MCP remains a client integration.",
+        "Local/cloud profiles use the same durable machine contract without a UI, model-vendor dependency or session-owned authoritative state; real hosting claims require separate evidence."
       ],
       "timebox": "Two engineering days; report a narrower next experiment if unresolved.",
       "state": "open"
@@ -246,12 +249,14 @@
       "objective": "Which execution boundaries keep autonomous agent/build work from mutating unrelated host state?",
       "deliverables": [
         "BSD jail/VM and local-development isolation options with platform/version inventory.",
-        "Filesystem, network, credential, process-lifetime, cancellation, and escape-boundary experiment plan."
+        "Filesystem, network, credential, process-lifetime, cancellation, and escape-boundary experiment plan.",
+        "Capability-based placement and trust boundaries separating local/cloud agent clients, execution facilities and provider credentials (CV-013/CV-T14)."
       ],
       "acceptance": [
         "State what each boundary actually enforces and which claims require real BSD tests.",
         "Separate maintainer bootstrap runner trust from product runner guarantees.",
-        "Recommend the minimum M2 simulator boundary and M3 native qualification scope."
+        "Recommend the minimum M2 simulator boundary and M3 native qualification scope.",
+        "Agent location alone grants no execution authority; name which real local/cloud boundaries remain unqualified by synthetic client profiles."
       ],
       "timebox": "Two engineering days; report a narrower next experiment if unresolved.",
       "state": "open"
@@ -268,12 +273,15 @@
       "objective": "What independent deterministic fixture will prove the kernel rather than the skill of a particular model?",
       "deliverables": [
         "Refine the proving scenario with stable requirement/test IDs.",
-        "Failure-injection matrix, reproducible seeds/clock control, and proposed concurrency/time/storage budgets."
+        "Failure-injection matrix, reproducible seeds/clock control, and proposed concurrency/time/storage budgets.",
+        "Numerical agent coordination latency, throughput, memory/storage, contention, shared-file conflict/repair and recovery budgets with declared workload sizes (CV-016/CV-T16).",
+        "Provider-independent core and multi-adapter dependency fixtures, including a downstream failure after an upstream success (CV-014/CV-015/CV-T15)."
       ],
       "acceptance": [
-        "Cover CV-T01 through CV-T12, with CV-T13 scoped to later UI work.",
+        "Cover CV-T01 through CV-T12 and CV-T14 through CV-T16 in admitted scope, with CV-T13 scoped to later UI work and real agent/provider/scale coverage identified separately.",
         "Define zero required human approvals and zero accepted stale effects.",
-        "Specify measurable recovery, cleanup, evidence, and restore criteria before M2 admission."
+        "Specify measurable recovery, cleanup, evidence, and restore criteria before M2 admission.",
+        "Measure shared-file conflict/repair costs at declared concurrency; use results to revisit ADR 0003 when necessary rather than assume whole-path edits scale."
       ],
       "timebox": "Two engineering days; report a narrower next experiment if unresolved.",
       "state": "open"
@@ -287,16 +295,19 @@
         "area/fws"
       ],
       "dependencies": [],
-      "objective": "Which FWS APIs exist today and what is the smallest independently testable delivery target?",
+      "objective": "Which FWS and optional WAF/NAS/EdgeWall APIs exist, and what is the smallest real lab delivery that preserves provider-neutral core semantics and explicit dependency/partial-failure contracts?",
       "deliverables": [
         "Pin FWS source revisions and list supported/absent operations and auth boundaries.",
         "Locate the DNS reference project and reconcile any additional standards.",
-        "Map future compute/network/storage/DNS delivery dependencies without changing FWS."
+        "Map cloud, storage, firewall, WAF and DNS dependencies from actual capabilities; optional lab services are examples, not mandatory topology.",
+        "Separate core and adapter assumptions for FWS, optional lab systems and future Azure/AWS targets; bind CV-014/CV-015/CV-T15 to real versus simulated operation coverage."
       ],
       "acceptance": [
         "Distinguish planned services from implemented and qualified operations.",
         "Define credentials, cleanup, endpoint, and budget requirements for future integration.",
-        "Record a simulator-to-FWS contract matrix and cross-project blockers."
+        "Record a simulator-to-FWS contract matrix and cross-project blockers.",
+        "Keep the factory usable without named lab services or checkout paths; record unsupported operations and cross-adapter authority, readiness, cleanup and partial-failure limits.",
+        "Inventory references read-only; do not mutate sibling systems or infer Azure/AWS support. Separate future provider qualification from lab-specific evidence."
       ],
       "timebox": "Two engineering days; report a narrower next experiment if unresolved.",
       "state": "open"
@@ -348,12 +359,14 @@
       "objective": "Synthesize research into the smallest executable autonomous kernel with explicit state, effects, and acceptance boundaries.",
       "deliverables": [
         "M2 PRD, EDD, TDD and prerequisite ADRs with evidence references.",
-        "Requirement-to-test-to-issue traceability and an admission record."
+        "Requirement-to-test-to-issue traceability and an admission record.",
+        "ADR 0004 alignment and explicit CV-013 through CV-016 / CV-T14 through CV-T16 traceability, including bounded M2 coverage and later real qualification."
       ],
       "acceptance": [
         "No unresolved required storage/protocol/authority/planner choice is hidden in prose.",
         "M2 has a deterministic local scope with budgets and failure gates.",
-        "Authorized admission records actor, evidence revision, narrowed scope, and remaining limitations."
+        "Authorized admission records actor, evidence revision, narrowed scope, and remaining limitations.",
+        "The admitted core is agent-first and provider-neutral, requires no external Git/IaC/CI orchestration or lab topology, and has numerical workload budgets; simulated profiles do not establish real cloud-agent/provider support."
       ],
       "timebox": "One engineering day after prerequisite research.",
       "state": "open"
@@ -510,13 +523,16 @@
         "N01",
         "R11"
       ],
-      "objective": "Deploy a real service through documented available FWS APIs and qualify its lifecycle.",
+      "objective": "Qualify provider-neutral service delivery using documented available FWS APIs as the first real lab target, including independently admitted optional dependency adapters.",
       "deliverables": [
-        "Just-in-time M4 design, operation matrix, adapter implementation slices, and end-to-end evidence."
+        "Just-in-time M4 design, operation matrix, adapter implementation slices, and end-to-end evidence.",
+        "Provider-independent dependency/partial-failure contract and per-adapter qualification, with WAF/NAS/EdgeWall included only when actual capabilities and admitted scope warrant them."
       ],
       "acceptance": [
         "Run provisioning, release, health verification, drift, recovery, and teardown against actual available FWS services.",
-        "Record cross-project blockers without assuming planned APIs exist."
+        "Record cross-project blockers without assuming planned APIs exist.",
+        "The core does not require FWS or a fixed lab topology; independently qualified providers can use the same lifecycle.",
+        "Where admitted dependencies span adapters, prove ordering, readiness, partial-failure recovery and cleanup; do not claim global atomicity or untested Azure/AWS support."
       ],
       "timebox": "Depends on FWS service availability.",
       "state": "open"
@@ -539,7 +555,8 @@
       "acceptance": [
         "Meet admitted concurrency and recovery budgets without mandatory human handoffs.",
         "Demonstrate stale-host fencing and control-plane restore.",
-        "Publish qualified scale rather than extrapolating from local tests."
+        "Publish qualified scale rather than extrapolating from local tests.",
+        "Measure local/cloud agent coordination, throughput, resource growth and repair costs against declared workloads; support claims identify actual hosting, execution and provider coverage."
       ],
       "timebox": "Design after real delivery qualification.",
       "state": "open"

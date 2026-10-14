@@ -19,7 +19,8 @@ animation engine for polish.
 - Environments: desired/observed resources, drift, ownership, and active release.
 - Authority: effective charter, scoped capabilities, revocation, and audit.
 
-The console is optional for completion of the autonomous proving scenario.
+Agents are the primary clients, whether local or cloud-hosted. The console is
+optional for completion of the autonomous proving scenario and normal operation.
 R12 should validate these views against machine-readable API information rather
 than make UI interactions a required execution step. Wireframes are research
 artifacts; implementation follows an admitted product slice.
