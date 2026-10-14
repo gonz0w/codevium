@@ -1,0 +1,34 @@
+# Documentation index
+
+## Product and architecture
+
+- [Product vision](product/vision.md)
+- [Proving scenario](product/proving-scenario.md)
+- [Vocabulary](product/glossary.md)
+- [Architecture baseline](architecture/baseline.md)
+- [State and consistency](architecture/state-and-consistency.md)
+- [Native infrastructure lifecycle](architecture/infrastructure.md)
+- [Decision records](adr/README.md)
+- [Threat model](security/threat-model.md)
+- [Console direction](ui/direction.md)
+
+## Research and execution
+
+- [Milestones](milestones/README.md)
+- [Research milestone](milestones/M1-research/README.md)
+- [Research questions](research/questions.md)
+- [Source manifest](research/manifest.md)
+- [Initial findings](research/2026-10-14-foundation.md)
+- [Backlog](backlog/README.md)
+- [Research process](process/research.md)
+- [Document lifecycle](process/document-lifecycle.md)
+- [Testing strategy](testing/strategy.md)
+
+## Engineering and operations
+
+- [Coding standards](engineering/standards.md)
+- [Dependencies](engineering/dependencies.md)
+- [CI](engineering/ci.md)
+- [Git and releases](engineering/git-and-releases.md)
+- [Bootstrap status](engineering/bootstrap-status.md)
+- [Design templates](templates/README.md)

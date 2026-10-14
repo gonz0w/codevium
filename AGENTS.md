@@ -1,0 +1,36 @@
+# Instructions for coding agents
+
+1. Read `README.md`, `CONTRIBUTING.md`, `START_HERE.md`, and the relevant
+   milestone/design documents before editing.
+2. Preserve the product objective: autonomous outcomes across source,
+   infrastructure, validation, deployment, and operation. Routine product work
+   must not depend on a human approving each change.
+3. Work from the canonical backlog in `docs/backlog/backlog.json`. Research and
+   bounded spikes are authorized by their issue scope. Record evidence and adopt
+   decisions before promoting a spike into product implementation.
+4. M2 product implementation requires an admitted PRD/EDD/TDD and prerequisite
+   ADRs. Admission can be evidence-based and recorded by an authorized project
+   agent; do not invent a mandatory human approval step.
+5. Use Go and its standard library where practical. Console work uses HTML,
+   HTMX, and project-owned CSS. Elixir or a significant dependency needs an ADR
+   grounded in the requirements it satisfies.
+6. Keep APIs authoritative. The console must not bypass the control API; the
+   FWS adapter must use documented public/Admin boundaries as appropriate.
+7. Treat agent statements and generated tests as proposals. Verify acceptance
+   with independently specified contracts and recorded execution evidence.
+8. Preserve immutable revision identity, causal dependencies, stale-work
+   rejection, execution fencing, and honest partial-failure semantics.
+9. Add meaningful regression coverage for behavior and security boundaries.
+   Run the applicable repository checks and record actual results.
+10. Update docs, requirements, test traceability, and issue dependencies together.
+    Keep changes coherent; do not add speculative runtime interfaces.
+11. Never store credentials, private keys, live provider state, or raw agent
+    transcripts with sensitive content in tracked files.
+12. Do not mutate sibling projects or provision real infrastructure merely
+    because an adapter is a future integration target.
+13. GitHub is the bootstrap development system. After the initial foundation,
+    use signed, DCO-signed-off PRs with passing checks. Leave PRs open unless
+    the user has authorized their merge; this bootstrap rule does not introduce
+    a human review stage into the Codevium product lifecycle.
+14. Do not claim native platform support, provider compatibility, autonomous
+    recovery, or scale from cross-builds, mock tests, or design documents alone.

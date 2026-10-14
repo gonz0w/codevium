@@ -1,0 +1,35 @@
+# Engineering standards
+
+Codevium follows the FWS foundation: explicit boundaries, small dependencies,
+reproducible tools, behavior-focused tests, and evidence for the actual revision.
+
+## Go and runtime code
+
+Pin one supported Go version per admitted implementation slice. The inherited
+starting pin is `.go-version`; there is no Go module or runtime yet. Require
+gofmt, vet, ordinary tests, focused staticcheck, govulncheck, and reviewed security
+analysis. Use race tests where supported and meaningful, and fuzz parsers and
+security boundaries. Pin analysis tools before enabling the first Go lane.
+
+Prefer the standard library and BSD base facilities. Avoid speculative packages,
+large frameworks, Kubernetes, or Linux compatibility dependencies without an ADR.
+An Elixir component requires a measured problem, operational model, interoperability
+contract, and qualified platform support.
+
+## Interfaces and failure handling
+
+Use typed, versioned configuration and stable machine-readable error categories.
+Preserve causal errors internally without leaking secrets. Correlate objective,
+change, revision, execution, operation, and resource identifiers across audit and
+logs. Long-running processes define readiness, health, shutdown, and metrics.
+
+Document state ownership, concurrency, idempotency, unknown outcomes, and recovery
+at every side-effecting boundary. Do not describe a retry as safe without a
+provider-specific reason. Migrations need mixed-version and recovery plans.
+
+## Repository conventions
+
+Use UTF-8, LF, final newlines, SPDX source headers, Conventional Commit titles,
+DCO trailers, and signed canonical history. Generated artifacts record pinned
+inputs and reproducible generation commands. Secrets and local tools stay out
+of tracked files. Keep each change focused and update its governing docs.

@@ -1,0 +1,93 @@
+{
+  "repository": "gonz0w/codevium",
+  "issues": {
+    "F00": {
+      "number": 1,
+      "url": "https://github.com/gonz0w/codevium/issues/1"
+    },
+    "R01": {
+      "number": 2,
+      "url": "https://github.com/gonz0w/codevium/issues/2"
+    },
+    "R02": {
+      "number": 3,
+      "url": "https://github.com/gonz0w/codevium/issues/3"
+    },
+    "R03": {
+      "number": 4,
+      "url": "https://github.com/gonz0w/codevium/issues/4"
+    },
+    "R04": {
+      "number": 5,
+      "url": "https://github.com/gonz0w/codevium/issues/5"
+    },
+    "R05": {
+      "number": 6,
+      "url": "https://github.com/gonz0w/codevium/issues/6"
+    },
+    "R06": {
+      "number": 7,
+      "url": "https://github.com/gonz0w/codevium/issues/7"
+    },
+    "R07": {
+      "number": 8,
+      "url": "https://github.com/gonz0w/codevium/issues/8"
+    },
+    "R08": {
+      "number": 9,
+      "url": "https://github.com/gonz0w/codevium/issues/9"
+    },
+    "R09": {
+      "number": 10,
+      "url": "https://github.com/gonz0w/codevium/issues/10"
+    },
+    "R10": {
+      "number": 11,
+      "url": "https://github.com/gonz0w/codevium/issues/11"
+    },
+    "R11": {
+      "number": 12,
+      "url": "https://github.com/gonz0w/codevium/issues/12"
+    },
+    "R12": {
+      "number": 13,
+      "url": "https://github.com/gonz0w/codevium/issues/13"
+    },
+    "R13": {
+      "number": 14,
+      "url": "https://github.com/gonz0w/codevium/issues/14"
+    },
+    "K01": {
+      "number": 15,
+      "url": "https://github.com/gonz0w/codevium/issues/15"
+    },
+    "K02": {
+      "number": 16,
+      "url": "https://github.com/gonz0w/codevium/issues/16"
+    },
+    "K03": {
+      "number": 17,
+      "url": "https://github.com/gonz0w/codevium/issues/17"
+    },
+    "K04": {
+      "number": 18,
+      "url": "https://github.com/gonz0w/codevium/issues/18"
+    },
+    "K05": {
+      "number": 19,
+      "url": "https://github.com/gonz0w/codevium/issues/19"
+    },
+    "N01": {
+      "number": 20,
+      "url": "https://github.com/gonz0w/codevium/issues/20"
+    },
+    "D01": {
+      "number": 21,
+      "url": "https://github.com/gonz0w/codevium/issues/21"
+    },
+    "O01": {
+      "number": 22,
+      "url": "https://github.com/gonz0w/codevium/issues/22"
+    }
+  }
+}

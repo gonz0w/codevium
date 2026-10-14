@@ -1,0 +1,23 @@
+name: Implementation slice
+description: Deliver admitted behavior with traceable validation
+title: "feat: "
+labels: [implementation]
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome and supported scope
+    validations:
+      required: true
+  - type: textarea
+    id: design
+    attributes:
+      label: Governing PRD EDD TDD and prerequisite issues
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance tests and evidence
+    validations:
+      required: true

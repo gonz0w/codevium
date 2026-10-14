@@ -1,0 +1,63 @@
+# Continuous integration
+
+The bootstrap CI follows FWS's private local-runner model. GitHub remains the
+temporary development control plane while Codevium's native execution engine
+is researched. Foundation checks do not establish product execution guarantees.
+
+## Active gates
+
+Every main push and PR runs `repo-hygiene`: required files, local doc links,
+strict configuration parsing, immutable action pins, whitespace, source/secret
+patterns, backlog contracts, workflow/shell lint, foundation regressions, and
+Gitleaks. PRs also require `pr-title` and `dco`. There are no path-filtered
+required jobs or passing skipped validation gates.
+
+The same local entry point is `make verify`. No Go job is claimed before Go code
+and pinned analysis tooling exist. M2 adds its admitted unit/component/failure
+tests; native BSD, integration, and provider gates are qualified at their milestones.
+
+## Runner trust and operation
+
+Jobs require `self-hosted`, `macOS`, `ARM64`, and `codevium-local`. A fixed
+metadata guard permits only the repository owner's same-repository PRs before
+checkout. Other candidates fail visibly and require a separately trusted workflow.
+Workflow permissions default to read-only; checkout credentials are not persisted;
+actions use immutable SHAs inherited from the reviewed suite foundation.
+
+```sh
+python3 tools/local-runner.py install
+python3 tools/local-runner.py start
+python3 tools/local-runner.py status
+python3 tools/local-runner.py stop
+```
+
+The runner is registered only to `gonz0w/codevium`. State, credentials, logs, and
+workspaces stay under ignored owner-only `.tools/local-runner/`. Installation
+verifies a pinned macOS ARM64 archive. The runner's own updater stays enabled.
+The listener is a background process, not a login item or system service. Start
+it after reboot; an offline runner leaves checks queued, with no hosted fallback.
+Stop after active jobs finish. GitHub runner status is the connectivity authority.
+
+AWS/GitHub credential environment variables and the SSH agent socket are removed
+from job launch. Jobs still execute as the maintainer and are not OS-sandboxed.
+Do not admit untrusted code to this lane. Product runners require the separate
+isolation research and native qualification.
+
+The hygiene checkout attaches a repository, platform, architecture, and Python
+version scoped cache under `RUNNER_TOOL_CACHE`. Checkout cleanup removes only
+the `.tools` link. Bootstrap still verifies artifact markers/digests and pinned
+Python package hashes; no GitHub-hosted cache storage is used.
+
+## Repository protections
+
+After the bootstrap push, apply the checked-in main and release-tag rulesets.
+Required checks are `repo-hygiene`, `pr-title`, and `dco`; main is linear, signed,
+and protected from deletion and force pushes. GitHub plan support must be checked;
+an unavailable API is recorded as a limitation, never as a passing protection.
+
+## Future native execution
+
+Codevium jobs are planned to bind exact input/evidence identities, capability
+requirements, budget reservations, ownership epochs, operation attempts, and
+cleanup. Infrastructure provisioning is a native execution capability. These
+features belong to the research and implementation backlog, not this Actions file.

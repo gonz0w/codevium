@@ -1,0 +1,29 @@
+name: Research question
+description: Resolve a design choice with reproducible evidence
+title: "research: "
+labels: [research]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question and alternatives
+    validations:
+      required: true
+  - type: textarea
+    id: experiment
+    attributes:
+      label: Experiment and failure cases
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria and durable outputs
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Prerequisites and time or resource budget
+    validations:
+      required: true

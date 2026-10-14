@@ -1,0 +1,26 @@
+.PHONY: tools check lint test secrets verify hooks backlog
+
+tools:
+	python3 tools/bootstrap-tools.py
+
+check:
+	sh tools/check-repo.sh
+	python3 tools/check-backlog.py
+
+lint:
+	.tools/bin/shellcheck tools/check-repo.sh .githooks/pre-commit .githooks/commit-msg
+	.tools/bin/actionlint
+
+test:
+	.tools/venv/bin/python3 -m unittest discover -s tools/tests -v
+
+secrets:
+	.tools/bin/gitleaks dir --redact --no-banner --config .gitleaks.toml .
+
+verify: check lint test secrets
+
+hooks:
+	git config core.hooksPath .githooks
+
+backlog:
+	python3 tools/sync-backlog.py --apply

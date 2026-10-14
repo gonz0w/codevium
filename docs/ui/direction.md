@@ -1,0 +1,25 @@
+# Console direction
+
+Use the FWS BSD Classic direction: readable system sans-serif text, monospace
+technical values, restrained warm red branding, neutral surfaces, fine rules,
+compact resource tables, and mostly square controls. Support light/dark appearance,
+visible focus, keyboard navigation, reduced motion, and stable updates.
+
+Go owns routes, sessions, validation, authorization, API calls, and templates.
+HTML forms and links are primary. HTMX adds bounded fragment updates; small
+project-owned CSS provides visual states and transitions. Necessary isolated
+JavaScript requires a specific functional reason. Do not add a SPA, UI kit, or
+animation engine for polish.
+
+## Information architecture to research
+
+- Objectives: outcome, current state, budget, dependencies, and blocked reasons.
+- Changes: intent, immutable revisions, composition, evidence, and delivery.
+- Executions: owner/epoch, runner capability, attempts, effects, and recovery.
+- Environments: desired/observed resources, drift, ownership, and active release.
+- Authority: effective charter, scoped capabilities, revocation, and audit.
+
+The console is optional for completion of the autonomous proving scenario.
+R12 should validate these views against machine-readable API information rather
+than make UI interactions a required execution step. Wireframes are research
+artifacts; implementation follows an admitted product slice.

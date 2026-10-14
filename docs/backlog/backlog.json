@@ -1,0 +1,548 @@
+{
+  "repository": "gonz0w/codevium",
+  "milestones": [
+    {
+      "title": "M0 Foundation",
+      "description": "Reproducible repository, documentation, issues, and verified bootstrap CI."
+    },
+    {
+      "title": "M1 Research",
+      "description": "Resolve kernel contracts and admit an evidence-backed M2 implementation design."
+    },
+    {
+      "title": "M2 Local kernel proof",
+      "description": "Complete the autonomous proving scenario using native source state and a deterministic provider."
+    },
+    {
+      "title": "M3 Native runners",
+      "description": "Qualify isolated execution and recovery on real BSD runner targets."
+    },
+    {
+      "title": "M4 FWS delivery",
+      "description": "Deliver through an explicit matrix of available FWS service operations."
+    },
+    {
+      "title": "M5 Autonomous operation",
+      "description": "Qualify multiple execution hosts and bounded unattended maintenance and recovery."
+    }
+  ],
+  "issues": [
+    {
+      "id": "F00",
+      "title": "chore(foundation): establish repository and execution readiness",
+      "milestone": "M0 Foundation",
+      "labels": [
+        "foundation",
+        "area/foundation"
+      ],
+      "dependencies": [],
+      "objective": "Publish the agreed product direction, a reproducible research workspace, and an executable issue queue.",
+      "deliverables": [
+        "Suite-aligned docs, templates, policies, and pinned tools.",
+        "Private repository, milestone issues, local runner, and supported protections."
+      ],
+      "acceptance": [
+        "make verify passes locally.",
+        "Published candidate passes GitHub CI.",
+        "Issue mappings are committed and protections/limitations are recorded."
+      ],
+      "timebox": "Bootstrap setup.",
+      "state": "open"
+    },
+    {
+      "id": "R01",
+      "title": "research(authority): define objective lifecycle and autonomous operating charter",
+      "milestone": "M1 Research",
+      "labels": [
+        "research",
+        "area/authority"
+      ],
+      "dependencies": [],
+      "objective": "How does an objective advance autonomously while authority, budgets, and acceptance remain enforceable?",
+      "deliverables": [
+        "Lifecycle/state-transition table and typed charter proposal.",
+        "Revocation, budget reservation, cancellation, blocked-state, and policy-change experiments."
+      ],
+      "acceptance": [
+        "No normal transition requires a human approval.",
+        "An unauthorized policy broadening or acceptance-oracle change is rejected.",
+        "Define the effect-time authority check and behavior when authority changes mid-execution."
+      ],
+      "timebox": "Two engineering days; report a narrower next experiment if unresolved.",
+      "state": "open"
+    },
+    {
+      "id": "R02",
+      "title": "research(source): compare native snapshots patches and hybrid change models",
+      "milestone": "M1 Research",
+      "labels": [
+        "research",
+        "area/source"
+      ],
+      "dependencies": [],
+      "objective": "Which source representation preserves stable change identity and supports concurrent agent work without inheriting a Git-centered workflow?",
+      "deliverables": [
+        "Compare content-addressed snapshots, patch models, and a hybrid; include Git only as a comparison/interchange boundary.",
+        "Reproducible materialization, rename, binary, conflict, and dependent-change fixtures."
+      ],
+      "acceptance": [
+        "Round-trip each representative source tree without silent content loss.",
+        "Explain revision identity, causal dependencies, conflicting candidates, and export loss.",
+        "Recommend a bounded M2 model with measured complexity and explicit limitations."
+      ],
+      "timebox": "Two engineering days; report a narrower next experiment if unresolved.",
+      "state": "open"
+    },
+    {
+      "id": "R03",
+      "title": "research(state): select durable metadata content and recovery boundaries",
+      "milestone": "M1 Research",
+      "labels": [
+        "research",
+        "area/state"
+      ],
+      "dependencies": [
+        "R02"
+      ],
+      "objective": "What is authoritative, how is it committed, and how do backup and reachability remain consistent?",
+      "deliverables": [
+        "Compare embedded metadata and a service-backed alternative with content-addressed blobs.",
+        "Crash/restore, dangling-content, garbage-collection, and synchronization experiments."
+      ],
+      "acceptance": [
+        "Name local transaction boundaries and the accepted-state linearization point.",
+        "Restore reachable source and in-flight operation records after injected failures.",
+        "Specify confidentiality, retention, migration, and eventual multi-host sync boundaries."
+      ],
+      "timebox": "Two engineering days; report a narrower next experiment if unresolved.",
+      "state": "open"
+    },
+    {
+      "id": "R04",
+      "title": "research(composition): define dependency invalidation and independent contracts",
+      "milestone": "M1 Research",
+      "labels": [
+        "research",
+        "area/composition"
+      ],
+      "dependencies": [
+        "R01",
+        "R02"
+      ],
+      "objective": "How can Codevium integrate large concurrent changes and invalidate stale assumptions without claiming semantic merge?",
+      "deliverables": [
+        "Dependency/read-set proposal and candidate composition fixtures.",
+        "Independent session-expiration/cache oracle and repair-task shape."
+      ],
+      "acceptance": [
+        "Detect a textual-clean but behaviorally incompatible composition.",
+        "A relevant dependency change prevents stale evidence acceptance.",
+        "Unknown impact widens validation; candidate tests cannot replace the governing contract."
+      ],
+      "timebox": "Two engineering days; report a narrower next experiment if unresolved.",
+      "state": "open"
+    },
+    {
+      "id": "R05",
+      "title": "research(execution): prove recovery fencing and ambiguous effect semantics",
+      "milestone": "M1 Research",
+      "labels": [
+        "research",
+        "area/execution"
+      ],
+      "dependencies": [],
+      "objective": "How do durable jobs survive worker replacement without accepting stale work or blindly duplicating external mutations?",
+      "deliverables": [
+        "Compare explicit persisted state machines with an existing durable-execution approach.",
+        "Lease/epoch, duplicate delivery, cancellation, lost-response, and crash-boundary simulator."
+      ],
+      "acceptance": [
+        "Demonstrate create-success/receipt-loss reconciliation.",
+        "A superseded worker cannot commit an accepted effect.",
+        "Document weaker guarantees when a provider cannot fence or deduplicate operations."
+      ],
+      "timebox": "Two engineering days; report a narrower next experiment if unresolved.",
+      "state": "open"
+    },
+    {
+      "id": "R06",
+      "title": "research(infra): design native resource planning and adapter capabilities",
+      "milestone": "M1 Research",
+      "labels": [
+        "research",
+        "area/infrastructure"
+      ],
+      "dependencies": [],
+      "objective": "What minimum native infrastructure model can cover source-linked provisioning, validation environments, deployment, and maintenance?",
+      "deliverables": [
+        "Resource identity/binding, schema discovery, desired/observed state, and plan lifecycle proposal.",
+        "Compare typed data, constrained declarations, and SDK approaches.",
+        "Synthetic create/update/replace/import/drift/delete failure fixture."
+      ],
+      "acceptance": [
+        "Core plan/execute/reconcile loop runs without Terraform or OpenTofu.",
+        "Represent unknown values, secrets, eventual consistency, and destructive effects.",
+        "Define partial-failure recovery, ownership conflicts, stale plans, and resource cleanup."
+      ],
+      "timebox": "Two engineering days; report a narrower next experiment if unresolved.",
+      "state": "open"
+    },
+    {
+      "id": "R07",
+      "title": "research(agents): define durable work protocol and deterministic agent fixtures",
+      "milestone": "M1 Research",
+      "labels": [
+        "research",
+        "area/agents"
+      ],
+      "dependencies": [],
+      "objective": "How do heterogeneous local and remote agents discover work, checkpoint, publish candidates, and hand off durable context?",
+      "deliverables": [
+        "Transport-neutral command/event/error contract and HTTP/CLI mapping proposal.",
+        "Agent identity, parent/child task scope, checkpoint, cancellation, and replacement fixtures."
+      ],
+      "acceptance": [
+        "A replacement agent continues work without a hidden session transcript.",
+        "Candidate and evidence publication carry identity and revision preconditions.",
+        "Deterministic fixtures run without a paid model account; optional MCP remains a client integration."
+      ],
+      "timebox": "Two engineering days; report a narrower next experiment if unresolved.",
+      "state": "open"
+    },
+    {
+      "id": "R08",
+      "title": "research(evidence): define provenance trust and evidence reuse",
+      "milestone": "M1 Research",
+      "labels": [
+        "research",
+        "area/evidence"
+      ],
+      "dependencies": [
+        "R01",
+        "R02"
+      ],
+      "objective": "Which exact inputs and trust assumptions make evidence eligible for autonomous acceptance?",
+      "deliverables": [
+        "Evidence schema covering composition, tools, environment, policy, issuer, artifact, and results.",
+        "SLSA comparison and cache invalidation/substitution fixtures."
+      ],
+      "acceptance": [
+        "Changed source, policy, relevant environment, or artifact invalidates incompatible evidence.",
+        "Forged/stale issuer evidence and digest substitution are rejected.",
+        "Distinguish candidate tests, independent acceptance, cross-build, native, simulator, and provider evidence."
+      ],
+      "timebox": "Two engineering days; report a narrower next experiment if unresolved.",
+      "state": "open"
+    },
+    {
+      "id": "R09",
+      "title": "research(runners): qualify isolation options and capability boundaries",
+      "milestone": "M1 Research",
+      "labels": [
+        "research",
+        "area/runners"
+      ],
+      "dependencies": [],
+      "objective": "Which execution boundaries keep autonomous agent/build work from mutating unrelated host state?",
+      "deliverables": [
+        "BSD jail/VM and local-development isolation options with platform/version inventory.",
+        "Filesystem, network, credential, process-lifetime, cancellation, and escape-boundary experiment plan."
+      ],
+      "acceptance": [
+        "State what each boundary actually enforces and which claims require real BSD tests.",
+        "Separate maintainer bootstrap runner trust from product runner guarantees.",
+        "Recommend the minimum M2 simulator boundary and M3 native qualification scope."
+      ],
+      "timebox": "Two engineering days; report a narrower next experiment if unresolved.",
+      "state": "open"
+    },
+    {
+      "id": "R10",
+      "title": "research(testing): specify autonomous scenario failure matrix and budgets",
+      "milestone": "M1 Research",
+      "labels": [
+        "research",
+        "area/testing"
+      ],
+      "dependencies": [],
+      "objective": "What independent deterministic fixture will prove the kernel rather than the skill of a particular model?",
+      "deliverables": [
+        "Refine the proving scenario with stable requirement/test IDs.",
+        "Failure-injection matrix, reproducible seeds/clock control, and proposed concurrency/time/storage budgets."
+      ],
+      "acceptance": [
+        "Cover CV-T01 through CV-T12, with CV-T13 scoped to later UI work.",
+        "Define zero required human approvals and zero accepted stale effects.",
+        "Specify measurable recovery, cleanup, evidence, and restore criteria before M2 admission."
+      ],
+      "timebox": "Two engineering days; report a narrower next experiment if unresolved.",
+      "state": "open"
+    },
+    {
+      "id": "R11",
+      "title": "research(fws): inventory suite conventions and actual deployment capabilities",
+      "milestone": "M1 Research",
+      "labels": [
+        "research",
+        "area/fws"
+      ],
+      "dependencies": [],
+      "objective": "Which FWS APIs exist today and what is the smallest independently testable delivery target?",
+      "deliverables": [
+        "Pin FWS source revisions and list supported/absent operations and auth boundaries.",
+        "Locate the DNS reference project and reconcile any additional standards.",
+        "Map future compute/network/storage/DNS delivery dependencies without changing FWS."
+      ],
+      "acceptance": [
+        "Distinguish planned services from implemented and qualified operations.",
+        "Define credentials, cleanup, endpoint, and budget requirements for future integration.",
+        "Record a simulator-to-FWS contract matrix and cross-project blockers."
+      ],
+      "timebox": "Two engineering days; report a narrower next experiment if unresolved.",
+      "state": "open"
+    },
+    {
+      "id": "R12",
+      "title": "research(console): map BSD Classic views to the autonomous control API",
+      "milestone": "M1 Research",
+      "labels": [
+        "research",
+        "area/console"
+      ],
+      "dependencies": [],
+      "objective": "How can the optional console explain autonomous state without becoming a required execution step?",
+      "deliverables": [
+        "Objective/change/execution/environment/authority information architecture.",
+        "BSD Classic wireframe description and API data needs."
+      ],
+      "acceptance": [
+        "Use Go/HTML/HTMX/project-owned CSS and accessible stable updates.",
+        "Expose blocked reasons, evidence freshness, drift, and recovery state.",
+        "Do not require console clicks for the proving scenario."
+      ],
+      "timebox": "Two engineering days; report a narrower next experiment if unresolved.",
+      "state": "open"
+    },
+    {
+      "id": "R13",
+      "title": "docs(design): admit the local kernel PRD EDD and TDD",
+      "milestone": "M1 Research",
+      "labels": [
+        "decision",
+        "area/architecture"
+      ],
+      "dependencies": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "R12"
+      ],
+      "objective": "Synthesize research into the smallest executable autonomous kernel with explicit state, effects, and acceptance boundaries.",
+      "deliverables": [
+        "M2 PRD, EDD, TDD and prerequisite ADRs with evidence references.",
+        "Requirement-to-test-to-issue traceability and an admission record."
+      ],
+      "acceptance": [
+        "No unresolved required storage/protocol/authority/planner choice is hidden in prose.",
+        "M2 has a deterministic local scope with budgets and failure gates.",
+        "Authorized admission records actor, evidence revision, narrowed scope, and remaining limitations."
+      ],
+      "timebox": "One engineering day after prerequisite research.",
+      "state": "open"
+    },
+    {
+      "id": "K01",
+      "title": "feat(source): implement admitted immutable revisions and workspace materialization",
+      "milestone": "M2 Local kernel proof",
+      "labels": [
+        "implementation",
+        "area/source"
+      ],
+      "dependencies": [
+        "R13"
+      ],
+      "objective": "Implement the native source/change store selected by the M2 design.",
+      "deliverables": [
+        "Minimal Go module and pinned analysis toolchain.",
+        "Revision/content persistence, integrity checks, materialization, candidate identity and recovery."
+      ],
+      "acceptance": [
+        "Satisfy admitted CV-T01 and source portions of CV-T11.",
+        "Run the M2 component/security/failure tests on the exact candidate.",
+        "No speculative multi-host protocol or Git dependency is introduced."
+      ],
+      "timebox": "Set by admitted M2 design.",
+      "state": "open"
+    },
+    {
+      "id": "K02",
+      "title": "feat(execution): implement durable objectives work ownership and agent protocol",
+      "milestone": "M2 Local kernel proof",
+      "labels": [
+        "implementation",
+        "area/execution"
+      ],
+      "dependencies": [
+        "K01"
+      ],
+      "objective": "Coordinate deterministic agents through persisted objectives and fenced work ownership.",
+      "deliverables": [
+        "Admitted control API, objective transitions, agent fixtures, leases/epochs, and effect-time authority checks."
+      ],
+      "acceptance": [
+        "Satisfy admitted CV-T04 and CV-T07 including process replacement.",
+        "Persist checkpoints and reject stale publications.",
+        "No normal transition requires human approval."
+      ],
+      "timebox": "Set by admitted M2 design.",
+      "state": "open"
+    },
+    {
+      "id": "K03",
+      "title": "feat(infra): implement native plans and synthetic provider reconciliation",
+      "milestone": "M2 Local kernel proof",
+      "labels": [
+        "implementation",
+        "area/infrastructure"
+      ],
+      "dependencies": [
+        "K02"
+      ],
+      "objective": "Implement native provisioning and reconciliation using the admitted deterministic provider.",
+      "deliverables": [
+        "Plan execution, resource bindings, provider operation records, drift and teardown.",
+        "Ambiguous-result and failure injection controls."
+      ],
+      "acceptance": [
+        "Satisfy admitted CV-T05, CV-T06, and CV-T09.",
+        "No Terraform/OpenTofu dependency in the native proof.",
+        "Document provider fencing/deduplication assumptions."
+      ],
+      "timebox": "Set by admitted M2 design.",
+      "state": "open"
+    },
+    {
+      "id": "K04",
+      "title": "feat(evidence): implement composition validation and autonomous promotion",
+      "milestone": "M2 Local kernel proof",
+      "labels": [
+        "implementation",
+        "area/evidence"
+      ],
+      "dependencies": [
+        "K02"
+      ],
+      "objective": "Evaluate composed candidates and promote only exact inputs satisfying the independent contract and authority.",
+      "deliverables": [
+        "Composition identity, evidence records, invalidation, artifacts, and repair assignment."
+      ],
+      "acceptance": [
+        "Satisfy admitted CV-T02, CV-T03, and CV-T08.",
+        "Candidate tests cannot weaken the governing acceptance oracle.",
+        "Promotion binds evidence to the actual accepted composition."
+      ],
+      "timebox": "Set by admitted M2 design.",
+      "state": "open"
+    },
+    {
+      "id": "K05",
+      "title": "test(system): qualify the autonomous local kernel scenario",
+      "milestone": "M2 Local kernel proof",
+      "labels": [
+        "implementation",
+        "area/testing"
+      ],
+      "dependencies": [
+        "K03",
+        "K04"
+      ],
+      "objective": "Run the complete code-to-infrastructure-to-repair scenario with reproducible failure evidence.",
+      "deliverables": [
+        "Recorded CV-T01\u2013CV-T11 matrix, source/artifact identities, cleanup inventory, and restore report."
+      ],
+      "acceptance": [
+        "No human approval event occurs during normal execution.",
+        "All admitted failure cases and budgets pass at one exact candidate.",
+        "Simulator qualification is not presented as native or FWS support."
+      ],
+      "timebox": "Set by admitted M2 design.",
+      "state": "open"
+    },
+    {
+      "id": "N01",
+      "title": "epic(runners): qualify real isolated BSD execution",
+      "milestone": "M3 Native runners",
+      "labels": [
+        "epic",
+        "area/runners"
+      ],
+      "dependencies": [
+        "K05"
+      ],
+      "objective": "Turn the runner isolation findings into an admitted native implementation and qualification slice.",
+      "deliverables": [
+        "Just-in-time M3 PRD/EDD/TDD, implementation issues, and actual BSD evidence."
+      ],
+      "acceptance": [
+        "Demonstrate process isolation, credential boundaries, cancellation, worker replacement, and cleanup.",
+        "Publish exact supported OS/architecture/capability coverage."
+      ],
+      "timebox": "Design after M2 qualification.",
+      "state": "open"
+    },
+    {
+      "id": "D01",
+      "title": "epic(fws): deliver and reconcile a service through FWS APIs",
+      "milestone": "M4 FWS delivery",
+      "labels": [
+        "epic",
+        "area/fws"
+      ],
+      "dependencies": [
+        "N01",
+        "R11"
+      ],
+      "objective": "Deploy a real service through documented available FWS APIs and qualify its lifecycle.",
+      "deliverables": [
+        "Just-in-time M4 design, operation matrix, adapter implementation slices, and end-to-end evidence."
+      ],
+      "acceptance": [
+        "Run provisioning, release, health verification, drift, recovery, and teardown against actual available FWS services.",
+        "Record cross-project blockers without assuming planned APIs exist."
+      ],
+      "timebox": "Depends on FWS service availability.",
+      "state": "open"
+    },
+    {
+      "id": "O01",
+      "title": "epic(operations): qualify multiple hosts and unattended maintenance",
+      "milestone": "M5 Autonomous operation",
+      "labels": [
+        "epic",
+        "area/operations"
+      ],
+      "dependencies": [
+        "D01"
+      ],
+      "objective": "Measure coordinated autonomous work across execution hosts with bounded repair and disaster recovery.",
+      "deliverables": [
+        "Just-in-time M5 design and measured workload, failure, authority, backup, and retention qualification."
+      ],
+      "acceptance": [
+        "Meet admitted concurrency and recovery budgets without mandatory human handoffs.",
+        "Demonstrate stale-host fencing and control-plane restore.",
+        "Publish qualified scale rather than extrapolating from local tests."
+      ],
+      "timebox": "Design after real delivery qualification.",
+      "state": "open"
+    }
+  ]
+}
