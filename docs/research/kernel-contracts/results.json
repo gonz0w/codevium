@@ -1,7 +1,7 @@
 {
   "scope": "R01 R02 R05 R06 synthetic research fixtures; process loss, not power-loss/native-provider qualification",
-  "source_revision": "5ed665709b58eca9862b0e0f99f45bbe77ac0143",
-  "fixture_worktree_clean": false,
+  "source_revision": "178928e2a612a04dcea05811d9887266fe65ca0c",
+  "fixture_worktree_clean": true,
   "toolchain": "go version go1.27.2 darwin/arm64",
   "host": "Darwin/arm64",
   "commands": [
