@@ -6,6 +6,13 @@ The milestone selects an implementable contract for the local autonomous proof.
 Research can proceed from its issue contract and proposed timebox. The milestone
 does not authorize paid infrastructure or mutation of sibling systems by itself.
 
+## Completed research in the current candidate
+
+[The kernel contract batch](../../research/kernel-contracts/README.md) satisfies
+R01, R02, R05 and R06 research criteria with executable fixtures and ADR 0003.
+Their GitHub issues remain open until the bundled PR merges. Remaining work can
+use these candidate contracts without treating the full M2 design as admitted.
+
 ## Outputs
 
 - Source representation and immutable revision identity.

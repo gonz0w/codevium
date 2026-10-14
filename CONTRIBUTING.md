@@ -13,6 +13,12 @@ Use short-lived topic branches and Conventional Commit titles. Every commit
 needs its author's DCO trailer (`git commit -s`); canonical history and releases
 use verified signatures. Bootstrap uses the suite's existing maintainer identity.
 
+Bundle related research questions and their executable experiments into one PR
+when they establish a coherent design decision. A capability implementation may
+also resolve several issues in one PR. Keep separate issues for traceability,
+without requiring a separate PR for each issue or document. Prefer a useful,
+tested outcome over a sequence of planning-only PRs.
+
 PRs describe the problem, resulting behavior, evidence, compatibility effects,
 and migration/recovery implications where applicable. Link the issue and update
 the relevant docs. Run `make verify`; product changes also run the admitted test

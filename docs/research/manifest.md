@@ -19,3 +19,16 @@ dependencies. Experiments must pin their own source/tool/platform versions.
 
 The reference DNS directory `/Users/cam/DEV/DNS` was absent at onboarding. R11
 includes locating it and reconciling any additional suite conventions.
+
+## Kernel research batch
+
+The October 14 [kernel contract findings](kernel-contracts/findings.md) add the
+[Git object model](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects),
+[Temporal activity semantics](https://docs.temporal.io/activities),
+[OpenTofu resource behavior](https://opentofu.org/docs/language/resources/behavior/),
+and [EC2 client-token semantics](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html)
+as primary comparison sources, accessed October 14, 2026. They are living
+documentation, not installed engine versions. The experiments use no third-party
+runtime libraries; the Go archive is pinned in `tools/go-artifacts.json`.
+Executable input hashes and the actual toolchain are recorded in
+[results.json](kernel-contracts/results.json).

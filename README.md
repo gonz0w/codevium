@@ -14,6 +14,10 @@ runtime, native source store, infrastructure engine, or deployment support yet.
 The agreed product direction is recorded; implementation choices are research
 questions until supported by experiments and adopted in design records.
 
+The [first kernel research batch](docs/research/kernel-contracts/README.md)
+contains executable source/authority/recovery/infrastructure fixtures and bounded
+design inputs for the local proof. `make verify` includes their pinned Go race lane.
+
 ## Start here
 
 1. Read [the product direction](docs/product/vision.md) and

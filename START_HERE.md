@@ -8,10 +8,12 @@ implementation begins with the bounded M2 proof after its designs are admitted.
 
 1. Read [AGENTS.md](AGENTS.md), [the vision](docs/product/vision.md), and
    [the architecture baseline](docs/architecture/baseline.md).
-2. Open [the backlog](docs/backlog/README.md). R01, R02, R05, R06, R07,
-   R09, R10, R11, and R12 have no research dependencies and can start now.
-3. Claim one issue in GitHub. Record the candidate revision, experiment scope,
-   resource budget, and intended output before running a spike.
+2. Open [the backlog](docs/backlog/README.md). The current
+   [kernel contract batch](docs/research/kernel-contracts/README.md) covers R01,
+   R02, R05 and R06. R03/R04/R07/R08 form the next related storage, composition,
+   protocol and evidence batch; R09–R12 remain independent research work.
+3. Claim a coherent issue or related batch in GitHub. Record the candidate
+   revision, experiment scope, resource budget, and intended output before a spike.
 4. Follow the [research protocol](docs/process/research.md). Store reusable
    findings and sanitized evidence in `docs/research/`; put disposable code and
    outputs under ignored `.tools/spikes/<issue-id>/`.

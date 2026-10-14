@@ -12,9 +12,13 @@ patterns, backlog contracts, workflow/shell lint, foundation regressions, and
 Gitleaks. PRs also require `pr-title` and `dco`. There are no path-filtered
 required jobs or passing skipped validation gates.
 
-The same local entry point is `make verify`. No Go job is claimed before Go code
-and pinned analysis tooling exist. M2 adds its admitted unit/component/failure
-tests; native BSD, integration, and provider gates are qualified at their milestones.
+The same local entry point is `make verify`. Its research lane installs the
+suite-pinned Go archive, checks formatting/vet, verifies recorded fixture input
+digests, and runs the isolated standard-library fixtures with the race detector
+and test cache disabled. Experiments have no provider/network calls. This is a
+research gate, not the product Go quality lane. M2 adds pinned product analysis
+tools and its admitted unit/component/failure tests; native BSD, integration,
+and provider gates are qualified at their milestones.
 
 ## Runner trust and operation
 

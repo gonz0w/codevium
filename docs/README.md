@@ -19,6 +19,7 @@
 - [Research questions](research/questions.md)
 - [Source manifest](research/manifest.md)
 - [Initial findings](research/2026-10-14-foundation.md)
+- [Kernel contract findings and experiments](research/kernel-contracts/README.md)
 - [Backlog](backlog/README.md)
 - [Research process](process/research.md)
 - [Document lifecycle](process/document-lifecycle.md)
