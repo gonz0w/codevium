@@ -377,29 +377,28 @@ func (s *Store) transaction(fn func(*sql.Tx) error) error {
 	_, _ = s.db.Exec("PRAGMA wal_checkpoint(TRUNCATE)")
 	return nil
 }
-func (s *Store) stateSize() error {
+func (s *Store) managedBytes() (int64, error) {
 	var total int64
-	err := filepath.WalkDir(s.root, func(p string, d os.DirEntry, e error) error {
+	err := filepath.WalkDir(s.root, func(_ string, d os.DirEntry, e error) error {
 		if e != nil {
 			return e
 		}
-		if d.Type()&os.ModeSymlink != 0 {
-			return nil
+		// DirEntry.Info uses Lstat: count links and directory metadata without following
+		// source links into another view or a foreign host directory.
+		info, e := d.Info()
+		if e != nil {
+			return e
 		}
-		if !d.IsDir() {
-			i, e := d.Info()
-			if e != nil {
-				return e
-			}
-			total += i.Size()
-		}
+		total += info.Size()
 		if total > MaxStateBytes {
 			return errors.New("managed state byte limit")
 		}
 		return nil
 	})
-	return err
+	return total, err
 }
+func (s *Store) stateSize() error { return s.capacity(0) }
+
 func safeID(id string) error {
 	if !source.ValidID(id, 64) {
 		return errors.New("invalid immutable ID")

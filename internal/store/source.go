@@ -352,7 +352,7 @@ func (s *Store) Materialize(revision string) (string, error) {
 			size += int64(len(blobs[*ent.Blob]))
 		}
 	}
-	if e = s.capacity(size); e != nil {
+	if e = s.capacity(size + int64(len(tree)+1)*4096); e != nil {
 		return "", e
 	}
 	dir, e := os.MkdirTemp(filepath.Join(s.root, "scratch"), "source-")
@@ -366,24 +366,11 @@ func (s *Store) Materialize(revision string) (string, error) {
 	return dir, nil
 }
 func (s *Store) capacity(extra int64) error {
-	var total int64
-	e := filepath.WalkDir(s.root, func(_ string, d os.DirEntry, e error) error {
-		if e != nil {
-			return e
-		}
-		if d.Type()&os.ModeSymlink != 0 || d.IsDir() {
-			return nil
-		}
-		i, e := d.Info()
-		if e == nil {
-			total += i.Size()
-		}
-		return e
-	})
+	total, e := s.managedBytes()
 	if e != nil {
 		return e
 	}
-	if total+extra > MaxStateBytes {
+	if extra < 0 || extra > MaxStateBytes-total {
 		return errors.New("managed state capacity")
 	}
 	return nil

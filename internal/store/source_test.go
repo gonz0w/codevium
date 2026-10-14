@@ -496,3 +496,30 @@ func TestSourceLimitsMatchAdmittedBudgets(t *testing.T) {
 		}
 	}
 }
+
+func TestManagedBytesCountLinksWithoutFollowing(t *testing.T) {
+	s := newStore(t)
+	foreign := filepath.Join(t.TempDir(), strings.Repeat("x", 180))
+	f, e := os.OpenFile(foreign, os.O_CREATE|os.O_EXCL|os.O_RDWR, 0600)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = f.Truncate(MaxStateBytes * 2); e != nil {
+		t.Fatal(e)
+	}
+	f.Close()
+	before, e := s.managedBytes()
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = os.Symlink(foreign, filepath.Join(s.root, "artifacts", "foreign-link")); e != nil {
+		t.Fatal(e)
+	}
+	after, e := s.managedBytes()
+	if e != nil {
+		t.Fatal("followed foreign link", e)
+	}
+	if after-before < int64(len(foreign)) {
+		t.Fatal("link storage omitted")
+	}
+}
