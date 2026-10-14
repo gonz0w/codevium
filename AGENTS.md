@@ -34,3 +34,6 @@
     a human review stage into the Codevium product lifecycle.
 14. Do not claim native platform support, provider compatibility, autonomous
     recovery, or scale from cross-builds, mock tests, or design documents alone.
+15. Batch related research and implementation around a coherent decision or
+    working capability. One PR may resolve several issues. Do not create a PR
+    per issue, experiment, or document; prioritize completed, tested outcomes.

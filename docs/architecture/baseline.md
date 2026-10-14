@@ -2,7 +2,8 @@
 
 Status: research hypotheses except the product and stack direction adopted in
 [ADR 0001](../adr/0001-product-direction.md) and
-[ADR 0002](../adr/0002-repository-foundation.md).
+[ADR 0002](../adr/0002-repository-foundation.md), and the bounded kernel design
+inputs adopted in [ADR 0003](../adr/0003-local-kernel-contracts.md).
 
 ## Logical components
 
@@ -43,15 +44,18 @@ Research starts with one control authority and the smallest runnable deployment.
 
 ## Decisions to research
 
-R02 compares snapshots, patches, and hybrids without making Git a required kernel.
-R03 compares embedded and service-backed metadata plus content storage, backup,
-garbage collection, and synchronization. R05 investigates durable state machines,
-queues, fencing, and retry semantics. R06 investigates native infrastructure
-planning and adapter capability contracts. R07 establishes a transport-neutral
-agent protocol, with HTTP/CLI and optional MCP integration evaluated as clients.
+The [first research batch](../research/kernel-contracts/README.md) selects blob
+manifests with explicit change revisions, an explicit persisted operation state
+machine, scoped effect-time authority, and typed native infrastructure plans as
+M2 design inputs. It does not admit M2 implementation.
 
-No graph database, message broker, workflow platform, DSL, or distributed consensus
-implementation has been selected. Elixir is an option if an experiment demonstrates
+R03 compares embedded and service-backed metadata plus content storage, backup,
+garbage collection, and synchronization. R04/R08 define composition, independent
+acceptance and evidence validity. R07 establishes a transport-neutral agent
+protocol, with HTTP/CLI and optional MCP integration evaluated as clients.
+
+No graph database, message broker, external workflow platform, DSL, or distributed
+consensus implementation has been selected. Elixir is an option if an experiment demonstrates
 a material supervision or concurrency benefit against the Go baseline.
 
 ## Deployment progression

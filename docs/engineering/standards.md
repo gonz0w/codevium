@@ -6,7 +6,8 @@ reproducible tools, behavior-focused tests, and evidence for the actual revision
 ## Go and runtime code
 
 Pin one supported Go version per admitted implementation slice. The inherited
-starting pin is `.go-version`; there is no Go module or runtime yet. Require
+starting pin is `.go-version`; there is no product Go module or runtime yet.
+The isolated research module contains test-only fixtures. Require
 gofmt, vet, ordinary tests, focused staticcheck, govulncheck, and reviewed security
 analysis. Use race tests where supported and meaningful, and fuzz parsers and
 security boundaries. Pin analysis tools before enabling the first Go lane.

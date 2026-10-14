@@ -12,6 +12,9 @@ the repository-scoped cache pattern,
 the runner archive pin, and the pinned checkout action. Codevium adapts repository
 requirements, validates its own backlog, and manages a separate local runner.
 
+Research also reuses the reviewed `bootstrap-go.py` and `go-artifacts.json`
+toolchain installation inputs from the same upstream revision.
+
 The UI direction references Aervium Console commit
 `fdb5bfd84bc1ec24d04aab00bd37617b234ea396`. No production console assets were
 copied; its current source defines a planned visual baseline.
