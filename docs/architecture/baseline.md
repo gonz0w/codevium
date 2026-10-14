@@ -2,14 +2,15 @@
 
 Status: research hypotheses except the product and stack direction adopted in
 [ADR 0001](../adr/0001-product-direction.md) and
-[ADR 0002](../adr/0002-repository-foundation.md), and the bounded kernel design
+[ADR 0002](../adr/0002-repository-foundation.md), clarified by
+[ADR 0004](../adr/0004-agent-first-software-factory.md), and the bounded kernel design
 inputs adopted in [ADR 0003](../adr/0003-local-kernel-contracts.md).
 
 ## Logical components
 
 ```mermaid
 flowchart TD
-    A[Agent clients and optional HTMX console] --> B[Control API]
+    A[Local/cloud agent clients and optional HTMX console] --> B[Control API]
     B --> C[Objectives and authority]
     B --> D[Native source and change store]
     C --> E[Composition and evidence engine]
@@ -18,7 +19,7 @@ flowchart TD
     F --> G[Isolated runners]
     F --> H[Infrastructure planner and reconcilers]
     H --> I[Typed provider adapters]
-    I --> J[FWS and other available targets]
+    I --> J[Qualified cloud, storage, firewall and WAF targets]
     G --> K[Artifacts and observations]
     J --> K
     K --> E
@@ -39,8 +40,15 @@ Research starts with one control authority and the smallest runnable deployment.
 - The planner resolves typed desired state into explicit effects. Execution
   validates the plan's current authority and preconditions.
 - The console uses the same API boundary as agents, with server-side authorization.
-- FWS delivery uses available public APIs; administrative integration is separately
-  scoped and cannot bypass FWS state ownership.
+- Provider delivery uses documented APIs; administrative integration is separately
+  scoped and cannot bypass the target system's state ownership.
+- Local and cloud agents use the same authenticated protocol. Agent hosting and
+  execution placement are separate capability and trust decisions; neither makes
+  an agent session authoritative or grants effects outside its charter.
+- The core has no required FWS, WAF, NAS, EdgeWall, Azure or AWS topology. Adapters
+  expose their actual operations and recovery limits; no provider is qualified yet.
+- Source, native execution and delivery form one lifecycle. Git, external IaC and
+  hosted CI orchestration may interoperate without becoming core prerequisites.
 
 ## Decisions to research
 
@@ -62,9 +70,14 @@ a material supervision or concurrency benefit against the Go baseline.
 
 1. Local reproducible kernel proof with synthetic external effects.
 2. Isolated BSD runner execution and recovery.
-3. FWS delivery against explicitly available operation coverage.
+3. Real-provider delivery against explicit operation coverage, beginning with FWS
+   in the lab and any independently admitted optional service dependencies.
 4. Multiple execution hosts and qualified autonomous maintenance.
 
 The control authority must be recoverable independently of resources it manages.
 Bootstrap, credentials, backup, and disaster recovery cannot depend exclusively on
 the healthy operation of the same deployment being repaired.
+
+Keep one small control authority until measured coordination, contention or
+recovery requirements justify separation. R10 measures agent workload costs;
+additional services and distributed mechanisms need evidence and an ADR.

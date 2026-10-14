@@ -44,7 +44,12 @@ each run or rewrite discussion history.
 
 ## Scope of this checkout
 
-The current repository owns Codevium. Sibling FWS repositories are reference
-inputs and future integration targets; do not change their APIs or infrastructure
-as part of a Codevium issue. Actual FWS provisioning requires an admitted adapter
-and available service capabilities. Simulator results do not establish FWS support.
+The current repository owns a public, agent-first software factory; see
+[ADR 0004](docs/adr/0004-agent-first-software-factory.md). Local and cloud agents
+use the factory; the core must be independent of lab paths and named providers.
+FWS is the first real lab target. WAF, NAS and EdgeWall are optional dependency
+examples, while Azure, AWS and other providers may integrate through qualified
+adapters. Sibling repositories are reference inputs and future integration
+targets; do not change their APIs or infrastructure as part of a Codevium issue.
+Actual provisioning requires an admitted adapter and available capabilities.
+Simulator results do not establish real provider or agent-hosting support.

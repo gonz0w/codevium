@@ -40,7 +40,14 @@ with expiration despite edits that can be combined textually.
 ## Qualification boundaries
 
 The M2 proof uses a deterministic provider and agent fixture. M3 adds real isolated
-runner behavior; M4 repeats supported operations through FWS APIs. Evidence for
-each milestone must identify its actual platform and provider. A model's ability
+runner behavior; M4 qualifies real-provider delivery, beginning with FWS APIs
+in the lab. WAF, NAS and EdgeWall are optional dependency examples, admitted only
+against actual capabilities; other providers can be qualified independently.
+Evidence for each milestone must identify its actual platform and provider. A model's ability
 to solve arbitrary programming tasks is separate from the kernel's coordination
 and recovery guarantees.
+
+R10/R13 must extend the admitted proof with CV-T14–CV-T16: synthetic local/cloud
+client profiles, provider-independent dependency/partial-failure cases, and
+measured agent workload budgets. These are required design inputs, not claims
+that the current research fixtures already satisfy the expanded proof.

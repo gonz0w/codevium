@@ -3,6 +3,9 @@
 Status: Accepted. Date: October 14, 2026. Authority: owner request to replicate
 suite standards and establish docs, issues, and execution readiness.
 
+Product audience, agent placement, provider independence and efficiency are
+clarified by [ADR 0004](0004-agent-first-software-factory.md).
+
 ## Decision
 
 Use a private `gonz0w/codevium` monorepo in the current Codevium checkout.
