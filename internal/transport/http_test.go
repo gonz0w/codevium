@@ -306,10 +306,12 @@ func TestTLSIdentityAndListenerBoundaries(t *testing.T) {
 			}
 			if mode == "wrong-ca" {
 				other := setup(t)
-				credential, e = security.LoadCredential(other.paths["agent-a"])
-				if e != nil {
-					t.Fatal(e)
+				foreign, loadErr := security.LoadCredential(other.paths["agent-a"])
+				if loadErr != nil {
+					t.Fatal(loadErr)
 				}
+				// Keep the client's server CA/pin valid: only the client issuer is foreign.
+				credential.Certificate, credential.Key = foreign.Certificate, foreign.Key
 			}
 			if mode == "server-pin" {
 				credential.ServerSHA256 = strings.Repeat("0", 64)
