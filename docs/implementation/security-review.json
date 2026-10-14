@@ -1,0 +1,124 @@
+{
+  "reviewed_on": "2026-10-14",
+  "input_sha256": {
+    ".go-version": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
+    "cmd/codevium/main.go": "780bf622661dc54945d53592de9716c8455ee36a115c779992cbdb7371c5c529",
+    "cmd/codevium/main_test.go": "8e341f2202160ca2e1af65f18976e8ce3c0cf1c32bdd26ed5a8f33631c7c4846",
+    "docs/milestones/M2-local-kernel/budgets.json": "779fe823150e5766e4d697144390ccb1b5430b1a2a15f538e381dfbc650037c9",
+    "docs/milestones/M2-local-kernel/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
+    "docs/research/admission/experiments/pins.json": "024af2a96e4da30e2359827c7c4046a16008617e24ab887057acbf747b1c8437",
+    "go.mod": "6e134084edc4e8a133ee72eec4b6d5d4114baeba466af1530b55934dd5fab097",
+    "go.sum": "9eb975c181ebee792e06f732fc13ef81acad0779d94731f75133ad2bba52c5ca",
+    "internal/source/filesystem.go": "bc3cc9b5c24379b9652ccfbb76e821e7928ec1dbce29bc5fde0ca73ad22deb72",
+    "internal/source/model.go": "adea3209b0a857aeccc7f04fe767c1b4415ab7ddd55eb14d384ae49918d0f3a6",
+    "internal/source/model_test.go": "7363a6def65118fb9aeb440c5fef378600ffbf771751dc8bf1a8810641316fdd",
+    "internal/store/head.go": "9ff3b3686c5fdc18d4b73751eb1862f15f8ce9950f2e41e8b22381a2edbe822a",
+    "internal/store/recovery.go": "dbc9e985fff33d1577b806c759a9a7ba66e52265b85753aa49dbd07059714a17",
+    "internal/store/recovery_test.go": "bfd4ac5a04eb94f03d5a3c98e4bce54a194dbf6fa7df7ef3b06eb6eff44ed763",
+    "internal/store/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
+    "internal/store/source.go": "95735db40d566bc61bb7ce99507c1c53207f7070e285870091529fc8820e4177",
+    "internal/store/source_test.go": "a62f21e7952a9c7f69f4780183e361cf9d6ad7a888c5f366f88863e2de3584c1",
+    "internal/store/store.go": "8978440ee75aeea6d34f1c1baeeacc32a9afcf81972e89fa293fad8435d18951",
+    "internal/store/upload.go": "eb07796be0c9fdc81f98b3f31becee7c17fa0aa9b28ec5ee07dbd03872db3307",
+    "tools/product-check.py": "f20de25de04b48398d7a37f00bd519a8bbe3688fc0ce5990a1875ba35affc021",
+    "tools/scan-product.py": "504a3f4311a9be79a7ed179792d40db18a072b2645a6ba537dc2328cef6b3625"
+  },
+  "scanner_build": [
+    "\tpath\tgolang.org/x/vuln/cmd/govulncheck",
+    "\tmod\tgolang.org/x/vuln\tv1.9.0\th1:12VaqnI9kJfqwRoPptxoqsUhQtdfrSbdksT7X/KY/sc=",
+    "\tdep\tgolang.org/x/mod\tv0.42.0\th1:ICeL3t2L30ljSPHHxDnR4fqVcBt/zR2zJAb9juavmQg=",
+    "\tdep\tgolang.org/x/sync\tv0.24.0\th1:iqiDrGoDgyuvAKrhLQthUEzU/R378N78gXbBjxed7oA=",
+    "\tdep\tgolang.org/x/telemetry\tv0.0.0-20261010193011-f71dc92da45e\th1:P6NGsugec4oASJ+yKMNgTndeo0h2CbixZLvQIe9h5R4=",
+    "\tdep\tgolang.org/x/tools\tv0.52.0\th1:ryxg4U63oaUYk7uOLTF37n43f4qgtGvqV4Ioit1BaEs=",
+    "\tbuild\t-buildmode=exe",
+    "\tbuild\t-compiler=gc",
+    "\tbuild\tDefaultGODEBUG=tracebacklabels=0,x509sslcertoverrideplatform=0",
+    "\tbuild\tCGO_ENABLED=1",
+    "\tbuild\tCGO_CFLAGS=",
+    "\tbuild\tCGO_CPPFLAGS=",
+    "\tbuild\tCGO_CXXFLAGS=",
+    "\tbuild\tCGO_LDFLAGS=",
+    "\tbuild\tGOARCH=arm64",
+    "\tbuild\tGOOS=darwin",
+    "\tbuild\tGOARM64=v8.0"
+  ],
+  "scans": [
+    {
+      "mode": "source",
+      "raw_sha256": "38e7089d5d1dffae30353c6115e04c592b83a1ec5e4e176f64b4420fa5f7d637",
+      "config": {
+        "protocol_version": "v1.0.0",
+        "scanner_name": "govulncheck",
+        "scanner_version": "v1.9.0",
+        "db": "https://vuln.go.dev",
+        "db_last_modified": "2026-10-08T22:31:09Z",
+        "go_version": "go1.27.2",
+        "scan_level": "symbol",
+        "scan_mode": "source"
+      },
+      "sbom": {
+        "go_version": "go1.27.2",
+        "modules": [
+          {
+            "path": "github.com/gonz0w/codevium"
+          },
+          {
+            "path": "github.com/mattn/go-sqlite3",
+            "version": "v1.14.52"
+          },
+          {
+            "path": "stdlib",
+            "version": "v1.27.2"
+          }
+        ],
+        "roots": [
+          "github.com/gonz0w/codevium/internal/source",
+          "github.com/gonz0w/codevium/internal/store",
+          "github.com/gonz0w/codevium/cmd/codevium",
+          "github.com/gonz0w/codevium/cmd/codevium",
+          "github.com/gonz0w/codevium/cmd/codevium.test",
+          "github.com/gonz0w/codevium/internal/source",
+          "github.com/gonz0w/codevium/internal/source.test",
+          "github.com/gonz0w/codevium/internal/store",
+          "github.com/gonz0w/codevium/internal/store.test"
+        ]
+      },
+      "findings": []
+    },
+    {
+      "mode": "binary",
+      "raw_sha256": "0e8dacba96acf2c98e264c5d323b992070781fe81e1a2d47c2ad493fc7484778",
+      "config": {
+        "protocol_version": "v1.0.0",
+        "scanner_name": "govulncheck",
+        "scanner_version": "v1.9.0",
+        "db": "https://vuln.go.dev",
+        "db_last_modified": "2026-10-08T22:31:09Z",
+        "scan_level": "symbol",
+        "scan_mode": "binary"
+      },
+      "sbom": {
+        "go_version": "go1.27.2",
+        "modules": [
+          {
+            "path": "github.com/gonz0w/codevium",
+            "version": "(devel)"
+          },
+          {
+            "path": "github.com/mattn/go-sqlite3",
+            "version": "v1.14.52"
+          },
+          {
+            "path": "stdlib",
+            "version": "go1.27.2"
+          }
+        ],
+        "roots": [
+          "github.com/gonz0w/codevium"
+        ]
+      },
+      "findings": []
+    }
+  ],
+  "limits": "Dated zero-reported-finding Go advisory snapshot of actual source/tests and linked CLI. Source SBOM may omit cgo; binary explicitly includes the pinned driver. Bundled SQLite C is not analyzed by govulncheck; unchanged core and compiler profile retain R13 upstream/license review. No guarantee of safety, hostile-host isolation, provider or production qualification."
+}

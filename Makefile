@@ -1,4 +1,4 @@
-.PHONY: tools check lint test secrets verify hooks backlog research-tools research
+.PHONY: tools check lint test secrets verify hooks backlog research-tools research product
 
 tools:
 	python3 tools/bootstrap-tools.py
@@ -17,7 +17,7 @@ test:
 secrets:
 	.tools/bin/gitleaks dir --redact --no-banner --config .gitleaks.toml .
 
-verify: check lint test secrets research
+verify: check lint test secrets research product
 
 research-tools:
 	python3 tools/bootstrap-go.py
@@ -33,3 +33,6 @@ hooks:
 
 backlog:
 	python3 tools/sync-backlog.py --apply
+
+product: research-tools
+	python3 tools/product-check.py

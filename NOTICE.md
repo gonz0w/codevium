@@ -19,7 +19,7 @@ The UI direction references Aervium Console commit
 `fdb5bfd84bc1ec24d04aab00bd37617b234ea396`. No production console assets were
 copied; its current source defines a planned visual baseline.
 
-Native admission research uses MIT-licensed `github.com/mattn/go-sqlite3 v1.14.52`,
+Native admission research and the K01 product use MIT-licensed `github.com/mattn/go-sqlite3 v1.14.52`,
 copyright 2014 Yasuhiro Matsumoto. Its complete notice is retained in
 [driver-LICENSE.txt](docs/research/admission/experiments/driver-LICENSE.txt). The
 bundled SQLite core is public domain; the binding's MIT obligations still apply.

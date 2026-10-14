@@ -6,12 +6,13 @@ reproducible tools, behavior-focused tests, and evidence for the actual revision
 ## Go and runtime code
 
 Pin one supported Go version per admitted implementation slice. The inherited
-starting pin is `.go-version`; there is no product Go module or runtime yet.
+starting pin is `.go-version`; K01 uses Go 1.27.2 in the root product module.
 The isolated research modules contain test-only fixtures; earlier embedded database
 experiments use Python's standard-library binding with an explicit SQLite runtime
 identity. The R13 [native admission](../research/admission/README.md) separately
 selects a checksum-pinned Go SQLite binding for the local proof, with actual
-Clang/SDK/driver/TLS evidence. It adds no product runtime yet. Require
+Clang/SDK/driver/TLS evidence. The [product lane](../implementation/source-store.md)
+uses that driver and independently records actual runtime checks. Require
 gofmt, vet, ordinary tests, focused staticcheck, govulncheck, and reviewed security
 analysis. Use race tests where supported and meaningful, and fuzz parsers and
 security boundaries. Pin analysis tools before enabling the first Go lane.

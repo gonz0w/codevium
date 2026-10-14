@@ -16,8 +16,8 @@ The same local entry point is `make verify`. Its research lane installs the
 suite-pinned Go archive, checks formatting/vet, verifies recorded fixture input
 digests, and runs the isolated standard-library fixtures with the race detector
 and test cache disabled. The earlier experiments have no provider/network calls. This is a
-research gate, not the product Go quality lane. M2 adds pinned product analysis
-tools and its admitted unit/component/failure tests; native BSD, integration,
+research gate. K01 also runs the pinned product Go quality lane and its admitted
+source component/failure tests; native BSD, integration,
 and provider gates are qualified at their milestones.
 
 The kernel and state/composition batches both run. The state/composition lane also executes SQLite
@@ -102,3 +102,21 @@ advisory results and exact input hashes. The binary scan must include the cgo
 driver. CI binds the dated record; it does not silently turn it into a current
 scan or claim that Go analysis covers bundled C. Product qualification repeats
 that scan against implemented runtime code.
+
+## Native source product lane
+
+`make product` prepares the admitted tools and runs `tools/product-check.py`:
+root-module formatting, module integrity, vet, pinned Staticcheck, uncached race
+unit/component/process-loss tests, CLI build and two five-second fuzz smoke runs.
+`make verify` includes this lane. The product schema must match the admitted DDL.
+The tested compiler/SDK/OS and linked SQLite runtime are checked, rather than
+inferred from build tags. Root-module Dependabot updates remain reviewable.
+
+[Product evidence](../implementation/source-results.json) binds a clean executable
+candidate and all input hashes. `--explore` permits dirty local development without
+writing tracked evidence. After committing inputs, explicitly run
+`python3 tools/scan-product.py`, then `python3 tools/product-check.py --record`.
+The separate networked security scan covers source/tests and the actual linked CLI;
+ordinary CI validates that dated record's complete input inventory offline.
+See [scope and test traceability](../implementation/source-store.md) for shared M2
+gates still owned by K02–K05. No runtime source or provider is executed by this lane.

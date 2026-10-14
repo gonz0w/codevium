@@ -18,10 +18,12 @@ Azure, AWS and other providers can integrate through qualified adapters. Lab
 services and checkout paths are not product prerequisites. No real provider
 support is implemented yet.
 
-**Current stage:** M2 design admitted in the current candidate; runtime implementation starts with K01. There is no product
-runtime, native source store, infrastructure engine, or deployment support yet.
-The agreed product direction is recorded; implementation choices are research
-questions until supported by experiments and adopted in design records.
+**Current stage:** K01 implements a native immutable source store and owner-only
+local CLI in this candidate. Snapshot, inspect, history, structural composition,
+private materialization, integrity checks and source-only backup/restore work
+without Git. See [the source-store guide](docs/implementation/source-store.md).
+Agent authority/scheduling, governing acceptance, execution, infrastructure and
+deployment remain K02–K05 work; no real provider support is implemented.
 
 The [first kernel research batch](docs/research/kernel-contracts/README.md)
 contains executable source/authority/recovery/infrastructure fixtures and bounded
@@ -73,8 +75,10 @@ docs/templates/   reusable research and design templates
 tools/            pinned foundation checks and repository operations
 ```
 
-Product directories such as `cmd/` and `internal/` will be introduced by the
-first implementation design, rather than populated with speculative packages.
+`cmd/codevium/` contains the local CLI. `internal/source/` owns canonical identities
+and filesystem rules; `internal/store/` owns SQLite persistence, composition and
+source recovery. [Implementation evidence](docs/implementation/source-results.json)
+is separate from the research/admission records.
 
 ## Local checks
 
@@ -84,6 +88,7 @@ ignored `.tools/`; archive and Python package hashes are pinned.
 ```sh
 make tools
 make verify
+make product  # also builds .tools/codevium
 make hooks
 ```
 

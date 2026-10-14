@@ -9,13 +9,15 @@ Publication and verification results are recorded below after setup.
 - Repository/documentation foundation and GitHub issue synchronization.
 - Pinned local tooling, content/configuration/backlog checks, and secret scans.
 - Private macOS ARM64 runner management and guarded GitHub Actions workflow.
+- [K01 native source store and CLI](../implementation/source-store.md), with native
+  component/process-loss/recovery tests and exact product evidence.
 
 ## Qualification boundaries
 
-No product runtime, native source store, agent protocol, infrastructure planner,
-runner sandbox, production UI, or FWS deployment is implemented. FWS reference
-documents are pinned in the research manifest. The DNS reference path was not
-found and remains an onboarding follow-up in R11.
+K01 provides source storage, structural composition and source-only recovery.
+Agent authority/protocol, infrastructure planning, execution isolation, production
+UI and FWS deployment remain later capabilities. R11 resolved the DNS checkout
+location and pinned all suite references in the qualification manifest.
 
 ## Setup evidence
 
