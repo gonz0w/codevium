@@ -224,10 +224,15 @@ func (s *Store) Publish(p Proposal) (Published, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	var out Published
+	e := s.transaction(func(tx *sql.Tx) error { var e error; out, e = s.publish(tx, p); return e })
+	return out, e
+}
+func (s *Store) publish(tx *sql.Tx, p Proposal) (Published, error) {
+	var out Published
 	if !source.ValidID(p.Revision.ChangeID, 32) {
 		return out, errors.New("invalid change ID")
 	}
-	e := s.transaction(func(tx *sql.Tx) error {
+	e := func() error {
 		var objective string
 		if e := tx.QueryRow("SELECT objective_id FROM changes WHERE id=?", p.Revision.ChangeID).Scan(&objective); e != nil {
 			return e
@@ -275,9 +280,10 @@ func (s *Store) Publish(p Proposal) (Published, error) {
 		}
 		out = Published{p.Revision.ChangeID, id, treeID}
 		return nil
-	})
+	}()
 	return out, e
 }
+
 func (s *Store) Revision(id string) (source.Revision, source.Tree, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -532,12 +538,17 @@ func (s *Store) Compose(base string, members []string) (string, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	var id string
+	e := s.transaction(func(tx *sql.Tx) error { var e error; id, e = s.compose(tx, base, members); return e })
+	return id, e
+}
+func (s *Store) compose(tx *sql.Tx, base string, members []string) (string, error) {
+	var id string
 	members = slices.Clone(members)
 	slices.Sort(members)
 	if len(members) == 0 || len(members) > 8 || len(slices.Compact(slices.Clone(members))) != len(members) {
 		return "", errors.New("invalid composition members")
 	}
-	e := s.transaction(func(tx *sql.Tx) error {
+	e := func() error {
 		baseRev, e := loadRevision(tx, base, s.objective)
 		if e != nil {
 			return e
@@ -664,9 +675,10 @@ func (s *Store) Compose(base string, members []string) (string, error) {
 		}
 		_, e = tx.Exec("INSERT INTO compositions VALUES(?,?,?,?,?,1) ON CONFLICT(id) DO NOTHING", id, s.objective, base, treeID, m)
 		return e
-	})
+	}()
 	return id, e
 }
+
 func (s *Store) loadComposition(id string) (source.Composition, error) {
 	var c source.Composition
 	if e := safeID(id); e != nil {

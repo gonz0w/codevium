@@ -1,0 +1,167 @@
+// SPDX-License-Identifier: BSD-3-Clause
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"flag"
+	"io"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"syscall"
+	"time"
+
+	"github.com/gonz0w/codevium/internal/fixture"
+	"github.com/gonz0w/codevium/internal/security"
+	"github.com/gonz0w/codevium/internal/store"
+	"github.com/gonz0w/codevium/internal/transport"
+	"github.com/gonz0w/codevium/internal/wire"
+)
+
+func authorityRun(args []string, out, diagnostic io.Writer) error {
+	f := flag.NewFlagSet(args[0], flag.ContinueOnError)
+	f.SetOutput(diagnostic)
+	objective := f.String("objective", "", "objective ID")
+	task := f.String("task", "", "task ID")
+	root := f.String("root", "", "private authority root")
+	listen := f.String("listen", "127.0.0.1:0", "literal loopback listener")
+	endpoint := f.String("endpoint", "", "literal loopback HTTPS endpoint")
+	credential := f.String("credential", "", "owner-only client credential JSON")
+	request := f.String("request", "", "command JSON file, or - for stdin")
+	principal := f.String("principal", "", "principal ID for owner administration")
+	backup := f.String("backup", "", "authority backup directory")
+	current := f.String("current-security", "", "independent current security directory")
+	if e := f.Parse(args[1:]); e != nil {
+		return e
+	}
+	if f.NArg() != 0 {
+		return errors.New("unexpected positional arguments")
+	}
+	encode := func(v any) error { return json.NewEncoder(out).Encode(v) }
+	if args[0] == "command" || args[0] == "agent-fixture" {
+		c, e := security.LoadCredential(*credential)
+		if e != nil {
+			return e
+		}
+		client, e := transport.NewClient(*endpoint, c, time.Now)
+		if e != nil {
+			return e
+		}
+		defer client.Close()
+		if args[0] == "agent-fixture" {
+			result, e := fixture.Run(context.Background(), client, *objective, *task)
+			if e != nil {
+				return e
+			}
+			return encode(result)
+		}
+		var reader io.Reader = os.Stdin
+		if *request != "-" {
+			file, e := os.Open(*request)
+			if e != nil {
+				return e
+			}
+			defer file.Close()
+			reader = file
+		}
+		body, e := io.ReadAll(io.LimitReader(reader, wire.MaxCommand+1))
+		if e != nil {
+			return e
+		}
+		command, e := wire.Parse(body)
+		if e != nil {
+			return e
+		}
+		result, e := client.Do(context.Background(), command)
+		if e != nil {
+			if result.Schema != "" {
+				_ = encode(result)
+			}
+			return e
+		}
+		return encode(result)
+	}
+	if *root == "" {
+		return errors.New("--root required")
+	}
+	if args[0] == "init-authority" {
+		s, e := store.Init(*root)
+		if e != nil {
+			return e
+		}
+		defer s.Close()
+		paths, e := s.Protect(time.Now())
+		if e != nil {
+			return e
+		}
+		return encode(struct {
+			Credentials map[string]string `json:"credentials"`
+			ObjectiveID string            `json:"objective_id"`
+		}{paths, s.Objective()})
+	}
+	if args[0] == "restore-authority" {
+		s, e := store.RestoreAuthority(*root, *backup, *current)
+		if e != nil {
+			return e
+		}
+		defer s.Close()
+		return encode(struct {
+			ObjectiveID string `json:"objective_id"`
+			Mode        string `json:"mode"`
+		}{s.Objective(), "recovering"})
+	}
+	s, e := store.Open(*root)
+	if e != nil {
+		return e
+	}
+	defer s.Close()
+	switch args[0] {
+	case "serve":
+		server, e := transport.Listen(s, *listen, time.Now)
+		if e != nil {
+			return e
+		}
+		a, e := s.Current()
+		if e != nil {
+			return e
+		}
+		if e = encode(struct {
+			Authority store.Authority `json:"authority"`
+			Endpoint  string          `json:"endpoint"`
+		}{a, server.Endpoint}); e != nil {
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			_ = server.Close(ctx)
+			return e
+		}
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		defer stop()
+		<-ctx.Done()
+		shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		return server.Close(shutdown)
+	case "revoke", "rotate":
+		path, e := s.ChangeCredential(*principal, args[0] == "revoke", time.Now())
+		if e != nil {
+			return e
+		}
+		return encode(struct {
+			CredentialPath string `json:"credential_path"`
+		}{path})
+	case "backup-authority":
+		path, e := s.BackupAuthority()
+		if e != nil {
+			return e
+		}
+		return encode(struct {
+			BackupPath string `json:"backup_path"`
+		}{path})
+	}
+	return errors.New("unsupported command")
+}
+func protected(root string) bool {
+	_, e := os.Lstat(filepath.Join(root, "security", "current.json"))
+	return !os.IsNotExist(e)
+}
