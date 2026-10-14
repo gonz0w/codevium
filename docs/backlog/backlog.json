@@ -360,7 +360,8 @@
       "deliverables": [
         "M2 PRD, EDD, TDD and prerequisite ADRs with evidence references.",
         "Requirement-to-test-to-issue traceability and an admission record.",
-        "ADR 0004 alignment and explicit CV-013 through CV-016 / CV-T14 through CV-T16 traceability, including bounded M2 coverage and later real qualification."
+        "ADR 0004 alignment and explicit CV-013 through CV-016 / CV-T14 through CV-T16 traceability, including bounded M2 coverage and later real qualification.",
+        "Resolve ADR 0005/0006 admission items explicitly: reviewed/pinned Go SQLite binding and declared platform, integrated transaction/restore activation, transport/credential lifecycle, trusted fixture execution policy, independent oracle artifacts and enforceable numerical measurement gates."
       ],
       "acceptance": [
         "No unresolved required storage/protocol/authority/planner choice is hidden in prose.",
@@ -479,7 +480,7 @@
       ],
       "objective": "Run the complete code-to-infrastructure-to-repair scenario with reproducible failure evidence.",
       "deliverables": [
-        "Recorded CV-T01\u2013CV-T11 matrix, source/artifact identities, cleanup inventory, and restore report."
+        "Recorded CV-T01–CV-T12 and CV-T14–CV-T16 matrix, source/artifact identities, complete latency/resource/conflict/recovery samples, cleanup inventory, and restore report; CV-T13 remains the later console gate."
       ],
       "acceptance": [
         "No human approval event occurs during normal execution.",

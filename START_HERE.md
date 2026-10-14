@@ -12,7 +12,9 @@ implementation begins with the bounded M2 proof after its designs are admitted.
    [kernel contract batch](docs/research/kernel-contracts/README.md) completed R01,
    R02, R05 and R06 in PR 23. The current
    [state/composition batch](docs/research/state-composition/README.md) covers
-   R03/R04/R07/R08. R09–R12 are the remaining research work before R13 design admission.
+   R03/R04/R07/R08, merged in PR 25. The
+   [qualification batch](docs/research/qualification/README.md) covers R09–R12
+   in one candidate. R13 design admission remains before product implementation.
 3. Claim a coherent issue or related batch in GitHub. Record the candidate
    revision, experiment scope, resource budget, and intended output before a spike.
 4. Follow the [research protocol](docs/process/research.md). Store reusable

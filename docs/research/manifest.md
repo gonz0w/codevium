@@ -17,8 +17,8 @@ dependencies. Experiments must pin their own source/tool/platform versions.
 | Temporal | [workflow execution](https://docs.temporal.io/workflow-execution), living docs accessed October 14 | Durable workflow concepts; no adoption decision. |
 | SLSA | [provenance v1.2](https://slsa.dev/spec/v1.2/provenance), accessed October 14 | Artifact provenance terminology and evidence input comparison. |
 
-The reference DNS directory `/Users/cam/DEV/DNS` was absent at onboarding. R11
-includes locating it and reconciling any additional suite conventions.
+The reference DNS directory `/Users/cam/DEV/DNS` was absent at onboarding.
+R11 subsequently located it at `~/DNS`; see the qualification inventory below.
 
 ## Kernel research batch
 
@@ -52,3 +52,19 @@ Python 3.14.7 / SQLite 3.53.4 runtime and SQLite source ID. Go remains 1.27.2.
 [Results](state-composition/results.json) bind those identities and executable
 inputs. Neither the Python binding nor the metadata proposal admits a product
 Go driver or establishes native BSD behavior.
+
+## Qualification batch
+
+The October 14 [qualification inventory](qualification/suite-sources.json) pins
+six suite commits and selected committed-file hashes, including DNS at `~/DNS`.
+[Capability findings](qualification/suite-capabilities.md) distinguish implemented
+identity/observation interfaces from unimplemented service deployment operations.
+Uncommitted sibling changes are excluded. Reproduction is read-only via
+`tools/inventory-suite.py`; ordinary CI needs only the recorded inventory.
+
+[Runner findings](qualification/runner-boundaries.md) use the FreeBSD
+[jail](https://docs.freebsd.org/en/books/handbook/jails/) and
+[virtualization](https://docs.freebsd.org/en/books/handbook/virtualization/)
+handbooks and OpenBSD [pledge](https://man.openbsd.org/pledge.2) /
+[unveil](https://man.openbsd.org/unveil.2) manual pages, accessed October 14, 2026.
+They are comparison inputs, not Codevium native qualification.

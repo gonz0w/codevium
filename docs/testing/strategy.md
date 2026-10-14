@@ -37,8 +37,9 @@ tests cannot substitute for the applicable contract.
 | CV-T15 | Core lifecycle runs without lab services or external Git/IaC/CI orchestration; adapter substitution preserves dependencies and reports partial outcomes and unsupported operations. | CV-005, CV-009, CV-014, CV-015 |
 | CV-T16 | Declared agent workloads meet admitted latency, throughput, resource, conflict/repair and recovery budgets with measured results. | CV-003, CV-016 |
 
-R10 defines reproducible seeds, timing controls, resource budgets, and quantitative
-targets before M2 admission. These are planned acceptance IDs, not passing tests.
+R10 records [composition measurements and the integrated failure/budget matrix](../research/qualification/budgets-and-failures.md),
+including reproducible seeds, timing controls and proposed numerical targets.
+These are planned integrated acceptance IDs, not passing product tests.
 The governing acceptance contract must be independent of candidate-provided tests;
 changes to it need separate authority and revision tracking.
 

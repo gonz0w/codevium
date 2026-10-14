@@ -1,0 +1,12 @@
+{
+  "schema": "composition-workload/v1",
+  "seed": 17,
+  "concurrency": [1, 2, 8, 32],
+  "file_bytes": [1024, 65536, 1048576],
+  "repetitions": 3,
+  "p95_ms_max": 8000,
+  "accepted_per_second_min": 4,
+  "allocated_bytes_max": 2147483648,
+  "sampled_heap_bytes_max": 536870912,
+  "retained_content_bytes_max": 134217728
+}

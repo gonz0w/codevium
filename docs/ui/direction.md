@@ -24,3 +24,8 @@ optional for completion of the autonomous proving scenario and normal operation.
 R12 should validate these views against machine-readable API information rather
 than make UI interactions a required execution step. Wireframes are research
 artifacts; implementation follows an admitted product slice.
+
+The [R12 console mapping](../research/qualification/console.md) supplies a BSD
+Classic wireframe, authoritative API data needs and deferred browser acceptance.
+It preserves evidence freshness/class, partial outcomes, blocked reasons and
+recovery context without adding a mandatory console step.

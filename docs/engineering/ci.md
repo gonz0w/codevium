@@ -72,3 +72,14 @@ Codevium jobs are planned to bind exact input/evidence identities, capability
 requirements, budget reservations, ownership epochs, operation attempts, and
 cleanup. Infrastructure provisioning is a native execution capability. These
 features belong to the research and implementation backlog, not this Actions file.
+
+## Measured research workloads
+
+The state/composition research lane also records the full 72-case workload matrix
+and synthetic placement/dependency checks. Exploratory timing guardrails are
+observations, not shared-host CI performance SLOs; incomplete/duplicate matrices,
+lost edits, failed correctness or changed executable inputs fail verification.
+The input inventory is rescanned after execution, including newly added files.
+Product performance, real isolation and provider gates remain separate.
+The pinned suite manifest/generator are input-bound; CI does not inspect or run
+sibling repositories. See [the qualification plan](../research/qualification/README.md).

@@ -28,7 +28,9 @@ contains executable source/authority/recovery/infrastructure fixtures and bounde
 design inputs for the local proof. `make verify` includes their pinned Go race lane.
 The [next research batch](docs/research/state-composition/README.md) adds embedded
 transaction/restore tests, composition failure/repair, agent handoff and evidence
-verification. These remain research fixtures rather than product packages.
+verification. The [qualification follow-up](docs/research/qualification/README.md)
+adds measured composition workloads, runner boundaries, actual suite capabilities
+and optional console mapping. These remain research fixtures rather than product packages.
 
 ## Start here
 
