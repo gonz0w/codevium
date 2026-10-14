@@ -31,7 +31,7 @@
     "internal/store/work.go": "1e29f72f17b64de72d890051483f1ed016ad574264bf89c31e3880bee73b62c6",
     "internal/store/work_integrity.go": "ecca04bc515f34cd9fde0e2cda16ddb94ac7f7179b889d419ca1bf550577fcc8",
     "internal/transport/http.go": "121c8d42265f28e230dc87c148eda42c2416b7163a34ff4d210a58de2c01c4e1",
-    "internal/transport/http_test.go": "0d490c3305a55c961480f04b6ac0556d784b6171dc9e80288519076ce792609d",
+    "internal/transport/http_test.go": "4de6802d8ace7b666efd9e435f973e24c966252ad2d3bc185573ab88960ddb9b",
     "internal/wire/wire.go": "f407710a90cae053c360bc1fe79b3063d90622431e707033bcdde4fa2ad187ff",
     "internal/wire/wire_test.go": "ffb17d415145decb395022b0926d07b667f45e836b8c0c5a46d9952c9f5914cf",
     "tools/product-check.py": "75dbb7cd8fe4da831bd23d85a0894f4eaf56555a21158178a444494da5404b42",
