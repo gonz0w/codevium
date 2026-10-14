@@ -3,7 +3,7 @@
   "input_sha256": {
     ".go-version": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
     "cmd/codevium/main.go": "780bf622661dc54945d53592de9716c8455ee36a115c779992cbdb7371c5c529",
-    "cmd/codevium/main_test.go": "8e341f2202160ca2e1af65f18976e8ce3c0cf1c32bdd26ed5a8f33631c7c4846",
+    "cmd/codevium/main_test.go": "be67b7b2fe83ebeca5f691b0a0dcb753a9754ec9c31acf342ee31937f2ff4357",
     "docs/milestones/M2-local-kernel/budgets.json": "779fe823150e5766e4d697144390ccb1b5430b1a2a15f538e381dfbc650037c9",
     "docs/milestones/M2-local-kernel/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
     "docs/research/admission/experiments/pins.json": "024af2a96e4da30e2359827c7c4046a16008617e24ab887057acbf747b1c8437",
@@ -11,16 +11,16 @@
     "go.sum": "9eb975c181ebee792e06f732fc13ef81acad0779d94731f75133ad2bba52c5ca",
     "internal/source/filesystem.go": "bc3cc9b5c24379b9652ccfbb76e821e7928ec1dbce29bc5fde0ca73ad22deb72",
     "internal/source/model.go": "adea3209b0a857aeccc7f04fe767c1b4415ab7ddd55eb14d384ae49918d0f3a6",
-    "internal/source/model_test.go": "7363a6def65118fb9aeb440c5fef378600ffbf771751dc8bf1a8810641316fdd",
+    "internal/source/model_test.go": "e07431b700d1b8de68fec5e91b64f635240922e8ef8b1337a0195f66a8f5e8f7",
     "internal/store/head.go": "9ff3b3686c5fdc18d4b73751eb1862f15f8ce9950f2e41e8b22381a2edbe822a",
     "internal/store/recovery.go": "dbc9e985fff33d1577b806c759a9a7ba66e52265b85753aa49dbd07059714a17",
     "internal/store/recovery_test.go": "bfd4ac5a04eb94f03d5a3c98e4bce54a194dbf6fa7df7ef3b06eb6eff44ed763",
     "internal/store/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
     "internal/store/source.go": "95735db40d566bc61bb7ce99507c1c53207f7070e285870091529fc8820e4177",
-    "internal/store/source_test.go": "a62f21e7952a9c7f69f4780183e361cf9d6ad7a888c5f366f88863e2de3584c1",
+    "internal/store/source_test.go": "a120cabc04a3fc7c8f945f6cbda93456d408875db29057abfdeccba5bfef7563",
     "internal/store/store.go": "8978440ee75aeea6d34f1c1baeeacc32a9afcf81972e89fa293fad8435d18951",
     "internal/store/upload.go": "eb07796be0c9fdc81f98b3f31becee7c17fa0aa9b28ec5ee07dbd03872db3307",
-    "tools/product-check.py": "f20de25de04b48398d7a37f00bd519a8bbe3688fc0ce5990a1875ba35affc021",
+    "tools/product-check.py": "7194a2d1860dfc7c5d742aa3995094293b0cbc71099087a9515632c64edc5748",
     "tools/scan-product.py": "504a3f4311a9be79a7ed179792d40db18a072b2645a6ba537dc2328cef6b3625"
   },
   "scanner_build": [

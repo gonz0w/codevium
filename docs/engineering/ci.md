@@ -120,3 +120,7 @@ The separate networked security scan covers source/tests and the actual linked C
 ordinary CI validates that dated record's complete input inventory offline.
 See [scope and test traceability](../implementation/source-store.md) for shared M2
 gates still owned by K02–K05. No runtime source or provider is executed by this lane.
+
+The private runner uses umask `077`. Source fixtures explicitly set their admitted
+file/directory modes; product evidence records the inherited umask. CLI/storage
+permissions are tested without weakening the owner-only runner default.
