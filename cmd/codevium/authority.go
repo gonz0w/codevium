@@ -135,7 +135,9 @@ func authorityRun(args []string, out, diagnostic io.Writer) error {
 	case "serve":
 		// Retained ownership must be inspected before exposing a fresh endpoint.
 		// Unproved cleanup remains a durable API-visible block, never a replacement.
-		recoverVerifier(*root)
+		if e = prepareVerifier(*root); e != nil {
+			return e
+		}
 		if _, err := os.Lstat(filepath.Join(*root, "security", "infrastructure.manifest")); err == nil {
 			exe, e := os.Executable()
 			if e != nil {
@@ -159,6 +161,16 @@ func authorityRun(args []string, out, diagnostic io.Writer) error {
 		if e != nil {
 			return e
 		}
+		stopVerifier, e := startVerifier(*root, server.Endpoint, s.Objective())
+		if e != nil {
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			_ = server.Close(ctx)
+			return e
+		}
+		defer stopVerifier()
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		defer stop()
 		if e = encode(struct {
 			Authority store.Authority `json:"authority"`
 			Endpoint  string          `json:"endpoint"`
@@ -168,13 +180,6 @@ func authorityRun(args []string, out, diagnostic io.Writer) error {
 			_ = server.Close(ctx)
 			return e
 		}
-		stopVerifier, e := startVerifier(*root, server.Endpoint, s.Objective())
-		if e != nil {
-			return e
-		}
-		defer stopVerifier()
-		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-		defer stop()
 		<-ctx.Done()
 		shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()

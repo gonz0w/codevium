@@ -109,6 +109,23 @@ func recoverVerifier(root string) {
 	}
 }
 
+func prepareVerifier(root string) error {
+	recoverVerifier(root)
+	if _, e := os.Lstat(filepath.Join(root, "security", "validation.configured")); os.IsNotExist(e) {
+		return nil
+	} else if e != nil {
+		return e
+	}
+	for _, name := range []string{"validation.failure", "validation.unavailable"} {
+		if _, e := os.Lstat(filepath.Join(root, "security", name)); !os.IsNotExist(e) {
+			return nil
+		}
+	}
+	// Publish startup ownership before opening an endpoint, including for callers
+	// which already hold credentials. No terminal cancellation may race launch.
+	return security.Atomic(filepath.Join(root, "security", "validation.replacing"), []byte("startup ownership barrier"))
+}
+
 func verifierNeeded(ctx context.Context, root, endpoint, objective string) (bool, error) {
 	credential, e := verifierCredential(filepath.Join(root, "security"))
 	if e != nil {
@@ -186,6 +203,7 @@ func startVerifier(root, endpoint, objective string) (func() error, error) {
 	credential, e := verifierCredential(filepath.Join(root, "security"))
 	if e != nil {
 		_ = security.Atomic(filepath.Join(root, "security", "validation.unavailable"), []byte("current verifier unavailable"))
+		_ = validation.RemovePrivate(filepath.Join(root, "security", "validation.replacing"))
 		return nop, nil
 	}
 	client, e := transport.NewClient(endpoint, credential, time.Now)
@@ -200,13 +218,25 @@ func startVerifier(root, endpoint, objective string) (func() error, error) {
 		return nil, checkErr
 	}
 	if !needed {
+		if e := validation.RemovePrivate(filepath.Join(root, "security", "validation.replacing")); e != nil {
+			return nil, e
+		}
 		return nop, nil
 	}
 	p, e := launchVerifier(root, endpoint, objective)
 	if e != nil {
 		_ = retireVerifier(root)
 		_ = security.Atomic(filepath.Join(root, "security", "validation.unavailable"), []byte("verifier session unavailable or exhausted"))
+		_ = validation.RemovePrivate(filepath.Join(root, "security", "validation.replacing"))
 		return nop, nil
+	}
+	// The declared session now carries ownership. Remove the startup barrier before
+	// the watcher can publish a different replacement barrier.
+	if e := validation.RemovePrivate(filepath.Join(root, "security", "validation.replacing")); e != nil {
+		_ = p.pipe.Close()
+		_ = p.cmd.Wait()
+		_ = retireVerifier(root)
+		return nil, e
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
@@ -222,7 +252,7 @@ func startVerifier(root, endpoint, objective string) (func() error, error) {
 				_ = p.pipe.Close()
 				select {
 				case <-waited:
-				case <-time.After(4 * time.Second):
+				case <-time.After(time.Second):
 					// Killing only the live child cannot prove descendants absent.
 					_ = p.cmd.Process.Kill()
 					<-waited

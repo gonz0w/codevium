@@ -46,7 +46,8 @@ fresh work must inspect current inputs and select the registered issuer anew.
 unconfigured). Agents use this projection without reading private paths. Cleanup
 pending includes an owned idle session and the replacement barrier. The barrier
 persists across the gap between retiring a failed session and publishing a new
-one, so cancellation cannot race a new launch. Clean normal exit does not create
+one, so cancellation cannot race a new launch. Startup publishes the barrier before
+opening an endpoint, then reports readiness after ownership is settled. Clean normal exit does not create
 a temporary availability block in the deployment frontier. Successful proof
 submission retires the now-idle verifier; cancellation waits for retirement too.
 
