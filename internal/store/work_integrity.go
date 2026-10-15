@@ -58,6 +58,9 @@ func (s *Store) workIntegrity(q queryer) error {
 	}
 	byID := map[string]Task{}
 	for _, t := range tasks {
+		if e = s.repairIntegrity(q, t); e != nil {
+			return e
+		}
 		grant := t.Checkpoint.Grant
 		if !source.ValidID(t.ID, 32) || t.Kind != "agent" || grant.Budget > o.BudgetLimit || grant.Deadline > o.Deadline || !subset(grant.Actions, charter.Actions) || !slices.IsSorted(grant.Paths) || len(slices.Compact(slices.Clone(grant.Paths))) != len(grant.Paths) {
 			return errors.New("invalid work grant")

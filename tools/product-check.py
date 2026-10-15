@@ -375,7 +375,8 @@ def exercise_validation(binary, env):
                 agent(task)
             call('step', dict(advance=0), True)
             call('step', dict(advance=0), True)
-            failed_composition = call('inspect', dict(id=None, kind='validation', offset=0))['composition_id']
+            failed_job = call('inspect', dict(id=None, kind='validation', offset=0))
+            failed_composition = failed_job['composition_id']
             # Kill the authority while its separate verifier owns an actual Go
             # compiler. EOF must cancel/reap the build before the same job resumes.
             deadline = time.monotonic() + 10
@@ -427,7 +428,17 @@ def exercise_validation(binary, env):
                 raise SystemExit('Failed composition did not create bound repair.')
             if failed['objective']['accepted_revision'] != initial or failed['pending_operations'] != 0:
                 raise SystemExit('Failed proof promoted source or effects.')
+            if not repairs[0]['fixture_digest']:
+                raise SystemExit('Repair has no authoritative fixture binding.')
             agent(repairs[0])
+            repaired_task = next(task for task in inspect()['tasks'] if task['id'] == repairs[0]['id'])
+            if repaired_task['fixture_digest'] != repairs[0]['fixture_digest']:
+                raise SystemExit('Agent checkpoint changed authoritative repair binding.')
+            binding_chunk = call('inspect', dict(id=repaired_task['fixture_digest'], kind='blob', offset=0))
+            import base64
+            binding = json.loads(base64.b64decode(binding_chunk['bytes_b64']))
+            if binding['composition_id'] != failed_composition or binding['schema'] != 'codevium.repair-binding/v1':
+                raise SystemExit('Authoritative repair binding lost failed composition.')
             call('step', dict(advance=0), True)
             repair_job = call('inspect', dict(id=None, kind='validation', offset=0))
             accepted = wait_state('deploying')
@@ -485,7 +496,9 @@ def exercise_validation(binary, env):
             return dict(actual_tls=True, actual_go_http_build=True, independent_composition_failure=True,
                         killed_during_actual_compiler=True, interrupted_descendants_after_cleanup=0,
                         failed_composition=failed_composition, repair_composition=repair_job['composition_id'],
-                        accepted_revision=accepted['objective']['accepted_revision'], artifact_sha256=artifact, artifact_blob=predicate['artifact_blob'],
+                        accepted_revision=accepted['objective']['accepted_revision'], artifact_sha256=artifact, artifact_blob=predicate['artifact_blob'], artifact_bytes=len(output),
+                        accepted_composition=repair_job['composition'], failed_composition_details=failed_job['composition'],
+                        fixture_manifest=repair_job['manifest'], exported_evidence=evidence,
                         oracle_id=predicate['oracle_id'], manifest_id=predicate['manifest_id'],
                         tool_id=predicate['tool_id'], evidence_ids=[record['id'] for record in evidence],
                         atomic_source_evidence_reservation_intent=True, provider_frontiers=2,

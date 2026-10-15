@@ -279,7 +279,7 @@ func (s *Store) prepareValidation(tx *sql.Tx, j security.Journal, o Objective) e
 	if e != nil {
 		return e
 	}
-	if !slices.Contains(m.Trees, c.TreeID) {
+	if !slices.Contains(m.TargetTrees, c.TreeID) {
 		_, e = tx.Exec("UPDATE objectives SET state='blocked',block_reason='fixture-not-allowlisted',version=version+1 WHERE id=?", s.objective)
 		return e
 	}
@@ -379,7 +379,20 @@ func (s *Store) evidenceAction(tx *sql.Tx, command wire.Command, p security.Prin
 			}
 		} else {
 			cp := Checkpoint{Context: context, Grant: Grant{Actions: slices.Clone(j.Charter.Actions), Budget: o.BudgetLimit - o.BudgetSpent - o.BudgetReserved, Deadline: o.Deadline, Paths: slices.Clone(j.Charter.Paths)}, Reads: []source.Read{}, Role: "repair", Schema: "codevium.checkpoint/v1"}
-			if _, e = s.createTask(tx, nil, o.AcceptedRevision, cp); e != nil {
+			repair, e := s.createTask(tx, nil, o.AcceptedRevision, cp)
+			if e != nil {
+				return nil, e
+			}
+			binding := RepairBinding{CompositionID: job.CompositionID, EvidenceID: id, Failures: slices.Clone(predicate.Failures), ManifestID: job.Manifest.ID(), Schema: "codevium.repair-binding/v1"}
+			body, e := source.Canonical(binding)
+			if e != nil {
+				return nil, e
+			}
+			digest := source.ID("blob", body)
+			if _, e = tx.Exec("INSERT INTO blobs VALUES(?,?) ON CONFLICT(digest) DO NOTHING", digest, body); e != nil {
+				return nil, e
+			}
+			if _, e = tx.Exec("UPDATE tasks SET fixture_digest=? WHERE id=?", digest, repair.ID); e != nil {
 				return nil, e
 			}
 			if _, e = tx.Exec("UPDATE objectives SET state='running',block_reason='independent-validation-failed',version=version+1 WHERE id=?", s.objective); e != nil {
@@ -611,4 +624,54 @@ func (s *Store) evidenceList(q queryer) ([]EvidenceRecord, error) {
 		out = append(out, record)
 	}
 	return out, nil
+}
+
+// RepairBinding is authoritative task input. Agent checkpoint context is separate
+// and may change without weakening or losing the failed governing contract.
+type RepairBinding struct {
+	CompositionID string   `json:"composition_id"`
+	EvidenceID    string   `json:"evidence_id"`
+	Failures      []string `json:"failures"`
+	ManifestID    string   `json:"manifest_id"`
+	Schema        string   `json:"schema"`
+}
+
+func (s *Store) repairIntegrity(q queryer, t Task) error {
+	if t.Checkpoint.Role != "repair" {
+		if t.FixtureDigest != nil {
+			return errors.New("unexpected task fixture binding")
+		}
+		return nil
+	}
+	if t.FixtureDigest == nil {
+		return errors.New("repair binding missing")
+	}
+	b, e := loadBlob(q, *t.FixtureDigest)
+	if e != nil {
+		return e
+	}
+	var binding RepairBinding
+	if e = source.DecodeCanonical(b, &binding); e != nil {
+		return e
+	}
+	if binding.Schema != "codevium.repair-binding/v1" {
+		return errors.New("invalid repair binding")
+	}
+	var payload []byte
+	var composition string
+	if e = q.QueryRow("SELECT payload,composition_id FROM evidence WHERE id=?", binding.EvidenceID).Scan(&payload, &composition); e != nil {
+		return e
+	}
+	var p validation.Predicate
+	if e = source.DecodeCanonical(payload, &p); e != nil {
+		return e
+	}
+	c, e := loadComposition(q, composition, s.objective)
+	if e != nil {
+		return e
+	}
+	if composition != binding.CompositionID || p.Passed || p.Purpose != "governing-acceptance" || p.ManifestID != binding.ManifestID || !slices.Equal(p.Failures, binding.Failures) || t.SourceRevision == nil || *t.SourceRevision != c.BaseRevision {
+		return errors.New("repair binding differs from failed governing evidence")
+	}
+	return nil
 }

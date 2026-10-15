@@ -44,7 +44,9 @@ func evidenceLab(t *testing.T) *authLab {
 }
 func completeVariant(t *testing.T, l *authLab, task Task, short, cache, status, repair bool) {
 	t.Helper()
-	task = l.claim(t, "agent-a", task)
+	if task.State != "owned" {
+		task = l.claim(t, "agent-a", task)
+	}
 	tree, blobs := validation.Variant(short, cache, status, repair)
 	files := map[string]string{}
 	for _, entry := range tree {
@@ -132,6 +134,20 @@ func TestEvidenceFailureCreatesBoundRepairAndAtomicPromotionIntent(t *testing.T)
 	if !strings.Contains(string(repair.Checkpoint.Context), job.CompositionID) || repair.SourceRevision == nil || *repair.SourceRevision != base {
 		t.Fatal("repair context not bound")
 	}
+	if repair.FixtureDigest == nil {
+		t.Fatal("authoritative repair binding missing")
+	}
+	bindingID := *repair.FixtureDigest
+	repair = l.claim(t, "agent-a", repair)
+	response := l.must(t, "agent-a", l.command(t, "checkpoint", struct {
+		Context json.RawMessage `json:"context"`
+	}{json.RawMessage(`{"untrusted-agent-note":"replace repair history"}`)}, &repair))
+	if e = json.Unmarshal(response.Data, &repair); e != nil {
+		t.Fatal(e)
+	}
+	if repair.FixtureDigest == nil || *repair.FixtureDigest != bindingID || l.s.repairIntegrity(l.s.db, repair) != nil {
+		t.Fatal("agent checkpoint altered governing repair context")
+	}
 	completeVariant(t, l, repair, true, true, true, true)
 	job = jobFor(t, l)
 	envelope = proof(t, l, job, false)
@@ -186,7 +202,7 @@ func TestEvidenceCurrentEpochAndLateCommitAuthority(t *testing.T) {
 			l := evidenceLab(t)
 			tasks := l.create(t)
 			for _, task := range tasks {
-				completeVariant(t, l, task, task.Checkpoint.Role == "expiration", false, task.Checkpoint.Role == "status", false)
+				completeVariant(t, l, task, task.Checkpoint.Role == "expiration", task.Checkpoint.Role == "cache", task.Checkpoint.Role == "status", task.Checkpoint.Role == "cache")
 			}
 			job := jobFor(t, l)
 			envelope := proof(t, l, job, false)
@@ -302,7 +318,7 @@ func TestHistoricalEvidenceIntegrityAndBackupRejectCorruption(t *testing.T) {
 	l := evidenceLab(t)
 	tasks := l.create(t)
 	for _, task := range tasks {
-		completeVariant(t, l, task, task.Checkpoint.Role == "expiration", false, task.Checkpoint.Role == "status", false)
+		completeVariant(t, l, task, task.Checkpoint.Role == "expiration", task.Checkpoint.Role == "cache", task.Checkpoint.Role == "status", task.Checkpoint.Role == "cache")
 	}
 	job := jobFor(t, l)
 	l.must(t, "verifier", l.command(t, "publish-evidence", proof(t, l, job, false), nil))
@@ -342,7 +358,7 @@ func TestVerifierCleanupDebtBlocksAcceptanceAndTerminalCancellation(t *testing.T
 	l := evidenceLab(t)
 	tasks := l.create(t)
 	for _, task := range tasks {
-		completeVariant(t, l, task, task.Checkpoint.Role == "expiration", false, task.Checkpoint.Role == "status", false)
+		completeVariant(t, l, task, task.Checkpoint.Role == "expiration", task.Checkpoint.Role == "cache", task.Checkpoint.Role == "status", task.Checkpoint.Role == "cache")
 	}
 	job := jobFor(t, l)
 	command := l.command(t, "publish-evidence", proof(t, l, job, false), nil)
@@ -370,5 +386,27 @@ func TestVerifierCleanupDebtBlocksAcceptanceAndTerminalCancellation(t *testing.T
 	o, _ = l.s.objectiveState(l.s.db)
 	if o.State != "cancelling" {
 		t.Fatal("unproved cleanup declared cancelled", o)
+	}
+}
+
+func TestGovernedTargetCannotDiscardRequiredAgentFeatures(t *testing.T) {
+	l := evidenceLab(t)
+	for _, task := range l.create(t) {
+		completeVariant(t, l, task, task.Checkpoint.Role == "expiration", false, task.Checkpoint.Role == "status", false)
+	}
+	for n := 0; n < 2; n++ {
+		l.must(t, "controller", l.command(t, "step", struct {
+			Advance int `json:"advance"`
+		}{0}, nil))
+	}
+	o, e := l.s.objectiveState(l.s.db)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if o.State != "blocked" || o.BlockReason == nil || *o.BlockReason != "fixture-not-allowlisted" {
+		t.Fatal("dropping cache goal reached governing acceptance", o)
+	}
+	if scalar(t, l.s, "SELECT count(*) FROM evidence") != 0 || scalar(t, l.s, "SELECT count(*) FROM operations") != 0 {
+		t.Fatal("discarded goal promoted or executed")
 	}
 }

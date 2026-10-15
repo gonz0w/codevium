@@ -119,12 +119,20 @@ type Manifest struct {
 	Required      []string `json:"required"`
 	Schema        string   `json:"schema"`
 	Scope         string   `json:"scope"`
+	TargetTrees   []string `json:"target_trees"`
 	Tool          Tool     `json:"tool"`
 	Trees         []string `json:"trees"`
 }
 
 func NewManifest(tool Tool, issuer, scope string, key ed25519.PublicKey, caps []string) Manifest {
-	return Manifest{caps, Environment(), issuer, source.ID("oracle", oracle), key, slices.Clone(Required), "codevium.validation-fixture/v1", scope, tool, Allowlist()}
+	targets := []string{}
+	for _, repair := range []bool{false, true} {
+		tree, _ := Variant(true, true, true, repair)
+		id, _ := source.ObjectID("tree", tree)
+		targets = append(targets, id)
+	}
+	slices.Sort(targets)
+	return Manifest{caps, Environment(), issuer, source.ID("oracle", oracle), key, slices.Clone(Required), "codevium.validation-fixture/v1", scope, targets, tool, Allowlist()}
 }
 func (m Manifest) ID() string { id, _ := source.ObjectID("policy", m); return id }
 func (m Manifest) Check() error {
@@ -211,7 +219,7 @@ func Verify(e Envelope, m Manifest, c source.Composition, id string, artifact []
 	want.Expires = p.Expires
 	want.Passed = p.Passed
 	want.Failures = p.Failures
-	if !reflect.DeepEqual(p, want) || p.Issued < 0 || p.Issued > now || p.Expires <= now || p.Expires <= p.Issued || p.Expires > p.Issued+60 || !slices.Contains(m.Trees, c.TreeID) || c.ObjectiveID != m.Scope || !slices.IsSorted(p.Failures) || p.Failures == nil || len(p.Failures) > len(Required) || p.Passed != (len(p.Failures) == 0) {
+	if !reflect.DeepEqual(p, want) || p.Issued < 0 || p.Issued > now || p.Expires <= now || p.Expires <= p.Issued || p.Expires > p.Issued+60 || !slices.Contains(m.TargetTrees, c.TreeID) || c.ObjectiveID != m.Scope || !slices.IsSorted(p.Failures) || p.Failures == nil || len(p.Failures) > len(Required) || p.Passed != (len(p.Failures) == 0) {
 		return p, errors.New("evidence bindings rejected")
 	}
 	if executionFailure {

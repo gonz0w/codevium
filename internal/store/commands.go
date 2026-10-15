@@ -479,7 +479,7 @@ func (s *Store) Execute(ctx context.Context, cert *x509.Certificate, c wire.Comm
 }
 func (s *Store) blobVisible(tx *sql.Tx, id, principal string) bool {
 	var n int
-	e := tx.QueryRow(`SELECT (SELECT count(*) FROM tree_entries e JOIN revisions r ON r.tree_id=e.tree_id JOIN changes c ON c.id=r.change_id WHERE c.objective_id=? AND e.blob_digest=?)+(SELECT count(*) FROM evidence e JOIN compositions c ON c.id=e.composition_id WHERE c.objective_id=? AND e.artifact_digest=?)+(SELECT count(*) FROM tasks WHERE objective_id=? AND checkpoint_digest=?)+(SELECT count(*) FROM requests WHERE principal=? AND objective_id=? AND json_extract(response,'$.data.blob_id')=? AND json_extract(response,'$.data.complete')=1)`, s.objective, id, s.objective, id, s.objective, id, principal, s.objective, id).Scan(&n)
+	e := tx.QueryRow(`SELECT (SELECT count(*) FROM tree_entries e JOIN revisions r ON r.tree_id=e.tree_id JOIN changes c ON c.id=r.change_id WHERE c.objective_id=? AND e.blob_digest=?)+(SELECT count(*) FROM evidence e JOIN compositions c ON c.id=e.composition_id WHERE c.objective_id=? AND e.artifact_digest=?)+(SELECT count(*) FROM tasks WHERE objective_id=? AND (checkpoint_digest=? OR fixture_digest=?))+(SELECT count(*) FROM requests WHERE principal=? AND objective_id=? AND json_extract(response,'$.data.blob_id')=? AND json_extract(response,'$.data.complete')=1)`, s.objective, id, s.objective, id, s.objective, id, id, principal, s.objective, id).Scan(&n)
 	return e == nil && n > 0
 }
 func (s *Store) publishCommand(tx *sql.Tx, c wire.Command, p security.Principal, t Task, charter security.Charter) (Published, error) {

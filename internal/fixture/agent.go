@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// Package fixture drives deterministic source proposals through the real machine
-// contract. It never builds/executes source or supplies governing acceptance.
+// Package fixture implements deterministic proposal and independent verifier
+// clients of the real machine contract. Proposal clients cannot grant acceptance.
 package fixture
 
 import (

@@ -32,6 +32,7 @@ type Checkpoint struct {
 type Task struct {
 	Cancelled      bool       `json:"cancelled"`
 	Checkpoint     Checkpoint `json:"checkpoint"`
+	FixtureDigest  *string    `json:"fixture_digest"`
 	ID             string     `json:"id"`
 	Kind           string     `json:"kind"`
 	LeaseDeadline  int64      `json:"lease_deadline"`
@@ -77,14 +78,15 @@ func saveCheckpoint(tx *sql.Tx, c Checkpoint) (string, error) {
 }
 func (s *Store) task(q queryer, id string) (Task, error) {
 	t := Task{ID: id}
-	var parent, owner, revision, checkpoint sql.NullString
-	e := q.QueryRow("SELECT parent_id,kind,state,owner,owner_epoch,version,lease_deadline,source_revision,checkpoint_digest,cancelled FROM tasks WHERE id=? AND objective_id=?", id, s.objective).Scan(&parent, &t.Kind, &t.State, &owner, &t.OwnerEpoch, &t.Version, &t.LeaseDeadline, &revision, &checkpoint, &t.Cancelled)
+	var parent, owner, revision, checkpoint, fixture sql.NullString
+	e := q.QueryRow("SELECT parent_id,kind,state,owner,owner_epoch,version,lease_deadline,source_revision,checkpoint_digest,fixture_digest,cancelled FROM tasks WHERE id=? AND objective_id=?", id, s.objective).Scan(&parent, &t.Kind, &t.State, &owner, &t.OwnerEpoch, &t.Version, &t.LeaseDeadline, &revision, &checkpoint, &fixture, &t.Cancelled)
 	if e != nil {
 		return t, e
 	}
 	t.ParentID = stringPointer(parent)
 	t.Owner = stringPointer(owner)
 	t.SourceRevision = stringPointer(revision)
+	t.FixtureDigest = stringPointer(fixture)
 	if !checkpoint.Valid {
 		return t, errors.New("missing authoritative checkpoint")
 	}
@@ -185,7 +187,13 @@ func (s *Store) createTask(tx *sql.Tx, parent *string, base *string, c Checkpoin
 	if e != nil {
 		return Task{}, e
 	}
-	if _, e = tx.Exec("INSERT INTO tasks VALUES(?,?,?,'agent','ready',NULL,0,1,0,?,?,NULL,0)", id, s.objective, nullID(parent), nullID(base), checkpoint); e != nil {
+	var fixture sql.NullString
+	if parent != nil {
+		if e = tx.QueryRow("SELECT fixture_digest FROM tasks WHERE id=? AND objective_id=?", *parent, s.objective).Scan(&fixture); e != nil {
+			return Task{}, e
+		}
+	}
+	if _, e = tx.Exec("INSERT INTO tasks VALUES(?,?,?,'agent','ready',NULL,0,1,0,?,?,?,0)", id, s.objective, nullID(parent), nullID(base), checkpoint, fixture); e != nil {
 		return Task{}, e
 	}
 	return s.task(tx, id)

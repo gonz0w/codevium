@@ -114,6 +114,18 @@ func TestDSSEAndEveryPredicateBinding(t *testing.T) {
 			}
 		})
 	}
+	t.Run("signed-omitted-objective-feature", func(t *testing.T) {
+		partial, _ := Variant(true, false, true, false)
+		partialID, _ := source.ObjectID("tree", partial)
+		scope := c
+		scope.TreeID = partialID
+		compositionID, _ := source.ObjectID("composition", scope)
+		proposal := Expected(m, scope, compositionID, p.ArtifactBlob, p.ArtifactSHA256, p.PolicyID, 3, 4, 2, 10)
+		signed, _ := Sign(proposal, key)
+		if _, err := Verify(signed, m, scope, compositionID, artifact, p.PolicyID, 3, 4, 2, 11); err == nil {
+			t.Fatal("signed proof silently discarded required cache feature")
+		}
+	})
 	if verify(envelope, []byte("substituted bytes")) == nil {
 		t.Fatal("substituted artifact accepted")
 	}

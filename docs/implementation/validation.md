@@ -48,7 +48,9 @@ limit is independent of the 90-second build/oracle watchdog.
 
 The first combined candidate fails. The authority retains its signed negative
 proof and creates one repair task whose checkpoint identifies the failed
-composition and failed requirements. Running `agent-fixture` on that task publishes
+composition and failed requirements. Its authoritative `fixture_digest` references
+an immutable repair binding (composition, evidence, manifest and failed rules);
+agent checkpoint context can change independently. Delegation retains that binding. Running `agent-fixture` on that task publishes
 a new repaired tree/revision; another controller step queues its composition.
 The independent verifier builds and accepts it without an approval command.
 Original candidates and failed evidence remain history. Three failed repair
@@ -71,6 +73,8 @@ cannot activate or accept evidence. The manifest binds:
 
 - Sixteen exact predetermined combinations of five Go/module files. A/B/status
   edits occupy separate paths; repair explicitly changes the cache behavior.
+  Separate governing target identities require all three requested features, so
+  an agent cannot obtain acceptance by dropping a feature or reverting to base.
 - The pinned Go 1.27.2 executable, assembler/compiler/linker executables and VERSION hashes,
   fixed build arguments, native platform and restricted environment.
 - The independently compiled Go HTTP oracle source identity and required rules.
@@ -86,7 +90,8 @@ and service groups have bounded output, cancellation, kill/wait and group-absenc
 checks. The disposable Go build cache lives in a separate private temporary
 directory, excluded from managed-state accounting as admitted; it is removed on
 normal/EOF shutdown. Source, retained binary blobs and authority scratch/state
-remain subject to existing byte limits. Concurrent retirement of compiler scratch
+remain subject to existing byte limits. Binary artifacts are limited to 16 MiB
+each and share the conservative 32-MiB retained blob/staging pool with source. Concurrent retirement of compiler scratch
 files is safe during state inspection; other filesystem errors still fail closed.
 
 The controller owns a lifetime pipe to the verifier. Controller loss closes it;
