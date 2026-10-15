@@ -1,7 +1,7 @@
 # M2 local kernel engineering design
 
 Status: Admitted for bounded implementation; [admission record](admission.md).
-Inputs: [PRD](PRD.md), [TDD](TDD.md), ADRs 0003–0007 and R01–R12 evidence.
+Inputs: [PRD](PRD.md), [TDD](TDD.md), ADRs 0003–0008 and R01–R12 evidence.
 Canonical format-1 DDL: [schema.sql](schema.sql). Limits: [budgets.json](budgets.json).
 This is the complete bounded design; it is not a claim of implemented behavior.
 
@@ -397,3 +397,6 @@ are bounded to 64 receipts, excluded from governing predicates, and cannot confe
 acceptance authority. Recorded full scenarios use completed compiler waits while
 the existing interruption cases retain their explicit aborted-CPU limitation.
 No schema, public API, dependency, provider or human approval stage is added.
+[ADR 0008](../../adr/0008-native-sampling-and-terminal-accounting.md) distinguishes
+the existing sampling-period gate from terminal visibility, preserves all prior
+failures, and requires fresh qualification without changing numeric limits.

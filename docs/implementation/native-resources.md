@@ -51,12 +51,17 @@ resource coverage but does not establish PID absence; cleanup still requires
 independent absence. The native self-test exercises this state before and after
 `wait4`, including final CPU units and identity binding.
 
-Sampling is configured at five milliseconds. Reports retain actual tick and
-per-process gaps and enforce the admitted 50-ms limit. Aggregate executor RSS
+Sampling is configured at five milliseconds. Reports retain actual ticks and
+active-to-active reading gaps and enforce the admitted 50-ms limit. Terminal
+visibility is separately recorded, bounded by cleanup and charged to the CPU
+uncertainty bound under [ADR 0008](../adr/0008-native-sampling-and-terminal-accounting.md).
+Aggregate executor RSS
 includes supervisor, signer, compiler descendants, service and diagnostic children;
 this conservatively exceeds compiler-only RSS. Control and provider/auxiliary RSS
 are separate. RSS is a sampled aggregate, not a hard peak-memory guarantee.
-Short processes missed between samples are counted explicitly.
+Discovered processes that exit before a valid reading are counted explicitly.
+Children created and reaped entirely between polls can escape RSS sampling;
+compiler wait accounting still includes their CPU. No exact peak-RSS claim follows.
 
 Mach CPU counters are converted using the native timebase. A self-test compares
 live counters with `getrusage` and verifies that waited descendant CPU reaches
@@ -125,6 +130,13 @@ returning valid final snapshots. The observer was corrected to query those
 snapshots under the existing birth binding. The 50-ms coverage gate is unchanged.
 Numeric-only raw observer samples are also retained privately under ignored
 `.tools/native-resource-raw/` for diagnosis after disposable fixture cleanup.
+
+The [112e0fb attempt](native-scenario-failures/112e0fb.json) retained another 30
+completed lifecycles and one 55.931-ms terminal-visibility failure, with a maximum
+actual tick gap of 14.011 ms. ADR 0008 separates those quantities while preserving
+the original failure. Fresh recording is required; it is not retrospectively
+marked qualified. Active sampling still has its original 50-ms gate, and terminal
+uncertainty remains visible, CPU-charged and bounded by the cleanup contract.
 
 Trace rows use microseconds relative to the first sample. Process columns are
 `[elapsed_us, control_rss_bytes, executor_rss_bytes, auxiliary_rss_bytes]`; state

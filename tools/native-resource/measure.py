@@ -41,6 +41,7 @@ def summarize_processes(path, control_pids, cpu_count):
     rss = [0, 0, 0]
     previous_tick = None
     process_gaps = []
+    terminal_gaps = []
     for line in Path(path).read_text().splitlines():
         row = json.loads(line)
         if 'tick_ns' in row:
@@ -53,7 +54,7 @@ def summarize_processes(path, control_pids, cpu_count):
         key = (row['pid'], row['birth'])
         item = processes.setdefault(key, dict(role=row['role'], user_ns=0, system_ns=0,
                                               last_ns=None, exit_ns=None, samples=0,
-                                              image=row.get('image'), carry_user_ns=0, carry_system_ns=0, counter_segments=1, unreadable_samples=0, transition_gap_ns=0, kernel_exit_samples=0))
+                                              image=row.get('image'), carry_user_ns=0, carry_system_ns=0, counter_segments=1, unreadable_samples=0, transition_gap_ns=0, kernel_exit_samples=0, last_kernel_exited=False))
         if item['role'] != row['role']:
             if (item['role'], row['role']) != (2, 1):
                 raise ValueError('process ownership class changed')
@@ -63,7 +64,11 @@ def summarize_processes(path, control_pids, cpu_count):
             item['unreadable_samples'] += 1
             continue
         if item['last_ns'] is not None:
-            process_gaps.append(row['time_ns'] - item['last_ns'])
+            gap = row['time_ns'] - item['last_ns']
+            if row['live'] and not row.get('kernel_exited') and not item['last_kernel_exited']:
+                process_gaps.append(gap)
+            else:
+                terminal_gaps.append(gap)
         if row['live']:
             if item['exit_ns'] is not None:
                 raise ValueError('process birth identity revived')
@@ -79,6 +84,7 @@ def summarize_processes(path, control_pids, cpu_count):
                 item['counter_segments'] += 1
                 item.update(image=row.get('image'), user_ns=0, system_ns=0)
             item.update(user_ns=row['user_ns'], system_ns=row['system_ns'], last_ns=row['time_ns'])
+            item['last_kernel_exited'] = bool(row.get('kernel_exited'))
             item['samples'] += 1
             item['kernel_exit_samples'] += bool(row.get('kernel_exited'))
             rss[row['role']] += row['rss']
@@ -105,6 +111,7 @@ def summarize_processes(path, control_pids, cpu_count):
     origin = ticks[0]
     trace = [[(row[0] - origin) // 1000, *row[1:]] for row in trace]
     return dict(configured_period_ms=5, max_sample_gap_ms=max([b-a for a, b in zip(ticks, ticks[1:])]+process_gaps)/1e6,
+                max_terminal_visibility_gap_ms=max(terminal_gaps, default=0)/1e6,
                 sample_count=len(ticks), control_rss_bytes=peaks[0], trusted_executor_rss_bytes=peaks[1],
                 auxiliary_rss_bytes=peaks[2], control_user_seconds_sampled=user, control_system_seconds_sampled=system,
                 control_exit_tail_cpu_bound_seconds=tail, control_transition_cpu_bound_seconds=transitions,

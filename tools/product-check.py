@@ -913,6 +913,7 @@ def resource_failures(result, budgets):
     import math
     metrics = result['resources']
     gates = [('sampling', metrics['max_sample_gap_ms'], 50),
+             ('terminal visibility/retirement', metrics['max_terminal_visibility_gap_ms'], budgets['cleanup_ms']),
              ('control RSS', metrics['control_rss_bytes'], budgets['control_rss_bytes']),
              ('trusted executor RSS', metrics['trusted_executor_rss_bytes'], budgets['trusted_build_rss_bytes']),
              ('control CPU upper bound', metrics['control_cpu_seconds_upper_bound'], budgets['control_cpu_seconds_max']),
@@ -920,6 +921,7 @@ def resource_failures(result, budgets):
              ('managed state', metrics['managed_peak_bytes'], budgets['managed_state_bytes']),
              ('scenario excluding actual compiler spans', metrics['scenario_ms_excluding_build'], budgets['scenario_ms_excluding_build'])]
     gates.extend(('compiler wait', row['elapsed_ns'] / 1e6, budgets['trusted_build_ms']) for row in metrics['build_waits'])
+    gates.extend(('compiler wait maximum RSS', row['max_rss_bytes'], budgets['trusted_build_rss_bytes']) for row in metrics['build_waits'])
     failures = [name + ' outside budget: ' + str(value) + ' (max ' + str(limit) + ')' for name, value, limit in gates if not math.isfinite(value) or value < 0 or value > limit]
     if any(metrics[key] <= 0 for key in ('control_rss_bytes', 'trusted_executor_rss_bytes', 'managed_peak_bytes')):
         failures.append('missing native resource measurements')
@@ -966,6 +968,7 @@ def exercise_qualification(binary, env, before, record=False):
     native_probe = run([sampler, '--self-test'], env).strip()
     report = dict(schema='codevium.native-scenarios/v1', candidate=run(['git', 'rev-parse', 'HEAD'], env).strip(),
                   input_sha256=before, platform=platform.platform(), native_probe=native_probe,
+                  measurement_decision='docs/adr/0008-native-sampling-and-terminal-accounting.md',
                   online_cpus=os.cpu_count(), runs=[], all_runs_passed=False,
                   limits='Fixed trusted Go/synthetic lifecycle and resource qualification; governed acceptance throughput remains unqualified. RSS is native sampled aggregate, not a hard peak guarantee. Control CPU uses conservative image/counter segments plus full-online-CPU bounds for counter transitions and exit tails. Compiler waits include reaped descendants. Abort-time compiler CPU from interruption-only component cases is not qualified by these normal-wait scenarios.')
     import uuid
@@ -1019,7 +1022,7 @@ def exercise_qualification(binary, env, before, record=False):
                 report_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                 metrics={key: distribution(key) for key in ('control_rss_bytes', 'trusted_executor_rss_bytes',
                     'control_cpu_seconds_upper_bound', 'trusted_build_user_seconds', 'trusted_build_system_seconds',
-                    'managed_peak_bytes', 'trusted_build_ms', 'scenario_ms_excluding_build', 'max_sample_gap_ms')},
+                    'managed_peak_bytes', 'trusted_build_ms', 'scenario_ms_excluding_build', 'max_sample_gap_ms', 'max_terminal_visibility_gap_ms')},
                 governing_acceptance_throughput_qualified=False)
 
 

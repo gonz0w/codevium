@@ -76,6 +76,23 @@ class NativeResourceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.summarize(rows)
 
+    def test_terminal_visibility_is_separate_but_cpu_gap_is_charged(self):
+        rows = self.rows()[:8]
+        for tick in range(10000200, 300000201, 10000000):
+            rows.append(dict(tick_ns=tick))
+        for pid, role in ((10, 0), (20, 1), (21, 1)):
+            rows.append(dict(pid=pid, birth=pid, role=role, time_ns=300000200, live=False))
+        summary, _ = self.summarize(rows)
+        self.assertAlmostEqual(summary['max_terminal_visibility_gap_ms'], 300)
+        self.assertLess(summary['max_sample_gap_ms'], 50)
+        self.assertGreater(summary['control_cpu_seconds_upper_bound'], 1.2)
+        # If a process is observed active again, that same long read gap is
+        # still an active-sampling failure; it cannot be relabeled retirement.
+        rows.insert(-3, dict(pid=10, birth=10, role=0, time_ns=300000200,
+                             live=True, rss=1000, user_ns=1000, system_ns=500))
+        summary, _ = self.summarize(rows)
+        self.assertGreater(summary['max_sample_gap_ms'], 50)
+
     def test_seed_matrix_is_replayable_and_covers_both_provider_faults(self):
         schedules = [PRODUCT['qualification_schedule'](seed, rep) for seed in (17, 29, 43) for rep in range(10)]
         self.assertEqual(len(schedules), 30)

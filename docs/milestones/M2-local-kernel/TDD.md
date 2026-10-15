@@ -227,6 +227,11 @@ unproved owned absence or a measured gate over budget fail the lane. The additio
 64-receipt diagnostic limit bounds retained accounting without changing authority.
 Its normal-wait CPU evidence does not cover aborted compilers in the separate
 interruption cases. Governed acceptance throughput remains separately unqualified.
+Under [ADR 0008](../../adr/0008-native-sampling-and-terminal-accounting.md), enforce
+50 ms for actual ticks and active-to-active reading gaps; separately retain and
+bound terminal visibility by cleanup, charge control CPU uncertainty and require
+independent absence. Check compiler wait maximum RSS as well as sampled aggregate.
+Unreadable terminal RSS is not evidence of a hard peak-memory limit.
 
 Reports include exact candidate and executable input hashes, Go/compiler/SDK/OS,
 driver module and SQLite identities, schema/budget/oracle/fixture manifests, seed/

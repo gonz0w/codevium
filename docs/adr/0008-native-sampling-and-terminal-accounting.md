@@ -1,0 +1,57 @@
+# Native sampling cadence and terminal visibility
+
+Status: Accepted for bounded M2 qualification, October 15, 2026.
+Actor: authorized Codevium project agent under the owner's instruction to continue.
+Issue: K05. No numeric budget is changed.
+
+## Evidence
+
+The [0798ee0 matrix](../implementation/native-scenario-failures/0798ee0.json)
+completed 30 lifecycles but failed two coverage measurements. An owned-child native
+probe showed that basic process information disappears for zombies while resource
+snapshots remain queryable. A birth-bound resource fallback and before/after-wait
+native regression corrected that observer defect.
+
+The [112e0fb matrix](../implementation/native-scenario-failures/112e0fb.json)
+then completed 30 lifecycles with one failure. Its raw retained samples identify a
+55.931-ms interval from a final active reading to confirmed PID absence; the
+observer's largest actual tick gap was 14.011 ms. The failure field combined
+sampling cadence, active read gaps and terminal visibility into one quantity.
+Those have different physical meanings. Both failed matrices remain unqualified.
+
+## Decision
+
+Enforce the existing 50-ms sampling limit against actual observer tick intervals
+and successful active-to-active reading gaps. A process observed active again
+after an unreadable interval over 50 ms still fails; a configured five-ms timer
+alone is insufficient.
+
+Separately report the interval ending in a kernel exit snapshot or proven PID
+absence. This terminal visibility interval is not a period between two live RSS
+readings. Bound it by the existing five-second cleanup/retirement limit, retain
+every unreadable event and require independent PID absence before cleanup passes.
+An exit snapshot by itself is not absence. A missing/unresolved terminal observation
+continues to fail. All measurements and failures stay in the per-run report.
+
+Charge every online CPU for unobserved control intervals spanning counter/image
+resets and final disappearance. Compiler wait receipts include reaped descendant
+CPU and maximum RSS; enforce their individual maximum RSS against the existing
+trusted-build memory bound as an additional check on short compiler processes.
+
+RSS evidence remains native sampled aggregate usage. It cannot establish a hard
+peak-memory limit during unreadable terminal intervals or for a child that begins
+and ends entirely between polls. Record that limitation; do not claim OS-enforced
+memory confinement. Real untrusted execution and hard host quotas remain N01/M3.
+
+## Consequences and revisit
+
+This refines the measurement contract rather than relabel a failed run as passed.
+It requires a fresh 30-run recording at the changed executable input inventory.
+The original failed results and raw diagnostic evidence remain retained. The
+50-ms cadence, CPU/RSS/state budgets, five-second cleanup gate, immutable subjects,
+fencing and governing acceptance boundaries are unchanged.
+
+K05 remains open for governed throughput, aborted-compiler CPU and its complete
+failure-matrix audit. Revisit this decision when qualifying a different OS/kernel,
+arbitrary source execution, hard resource enforcement, or a provider/facility that
+cannot establish terminal identity and absence independently.
