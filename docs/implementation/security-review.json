@@ -65,11 +65,11 @@
     "tools/kernel-workload/main.go": "1ddeaa7dc27ada066f9e57a8f1bc21de401687af05b5f0551b710e0385a65517",
     "tools/kernel-workload/workload.go": "220d5057adbd9e9968a70adb89a5c339add9248758b50cd4dafe4b7b9cff3f70",
     "tools/kernel-workload/workload_test.go": "8c45aac1f8e6a679125ea152722ba1a06649a2411376e3e37d4104d691ff2ac3",
-    "tools/native-resource/measure.py": "770836fe8c2bb1926fd1844134795714917a774833c88862d48ce5e933092b42",
-    "tools/native-resource/sampler.c": "92e93ff4f9451fee50bc048c79681e9b3c01c458c088e7aafd481c96cef9ef97",
+    "tools/native-resource/measure.py": "e6c6830a365ae6c7b1cb517a08f4c16b1fc3077c7c02c12b85a206853a817c91",
+    "tools/native-resource/sampler.c": "ba7bbd82ac7dd857007371bfeb10b7b28bcb4be70ea474a56637f0051e6738e8",
     "tools/product-check.py": "db9e662cf3cfd16d1edd7c264909828c67d58498377848311974ab32f4d5825c",
     "tools/scan-product.py": "21ecc75baa48b93e038bdac67368faf9ba5f01ff14cfae0f4a41240cab619d58",
-    "tools/tests/test_native_resource.py": "7b81c6ec05cbf174f794f5175e06b2107b8d4bdc65ba83809a11f2074061f18e"
+    "tools/tests/test_native_resource.py": "1d75fc407ebdb213fabda6aaab337c5d3714f7e6cd924c46dc8c15775973e365"
   },
   "scanner_build": [
     "\tpath\tgolang.org/x/vuln/cmd/govulncheck",

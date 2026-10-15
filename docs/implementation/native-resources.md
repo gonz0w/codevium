@@ -11,24 +11,24 @@ host isolation or production scale.
 
 ## Recorded outcome
 
-Signed executable candidate `748aa8078c332f7a3535db1f7537f23cd1cd741e`
+Signed executable candidate `374a2ca997b1424547f29d256b237d623437a5fe`
 passed all 30 schedules on the pinned native macOS ARM64 profile. The report's
 complete executable input inventory matches the linked work-results record.
-Its later CI verification failed sampling; this recording is historical evidence
-and cannot qualify the candidate by itself. Fresh recording and CI are required.
 Observed maxima across those runs were:
 
 | Measurement | Maximum | Admitted bound |
 | --- | ---: | ---: |
-| Aggregate control RSS, sampled | 61.032 MiB | 512 MiB |
-| Aggregate trusted executor RSS, sampled | 476.266 MiB | 1,024 MiB |
-| Conservative control CPU | 10.101 s | 30 s |
-| Compiler wait CPU, user + system | 23.020 s | 180 s |
-| Managed state inventory | 106.148 MiB | 256 MiB |
-| Scenario time excluding actual compiler spans | 15.550 s | 30 s |
-| Sampling/active-reading gap | 41.503 ms | 50 ms |
-| Terminal visibility gap | 51.918 ms | 5,000 ms |
+| Aggregate control RSS, sampled | 60.579 MiB | 512 MiB |
+| Aggregate trusted executor RSS, sampled | 454.454 MiB | 1,024 MiB |
+| Conservative control CPU | 9.291 s | 30 s |
+| Compiler wait CPU, user + system | 22.437 s | 180 s |
+| Managed state inventory | 106.127 MiB | 256 MiB |
+| Scenario time excluding actual compiler spans | 13.740 s | 30 s |
+| Sampling/active-reading gap | 17.724 ms | 50 ms |
+| Terminal visibility gap | 43.893 ms | 5,000 ms |
 
+Observer work and wait maxima were 10.861 and 17.108 ms
+respectively; the actual-gap gate above covers their combined timing.
 Values are rounded upward; full samples and p50/p95/max distributions remain in
 the reports. Every completed run established zero remaining owned provider
 resources, processes and build caches. Retained final authority/state bytes are
