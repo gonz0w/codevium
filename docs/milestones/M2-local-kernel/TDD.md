@@ -195,6 +195,15 @@ from database backup and exported evidence.
 
 ## Recorded evidence and completion rule
 
+K05's [delivery trace](../../implementation/delivery.md) maps the implemented
+release/readiness/COMMIT/restore/drift/retirement cases to these gates. The compiled
+CLI scenario also enforces selected restart, reconciliation, backup/restore and
+cleanup elapsed limits for its exact accepted artifact and retained provider state.
+That single capability run does not establish the complete 30-run matrix,
+independent verifier-loss/rotation/cleanup cases, workload distributions or native
+RSS/CPU/storage qualification. Keep those gates open until all required evidence
+exists at one candidate.
+
 Reports include exact candidate and executable input hashes, Go/compiler/SDK/OS,
 driver module and SQLite identities, schema/budget/oracle/fixture manifests, seed/
 logical-clock schedule, commands, actual native measurements, failure boundary,

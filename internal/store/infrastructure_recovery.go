@@ -68,8 +68,10 @@ func (s *Store) infrastructureIntegrity(q queryer) error {
 	if o.BudgetReserved != reserved || o.BudgetSpent != spent {
 		return errors.New("infrastructure accounting mismatch")
 	}
-	_, e = s.bindingList(q)
-	return e
+	if _, e = s.bindingList(q); e != nil {
+		return e
+	}
+	return s.releaseIntegrity(q)
 }
 
 // recoverInfrastructure observes completed effects even after revocation. It

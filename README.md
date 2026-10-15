@@ -26,7 +26,9 @@ replacement. See [the agent/work guide](docs/implementation/agent-work.md).
 synthetic effects and provider inventory/fence recovery, including actual private
 provider subprocesses. [K04](docs/implementation/validation.md) adds actual governed Go builds, an
 independent HTTP oracle, signed evidence and atomic source/infra-intent promotion.
-K05 integrated qualification remains pending; no real provider support is implemented.
+[K05 delivery](docs/implementation/delivery.md) adds observed synthetic release,
+drift repair, accepted-state restore and retirement to completion. Its full integrated
+failure/workload/resource qualification remains pending; no real provider support is implemented.
 
 The [first kernel research batch](docs/research/kernel-contracts/README.md)
 contains executable source/authority/recovery/infrastructure fixtures and bounded

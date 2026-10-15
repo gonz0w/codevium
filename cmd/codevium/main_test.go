@@ -7,7 +7,55 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
+
+	"github.com/gonz0w/codevium/internal/security"
+	"github.com/gonz0w/codevium/internal/store"
 )
+
+func TestVerifierUsesCurrentFingerprintAndNeverFallsBackAfterRotation(t *testing.T) {
+	for _, mode := range []string{"missing", "revoked"} {
+		t.Run(mode, func(t *testing.T) {
+			root := filepath.Join(t.TempDir(), "authority")
+			s, e := store.Init(root)
+			if e != nil {
+				t.Fatal(e)
+			}
+			defer s.Close()
+			if _, e = s.Protect(time.Now()); e != nil {
+				t.Fatal(e)
+			}
+			dir := filepath.Join(root, "security")
+			original, e := verifierCredential(dir)
+			if e != nil {
+				t.Fatal(e)
+			}
+			rotated, e := s.ChangeCredential(original.PrincipalID, false, time.Now())
+			if e != nil {
+				t.Fatal(e)
+			}
+			current, e := verifierCredential(dir)
+			if e != nil || string(current.Certificate) == string(original.Certificate) || current.PrincipalID != original.PrincipalID {
+				t.Fatal("did not select registered rotation", e)
+			}
+			registered, e := security.LoadCredential(rotated)
+			if e != nil || string(registered.Certificate) != string(current.Certificate) {
+				t.Fatal("selected an unregistered credential", e)
+			}
+			if mode == "missing" {
+				e = os.Remove(rotated)
+			} else {
+				_, e = s.ChangeCredential(original.PrincipalID, true, time.Now())
+			}
+			if e != nil {
+				t.Fatal(e)
+			}
+			if _, e = verifierCredential(dir); e == nil {
+				t.Fatal("missing/revoked current key fell back to bootstrap")
+			}
+		})
+	}
+}
 
 func TestCLISourceLifecycle(t *testing.T) {
 	root := filepath.Join(t.TempDir(), "project")

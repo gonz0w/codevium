@@ -760,6 +760,9 @@ func (s *Store) driveOperation(ctx context.Context, id string, clock func() time
 	})
 }
 func (s *Store) advanceInfrastructure(ctx context.Context, clock func() time.Time) error {
+	if e := s.releaseIntegrity(s.db); e != nil {
+		return e
+	}
 	pending, e := ids(s.db, "SELECT id FROM operations WHERE state NOT IN ('reconciled','blocked') ORDER BY id")
 	if e != nil {
 		return e
@@ -810,15 +813,6 @@ func (s *Store) advanceInfrastructure(ctx context.Context, clock func() time.Tim
 	if e != nil {
 		return e
 	}
-	if o.State == "cancelling" && len(bindings) == 0 {
-		if s.verifierFailed() {
-			return errors.New("fixture cleanup debt")
-		}
-		return s.transaction(func(tx *sql.Tx) error {
-			_, e := tx.Exec("UPDATE objectives SET state='cancelled',block_reason=NULL,version=version+1 WHERE id=?", s.objective)
-			return e
-		})
-	}
 	views, e := s.providerViews(ctx)
 	if e != nil {
 		return e
@@ -833,6 +827,14 @@ func (s *Store) advanceInfrastructure(ctx context.Context, clock func() time.Tim
 	}
 	desired := infra.Desired{Resources: []infra.Resource{}, Schema: "codevium.resources/v1"}
 	imports := map[string]string{}
+	retiring := false
+	if s.validationConfigured() {
+		var count int
+		if e = s.db.QueryRow("SELECT count(*) FROM events WHERE kind='release-healthy'").Scan(&count); e != nil {
+			return e
+		}
+		retiring = count > 0
+	}
 	if o.State != "cancelling" {
 		var previousID string
 		var at int64
@@ -867,11 +869,27 @@ func (s *Store) advanceInfrastructure(ctx context.Context, clock func() time.Tim
 		desired = accepted.Desired
 		imports = accepted.Imports
 	}
+	if retiring {
+		desired = infra.Desired{Resources: []infra.Resource{}, Schema: "codevium.resources/v1"}
+		imports = map[string]string{}
+	}
 	p, e := infra.Build(desired, views, bindings, m.Grant, imports, j.PolicyEpoch, j.TrustEpoch)
 	if e != nil {
 		return e
 	}
 	if len(p.Effects) == 0 {
+		if o.State == "cancelling" && len(bindings) == 0 {
+			if s.verifierFailed() || closedInventory(p) != nil {
+				return errors.New("owned cleanup debt")
+			}
+			return s.transaction(func(tx *sql.Tx) error {
+				_, e := tx.Exec("UPDATE objectives SET state='cancelled',block_reason=NULL,version=version+1 WHERE id=?", s.objective)
+				return e
+			})
+		}
+		if s.validationConfigured() && o.State != "cancelling" {
+			return s.observeRelease(p, retiring)
+		}
 		return nil
 	}
 

@@ -383,6 +383,11 @@ func (s *Store) workAction(tx *sql.Tx, c wire.Command, p security.Principal, j *
 			if s.verifierFailed() {
 				pending++
 			}
+			// A configured provider needs a fresh inventory even when cached bindings
+			// are empty. step must prove owned absence before publishing cancelled.
+			if len(s.providers) > 0 {
+				pending++
+			}
 			if pending > 0 {
 				state = "cancelling"
 			}

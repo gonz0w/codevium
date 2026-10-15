@@ -1,11 +1,11 @@
 {
-  "candidate": "70bcaf5e0aaef41e7f529b6275436687e2a8683c",
+  "candidate": "f178329e920407e38405da0597685c6bbc90d4c8",
   "input_sha256": {
     ".go-version": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
     "cmd/codevium/authority.go": "2060b7f8f7f34d7c2771b19a104c3b51afc4fd5b36b8e82bba5231e486ec3f1a",
     "cmd/codevium/main.go": "4f8a408aa0c5d802aaa1bf8a2051192898852acc3b4260db1a05d3fbb89b69d9",
-    "cmd/codevium/main_test.go": "62f9090729b01ecfe33029cb82a9f9ddbdbeeeaf44c2f4dd56b2f101e37e36b3",
-    "cmd/codevium/validation.go": "7e54c66cb9eed5f0503a0dde623efe066339df81389a8a9c7a912bbb73303aac",
+    "cmd/codevium/main_test.go": "f057cf8dcbadafd7f1667290f1ea137636dc42c0f90e99c3c503ac48fb40bf46",
+    "cmd/codevium/validation.go": "b6af3e42abd6d886223256aecd159a272f67662c939ff8a9446f794261ada75d",
     "docs/milestones/M2-local-kernel/budgets.json": "779fe823150e5766e4d697144390ccb1b5430b1a2a15f538e381dfbc650037c9",
     "docs/milestones/M2-local-kernel/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
     "docs/research/admission/experiments/pins.json": "024af2a96e4da30e2359827c7c4046a16008617e24ab887057acbf747b1c8437",
@@ -23,21 +23,23 @@
     "internal/store/authority.go": "2e3ee3379dfaf86c2f331145b66fcf3dd3aa9261b7c281a938f2fc782ac839de",
     "internal/store/authority_recovery.go": "41cc77cc4f8437a91242f1ad5a81853bdc563098af5572fae59741dcdb629ef5",
     "internal/store/authority_test.go": "86579d9518095dd5d7860311486b49bfcdd3223bb7d751bbaf2d4c2f7bd8c689",
-    "internal/store/commands.go": "beb2edd66aa8073e67ef36fcffd07614da2e53b9651f36a09266bccf27b2cd1d",
+    "internal/store/commands.go": "c8fad7a53bf762fcbe4bdee13a1d15370c2953cbda01fd60474c1b1993814c6a",
     "internal/store/evidence.go": "5e760f856ba75a867f1e6e6f8d801b0390f7eb7c70388a7000df22a7ca4a783e",
     "internal/store/evidence_test.go": "e5050951028a6bc9cd57acbfe6d7a4631cd962a836433bdce106df2e70c18747",
     "internal/store/head.go": "9ff3b3686c5fdc18d4b73751eb1862f15f8ce9950f2e41e8b22381a2edbe822a",
-    "internal/store/infrastructure.go": "fba5065b1fef79c90494f42c3d06df4741727e153eed1f3c83645075b28fd73a",
-    "internal/store/infrastructure_recovery.go": "6db5f4e98146cebc920c3555fbaa3c800fafdee3fd1442c87a2040fa4aa0221e",
+    "internal/store/infrastructure.go": "f966b400e0ddbc34997a9b1f9ae2b03c69853e70f6d3543d9f98e5e6ae2eb636",
+    "internal/store/infrastructure_recovery.go": "0a2102c2735481d1c9dd07f242ed5c6a7a45b41c736a1d7c1eb9da29f46721cd",
     "internal/store/infrastructure_test.go": "b31231a21b6a28cf6a89278696a7d343f8cd5caa170245e83dae6ea25801935c",
     "internal/store/recovery.go": "dbc9e985fff33d1577b806c759a9a7ba66e52265b85753aa49dbd07059714a17",
     "internal/store/recovery_test.go": "bfd4ac5a04eb94f03d5a3c98e4bce54a194dbf6fa7df7ef3b06eb6eff44ed763",
+    "internal/store/release.go": "cee684ad451ff29bc092da155f34b5afb9e3ad35a438d789d57ab49f29abf028",
+    "internal/store/release_test.go": "eab1c3aac1c553f6b649451960310bd8ba3a140fdef729efd00f17b41ec98e6f",
     "internal/store/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
     "internal/store/source.go": "031541be1e4fac8c834e44700c2d72fec7ab5cf842ca0def08edb9d029cbaeb7",
     "internal/store/source_test.go": "a120cabc04a3fc7c8f945f6cbda93456d408875db29057abfdeccba5bfef7563",
     "internal/store/store.go": "63597fe0d4ed0e4566ad3a9b530afa8bae0dc67806705501ca849d1a94858231",
     "internal/store/upload.go": "eb07796be0c9fdc81f98b3f31becee7c17fa0aa9b28ec5ee07dbd03872db3307",
-    "internal/store/work.go": "7b823c900651e2385acaf2e342bd3ff697789898a26937e83d0763f53188df4c",
+    "internal/store/work.go": "e018b839ab51fdfaf8cede5b4d5f6307d608335d0bb531f2cb9e2c4a6e66a29d",
     "internal/store/work_integrity.go": "281fc7711cd34eaf9b6c72c8c08639328b21c16e88d6d18c8f975acd2371d183",
     "internal/synthetic/client.go": "6c43f8fd70b45c16a6d5196d06527e8e46cb8e248ebb70a608ea08dba8ad631a",
     "internal/synthetic/provider.go": "95f7091b8804fea4e866303404358688ef6627de1f640692a36127a8f26958b7",
@@ -51,7 +53,7 @@
     "internal/validation/runner.go": "c186949151df931f2b42a7e137502f120d5808864b3db2196c004231f0f7c633",
     "internal/wire/wire.go": "e3263cfde60a319913e3441c58bc9cb5ade3f75752bbb950fe0f79dc35107d87",
     "internal/wire/wire_test.go": "ffb17d415145decb395022b0926d07b667f45e836b8c0c5a46d9952c9f5914cf",
-    "tools/product-check.py": "bc1cfbb923076e2d60c7b604b21fb53f11869cca79c4ca84733b5bb840a31f53",
+    "tools/product-check.py": "5384c7ac6f398c7a9d000e527f4ffe3eff1bdb6132b659477bce1e6d83c38cf5",
     "tools/scan-product.py": "21ecc75baa48b93e038bdac67368faf9ba5f01ff14cfae0f4a41240cab619d58"
   },
   "go": "go version go1.27.2 darwin/arm64",
@@ -106,28 +108,28 @@
     "independent_composition_failure": true,
     "killed_during_actual_compiler": true,
     "interrupted_descendants_after_cleanup": 0,
-    "failed_composition": "c0c4de62827cfcd320e9e46c4c58b46e69b85663c4fdcd45234f21930556316f",
-    "repair_composition": "f5a4ddbd5e661202e08cfef10ef138a8abb18d85189b8cbf07085a5cd85fc5f9",
-    "accepted_revision": "0c08d5ddc35e2252e5349cfdad88f78df0cafc716e57a44d542016d775cc9181",
+    "failed_composition": "fcc611c69715add8a3486d8483596dda67868050b078fcee8fffbcf6d90f4b70",
+    "repair_composition": "00ffc7d5cad249e71e8a4148888da2eeb5264f3f913fe7a32bb9b5b6bfba3fe9",
+    "accepted_revision": "a889a727f4776f89456c770ef6e8696d888ab41209b06ae7a23602dfceb39e41",
     "artifact_sha256": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
     "artifact_blob": "da87e8d876274e5a7fb932f3c95a7461e871279a2fa65b40a05d6e4a2b430d29",
     "artifact_bytes": 5622674,
     "accepted_composition": {
-      "base_revision": "a93b1a71509b14dabe1522e59f684b660dd2f8f935db09d44c915b94e3349f8d",
+      "base_revision": "db5769fc5a5b1b69e327c7e103ed01df9c225152c987a9a6a35aac21a8347f89",
       "members": [
-        "147aa1d95045f134d643c6879a95ac58a2136830a99764b6d59206dfafcd8b13"
+        "81be5b2f73e456406a126fb0f95d50a730033e7436bbebe9ac050d874ab877cb"
       ],
-      "objective_id": "aae10adf185bef82c0afc535487e28b5",
+      "objective_id": "33ce202d336405f0cb8015d62330f338",
       "tree_id": "8fee389e2195a37cbf2e3d601de25bc202a689f456289386a216745b48253cd3"
     },
     "failed_composition_details": {
-      "base_revision": "a93b1a71509b14dabe1522e59f684b660dd2f8f935db09d44c915b94e3349f8d",
+      "base_revision": "db5769fc5a5b1b69e327c7e103ed01df9c225152c987a9a6a35aac21a8347f89",
       "members": [
-        "61b30459f011bfd58ec696f6c0c3ab0b845bc94a416886a874c4cf6d22d62a5f",
-        "85112c3dd64b4069d39c4120126bec338f6e5e6335463c682bd75ab7ddcd0b6c",
-        "e9023d7d44e5556c610da5c2cc23e6ba5bcb423e943e5492e4d3bfa8ac628e0d"
+        "2a1fcb7d5aee394022594811903ccc74e7bcd15ff170a20031cd4db1516bebb0",
+        "359762e95d03959f64a097f858191a250b3ab4fa28bc02ef2d81fdda7946cf00",
+        "46763dc420e6691307f579fca1c9e7795e22f17a3a0c4e0d8ff0a1c619eb7aaa"
       ],
-      "objective_id": "aae10adf185bef82c0afc535487e28b5",
+      "objective_id": "33ce202d336405f0cb8015d62330f338",
       "tree_id": "057e69a70e8f17cce3e6cbdedae79e96a00a106a8a4c29f8b661c4000957b2d9"
     },
     "fixture_manifest": {
@@ -144,16 +146,16 @@
         "GOTOOLCHAIN=local",
         "GOWORK=off"
       ],
-      "issuer": "ef4edef70025e00cc193ac4ecf81e04b",
+      "issuer": "6d1e072a4c186a3bdb56c3a18a58ecb4",
       "oracle": "c1db4a95ea20f3dc6d0960488c89554695955c58b3dac5776c6bb2616061b59a",
-      "public_key": "97OMuXRFf3w0+SejNJh3v3BQqSC5tKbcsFsKIKUx58o=",
+      "public_key": "dECTaMFZJj6v3VrpbaQI8qSdbEqlJ6Hei6U/j1EQgno=",
       "required": [
         "SESSION-BOUNDARY",
         "SESSION-EXPIRED-CACHE-HIT",
         "STATUS-ESCAPED-FACTUAL"
       ],
       "schema": "codevium.validation-fixture/v1",
-      "scope": "aae10adf185bef82c0afc535487e28b5",
+      "scope": "33ce202d336405f0cb8015d62330f338",
       "target_trees": [
         "057e69a70e8f17cce3e6cbdedae79e96a00a106a8a4c29f8b661c4000957b2d9",
         "8fee389e2195a37cbf2e3d601de25bc202a689f456289386a216745b48253cd3"
@@ -201,41 +203,989 @@
     "exported_evidence": [
       {
         "envelope": {
-          "payload": "eyJhcnRpZmFjdF9ibG9iIjoiZGE4N2U4ZDg3NjI3NGU1YTdmYjkzMmYzYzk1YTc0NjFlODcxMjc5YTJmYTY1YjQwYTA1ZDZlNGEyYjQzMGQyOSIsImFydGlmYWN0X3NoYTI1NiI6ImQzMmFjMDRkODllMDkyMTc5NjZkODdmM2QyMTkyNWJjNDI3NDE1YWQ1YjE3Y2FlN2ViZDQ0NzU3ZDFhZWNhNDUiLCJiYXNlX3JldmlzaW9uIjoiYTkzYjFhNzE1MDliMTRkYWJlMTUyMmU1OWY2ODRiNjYwZGQyZjhmOTM1ZGIwOWQ0NGM5MTViOTRlMzM0OWY4ZCIsImNhcGFiaWxpdHlfaWRzIjpbIjI1MTYyNWU1MGEzMTcwYzExN2FlOGFlYTAwZWRkMjMyN2Q4Mjg2NmM5MDk2MDdiY2Y2MjkxMzZkNzVmMjllZTUiLCIyZjdiNzE1M2JjNGI3NGIzMzhlZTlhYjkzNWNlYjMyZjAxNjQ5OTE1MTg5N2M1ZDZkMTEwMmFhZmU4NzE2ZmZiIl0sImNsYXNzIjoiaW5kZXBlbmRlbnQtdHJ1c3RlZC1maXh0dXJlIiwiY29tcG9zaXRpb25faWQiOiJmNWE0ZGRiZDVlNjYxMjAyZTA4Y2ZlZjEwZWYxMzhhOGFiYjE4ZDg1MTg5YjhjYmYwNzA4NWE1Y2Q4NWZjNWY5IiwiZW52aXJvbm1lbnRfaWQiOiIzZGVlN2Y1YjU1ZDU0NWU4NjA3NTJmZDQ4OTcxNTViZTYxZmU3MDIyN2Q5ZDU3ODFhMzQ5ZDJkMWNmYWE4ZWNlIiwiZXhwaXJlcyI6NjAsImZhaWx1cmVzIjpbXSwiaXNzdWVkIjowLCJpc3N1ZXIiOiJlZjRlZGVmNzAwMjVlMDBjYzE5M2FjNGVjZjgxZTA0YiIsImlzc3Vlcl9lcG9jaCI6MSwibWFuaWZlc3RfaWQiOiJkYjAxZmEyNzRhM2VjNjRlNDU1MjQzMGNjMWRkNTQ0MjMyYmI3Y2QxMTdkMGRlMTVkMzYyYThmM2Y0NGZhYjVmIiwibWVtYmVycyI6WyIxNDdhYTFkOTUwNDVmMTM0ZDY0M2M2ODc5YTk1YWM1OGEyMTM2ODMwYTk5NzY0YjZkNTkyMDZkZmFmY2Q4YjEzIl0sIm9yYWNsZV9pZCI6ImMxZGI0YTk1ZWEyMGYzZGM2ZDA5NjA0ODhjODk1NTQ2OTU5NTVjNThiM2RhYzU3NzZjNmJiMjYxNjA2MWI1OWEiLCJwYXNzZWQiOnRydWUsInBvbGljeV9lcG9jaCI6MywicG9saWN5X2lkIjoiOWIwODg5MDVhOTI5NDQzZmMyYTk4MWU2NGFiMmRkYjYzYzIxMDkzMGI5Y2RjYjE2ZjI0NmMxZTZiMzk3MjM0ZSIsInB1cnBvc2UiOiJnb3Zlcm5pbmctYWNjZXB0YW5jZSIsInJlcXVpcmVkIjpbIlNFU1NJT04tQk9VTkRBUlkiLCJTRVNTSU9OLUVYUElSRUQtQ0FDSEUtSElUIiwiU1RBVFVTLUVTQ0FQRUQtRkFDVFVBTCJdLCJzY2hlbWEiOiJjb2Rldml1bS52YWxpZGF0aW9uL3YxIiwic2NvcGUiOiJhYWUxMGFkZjE4NWJlZjgyYzBhZmM1MzU0ODdlMjhiNSIsInRvb2xfaWQiOiJkYjcwNmE0MWYwMDFhMWRiNzhkYzU0ZTk2MjhkZjk4NDljYTI1NzdiYjhmOWQ4NWJhZDY4MjU2YWViODZlY2QwIiwidHJlZV9pZCI6IjhmZWUzODllMjE5NWEzN2NiZjJlM2Q2MDFkZTI1YmMyMDJhNjg5ZjQ1NjI4OTM4NmEyMTY3NDViNDgyNTNjZDMiLCJ0cnVzdF9lcG9jaCI6Mn0=",
+          "payload": "eyJhcnRpZmFjdF9ibG9iIjoiZWRlZDYzZjNjNmI3ODliNWE5NDU4M2Y3OWM5M2Q0YmIyODgyYWM1ZjNhY2E3MzcyYmFjZDZlODViZTBmOWNkOSIsImFydGlmYWN0X3NoYTI1NiI6ImZkYzgwNmI2ODZiNzhlMzM1NmI0NjQ1MWU4MWMzNTlkMjIzNWQyNzZkYjYwODljNWQ1NjQ3NjJlMTNkYWFiYjciLCJiYXNlX3JldmlzaW9uIjoiZGI1NzY5ZmM1YTViMWI2OWUzMjdjN2UxMDNlZDAxZGY5YzIyNTE1MmM5ODdhOWE2YTM1YWFjMjFhODM0N2Y4OSIsImNhcGFiaWxpdHlfaWRzIjpbIjI1MTYyNWU1MGEzMTcwYzExN2FlOGFlYTAwZWRkMjMyN2Q4Mjg2NmM5MDk2MDdiY2Y2MjkxMzZkNzVmMjllZTUiLCIyZjdiNzE1M2JjNGI3NGIzMzhlZTlhYjkzNWNlYjMyZjAxNjQ5OTE1MTg5N2M1ZDZkMTEwMmFhZmU4NzE2ZmZiIl0sImNsYXNzIjoiaW5kZXBlbmRlbnQtdHJ1c3RlZC1maXh0dXJlIiwiY29tcG9zaXRpb25faWQiOiJmY2M2MTFjNjk3MTVhZGQ4YTM0ODZkODQ4MzU5NmRkYTY3ODY4MDUwYjA3OGZjZWU4ZmZmYmNmNmQ5MGY0YjcwIiwiZW52aXJvbm1lbnRfaWQiOiIzZGVlN2Y1YjU1ZDU0NWU4NjA3NTJmZDQ4OTcxNTViZTYxZmU3MDIyN2Q5ZDU3ODFhMzQ5ZDJkMWNmYWE4ZWNlIiwiZXhwaXJlcyI6NjAsImZhaWx1cmVzIjpbIlNFU1NJT04tQk9VTkRBUlkiLCJTRVNTSU9OLUVYUElSRUQtQ0FDSEUtSElUIl0sImlzc3VlZCI6MCwiaXNzdWVyIjoiNmQxZTA3MmE0YzE4NmEzYmRiNTZjM2ExOGE1OGVjYjQiLCJpc3N1ZXJfZXBvY2giOjEsIm1hbmlmZXN0X2lkIjoiNTcxNTcxN2RiZThhMmFiMzMzYWU0OWE4NzVjY2IxNmVjMTZkZjdiZWQ1YmVlNGFkMmE3NzYxOWZhMjEyOTRjNiIsIm1lbWJlcnMiOlsiMmExZmNiN2Q1YWVlMzk0MDIyNTk0ODExOTAzY2NjNzRlN2JjZDE1ZmYxNzBhMjAwMzFjZDRkYjE1MTZiZWJiMCIsIjM1OTc2MmU5NWQwMzk1OWY2NGEwOTdmODU4MTkxYTI1MGIzYWI0ZmEyOGJjMDJlZjJkODFmZGRhNzk0NmNmMDAiLCI0Njc2M2RjNDIwZTY2OTEzMDdmNTc5ZmNhMWM5ZTc3OTVlMjJmMTdhM2EwYzRlMGQ4ZmYwYTFjNjE5ZWI3YWFhIl0sIm9yYWNsZV9pZCI6ImMxZGI0YTk1ZWEyMGYzZGM2ZDA5NjA0ODhjODk1NTQ2OTU5NTVjNThiM2RhYzU3NzZjNmJiMjYxNjA2MWI1OWEiLCJwYXNzZWQiOmZhbHNlLCJwb2xpY3lfZXBvY2giOjMsInBvbGljeV9pZCI6IjliMDg4OTA1YTkyOTQ0M2ZjMmE5ODFlNjRhYjJkZGI2M2MyMTA5MzBiOWNkY2IxNmYyNDZjMWU2YjM5NzIzNGUiLCJwdXJwb3NlIjoiZ292ZXJuaW5nLWFjY2VwdGFuY2UiLCJyZXF1aXJlZCI6WyJTRVNTSU9OLUJPVU5EQVJZIiwiU0VTU0lPTi1FWFBJUkVELUNBQ0hFLUhJVCIsIlNUQVRVUy1FU0NBUEVELUZBQ1RVQUwiXSwic2NoZW1hIjoiY29kZXZpdW0udmFsaWRhdGlvbi92MSIsInNjb3BlIjoiMzNjZTIwMmQzMzY0MDVmMGNiODAxNWQ2MjMzMGYzMzgiLCJ0b29sX2lkIjoiZGI3MDZhNDFmMDAxYTFkYjc4ZGM1NGU5NjI4ZGY5ODQ5Y2EyNTc3YmI4ZjlkODViYWQ2ODI1NmFlYjg2ZWNkMCIsInRyZWVfaWQiOiIwNTdlNjlhNzBlOGYxN2NjZTNlNmNiZGVkYWU3OWU5NmEwMGExMDZhOGE0YzI5ZjhiNjYxYzQwMDA5NTdiMmQ5IiwidHJ1c3RfZXBvY2giOjJ9",
           "payload_type": "application/vnd.codevium.validation.v1+json",
-          "signature": "cgUoUhWAONmAKSsevGdgp3wBAFvuriATx94SRgJfIe7OEgUeN37YBjYe9Ln/Vx9RG03YMjFePdksxZ6LYlSTAQ=="
+          "signature": "ivC9PIvyXnhni9ieBX7+UjMbjt6kSAI48R7HXh0OJqV1SFX2bFc/UVvsW/+/KH1Ayes8HmS5eDcJExxtAjlzDw=="
         },
-        "id": "559f656d8d8634fb2dcc8cb3c44502b39de8a73f7b698bad52b231bd8c3652dd"
+        "id": "461531ab797ccbe3817e1ff9cc0d688ff7f2c293c929f475b384799c771ac245"
       },
       {
         "envelope": {
-          "payload": "eyJhcnRpZmFjdF9ibG9iIjoiZWRlZDYzZjNjNmI3ODliNWE5NDU4M2Y3OWM5M2Q0YmIyODgyYWM1ZjNhY2E3MzcyYmFjZDZlODViZTBmOWNkOSIsImFydGlmYWN0X3NoYTI1NiI6ImZkYzgwNmI2ODZiNzhlMzM1NmI0NjQ1MWU4MWMzNTlkMjIzNWQyNzZkYjYwODljNWQ1NjQ3NjJlMTNkYWFiYjciLCJiYXNlX3JldmlzaW9uIjoiYTkzYjFhNzE1MDliMTRkYWJlMTUyMmU1OWY2ODRiNjYwZGQyZjhmOTM1ZGIwOWQ0NGM5MTViOTRlMzM0OWY4ZCIsImNhcGFiaWxpdHlfaWRzIjpbIjI1MTYyNWU1MGEzMTcwYzExN2FlOGFlYTAwZWRkMjMyN2Q4Mjg2NmM5MDk2MDdiY2Y2MjkxMzZkNzVmMjllZTUiLCIyZjdiNzE1M2JjNGI3NGIzMzhlZTlhYjkzNWNlYjMyZjAxNjQ5OTE1MTg5N2M1ZDZkMTEwMmFhZmU4NzE2ZmZiIl0sImNsYXNzIjoiaW5kZXBlbmRlbnQtdHJ1c3RlZC1maXh0dXJlIiwiY29tcG9zaXRpb25faWQiOiJjMGM0ZGU2MjgyN2NmY2QzMjBlOWU0NmM0YzU4YjQ2ZTY5Yjg1NjYzYzRmZGNkNDUyMzRmMjE5MzA1NTYzMTZmIiwiZW52aXJvbm1lbnRfaWQiOiIzZGVlN2Y1YjU1ZDU0NWU4NjA3NTJmZDQ4OTcxNTViZTYxZmU3MDIyN2Q5ZDU3ODFhMzQ5ZDJkMWNmYWE4ZWNlIiwiZXhwaXJlcyI6NjAsImZhaWx1cmVzIjpbIlNFU1NJT04tQk9VTkRBUlkiLCJTRVNTSU9OLUVYUElSRUQtQ0FDSEUtSElUIl0sImlzc3VlZCI6MCwiaXNzdWVyIjoiZWY0ZWRlZjcwMDI1ZTAwY2MxOTNhYzRlY2Y4MWUwNGIiLCJpc3N1ZXJfZXBvY2giOjEsIm1hbmlmZXN0X2lkIjoiZGIwMWZhMjc0YTNlYzY0ZTQ1NTI0MzBjYzFkZDU0NDIzMmJiN2NkMTE3ZDBkZTE1ZDM2MmE4ZjNmNDRmYWI1ZiIsIm1lbWJlcnMiOlsiNjFiMzA0NTlmMDExYmZkNThlYzY5NmY2YzBjM2FiMGI4NDViYzk0YTQxNjg4NmE4NzRjNGNmNmQyMmQ2MmE1ZiIsIjg1MTEyYzNkZDY0YjQwNjlkMzljNDEyMDEyNmJlYzMzOGY2ZTVlNjMzNTQ2M2M2ODJiZDc1YWI3ZGRjZDBiNmMiLCJlOTAyM2Q3ZDQ0ZTU1NTZjNjEwZGE1YzJjYzIzZTZiYTViY2I0MjNlOTQzZTU0OTJlNGQzYmZhOGFjNjI4ZTBkIl0sIm9yYWNsZV9pZCI6ImMxZGI0YTk1ZWEyMGYzZGM2ZDA5NjA0ODhjODk1NTQ2OTU5NTVjNThiM2RhYzU3NzZjNmJiMjYxNjA2MWI1OWEiLCJwYXNzZWQiOmZhbHNlLCJwb2xpY3lfZXBvY2giOjMsInBvbGljeV9pZCI6IjliMDg4OTA1YTkyOTQ0M2ZjMmE5ODFlNjRhYjJkZGI2M2MyMTA5MzBiOWNkY2IxNmYyNDZjMWU2YjM5NzIzNGUiLCJwdXJwb3NlIjoiZ292ZXJuaW5nLWFjY2VwdGFuY2UiLCJyZXF1aXJlZCI6WyJTRVNTSU9OLUJPVU5EQVJZIiwiU0VTU0lPTi1FWFBJUkVELUNBQ0hFLUhJVCIsIlNUQVRVUy1FU0NBUEVELUZBQ1RVQUwiXSwic2NoZW1hIjoiY29kZXZpdW0udmFsaWRhdGlvbi92MSIsInNjb3BlIjoiYWFlMTBhZGYxODViZWY4MmMwYWZjNTM1NDg3ZTI4YjUiLCJ0b29sX2lkIjoiZGI3MDZhNDFmMDAxYTFkYjc4ZGM1NGU5NjI4ZGY5ODQ5Y2EyNTc3YmI4ZjlkODViYWQ2ODI1NmFlYjg2ZWNkMCIsInRyZWVfaWQiOiIwNTdlNjlhNzBlOGYxN2NjZTNlNmNiZGVkYWU3OWU5NmEwMGExMDZhOGE0YzI5ZjhiNjYxYzQwMDA5NTdiMmQ5IiwidHJ1c3RfZXBvY2giOjJ9",
+          "payload": "eyJhcnRpZmFjdF9ibG9iIjoiZGE4N2U4ZDg3NjI3NGU1YTdmYjkzMmYzYzk1YTc0NjFlODcxMjc5YTJmYTY1YjQwYTA1ZDZlNGEyYjQzMGQyOSIsImFydGlmYWN0X3NoYTI1NiI6ImQzMmFjMDRkODllMDkyMTc5NjZkODdmM2QyMTkyNWJjNDI3NDE1YWQ1YjE3Y2FlN2ViZDQ0NzU3ZDFhZWNhNDUiLCJiYXNlX3JldmlzaW9uIjoiZGI1NzY5ZmM1YTViMWI2OWUzMjdjN2UxMDNlZDAxZGY5YzIyNTE1MmM5ODdhOWE2YTM1YWFjMjFhODM0N2Y4OSIsImNhcGFiaWxpdHlfaWRzIjpbIjI1MTYyNWU1MGEzMTcwYzExN2FlOGFlYTAwZWRkMjMyN2Q4Mjg2NmM5MDk2MDdiY2Y2MjkxMzZkNzVmMjllZTUiLCIyZjdiNzE1M2JjNGI3NGIzMzhlZTlhYjkzNWNlYjMyZjAxNjQ5OTE1MTg5N2M1ZDZkMTEwMmFhZmU4NzE2ZmZiIl0sImNsYXNzIjoiaW5kZXBlbmRlbnQtdHJ1c3RlZC1maXh0dXJlIiwiY29tcG9zaXRpb25faWQiOiIwMGZmYzdkNWNhZDI0OWU3MWU4YTQxNDg4ODhkYTJlZWI1MjY0ZjNmOTEzZmU3YTMyYmI5YjViNmJmYmEzZmU5IiwiZW52aXJvbm1lbnRfaWQiOiIzZGVlN2Y1YjU1ZDU0NWU4NjA3NTJmZDQ4OTcxNTViZTYxZmU3MDIyN2Q5ZDU3ODFhMzQ5ZDJkMWNmYWE4ZWNlIiwiZXhwaXJlcyI6NjAsImZhaWx1cmVzIjpbXSwiaXNzdWVkIjowLCJpc3N1ZXIiOiI2ZDFlMDcyYTRjMTg2YTNiZGI1NmMzYTE4YTU4ZWNiNCIsImlzc3Vlcl9lcG9jaCI6MSwibWFuaWZlc3RfaWQiOiI1NzE1NzE3ZGJlOGEyYWIzMzNhZTQ5YTg3NWNjYjE2ZWMxNmRmN2JlZDViZWU0YWQyYTc3NjE5ZmEyMTI5NGM2IiwibWVtYmVycyI6WyI4MWJlNWIyZjczZTQ1NjQwNmExMjZmYjBmOTVkNTBhNzMwMDMzZTc0MzZiYmViZTlhYzA1MGQ4NzRhYjg3N2NiIl0sIm9yYWNsZV9pZCI6ImMxZGI0YTk1ZWEyMGYzZGM2ZDA5NjA0ODhjODk1NTQ2OTU5NTVjNThiM2RhYzU3NzZjNmJiMjYxNjA2MWI1OWEiLCJwYXNzZWQiOnRydWUsInBvbGljeV9lcG9jaCI6MywicG9saWN5X2lkIjoiOWIwODg5MDVhOTI5NDQzZmMyYTk4MWU2NGFiMmRkYjYzYzIxMDkzMGI5Y2RjYjE2ZjI0NmMxZTZiMzk3MjM0ZSIsInB1cnBvc2UiOiJnb3Zlcm5pbmctYWNjZXB0YW5jZSIsInJlcXVpcmVkIjpbIlNFU1NJT04tQk9VTkRBUlkiLCJTRVNTSU9OLUVYUElSRUQtQ0FDSEUtSElUIiwiU1RBVFVTLUVTQ0FQRUQtRkFDVFVBTCJdLCJzY2hlbWEiOiJjb2Rldml1bS52YWxpZGF0aW9uL3YxIiwic2NvcGUiOiIzM2NlMjAyZDMzNjQwNWYwY2I4MDE1ZDYyMzMwZjMzOCIsInRvb2xfaWQiOiJkYjcwNmE0MWYwMDFhMWRiNzhkYzU0ZTk2MjhkZjk4NDljYTI1NzdiYjhmOWQ4NWJhZDY4MjU2YWViODZlY2QwIiwidHJlZV9pZCI6IjhmZWUzODllMjE5NWEzN2NiZjJlM2Q2MDFkZTI1YmMyMDJhNjg5ZjQ1NjI4OTM4NmEyMTY3NDViNDgyNTNjZDMiLCJ0cnVzdF9lcG9jaCI6Mn0=",
           "payload_type": "application/vnd.codevium.validation.v1+json",
-          "signature": "q235c/+ORzg5x6mQcuQX7b5r6a7YkdWi/ZAwI78ZDJNg1WLIwouJDir3AGKa8oKZCcX5tQrIsJPj7ALqtQ9hDA=="
+          "signature": "giYcwvN/VRJQ5JMSKILhVt7BTLgLeYUDG3/BUPjQ5bqEQ3QmiFQv8IMwRNPmrSeFOaL/GxKA+U2OcohcnB1GCg=="
         },
-        "id": "66b9def5e25bc275bf1a60ba631a7afec507f440d1a68860a6467184c98f3b5d"
+        "id": "f7c7f25f733b69c8bbc4c647037100e0841bf1ce467719f285c91a991be2ab23"
       }
     ],
     "oracle_id": "c1db4a95ea20f3dc6d0960488c89554695955c58b3dac5776c6bb2616061b59a",
-    "manifest_id": "db01fa274a3ec64e4552430cc1dd544232bb7cd117d0de15d362a8f3f44fab5f",
+    "manifest_id": "5715717dbe8a2ab333ae49a875ccb16ec16df7bed5bee4ad2a77619fa21294c6",
     "tool_id": "db706a41f001a1db78dc54e9628df9849ca2577bb8f9d85bad68256aeb86ecd0",
     "evidence_ids": [
-      "559f656d8d8634fb2dcc8cb3c44502b39de8a73f7b698bad52b231bd8c3652dd",
-      "66b9def5e25bc275bf1a60ba631a7afec507f440d1a68860a6467184c98f3b5d"
+      "461531ab797ccbe3817e1ff9cc0d688ff7f2c293c929f475b384799c771ac245",
+      "f7c7f25f733b69c8bbc4c647037100e0841bf1ce467719f285c91a991be2ab23"
     ],
     "atomic_source_evidence_reservation_intent": true,
     "provider_frontiers": 2,
     "final_state": "cancelled",
     "owned_resources_after_cleanup": 0,
     "owned_processes_after_cleanup": 0,
+    "delivery": {},
     "human_approval_events": 0,
-    "qualification": "single K04 capability run; K05 integrated budgets/seed matrix pending"
+    "qualification": "single native lifecycle capability run; K05 full failure/resource/workload/30-seed matrix pending"
   },
-  "binary_sha256": "d4bf08187e5c58e5a10b6dc1461c0199e1841269f5467178202954cfbf6bbecb",
+  "compiled_delivery": {
+    "actual_tls": true,
+    "actual_go_http_build": true,
+    "independent_composition_failure": true,
+    "killed_during_actual_compiler": true,
+    "interrupted_descendants_after_cleanup": 0,
+    "failed_composition": "fbabdb2b45b221d6eec4db1276d1d205c5be4e5998dc43a1557fbf5a62fc9155",
+    "repair_composition": "2326200bd489f16a0fe4a3d2680cd562e78bf058e80b103ef0d61f8b4fd725bf",
+    "accepted_revision": "ae85965767963e7a1e732e738857effeb73ce64aed34abd9bcada540da70b23c",
+    "artifact_sha256": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
+    "artifact_blob": "da87e8d876274e5a7fb932f3c95a7461e871279a2fa65b40a05d6e4a2b430d29",
+    "artifact_bytes": 5622674,
+    "accepted_composition": {
+      "base_revision": "fc01963a11b41487de26871035cd734abf84370d623e850efa10cf780dcecb9a",
+      "members": [
+        "d5eaa2598d16970779fee473652094b75a5ddd779aefc21283ea288348134283"
+      ],
+      "objective_id": "b8805dc4bd36ca37d0f9b2297bf2617d",
+      "tree_id": "8fee389e2195a37cbf2e3d601de25bc202a689f456289386a216745b48253cd3"
+    },
+    "failed_composition_details": {
+      "base_revision": "fc01963a11b41487de26871035cd734abf84370d623e850efa10cf780dcecb9a",
+      "members": [
+        "4651f94ace547957f5ad4ec4efadffe273ae20e4cc5a0c72908b7a11664eea50",
+        "7cabed9a3841c7add49a59a51a7eff303e6cdb2b82c927ff9165a01af09641ae",
+        "e67ea2ce02245f5902283073e4b42c1f6ed1f2b4f37482106d9a52b79c307104"
+      ],
+      "objective_id": "b8805dc4bd36ca37d0f9b2297bf2617d",
+      "tree_id": "057e69a70e8f17cce3e6cbdedae79e96a00a106a8a4c29f8b661c4000957b2d9"
+    },
+    "fixture_manifest": {
+      "capability_ids": [
+        "251625e50a3170c117ae8aea00edd2327d82866c909607bcf629136d75f29ee5",
+        "2f7b7153bc4b74b338ee9ab935ceb32f016499151897c5d6d1102aafe8716ffb"
+      ],
+      "environment": [
+        "CGO_ENABLED=0",
+        "GOENV=off",
+        "GOMAXPROCS=4",
+        "GOPROXY=off",
+        "GOSUMDB=off",
+        "GOTOOLCHAIN=local",
+        "GOWORK=off"
+      ],
+      "issuer": "d1c78bbe6f6d5eee3e7b1b4ea15d0a7a",
+      "oracle": "c1db4a95ea20f3dc6d0960488c89554695955c58b3dac5776c6bb2616061b59a",
+      "public_key": "WD6k6dl0yubYSVEdWQG6w+ge08aodxYpCLKM3fMSZBg=",
+      "required": [
+        "SESSION-BOUNDARY",
+        "SESSION-EXPIRED-CACHE-HIT",
+        "STATUS-ESCAPED-FACTUAL"
+      ],
+      "schema": "codevium.validation-fixture/v1",
+      "scope": "b8805dc4bd36ca37d0f9b2297bf2617d",
+      "target_trees": [
+        "057e69a70e8f17cce3e6cbdedae79e96a00a106a8a4c29f8b661c4000957b2d9",
+        "8fee389e2195a37cbf2e3d601de25bc202a689f456289386a216745b48253cd3"
+      ],
+      "tool": {
+        "argv": [
+          "build",
+          "-trimpath",
+          "-buildvcs=false",
+          "-ldflags=-s -w",
+          "-o",
+          "service",
+          "."
+        ],
+        "binary": "/Users/cam/Codevium/.tools/go/bin/go",
+        "files": {
+          "VERSION": "b8491590f9ef7072d890b6a47475283d420379df6b0b34df9ea58b45731b280d",
+          "bin/go": "516c1fbb53b5f8f4852f0c3c379d45bcff53a1032e5cd1a9ca1738f03ba07cb1",
+          "pkg/tool/darwin_arm64/asm": "e610c8c44885d1f35275a35f6c1bbde6657d09c5938d00fffce5febf1dffe921",
+          "pkg/tool/darwin_arm64/compile": "8a3add4030b0f724c535afe946a4fcd27ca235ba869d4d4b91091e0ef8a611e2",
+          "pkg/tool/darwin_arm64/link": "5dfb0e5cb785cbd930b87c96095117bb7844b13c1dbad13dc6932d9cf0820f35"
+        },
+        "platform": "darwin/arm64",
+        "version": "go1.27.2"
+      },
+      "trees": [
+        "057e69a70e8f17cce3e6cbdedae79e96a00a106a8a4c29f8b661c4000957b2d9",
+        "0a4f667a1dfff7019d2a84c2d4e802a1a775692ce37f325c4f665cf85bb835c1",
+        "1d4ef7ccb58f8e917dacc3f42cdd51d2ae5dbcafec2c65167edf2e56e3e74575",
+        "3293ac67ffb32e5be1e6e2cf9ccaf29691c7da2efc56bbd612b31586d0217ca7",
+        "54aec2ffeb2dc85eec3984859a2226ec5a16465fb1b20311a8a06f302f0f48b2",
+        "81ddfbbb638df1ff7543747e6a6e751ce8e39ea35da11ca83a5f1ecde1ce4214",
+        "8fee389e2195a37cbf2e3d601de25bc202a689f456289386a216745b48253cd3",
+        "9f31de7b059b721dd4e1de4daf9c1f1148cf3df5b4ccf20bd7f8e83f635eee82",
+        "d30f21c14028734f745497dd90ce5e877d6f25edb8ba35205992fa92254ac51b",
+        "d885aa3a548c833c135854d2ac436a2e29638cdbdc9f4f40f01691822d4108c3",
+        "da8d5d209db617edb5a67d6144c054e854d326d7f2f19893a54b351bb5aae312",
+        "daffd94a4bb1593725730d2473cead5f882fdab2797cc7bea27e0715a8b657a1",
+        "e48d7ed89a67a82cb6c78de607baeb637627f4db3667c3bb4d209903ca5b162b",
+        "e758d104fb16d493ce93ae90cad6e98b3df7330de0dfdf6b87676ee73e8fb68f",
+        "fd6af0d1d2872af3c67f5605a5205732948c5ac80a1564edba312516bb00c85b",
+        "fe14589645c9e70cf1f9c4dbeb187f926fd88db958b516dcf7c9e759b7d8f919"
+      ]
+    },
+    "exported_evidence": [
+      {
+        "envelope": {
+          "payload": "eyJhcnRpZmFjdF9ibG9iIjoiZGE4N2U4ZDg3NjI3NGU1YTdmYjkzMmYzYzk1YTc0NjFlODcxMjc5YTJmYTY1YjQwYTA1ZDZlNGEyYjQzMGQyOSIsImFydGlmYWN0X3NoYTI1NiI6ImQzMmFjMDRkODllMDkyMTc5NjZkODdmM2QyMTkyNWJjNDI3NDE1YWQ1YjE3Y2FlN2ViZDQ0NzU3ZDFhZWNhNDUiLCJiYXNlX3JldmlzaW9uIjoiZmMwMTk2M2ExMWI0MTQ4N2RlMjY4NzEwMzVjZDczNGFiZjg0MzcwZDYyM2U4NTBlZmExMGNmNzgwZGNlY2I5YSIsImNhcGFiaWxpdHlfaWRzIjpbIjI1MTYyNWU1MGEzMTcwYzExN2FlOGFlYTAwZWRkMjMyN2Q4Mjg2NmM5MDk2MDdiY2Y2MjkxMzZkNzVmMjllZTUiLCIyZjdiNzE1M2JjNGI3NGIzMzhlZTlhYjkzNWNlYjMyZjAxNjQ5OTE1MTg5N2M1ZDZkMTEwMmFhZmU4NzE2ZmZiIl0sImNsYXNzIjoiaW5kZXBlbmRlbnQtdHJ1c3RlZC1maXh0dXJlIiwiY29tcG9zaXRpb25faWQiOiIyMzI2MjAwYmQ0ODlmMTZhMGZlNGEzZDI2ODBjZDU2MmU3OGJmMDU4ZTgwYjEwM2VmMGQ2MWY4YjRmZDcyNWJmIiwiZW52aXJvbm1lbnRfaWQiOiIzZGVlN2Y1YjU1ZDU0NWU4NjA3NTJmZDQ4OTcxNTViZTYxZmU3MDIyN2Q5ZDU3ODFhMzQ5ZDJkMWNmYWE4ZWNlIiwiZXhwaXJlcyI6NjAsImZhaWx1cmVzIjpbXSwiaXNzdWVkIjowLCJpc3N1ZXIiOiJkMWM3OGJiZTZmNmQ1ZWVlM2U3YjFiNGVhMTVkMGE3YSIsImlzc3Vlcl9lcG9jaCI6MiwibWFuaWZlc3RfaWQiOiIzNTc3YzAyYmNjZjY3MmVlMWI3NDUzNDgxNWYxOWNhMWI5ODMxYWQxNDU2NTczZGY3NjE4MmJlN2EzZTcwMGU4IiwibWVtYmVycyI6WyJkNWVhYTI1OThkMTY5NzA3NzlmZWU0NzM2NTIwOTRiNzVhNWRkZDc3OWFlZmMyMTI4M2VhMjg4MzQ4MTM0MjgzIl0sIm9yYWNsZV9pZCI6ImMxZGI0YTk1ZWEyMGYzZGM2ZDA5NjA0ODhjODk1NTQ2OTU5NTVjNThiM2RhYzU3NzZjNmJiMjYxNjA2MWI1OWEiLCJwYXNzZWQiOnRydWUsInBvbGljeV9lcG9jaCI6MywicG9saWN5X2lkIjoiOWIwODg5MDVhOTI5NDQzZmMyYTk4MWU2NGFiMmRkYjYzYzIxMDkzMGI5Y2RjYjE2ZjI0NmMxZTZiMzk3MjM0ZSIsInB1cnBvc2UiOiJnb3Zlcm5pbmctYWNjZXB0YW5jZSIsInJlcXVpcmVkIjpbIlNFU1NJT04tQk9VTkRBUlkiLCJTRVNTSU9OLUVYUElSRUQtQ0FDSEUtSElUIiwiU1RBVFVTLUVTQ0FQRUQtRkFDVFVBTCJdLCJzY2hlbWEiOiJjb2Rldml1bS52YWxpZGF0aW9uL3YxIiwic2NvcGUiOiJiODgwNWRjNGJkMzZjYTM3ZDBmOWIyMjk3YmYyNjE3ZCIsInRvb2xfaWQiOiJkYjcwNmE0MWYwMDFhMWRiNzhkYzU0ZTk2MjhkZjk4NDljYTI1NzdiYjhmOWQ4NWJhZDY4MjU2YWViODZlY2QwIiwidHJlZV9pZCI6IjhmZWUzODllMjE5NWEzN2NiZjJlM2Q2MDFkZTI1YmMyMDJhNjg5ZjQ1NjI4OTM4NmEyMTY3NDViNDgyNTNjZDMiLCJ0cnVzdF9lcG9jaCI6M30=",
+          "payload_type": "application/vnd.codevium.validation.v1+json",
+          "signature": "KxL/wjsPaX0d7k5Ab5i02OipcgstATIDvsspyxafjL9f/ePbCMQNYctZv3NDNC/9tlrb3pRp6o84mZn/tFvACw=="
+        },
+        "id": "4714ea7da0f89194b58c4a41d8e608da2ca247735111f07f943e97fd14e35a69"
+      },
+      {
+        "envelope": {
+          "payload": "eyJhcnRpZmFjdF9ibG9iIjoiZWRlZDYzZjNjNmI3ODliNWE5NDU4M2Y3OWM5M2Q0YmIyODgyYWM1ZjNhY2E3MzcyYmFjZDZlODViZTBmOWNkOSIsImFydGlmYWN0X3NoYTI1NiI6ImZkYzgwNmI2ODZiNzhlMzM1NmI0NjQ1MWU4MWMzNTlkMjIzNWQyNzZkYjYwODljNWQ1NjQ3NjJlMTNkYWFiYjciLCJiYXNlX3JldmlzaW9uIjoiZmMwMTk2M2ExMWI0MTQ4N2RlMjY4NzEwMzVjZDczNGFiZjg0MzcwZDYyM2U4NTBlZmExMGNmNzgwZGNlY2I5YSIsImNhcGFiaWxpdHlfaWRzIjpbIjI1MTYyNWU1MGEzMTcwYzExN2FlOGFlYTAwZWRkMjMyN2Q4Mjg2NmM5MDk2MDdiY2Y2MjkxMzZkNzVmMjllZTUiLCIyZjdiNzE1M2JjNGI3NGIzMzhlZTlhYjkzNWNlYjMyZjAxNjQ5OTE1MTg5N2M1ZDZkMTEwMmFhZmU4NzE2ZmZiIl0sImNsYXNzIjoiaW5kZXBlbmRlbnQtdHJ1c3RlZC1maXh0dXJlIiwiY29tcG9zaXRpb25faWQiOiJmYmFiZGIyYjQ1YjIyMWQ2ZWVjNGRiMTI3NmQxZDIwNWM1YmU0ZTU5OThkYzQzYTE1NTdmYmY1YTYyZmM5MTU1IiwiZW52aXJvbm1lbnRfaWQiOiIzZGVlN2Y1YjU1ZDU0NWU4NjA3NTJmZDQ4OTcxNTViZTYxZmU3MDIyN2Q5ZDU3ODFhMzQ5ZDJkMWNmYWE4ZWNlIiwiZXhwaXJlcyI6NjAsImZhaWx1cmVzIjpbIlNFU1NJT04tQk9VTkRBUlkiLCJTRVNTSU9OLUVYUElSRUQtQ0FDSEUtSElUIl0sImlzc3VlZCI6MCwiaXNzdWVyIjoiZDFjNzhiYmU2ZjZkNWVlZTNlN2IxYjRlYTE1ZDBhN2EiLCJpc3N1ZXJfZXBvY2giOjIsIm1hbmlmZXN0X2lkIjoiMzU3N2MwMmJjY2Y2NzJlZTFiNzQ1MzQ4MTVmMTljYTFiOTgzMWFkMTQ1NjU3M2RmNzYxODJiZTdhM2U3MDBlOCIsIm1lbWJlcnMiOlsiNDY1MWY5NGFjZTU0Nzk1N2Y1YWQ0ZWM0ZWZhZGZmZTI3M2FlMjBlNGNjNWEwYzcyOTA4YjdhMTE2NjRlZWE1MCIsIjdjYWJlZDlhMzg0MWM3YWRkNDlhNTlhNTFhN2VmZjMwM2U2Y2RiMmI4MmM5MjdmZjkxNjVhMDFhZjA5NjQxYWUiLCJlNjdlYTJjZTAyMjQ1ZjU5MDIyODMwNzNlNGI0MmMxZjZlZDFmMmI0ZjM3NDgyMTA2ZDlhNTJiNzljMzA3MTA0Il0sIm9yYWNsZV9pZCI6ImMxZGI0YTk1ZWEyMGYzZGM2ZDA5NjA0ODhjODk1NTQ2OTU5NTVjNThiM2RhYzU3NzZjNmJiMjYxNjA2MWI1OWEiLCJwYXNzZWQiOmZhbHNlLCJwb2xpY3lfZXBvY2giOjMsInBvbGljeV9pZCI6IjliMDg4OTA1YTkyOTQ0M2ZjMmE5ODFlNjRhYjJkZGI2M2MyMTA5MzBiOWNkY2IxNmYyNDZjMWU2YjM5NzIzNGUiLCJwdXJwb3NlIjoiZ292ZXJuaW5nLWFjY2VwdGFuY2UiLCJyZXF1aXJlZCI6WyJTRVNTSU9OLUJPVU5EQVJZIiwiU0VTU0lPTi1FWFBJUkVELUNBQ0hFLUhJVCIsIlNUQVRVUy1FU0NBUEVELUZBQ1RVQUwiXSwic2NoZW1hIjoiY29kZXZpdW0udmFsaWRhdGlvbi92MSIsInNjb3BlIjoiYjg4MDVkYzRiZDM2Y2EzN2QwZjliMjI5N2JmMjYxN2QiLCJ0b29sX2lkIjoiZGI3MDZhNDFmMDAxYTFkYjc4ZGM1NGU5NjI4ZGY5ODQ5Y2EyNTc3YmI4ZjlkODViYWQ2ODI1NmFlYjg2ZWNkMCIsInRyZWVfaWQiOiIwNTdlNjlhNzBlOGYxN2NjZTNlNmNiZGVkYWU3OWU5NmEwMGExMDZhOGE0YzI5ZjhiNjYxYzQwMDA5NTdiMmQ5IiwidHJ1c3RfZXBvY2giOjN9",
+          "payload_type": "application/vnd.codevium.validation.v1+json",
+          "signature": "kPFe/sBb7LkfySyHILNMThcfhtLuIekXUURpwErlszWBMsO7Ot6qHhrMgeV75hQklZqage/eqUKmWR4LsEb6CA=="
+        },
+        "id": "af4f45a7ea6d6c7aa26f62e5558735779b35a866de847b447d8277f677b7f174"
+      }
+    ],
+    "oracle_id": "c1db4a95ea20f3dc6d0960488c89554695955c58b3dac5776c6bb2616061b59a",
+    "manifest_id": "3577c02bccf672ee1b74534815f19ca1b9831ad1456573df76182be7a3e700e8",
+    "tool_id": "db706a41f001a1db78dc54e9628df9849ca2577bb8f9d85bad68256aeb86ecd0",
+    "evidence_ids": [
+      "4714ea7da0f89194b58c4a41d8e608da2ca247735111f07f943e97fd14e35a69",
+      "af4f45a7ea6d6c7aa26f62e5558735779b35a866de847b447d8277f677b7f174"
+    ],
+    "atomic_source_evidence_reservation_intent": true,
+    "provider_frontiers": 2,
+    "final_state": "complete",
+    "owned_resources_after_cleanup": 0,
+    "owned_processes_after_cleanup": 0,
+    "delivery": {
+      "restart_inspection_ms": [
+        156.60041710361838,
+        152.51450007781386,
+        151.79991675540805
+      ],
+      "unknown_reconciliation_ms": 178.51791717112064,
+      "lost_operation_id": "13aa3925a6d0bdbeebbd2b4b09ba0b36",
+      "recovered_resource_id": "8833ffe33108876f2e78c668e90ce0c3",
+      "accepted_stale_effects": 0,
+      "backup_restore_ms": 582.8906656242907,
+      "cleanup_ms": 540.0492092594504,
+      "issuer_rotated_before_validation": true,
+      "old_issuer_rejected": true,
+      "release_observations": [
+        {
+          "authority": {
+            "incarnation": "a0ea6eae728eebcc7f5b814260f305f04e38c15c3ca79f113fb946eacba0d00a",
+            "logical_time": 0,
+            "mode": "active",
+            "objective_id": "b8805dc4bd36ca37d0f9b2297bf2617d"
+          },
+          "observation_id": "f2075f3e101cdc8d341e83c99015af47baafa8d57828753a237ea33de633f5f0",
+          "phase": "release-observed",
+          "plan": {
+            "bindings": [
+              {
+                "depends_on": [],
+                "pending": null,
+                "resource": {
+                  "adapter_id": "alpha",
+                  "depends_on": [],
+                  "endpoint": "synthetic://alpha/8833ffe33108876f2e78c668e90ce0c3",
+                  "generation": 1,
+                  "id": "8833ffe33108876f2e78c668e90ce0c3",
+                  "logical_id": "service",
+                  "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+                  "parameters": {
+                    "artifact": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
+                    "secret_reference": "",
+                    "size": 1,
+                    "upstream": "",
+                    "zone": "fixture"
+                  },
+                  "ready": true,
+                  "scope": "fixture"
+                },
+                "retiring": []
+              },
+              {
+                "depends_on": [
+                  "alpha/service"
+                ],
+                "pending": null,
+                "resource": {
+                  "adapter_id": "beta",
+                  "depends_on": [
+                    "alpha/service"
+                  ],
+                  "endpoint": "synthetic://beta/a1b1b4a27ad1ab7c38c4f99c3e089c3e",
+                  "generation": 1,
+                  "id": "a1b1b4a27ad1ab7c38c4f99c3e089c3e",
+                  "logical_id": "service",
+                  "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+                  "parameters": {
+                    "artifact": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
+                    "secret_reference": "",
+                    "size": 1,
+                    "upstream": "synthetic://alpha/8833ffe33108876f2e78c668e90ce0c3",
+                    "zone": "fixture"
+                  },
+                  "ready": true,
+                  "scope": "fixture"
+                },
+                "retiring": []
+              }
+            ],
+            "desired": {
+              "resources": [
+                {
+                  "adapter_id": "alpha",
+                  "depends_on": [],
+                  "inputs": [],
+                  "kind": "synthetic.service/v1",
+                  "logical_id": "service",
+                  "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+                  "properties": [
+                    {
+                      "boolean": null,
+                      "integer": null,
+                      "name": "artifact",
+                      "state": "known",
+                      "string": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
+                      "type": "string"
+                    },
+                    {
+                      "boolean": null,
+                      "integer": 1,
+                      "name": "size",
+                      "state": "known",
+                      "string": null,
+                      "type": "integer"
+                    },
+                    {
+                      "boolean": null,
+                      "integer": null,
+                      "name": "zone",
+                      "state": "known",
+                      "string": "fixture",
+                      "type": "string"
+                    }
+                  ],
+                  "scope": "fixture"
+                },
+                {
+                  "adapter_id": "beta",
+                  "depends_on": [
+                    "alpha/service"
+                  ],
+                  "inputs": [
+                    {
+                      "field": "endpoint",
+                      "resource_id": "alpha/service"
+                    }
+                  ],
+                  "kind": "synthetic.service/v1",
+                  "logical_id": "service",
+                  "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+                  "properties": [
+                    {
+                      "boolean": null,
+                      "integer": null,
+                      "name": "artifact",
+                      "state": "known",
+                      "string": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
+                      "type": "string"
+                    },
+                    {
+                      "boolean": null,
+                      "integer": 1,
+                      "name": "size",
+                      "state": "known",
+                      "string": null,
+                      "type": "integer"
+                    },
+                    {
+                      "boolean": null,
+                      "integer": null,
+                      "name": "zone",
+                      "state": "known",
+                      "string": "fixture",
+                      "type": "string"
+                    }
+                  ],
+                  "scope": "fixture"
+                }
+              ],
+              "schema": "codevium.resources/v1"
+            },
+            "effects": [],
+            "grant": {
+              "actions": [
+                "create",
+                "delete",
+                "import",
+                "observe",
+                "replace",
+                "update"
+              ],
+              "adapters": [
+                "alpha",
+                "beta"
+              ],
+              "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+              "scope": "fixture"
+            },
+            "imports": {},
+            "observations": [
+              {
+                "capability": {
+                  "actions": [
+                    "create",
+                    "delete",
+                    "import",
+                    "observe",
+                    "replace",
+                    "update"
+                  ],
+                  "adapter_id": "alpha",
+                  "cost": 1,
+                  "fencing": "incarnation-and-task-epoch-under-provider-lock",
+                  "fields": [
+                    "artifact",
+                    "endpoint",
+                    "generation",
+                    "owner",
+                    "ready",
+                    "scope",
+                    "size",
+                    "zone"
+                  ],
+                  "freshness": "exact-generation",
+                  "idempotency": "durable-token-and-parameter-digest",
+                  "kind": "synthetic.service/v1",
+                  "mutable": [
+                    "artifact",
+                    "secret_reference",
+                    "size",
+                    "upstream"
+                  ],
+                  "schema": "codevium.capability/v1"
+                },
+                "generation": 1,
+                "resources": [
+                  {
+                    "adapter_id": "alpha",
+                    "depends_on": [],
+                    "endpoint": "synthetic://alpha/8833ffe33108876f2e78c668e90ce0c3",
+                    "generation": 1,
+                    "id": "8833ffe33108876f2e78c668e90ce0c3",
+                    "logical_id": "service",
+                    "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+                    "parameters": {
+                      "artifact": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
+                      "secret_reference": "",
+                      "size": 1,
+                      "upstream": "",
+                      "zone": "fixture"
+                    },
+                    "ready": true,
+                    "scope": "fixture"
+                  }
+                ]
+              },
+              {
+                "capability": {
+                  "actions": [
+                    "create",
+                    "delete",
+                    "import",
+                    "observe",
+                    "replace",
+                    "update"
+                  ],
+                  "adapter_id": "beta",
+                  "cost": 1,
+                  "fencing": "incarnation-and-task-epoch-under-provider-lock",
+                  "fields": [
+                    "artifact",
+                    "endpoint",
+                    "generation",
+                    "owner",
+                    "ready",
+                    "scope",
+                    "size",
+                    "zone"
+                  ],
+                  "freshness": "exact-generation",
+                  "idempotency": "durable-token-and-parameter-digest",
+                  "kind": "synthetic.service/v1",
+                  "mutable": [
+                    "artifact",
+                    "secret_reference",
+                    "size",
+                    "upstream"
+                  ],
+                  "schema": "codevium.capability/v1"
+                },
+                "generation": 1,
+                "resources": [
+                  {
+                    "adapter_id": "beta",
+                    "depends_on": [
+                      "alpha/service"
+                    ],
+                    "endpoint": "synthetic://beta/a1b1b4a27ad1ab7c38c4f99c3e089c3e",
+                    "generation": 1,
+                    "id": "a1b1b4a27ad1ab7c38c4f99c3e089c3e",
+                    "logical_id": "service",
+                    "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+                    "parameters": {
+                      "artifact": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
+                      "secret_reference": "",
+                      "size": 1,
+                      "upstream": "synthetic://alpha/8833ffe33108876f2e78c668e90ce0c3",
+                      "zone": "fixture"
+                    },
+                    "ready": true,
+                    "scope": "fixture"
+                  }
+                ]
+              }
+            ],
+            "policy_epoch": 3,
+            "schema": "codevium.plan/v1",
+            "trust_epoch": 3,
+            "wait": ""
+          },
+          "plan_id": "79b1125e81dd395991a1faddcec6454da3a4d14af39107d7114d8edd02c1728d",
+          "schema": "codevium.release-observation/v1",
+          "subject": {
+            "artifact": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
+            "composition_id": "2326200bd489f16a0fe4a3d2680cd562e78bf058e80b103ef0d61f8b4fd725bf",
+            "evidence_id": "4714ea7da0f89194b58c4a41d8e608da2ca247735111f07f943e97fd14e35a69",
+            "revision_id": "ae85965767963e7a1e732e738857effeb73ce64aed34abd9bcada540da70b23c"
+          }
+        },
+        {
+          "authority": {
+            "incarnation": "59dc6d6dfa1cd1fde6672bcb0063a4f25b91fbd949e956f0d3fe20b9094c74cd",
+            "logical_time": 0,
+            "mode": "active",
+            "objective_id": "b8805dc4bd36ca37d0f9b2297bf2617d"
+          },
+          "observation_id": "f94a57c80cffdd839870c7afe607efdaf2687633833afbd7d98ce32bcf134b5e",
+          "phase": "release-healthy",
+          "plan": {
+            "bindings": [
+              {
+                "depends_on": [],
+                "pending": null,
+                "resource": {
+                  "adapter_id": "alpha",
+                  "depends_on": [],
+                  "endpoint": "synthetic://alpha/8833ffe33108876f2e78c668e90ce0c3",
+                  "generation": 3,
+                  "id": "8833ffe33108876f2e78c668e90ce0c3",
+                  "logical_id": "service",
+                  "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+                  "parameters": {
+                    "artifact": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
+                    "secret_reference": "",
+                    "size": 1,
+                    "upstream": "",
+                    "zone": "fixture"
+                  },
+                  "ready": true,
+                  "scope": "fixture"
+                },
+                "retiring": []
+              },
+              {
+                "depends_on": [
+                  "alpha/service"
+                ],
+                "pending": null,
+                "resource": {
+                  "adapter_id": "beta",
+                  "depends_on": [
+                    "alpha/service"
+                  ],
+                  "endpoint": "synthetic://beta/a1b1b4a27ad1ab7c38c4f99c3e089c3e",
+                  "generation": 1,
+                  "id": "a1b1b4a27ad1ab7c38c4f99c3e089c3e",
+                  "logical_id": "service",
+                  "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+                  "parameters": {
+                    "artifact": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
+                    "secret_reference": "",
+                    "size": 1,
+                    "upstream": "synthetic://alpha/8833ffe33108876f2e78c668e90ce0c3",
+                    "zone": "fixture"
+                  },
+                  "ready": true,
+                  "scope": "fixture"
+                },
+                "retiring": []
+              }
+            ],
+            "desired": {
+              "resources": [
+                {
+                  "adapter_id": "alpha",
+                  "depends_on": [],
+                  "inputs": [],
+                  "kind": "synthetic.service/v1",
+                  "logical_id": "service",
+                  "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+                  "properties": [
+                    {
+                      "boolean": null,
+                      "integer": null,
+                      "name": "artifact",
+                      "state": "known",
+                      "string": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
+                      "type": "string"
+                    },
+                    {
+                      "boolean": null,
+                      "integer": 1,
+                      "name": "size",
+                      "state": "known",
+                      "string": null,
+                      "type": "integer"
+                    },
+                    {
+                      "boolean": null,
+                      "integer": null,
+                      "name": "zone",
+                      "state": "known",
+                      "string": "fixture",
+                      "type": "string"
+                    }
+                  ],
+                  "scope": "fixture"
+                },
+                {
+                  "adapter_id": "beta",
+                  "depends_on": [
+                    "alpha/service"
+                  ],
+                  "inputs": [
+                    {
+                      "field": "endpoint",
+                      "resource_id": "alpha/service"
+                    }
+                  ],
+                  "kind": "synthetic.service/v1",
+                  "logical_id": "service",
+                  "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+                  "properties": [
+                    {
+                      "boolean": null,
+                      "integer": null,
+                      "name": "artifact",
+                      "state": "known",
+                      "string": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
+                      "type": "string"
+                    },
+                    {
+                      "boolean": null,
+                      "integer": 1,
+                      "name": "size",
+                      "state": "known",
+                      "string": null,
+                      "type": "integer"
+                    },
+                    {
+                      "boolean": null,
+                      "integer": null,
+                      "name": "zone",
+                      "state": "known",
+                      "string": "fixture",
+                      "type": "string"
+                    }
+                  ],
+                  "scope": "fixture"
+                }
+              ],
+              "schema": "codevium.resources/v1"
+            },
+            "effects": [],
+            "grant": {
+              "actions": [
+                "create",
+                "delete",
+                "import",
+                "observe",
+                "replace",
+                "update"
+              ],
+              "adapters": [
+                "alpha",
+                "beta"
+              ],
+              "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+              "scope": "fixture"
+            },
+            "imports": {},
+            "observations": [
+              {
+                "capability": {
+                  "actions": [
+                    "create",
+                    "delete",
+                    "import",
+                    "observe",
+                    "replace",
+                    "update"
+                  ],
+                  "adapter_id": "alpha",
+                  "cost": 1,
+                  "fencing": "incarnation-and-task-epoch-under-provider-lock",
+                  "fields": [
+                    "artifact",
+                    "endpoint",
+                    "generation",
+                    "owner",
+                    "ready",
+                    "scope",
+                    "size",
+                    "zone"
+                  ],
+                  "freshness": "exact-generation",
+                  "idempotency": "durable-token-and-parameter-digest",
+                  "kind": "synthetic.service/v1",
+                  "mutable": [
+                    "artifact",
+                    "secret_reference",
+                    "size",
+                    "upstream"
+                  ],
+                  "schema": "codevium.capability/v1"
+                },
+                "generation": 3,
+                "resources": [
+                  {
+                    "adapter_id": "alpha",
+                    "depends_on": [],
+                    "endpoint": "synthetic://alpha/8833ffe33108876f2e78c668e90ce0c3",
+                    "generation": 3,
+                    "id": "8833ffe33108876f2e78c668e90ce0c3",
+                    "logical_id": "service",
+                    "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+                    "parameters": {
+                      "artifact": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
+                      "secret_reference": "",
+                      "size": 1,
+                      "upstream": "",
+                      "zone": "fixture"
+                    },
+                    "ready": true,
+                    "scope": "fixture"
+                  }
+                ]
+              },
+              {
+                "capability": {
+                  "actions": [
+                    "create",
+                    "delete",
+                    "import",
+                    "observe",
+                    "replace",
+                    "update"
+                  ],
+                  "adapter_id": "beta",
+                  "cost": 1,
+                  "fencing": "incarnation-and-task-epoch-under-provider-lock",
+                  "fields": [
+                    "artifact",
+                    "endpoint",
+                    "generation",
+                    "owner",
+                    "ready",
+                    "scope",
+                    "size",
+                    "zone"
+                  ],
+                  "freshness": "exact-generation",
+                  "idempotency": "durable-token-and-parameter-digest",
+                  "kind": "synthetic.service/v1",
+                  "mutable": [
+                    "artifact",
+                    "secret_reference",
+                    "size",
+                    "upstream"
+                  ],
+                  "schema": "codevium.capability/v1"
+                },
+                "generation": 1,
+                "resources": [
+                  {
+                    "adapter_id": "beta",
+                    "depends_on": [
+                      "alpha/service"
+                    ],
+                    "endpoint": "synthetic://beta/a1b1b4a27ad1ab7c38c4f99c3e089c3e",
+                    "generation": 1,
+                    "id": "a1b1b4a27ad1ab7c38c4f99c3e089c3e",
+                    "logical_id": "service",
+                    "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+                    "parameters": {
+                      "artifact": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
+                      "secret_reference": "",
+                      "size": 1,
+                      "upstream": "synthetic://alpha/8833ffe33108876f2e78c668e90ce0c3",
+                      "zone": "fixture"
+                    },
+                    "ready": true,
+                    "scope": "fixture"
+                  }
+                ]
+              }
+            ],
+            "policy_epoch": 3,
+            "schema": "codevium.plan/v1",
+            "trust_epoch": 3,
+            "wait": ""
+          },
+          "plan_id": "2e82b0558d6c22ee9e630c076cbbcc8f46c99fcab1a84b755046eb566d94f085",
+          "schema": "codevium.release-observation/v1",
+          "subject": {
+            "artifact": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
+            "composition_id": "2326200bd489f16a0fe4a3d2680cd562e78bf058e80b103ef0d61f8b4fd725bf",
+            "evidence_id": "4714ea7da0f89194b58c4a41d8e608da2ca247735111f07f943e97fd14e35a69",
+            "revision_id": "ae85965767963e7a1e732e738857effeb73ce64aed34abd9bcada540da70b23c"
+          }
+        },
+        {
+          "authority": {
+            "incarnation": "59dc6d6dfa1cd1fde6672bcb0063a4f25b91fbd949e956f0d3fe20b9094c74cd",
+            "logical_time": 0,
+            "mode": "active",
+            "objective_id": "b8805dc4bd36ca37d0f9b2297bf2617d"
+          },
+          "observation_id": "001bd6f5dd2dd8718ea371bb4f1b3399cdbf1d52c8a545ba73f21fe9876c4d8a",
+          "phase": "release-complete",
+          "plan": {
+            "bindings": [],
+            "desired": {
+              "resources": [],
+              "schema": "codevium.resources/v1"
+            },
+            "effects": [],
+            "grant": {
+              "actions": [
+                "create",
+                "delete",
+                "import",
+                "observe",
+                "replace",
+                "update"
+              ],
+              "adapters": [
+                "alpha",
+                "beta"
+              ],
+              "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+              "scope": "fixture"
+            },
+            "imports": {},
+            "observations": [
+              {
+                "capability": {
+                  "actions": [
+                    "create",
+                    "delete",
+                    "import",
+                    "observe",
+                    "replace",
+                    "update"
+                  ],
+                  "adapter_id": "alpha",
+                  "cost": 1,
+                  "fencing": "incarnation-and-task-epoch-under-provider-lock",
+                  "fields": [
+                    "artifact",
+                    "endpoint",
+                    "generation",
+                    "owner",
+                    "ready",
+                    "scope",
+                    "size",
+                    "zone"
+                  ],
+                  "freshness": "exact-generation",
+                  "idempotency": "durable-token-and-parameter-digest",
+                  "kind": "synthetic.service/v1",
+                  "mutable": [
+                    "artifact",
+                    "secret_reference",
+                    "size",
+                    "upstream"
+                  ],
+                  "schema": "codevium.capability/v1"
+                },
+                "generation": 4,
+                "resources": []
+              },
+              {
+                "capability": {
+                  "actions": [
+                    "create",
+                    "delete",
+                    "import",
+                    "observe",
+                    "replace",
+                    "update"
+                  ],
+                  "adapter_id": "beta",
+                  "cost": 1,
+                  "fencing": "incarnation-and-task-epoch-under-provider-lock",
+                  "fields": [
+                    "artifact",
+                    "endpoint",
+                    "generation",
+                    "owner",
+                    "ready",
+                    "scope",
+                    "size",
+                    "zone"
+                  ],
+                  "freshness": "exact-generation",
+                  "idempotency": "durable-token-and-parameter-digest",
+                  "kind": "synthetic.service/v1",
+                  "mutable": [
+                    "artifact",
+                    "secret_reference",
+                    "size",
+                    "upstream"
+                  ],
+                  "schema": "codevium.capability/v1"
+                },
+                "generation": 2,
+                "resources": []
+              }
+            ],
+            "policy_epoch": 3,
+            "schema": "codevium.plan/v1",
+            "trust_epoch": 3,
+            "wait": ""
+          },
+          "plan_id": "24a6ea0506808bcc0b51b7f6931048b8a0060faa8e157de9e56252f0527ee4ef",
+          "schema": "codevium.release-observation/v1",
+          "subject": {
+            "artifact": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
+            "composition_id": "2326200bd489f16a0fe4a3d2680cd562e78bf058e80b103ef0d61f8b4fd725bf",
+            "evidence_id": "4714ea7da0f89194b58c4a41d8e608da2ca247735111f07f943e97fd14e35a69",
+            "revision_id": "ae85965767963e7a1e732e738857effeb73ce64aed34abd9bcada540da70b23c"
+          }
+        }
+      ],
+      "final_provider_inventory": [
+        {
+          "capability": {
+            "actions": [
+              "create",
+              "delete",
+              "import",
+              "observe",
+              "replace",
+              "update"
+            ],
+            "adapter_id": "alpha",
+            "cost": 1,
+            "fencing": "incarnation-and-task-epoch-under-provider-lock",
+            "fields": [
+              "artifact",
+              "endpoint",
+              "generation",
+              "owner",
+              "ready",
+              "scope",
+              "size",
+              "zone"
+            ],
+            "freshness": "exact-generation",
+            "idempotency": "durable-token-and-parameter-digest",
+            "kind": "synthetic.service/v1",
+            "mutable": [
+              "artifact",
+              "secret_reference",
+              "size",
+              "upstream"
+            ],
+            "schema": "codevium.capability/v1"
+          },
+          "generation": 4,
+          "resources": []
+        },
+        {
+          "capability": {
+            "actions": [
+              "create",
+              "delete",
+              "import",
+              "observe",
+              "replace",
+              "update"
+            ],
+            "adapter_id": "beta",
+            "cost": 1,
+            "fencing": "incarnation-and-task-epoch-under-provider-lock",
+            "fields": [
+              "artifact",
+              "endpoint",
+              "generation",
+              "owner",
+              "ready",
+              "scope",
+              "size",
+              "zone"
+            ],
+            "freshness": "exact-generation",
+            "idempotency": "durable-token-and-parameter-digest",
+            "kind": "synthetic.service/v1",
+            "mutable": [
+              "artifact",
+              "secret_reference",
+              "size",
+              "upstream"
+            ],
+            "schema": "codevium.capability/v1"
+          },
+          "generation": 2,
+          "resources": []
+        }
+      ],
+      "schedule": [
+        "verifier rotation and old credential rejection",
+        "three agent proposals",
+        "controller SIGKILL during Go compilation",
+        "independent conflict and bound repair",
+        "atomic artifact/source acceptance",
+        "durable provider mutation with dropped reply",
+        "controller SIGKILL before reconciliation",
+        "fresh fence, same-operation recovery, old-incarnation rejection",
+        "dependent provider delivery",
+        "fresh release observation",
+        "accepted-state backup/restore",
+        "artifact/configuration drift injection",
+        "fresh plan repair and health observation",
+        "reverse retirement, fresh owned absence, terminal completion"
+      ]
+    },
+    "human_approval_events": 0,
+    "qualification": "single native lifecycle capability run; K05 full failure/resource/workload/30-seed matrix pending"
+  },
+  "binary_sha256": "11a2f8cfd49bdf0682778a44db578728ec09bc0a2ba06523cda1f66357918f39",
   "race_packages": [
     "github.com/gonz0w/codevium/internal/infra",
-    "github.com/gonz0w/codevium/internal/source",
     "github.com/gonz0w/codevium/internal/security",
+    "github.com/gonz0w/codevium/internal/source",
     "github.com/gonz0w/codevium/cmd/codevium",
     "github.com/gonz0w/codevium/internal/synthetic",
     "github.com/gonz0w/codevium/internal/wire",
@@ -264,6 +1214,9 @@
     "github.com/gonz0w/codevium/internal/infra:TestStagedOutputAndImmutablePlanBindings/artifact",
     "github.com/gonz0w/codevium/internal/infra:TestStagedOutputAndImmutablePlanBindings",
     "github.com/gonz0w/codevium/internal/infra:TestImportAndReverseDependencyCleanup",
+    "github.com/gonz0w/codevium/internal/security:TestPrivateJournalAndDisposableCredentialBindings",
+    "github.com/gonz0w/codevium/internal/security:TestIgnoredSANAliasCannotBecomePrincipalIdentity",
+    "github.com/gonz0w/codevium/cmd/codevium:TestVerifierUsesCurrentFingerprintAndNeverFallsBackAfterRotation/missing",
     "github.com/gonz0w/codevium/internal/source:TestTypedIdentityAndCanonicalRejection",
     "github.com/gonz0w/codevium/internal/source:TestTreeSafety/duplicate",
     "github.com/gonz0w/codevium/internal/source:TestTreeSafety/case",
@@ -286,8 +1239,8 @@
     "github.com/gonz0w/codevium/internal/source:FuzzSymlinkBoundary/seed#4",
     "github.com/gonz0w/codevium/internal/source:FuzzSymlinkBoundary/seed#5",
     "github.com/gonz0w/codevium/internal/source:FuzzSymlinkBoundary",
-    "github.com/gonz0w/codevium/internal/security:TestPrivateJournalAndDisposableCredentialBindings",
-    "github.com/gonz0w/codevium/internal/security:TestIgnoredSANAliasCannotBecomePrincipalIdentity",
+    "github.com/gonz0w/codevium/cmd/codevium:TestVerifierUsesCurrentFingerprintAndNeverFallsBackAfterRotation/revoked",
+    "github.com/gonz0w/codevium/cmd/codevium:TestVerifierUsesCurrentFingerprintAndNeverFallsBackAfterRotation",
     "github.com/gonz0w/codevium/cmd/codevium:TestCLISourceLifecycle",
     "github.com/gonz0w/codevium/cmd/codevium:TestProtectedCLIRejectsLocalAgentBypass",
     "github.com/gonz0w/codevium/internal/synthetic:TestDurableDeduplicationFencesAndUnknownResult",
@@ -299,31 +1252,31 @@
     "github.com/gonz0w/codevium/internal/synthetic:TestProviderOwnershipGenerationAndCanonicalState",
     "github.com/gonz0w/codevium/internal/synthetic:TestPrivateProtocolRejectsNestedAliasesAndUnknownFields",
     "github.com/gonz0w/codevium/internal/synthetic:TestPrivateProtocolCanonicalRoundTrip",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/class",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/manifest_id",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/members",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/oracle_id",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/passed",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/schema",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/scope",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/tool_id",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/expires",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/policy_epoch",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/policy_id",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/purpose",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/schema",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/capability_ids",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/issuer",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/policy_epoch",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/tree_id",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/trust_epoch",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/artifact_blob",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/base_revision",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/expires",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/failures",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/issued",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/issuer_epoch",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/passed",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/scope",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/manifest_id",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/required",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/tree_id",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/issuer",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/members",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/artifact_sha256",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/base_revision",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/class",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/composition_id",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/environment_id",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/required",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/tool_id",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/trust_epoch",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/failures",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/capability_ids",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/issuer_epoch",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/issued",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/oracle_id",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/resigned-ArtifactBlob",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/resigned-ArtifactSHA256",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/resigned-BaseRevision",
@@ -344,29 +1297,29 @@
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/resigned-PolicyID",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/resigned-Purpose",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/resigned-Required",
-    "github.com/gonz0w/codevium/internal/store:TestAtomicDuplicateRequestsAndCheckpointCommitFailure",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/resigned-Schema",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/resigned-Scope",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/resigned-ToolID",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/resigned-TreeID",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/resigned-TrustEpoch",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-trust",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-policy",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-required",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-members",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-tool",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-future",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-long-ttl",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-epoch",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-purpose",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-class",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-tool",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-oracle",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-outcome",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-purpose",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-scope",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-members",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-expired",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-issuer",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-policy",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-required",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-future",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-outcome",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-class",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-trust",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-long-ttl",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-omitted-objective-feature",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding",
+    "github.com/gonz0w/codevium/internal/store:TestAtomicDuplicateRequestsAndCheckpointCommitFailure",
     "github.com/gonz0w/codevium/internal/store:TestLeaseReplacementAndRestartPreserveDurableContext",
     "github.com/gonz0w/codevium/internal/store:TestDelegationNarrowingCancellationAndSharedLimits",
     "github.com/gonz0w/codevium/internal/wire:TestStrictEnvelopeAndPayload",
@@ -386,14 +1339,13 @@
     "github.com/gonz0w/codevium/internal/transport:TestTLSIdentityAndListenerBoundaries/unregistered",
     "github.com/gonz0w/codevium/internal/transport:TestTLSIdentityAndListenerBoundaries/alias",
     "github.com/gonz0w/codevium/internal/transport:TestTLSIdentityAndListenerBoundaries/expired",
-    "github.com/gonz0w/codevium/internal/store:TestAuthorityBackupRetainsCurrentRevocationsTimeAndWork",
-    "github.com/gonz0w/codevium/internal/store:TestAuthorityKillHelper",
     "github.com/gonz0w/codevium/internal/transport:TestTLSIdentityAndListenerBoundaries/wrong-ca",
     "github.com/gonz0w/codevium/internal/transport:TestTLSIdentityAndListenerBoundaries/server-pin",
     "github.com/gonz0w/codevium/internal/transport:TestTLSIdentityAndListenerBoundaries",
+    "github.com/gonz0w/codevium/internal/store:TestAuthorityBackupRetainsCurrentRevocationsTimeAndWork",
+    "github.com/gonz0w/codevium/internal/store:TestAuthorityKillHelper",
     "github.com/gonz0w/codevium/internal/transport:TestEnvelopeLimitsAndForgedIdentityCannotAllocate/forged",
     "github.com/gonz0w/codevium/internal/transport:TestEnvelopeLimitsAndForgedIdentityCannotAllocate/duplicate",
-    "github.com/gonz0w/codevium/internal/store:TestKilledAuthorityJournalAndCheckpointBoundaries/journal",
     "github.com/gonz0w/codevium/internal/transport:TestEnvelopeLimitsAndForgedIdentityCannotAllocate/unknown",
     "github.com/gonz0w/codevium/internal/transport:TestEnvelopeLimitsAndForgedIdentityCannotAllocate/case",
     "github.com/gonz0w/codevium/internal/transport:TestEnvelopeLimitsAndForgedIdentityCannotAllocate/trailing",
@@ -404,10 +1356,11 @@
     "github.com/gonz0w/codevium/internal/transport:TestEnvelopeLimitsAndForgedIdentityCannotAllocate/schema",
     "github.com/gonz0w/codevium/internal/transport:TestEnvelopeLimitsAndForgedIdentityCannotAllocate/method",
     "github.com/gonz0w/codevium/internal/transport:TestEnvelopeLimitsAndForgedIdentityCannotAllocate/content-type",
+    "github.com/gonz0w/codevium/internal/store:TestKilledAuthorityJournalAndCheckpointBoundaries/journal",
     "github.com/gonz0w/codevium/internal/store:TestKilledAuthorityJournalAndCheckpointBoundaries/checkpoint-before",
+    "github.com/gonz0w/codevium/internal/transport:TestEnvelopeLimitsAndForgedIdentityCannotAllocate",
     "github.com/gonz0w/codevium/internal/store:TestKilledAuthorityJournalAndCheckpointBoundaries/checkpoint-after",
     "github.com/gonz0w/codevium/internal/store:TestKilledAuthorityJournalAndCheckpointBoundaries",
-    "github.com/gonz0w/codevium/internal/transport:TestEnvelopeLimitsAndForgedIdentityCannotAllocate",
     "github.com/gonz0w/codevium/internal/store:TestMissingCorruptOrPermissiveSecurityBlocksActivation/missing",
     "github.com/gonz0w/codevium/internal/store:TestMissingCorruptOrPermissiveSecurityBlocksActivation/corrupt",
     "github.com/gonz0w/codevium/internal/store:TestMissingCorruptOrPermissiveSecurityBlocksActivation/permissive",
@@ -426,15 +1379,15 @@
     "github.com/gonz0w/codevium/internal/validation:TestRealGoHTTPOracleFindsCompositionAndAcceptsFreshRepair/A",
     "github.com/gonz0w/codevium/internal/store:TestEvidenceCurrentEpochAndLateCommitAuthority/issuer-revoked",
     "github.com/gonz0w/codevium/internal/validation:TestRealGoHTTPOracleFindsCompositionAndAcceptsFreshRepair/B",
-    "github.com/gonz0w/codevium/internal/store:TestEvidenceCurrentEpochAndLateCommitAuthority/policy-before",
     "github.com/gonz0w/codevium/internal/validation:TestRealGoHTTPOracleFindsCompositionAndAcceptsFreshRepair/AB",
+    "github.com/gonz0w/codevium/internal/store:TestEvidenceCurrentEpochAndLateCommitAuthority/policy-before",
     "github.com/gonz0w/codevium/internal/validation:TestRealGoHTTPOracleFindsCompositionAndAcceptsFreshRepair/repair",
     "github.com/gonz0w/codevium/internal/validation:TestRealGoHTTPOracleFindsCompositionAndAcceptsFreshRepair/unlisted-never-starts",
-    "github.com/gonz0w/codevium/internal/store:TestEvidenceCurrentEpochAndLateCommitAuthority/trust-before",
     "github.com/gonz0w/codevium/internal/validation:TestRealGoHTTPOracleFindsCompositionAndAcceptsFreshRepair",
     "github.com/gonz0w/codevium/internal/validation:TestWatchdogAndOutputLimitKillAndWaitOwnedGroup/deadline",
     "github.com/gonz0w/codevium/internal/validation:TestWatchdogAndOutputLimitKillAndWaitOwnedGroup/output",
     "github.com/gonz0w/codevium/internal/validation:TestWatchdogAndOutputLimitKillAndWaitOwnedGroup",
+    "github.com/gonz0w/codevium/internal/store:TestEvidenceCurrentEpochAndLateCommitAuthority/trust-before",
     "github.com/gonz0w/codevium/internal/store:TestEvidenceCurrentEpochAndLateCommitAuthority/policy-at-commit",
     "github.com/gonz0w/codevium/internal/store:TestEvidenceCurrentEpochAndLateCommitAuthority/substituted-artifact",
     "github.com/gonz0w/codevium/internal/store:TestEvidenceCurrentEpochAndLateCommitAuthority/agent-cannot-publish",
@@ -493,6 +1446,11 @@
     "github.com/gonz0w/codevium/internal/store:TestKilledWriterBeforeAndAfterCommit/after",
     "github.com/gonz0w/codevium/internal/store:TestKilledWriterBeforeAndAfterCommit",
     "github.com/gonz0w/codevium/internal/store:TestChunkReceiptsContiguityAndIncompleteSource",
+    "github.com/gonz0w/codevium/internal/store:TestReleaseFreshObservationDriftRepairRetirementAndRestore",
+    "github.com/gonz0w/codevium/internal/store:TestReleaseReadinessDebtAndFailedCommitCannotComplete",
+    "github.com/gonz0w/codevium/internal/store:TestReleaseInventoryCannotHideOwnedResources",
+    "github.com/gonz0w/codevium/internal/store:TestReleaseRetirementFailureRetainsDependenciesAndCompletionDebt",
+    "github.com/gonz0w/codevium/internal/store:TestCancellationRequiresFreshOwnedAbsenceEvenWithEmptyBindings",
     "github.com/gonz0w/codevium/internal/store:TestPersistentSourceHistoryAndRename",
     "github.com/gonz0w/codevium/internal/store:TestCompositionCausalIdentityConflictsAndReads",
     "github.com/gonz0w/codevium/internal/store:TestCorruptionRejectedBeforeOutput/blob",
@@ -525,7 +1483,8 @@
     "go test -fuzz=FuzzCommandEnvelope -fuzztime=5s -parallel=2",
     "compiled CLI: private authority, real mutual TLS, three agents, killed server/restart, structural composition, blocked acceptance, cleanup",
     "compiled synthetic CLI: two provider processes, killed controller/pipe cleanup, durable provider exit/restart/token replay/fencing, orphan activation block and owned cleanup",
-    "compiled governed validation CLI: actual Go HTTP artifacts, independent failure/repair, signed evidence, atomic source/reservation/intent, two provider frontiers and cancellation cleanup"
+    "compiled governed validation CLI: actual Go HTTP artifacts, independent failure/repair, signed evidence, atomic source/reservation/intent, two provider frontiers and cancellation cleanup",
+    "compiled delivery CLI: actual accepted artifact, dropped effect reply, controller replacement, stale incarnation rejection, observed release, accepted-state restore, drift repair, reverse retirement and completion"
   ],
-  "limits": "K01\u2013K04 native source/work/identity, governed trusted Go build/oracle/evidence/promotion and synthetic infrastructure capability evidence. Five-second fuzz smoke runs are not exhaustive. Authenticated local agent operations and work/security restore only. Synthetic provider effects/reconciliation and real private subprocesses are qualified only by the declared component fixtures. Fixed allowlisted source only; no arbitrary source execution, real provider support, performance SLO or integrated M2 qualification."
+  "limits": "Native source/work/identity, governed trusted Go build/oracle/evidence/promotion and synthetic delivery capability evidence. Five-second fuzz smoke runs are not exhaustive. Delivery checks four elapsed-time budgets for one fixed capability scenario. K05 still requires independent verifier loss/cancellation/cache/rotation cases and the complete 1000-command/composition/CPU/RSS/storage/30-seeded-run matrix at one candidate. Synthetic observations establish fixture readiness and artifact/configuration identity, not actual deployed HTTP health or FWS support. Fixed allowlisted source only; no arbitrary source execution, real provider support, performance SLO or completed M2 qualification."
 }
