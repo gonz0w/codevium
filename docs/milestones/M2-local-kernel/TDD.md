@@ -259,7 +259,7 @@ rerun by CI alongside all 30 normal-wait scenarios. Exact aborted CPU remains
 unattributed. Keep governed throughput and the full failure-matrix audit open.
 
 [ADR 0010](../../adr/0010-governed-throughput-and-qualification-audit.md) makes
-the [36-case reviewed failure/measurement catalog](qualification-matrix.json)
+the [reviewed failure/measurement catalog](qualification-matrix.json)
 executable. Require exact passed product tests (skips do not count), matching
 candidate/input inventories and digest-bound native reports. Recompute complete
 seed/repetition schedules, resource gates and wait/capacity accounting; reject

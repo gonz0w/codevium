@@ -5,32 +5,32 @@ K05 uses a bounded native observer and actual compiler wait accounting for its
 The [recorded scenario report](native-scenarios.json) retains every seeded result,
 schedule, resource measurement and aggregate RSS/state sample. The source/input
 identity and distribution summary are bound by [work-results.json](work-results.json).
-K05 remains open for governed acceptance throughput and the remaining complete
-failure-matrix audit; this lane does not claim arbitrary execution, real providers,
-host isolation or production scale.
+K05 remains open for governed acceptance throughput; the reviewed
+failure-matrix audit passes at this candidate, while this lane does not claim
+arbitrary execution, real providers, host isolation or production scale.
 The separate [interrupted resource lane](interrupted-resources.md) uses ADR 0009's
 conservative capacity bound when signer loss prevents a final compiler wait.
 Normal-wait data does not itself establish that bound or exact aborted CPU.
 
 ## Recorded outcome
 
-Signed executable candidate `4a98f7ded7a92421135c57dbaf88787c2f1bba49`
+Signed executable candidate `d277353d668980541af1f2fcd930adc71007180f`
 passed all 30 schedules on the pinned native macOS ARM64 profile. The report's
 complete executable input inventory matches the linked work-results record.
 Observed maxima across those runs were:
 
 | Measurement | Maximum | Admitted bound |
 | --- | ---: | ---: |
-| Aggregate control RSS, sampled | 61.641 MiB | 512 MiB |
-| Aggregate trusted executor RSS, sampled | 463.157 MiB | 1,024 MiB |
-| Conservative control CPU | 10.772 s | 30 s |
-| Compiler wait CPU, user + system | 24.656 s | 180 s |
-| Managed state inventory | 106.313 MiB | 256 MiB |
-| Scenario time excluding actual compiler spans | 18.269 s | 30 s |
-| Sampling/active-reading gap | 36.043 ms | 50 ms |
-| Terminal visibility gap | 47.861 ms | 5,000 ms |
+| Aggregate control RSS, sampled | 65.313 MiB | 512 MiB |
+| Aggregate trusted executor RSS, sampled | 457.860 MiB | 1,024 MiB |
+| Conservative control CPU | 10.516 s | 30 s |
+| Compiler wait CPU, user + system | 24.736 s | 180 s |
+| Managed state inventory | 106.583 MiB | 256 MiB |
+| Scenario time excluding actual compiler spans | 16.903 s | 30 s |
+| Sampling/active-reading gap | 24.479 ms | 50 ms |
+| Terminal visibility gap | 47.632 ms | 5,000 ms |
 
-Observer work and wait maxima were 31.812 and 35.789 ms
+Observer work and wait maxima were 24.476 and 14.687 ms
 respectively; the actual-gap gate above covers their combined timing.
 Values are rounded upward; full samples and p50/p95/max distributions remain in
 the reports. Every completed run established zero remaining owned provider
