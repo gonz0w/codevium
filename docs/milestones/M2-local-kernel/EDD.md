@@ -434,3 +434,10 @@ The fixed trusted compiler/descendants inherit the owned group; arbitrary escapi
 source is not admitted. No runtime or API change is needed. Native sampling and
 all existing numeric gates remain mandatory, with exact-candidate evidence separate
 from the decision. Exact aborted CPU attribution is not claimed.
+
+[ADR 0011](../../adr/0011-bounded-validation-source-transfer.md) refines validation transfer: inspection omits inline blobs; the verifier
+uses existing authenticated blob chunks, validates exact offsets/stable totals,
+chunk/file bounds and complete digests/tree membership, then rechecks job
+freshness before execution. Internal store integrity still verifies all bytes.
+Current cancellation and evidence/promotion checks remain mandatory. No WAL
+policy, wire cap, allowlist, source budget or schema change is admitted.

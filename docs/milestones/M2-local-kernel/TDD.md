@@ -294,3 +294,10 @@ R13 admits this bounded plan because required choices are resolved and mechanism
 have native evidence. It does not close any K01–K05 gate or claim product readiness.
 Completing M2 requires all admitted cases at one signed candidate and an evidence
 review by the authorized project agent; no routine human approval stage is added.
+
+[ADR 0011](../../adr/0011-bounded-validation-source-transfer.md) requires maximum-size fifty-file transfer and metadata response-size
+coverage, empty/deduplicated blobs, identity/offset/total/length/truncation/file
+limit rejection, malformed tree rejection, cancellation and authorization errors.
+Use authenticated published-source inspection and retain upload privacy/current
+revocation tests; run normal/interrupted compiled lifecycles with fetched bytes.
+These cases refine CV-T01/CV-T08/CV-T14/CV-T16 and do not qualify throughput.

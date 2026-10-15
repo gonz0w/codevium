@@ -123,6 +123,39 @@ workLoop:
 		if string(key.Public().(ed25519.PublicKey)) != string(job.Manifest.PublicKey) {
 			return errors.New("unregistered verifier key")
 		}
+		blobs, e := validationSources(ctx, job, func(ctx context.Context, id string, offset int) (sourceChunk, error) {
+			var chunk sourceChunk
+			command, err := request("inspect", objective, struct {
+				ID     *string `json:"id"`
+				Kind   string  `json:"kind"`
+				Offset int     `json:"offset"`
+			}{&id, "blob", offset}, time.Now())
+			if err != nil {
+				return chunk, err
+			}
+			response, err := client.Do(ctx, command)
+			if err != nil {
+				return chunk, err
+			}
+			err = source.DecodeCanonical(response.Data, &chunk)
+			return chunk, err
+		})
+		if e != nil {
+			if ctx.Err() != nil {
+				return nil
+			}
+			return e
+		}
+		current, e := inspectJob(ctx)
+		if e != nil {
+			if ctx.Err() != nil {
+				return nil
+			}
+			return e
+		}
+		if !sameValidationJob(job, current) {
+			continue
+		}
 		dir, e := os.MkdirTemp(scratch, "validation-build-")
 		if e != nil {
 			return e
@@ -139,14 +172,14 @@ workLoop:
 					return
 				case <-ticker.C:
 					current, err := inspectJob(buildCtx)
-					if err != nil || current == nil || current.CompositionID != job.CompositionID || current.Authority.Incarnation != job.Authority.Incarnation || current.PolicyEpoch != job.PolicyEpoch || current.TrustEpoch != job.TrustEpoch {
+					if err != nil || !sameValidationJob(job, current) {
 						cancelBuild()
 						return
 					}
 				}
 			}
 		}()
-		artifact, failures, usage, buildErr := validation.RunMeasured(buildCtx, job.Manifest, job.Tree, job.Blobs, dir, cache)
+		artifact, failures, usage, buildErr := validation.RunMeasured(buildCtx, job.Manifest, job.Tree, blobs, dir, cache)
 		invalidated := buildCtx.Err() != nil && ctx.Err() == nil
 		cancelBuild()
 		<-monitorDone
@@ -235,4 +268,10 @@ workLoop:
 			return e
 		}
 	}
+}
+
+func sameValidationJob(job, current *store.ValidationJob) bool {
+	return job != nil && current != nil && current.Authority.Mode == "active" &&
+		current.CompositionID == job.CompositionID && current.Authority.Incarnation == job.Authority.Incarnation &&
+		current.PolicyEpoch == job.PolicyEpoch && current.TrustEpoch == job.TrustEpoch && current.IssuerEpoch == job.IssuerEpoch
 }

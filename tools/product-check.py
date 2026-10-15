@@ -834,12 +834,34 @@ def exercise_validation(binary, env, delivery=False, failure="controller", quali
                     accepted_source['revision']['tree_id'] != repair_job['composition']['tree_id'] or
                     accepted_source['revision']['dependencies']['revisions'] != repair_job['composition']['members']):
                 raise SystemExit('Observed promotion lost its exact accepted parent/tree/causal members.')
+            if 'blobs' in repair_job or 'blobs' in failed_job:
+                raise SystemExit('Validation inspection still embeds source bytes.')
+            source_bytes, source_chunks = {}, 0
+            for entry in repair_job['tree']:
+                if entry['blob'] in source_bytes:
+                    continue
+                blob_id = entry['blob']
+                data, total = bytearray(), None
+                while total is None or len(data) < total:
+                    chunk = call('inspect', dict(id=blob_id, kind='blob', offset=len(data)))
+                    part = base64.b64decode(chunk['bytes_b64'], validate=True)
+                    if (chunk['blob_id'] != blob_id or chunk['offset'] != len(data) or
+                            not 0 <= chunk['total_bytes'] <= 65536 or
+                            total is not None and total != chunk['total_bytes'] or
+                            len(part) != min(32768, chunk['total_bytes'] - len(data))):
+                        raise SystemExit('Source transfer changed identity, offset, size or total.')
+                    total = chunk['total_bytes']
+                    data.extend(part)
+                    source_chunks += 1
+                if hashlib.sha256(b'codevium/blob/v1\x00' + data).hexdigest() != blob_id:
+                    raise SystemExit('Source transfer changed immutable bytes.')
+                source_bytes[blob_id] = data
             promotion = runpy.run_path(str(ROOT / 'tools/governed-throughput.py'))['promotion_measurement'](
                 dict(started_ns=promotion_started_ns, negative_observed_ns=negative_observed_ns,
                      repair_ready_ns=repair_ready_ns, promoted_observed_ns=promotion_observed_ns),
                 initial, accepted['objective']['accepted_revision'], repair_job['composition_id'], predicates,
                 dict(builders=len(initial_tasks), source_files=len(repair_job['tree']),
-                     max_source_file_bytes=max(len(base64.b64decode(repair_job['blobs'][entry['blob']])) for entry in repair_job['tree'])),
+                     max_source_file_bytes=max(map(len, source_bytes.values()))),
                 budgets['accepted_changes_per_second_min'])
             if failure == 'rotation' and (predicate['issuer_epoch'] != 2 or predicate['trust_epoch'] <= failed_job['trust_epoch']):
                 raise SystemExit('In-flight rotation reused the old issuer/trust inputs.')
@@ -943,6 +965,8 @@ def exercise_validation(binary, env, delivery=False, failure="controller", quali
                                                   'reverse retirement, fresh owned absence, terminal completion'])
             resources, trace = finish_measurement()
             return dict(resources=resources, resource_trace=trace, promotion=promotion, qualification_schedule=qualification,
+                        source_transfer=dict(metadata_only=True, unique_blobs=len(source_bytes), chunks=source_chunks,
+                                             total_bytes=sum(map(len, source_bytes.values())), full_digests_verified=True),
                         compiler_pid=compiler_pid, compiler_observed_ns=compiler_observed_ns,
                         actual_tls=True, actual_go_http_build=True, independent_composition_failure=True,
                         killed_during_actual_compiler=qualification is None, interruption=failure, interruption_cleanup_ms=interruption_cleanup_ms,

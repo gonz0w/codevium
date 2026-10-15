@@ -46,6 +46,16 @@ transaction, uploads the actual binary through bounded `put-blob` chunks and
 submits the signed envelope using `publish-evidence`. The five-second request
 limit is independent of the 90-second build/oracle watchdog.
 
+Validation jobs contain metadata and immutable source references, with no inline
+`blobs` field. Under [ADR 0011](../adr/0011-bounded-validation-source-transfer.md),
+the verifier fetches source through authenticated `inspect kind=blob` chunks.
+It verifies IDs, exact offsets, stable totals, bounded lengths, complete digests
+and tree validity, then rechecks current job identity before executing. This
+supports transferring the existing fifty-file/64-KiB source bound within the
+unchanged 1-MiB response cap. It does not widen the sixteen-tree build allowlist
+or establish the larger governed workload. Internal store integrity still checks
+all source bytes; existing authenticated clients must fetch them separately.
+
 The first combined candidate fails. The authority retains its signed negative
 proof and creates one repair task whose checkpoint identifies the failed
 composition and failed requirements. Its authoritative `fixture_digest` references

@@ -514,6 +514,26 @@
       "evidence": "interrupted",
       "contract": "Six actual compiler interruption schedules: controller/delivery controller/signer/cancellation/issuer rotation/exhaustion; native resources and conservative CPU bound through proved retirement.",
       "tests": []
+    },
+    {
+      "id": "bounded-validation-source-transfer",
+      "test_ids": [
+        "CV-T01",
+        "CV-T08",
+        "CV-T14",
+        "CV-T16"
+      ],
+      "evidence": "native-component",
+      "contract": "Metadata-only validation jobs fit the wire cap; bounded authenticated source fetch preserves immutable bytes, maximum source limits, freshness and current authority before execution. Transfer does not widen the execution allowlist.",
+      "tests": [
+        "internal/fixture:TestValidationSourceTransferMaximumAndDuplicateEmptyFiles",
+        "internal/fixture:TestValidationSourceTransferRejectsMalformedChunksAndAuthorityErrors",
+        "internal/fixture:TestValidationSourceTransferRejectsInvalidTreeAndBindings",
+        "internal/fixture:TestValidationTransferFreshnessRejectsReplacedJob",
+        "internal/store:TestValidationMetadataAndAuthenticatedSourceTransfer",
+        "internal/store:TestMaximumValidationMetadataFitsResponseCap",
+        "internal/store:TestBlobVisibilityRequiresPublicationOrOwnCompletedUpload"
+      ]
     }
   ]
 }

@@ -43,6 +43,8 @@ The [qualification audit](docs/implementation/qualification.md) maps reviewed
 failure cases to executed evidence and measures actual governing promotions.
 `make qualify` explicitly refuses completed M2 while the admitted governed
 throughput workload/rate remains unqualified; green capability CI is separate.
+Validation jobs now use [bounded authenticated source transfer](docs/adr/0011-bounded-validation-source-transfer.md)
+within the existing wire cap; the governed execution allowlist remains fixed.
 
 The [first kernel research batch](docs/research/kernel-contracts/README.md)
 contains executable source/authority/recovery/infrastructure fixtures and bounded

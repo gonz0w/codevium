@@ -1,0 +1,40 @@
+import base64, hashlib, json, runpy, shutil, subprocess, time
+from pathlib import Path
+
+root = Path('/Users/cam/Codevium')
+out = root / '.tools/spikes/K05-wal-source'
+p = runpy.run_path(str(root / 'tools/product-check.py'))
+env = p['environment']()
+started = time.monotonic()
+report = {'schema': 'codevium.private-comparison/v1', 'qualified': False, 'trials': []}
+try:
+    private = out / 'source'
+    private.mkdir()
+    for name in ('go.mod', 'go.sum'):
+        shutil.copy2(root / name, private / name)
+    for name in ('cmd', 'internal'):
+        shutil.copytree(root / name, private / name)
+    path = private / 'internal/store/store.go'
+    code = path.read_text()
+    assert code.count('_, _ = s.db.Exec("PRAGMA wal_checkpoint(TRUNCATE)")') == 1
+    path.write_text(code.replace('_, _ = s.db.Exec("PRAGMA wal_checkpoint(TRUNCATE)")', '// Private hypothesis: retain WAL with SQLite default passive auto-checkpoints.'))
+    prototype = out / 'prototype'
+    subprocess.run([str(root / '.tools/go/bin/go'), 'build', '-trimpath', '-buildvcs=false', '-o', str(prototype), './cmd/codevium'], cwd=private, env=env, check=True, timeout=60)
+    with p['qualification_power']():
+        p['prepare_native_observer'](env)
+        for label, binary in [('truncate', root / '.tools/codevium'), ('reuse', prototype)]:
+            trial = {'variant': label, 'binary_sha256': hashlib.sha256(binary.read_bytes()).hexdigest()}
+            report['trials'].append(trial)
+            trial['workload'] = p['exercise_workload'](str(binary), env)
+            trial['lifecycle'] = p['exercise_validation'](str(binary), env, delivery=True, qualification=p['qualification_schedule'](17, 0))
+            trial['elapsed_seconds'] = time.monotonic() - started
+            print(label, trial['elapsed_seconds'], flush=True)
+            (out / 'results.json').write_text(json.dumps(report, indent=2) + '\n')
+    blobs = {str(i): base64.b64encode(bytes([i])*65536).decode() for i in range(50)}
+    report['source_envelope'] = {'files': 50, 'bytes_per_file': 65536, 'inline_blob_json_bytes': len(json.dumps({'blobs': blobs}, separators=(',', ':')).encode()), 'chunk_bytes': 32768, 'response_limit_bytes': 1048576}
+except BaseException as error:
+    report['error'] = repr(error)
+    raise
+finally:
+    report['elapsed_seconds'] = time.monotonic() - started
+    (out / 'results.json').write_text(json.dumps(report, indent=2) + '\n')

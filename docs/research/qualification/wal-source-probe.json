@@ -1,0 +1,118 @@
+{
+  "schema": "codevium.private-comparison/v1",
+  "qualified": false,
+  "source_envelope": {
+    "files": 50,
+    "bytes_per_file": 65536,
+    "inline_blob_json_bytes": 4369601,
+    "chunk_bytes": 32768,
+    "response_limit_bytes": 1048576
+  },
+  "elapsed_seconds": 84.91075937496498,
+  "candidate": "f0a553c",
+  "date": "2026-10-15",
+  "timebox_seconds": 300,
+  "host_contention": "Concurrent main-branch native CI run 38819263014; timings are exploratory, not isolated qualification.",
+  "script_sha256": "044b1c6f57b4809a8aee8b80b132fba2f65aba0174767a6fc3a533a385e9c6b2",
+  "raw_result_sha256": "5b2e874c4140eb8ff0c8124451ea4e2d9f03b97861932322e820ff40cbdab01a",
+  "trials": [
+    {
+      "variant": "truncate",
+      "binary_sha256": "b154a89d483a92a0d6c15e9297c527feb5c3679d114ce08b1e60031029825e43",
+      "command_p50_ms": 30.491916,
+      "command_p95_ms": 36.823583,
+      "command_max_ms": 52.173,
+      "durable_receipts_after_sigkill": 1000,
+      "receipts_replayed_before_sigkill": 16,
+      "stale_incarnations_rejected": 8,
+      "proposal_rounds": 18,
+      "component_gates_passed": true,
+      "promotion": {
+        "schema": "codevium.governed-promotion-measurement/v1",
+        "window": {
+          "started_ns": 2496787854961083,
+          "negative_observed_ns": 2496798574697958,
+          "repair_ready_ns": 2496798817169833,
+          "promoted_observed_ns": 2496801183787416
+        },
+        "accepted_revisions": [
+          "5d98cd40272cf1ad0ff6effb8d596268ebffb1a1113e14059a3fad7ed6321880"
+        ],
+        "governing_promotions": 1,
+        "elapsed_ns": 13328826333,
+        "negative_validation_observed_ns": 10719736875,
+        "repair_preparation_ns": 242471875,
+        "positive_validation_observed_ns": 2366617583,
+        "promotions_per_second": 0.07502536044934152,
+        "target_promotions_per_second": 10,
+        "numeric_target_met": false,
+        "dimensions": {
+          "builders": 3,
+          "source_files": 5,
+          "max_source_file_bytes": 1267
+        },
+        "admitted_dimensions_match": false,
+        "qualified_for_admitted_workload": false,
+        "limits": "One observed committed governing promotion of the fixed three-agent/five-file Go fixture. Preparation, queue, negative/positive builds, independent HTTP oracle, upload, signing and commit-observation latency are charged without subtraction. No eight-builder 50-file/64-KiB governed workload or steady-state rate is established; no proposal, repair, replay or cache hit is another promotion."
+      },
+      "resources": {
+        "control_cpu_seconds_upper_bound": 10.056001539,
+        "managed_peak_bytes": 106052058,
+        "scenario_ms": 22937.72675,
+        "scenario_ms_excluding_build": 14721.592167000003,
+        "owned_processes_after_cleanup": 0,
+        "owned_build_caches_after_cleanup": 0
+      },
+      "owned_resources_after_cleanup": 0
+    },
+    {
+      "variant": "reuse",
+      "binary_sha256": "b88e10b0e7ef51b06d158ff2198574c473770c12d5b276a8a0d96a1fa4a9ae7d",
+      "command_p50_ms": 28.280125,
+      "command_p95_ms": 34.882333,
+      "command_max_ms": 53.789625,
+      "durable_receipts_after_sigkill": 1000,
+      "receipts_replayed_before_sigkill": 16,
+      "stale_incarnations_rejected": 8,
+      "proposal_rounds": 18,
+      "component_gates_passed": true,
+      "promotion": {
+        "schema": "codevium.governed-promotion-measurement/v1",
+        "window": {
+          "started_ns": 2496828044519333,
+          "negative_observed_ns": 2496838860983583,
+          "repair_ready_ns": 2496839079611125,
+          "promoted_observed_ns": 2496841654835416
+        },
+        "accepted_revisions": [
+          "e7ff1a14698eaa3ccac4e522054d8e4c08da68ddf0bab41d50d87ebe61f23edc"
+        ],
+        "governing_promotions": 1,
+        "elapsed_ns": 13610316083,
+        "negative_validation_observed_ns": 10816464250,
+        "repair_preparation_ns": 218627542,
+        "positive_validation_observed_ns": 2575224291,
+        "promotions_per_second": 0.073473679369508,
+        "target_promotions_per_second": 10,
+        "numeric_target_met": false,
+        "dimensions": {
+          "builders": 3,
+          "source_files": 5,
+          "max_source_file_bytes": 1267
+        },
+        "admitted_dimensions_match": false,
+        "qualified_for_admitted_workload": false,
+        "limits": "One observed committed governing promotion of the fixed three-agent/five-file Go fixture. Preparation, queue, negative/positive builds, independent HTTP oracle, upload, signing and commit-observation latency are charged without subtraction. No eight-builder 50-file/64-KiB governed workload or steady-state rate is established; no proposal, repair, replay or cache hit is another promotion."
+      },
+      "resources": {
+        "control_cpu_seconds_upper_bound": 9.841957371,
+        "managed_peak_bytes": 112789322,
+        "scenario_ms": 22676.995959,
+        "scenario_ms_excluding_build": 14274.836543,
+        "owned_processes_after_cleanup": 0,
+        "owned_build_caches_after_cleanup": 0
+      },
+      "owned_resources_after_cleanup": 0
+    }
+  ]
+}
