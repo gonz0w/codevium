@@ -20,6 +20,7 @@
 - [Research milestone](milestones/M1-research/README.md)
 - [Research questions](research/questions.md)
 - [Source manifest](research/manifest.md)
+- [Scion concepts and measured adoption criteria](research/2026-10-15-scion.md)
 - [Initial findings](research/2026-10-14-foundation.md)
 - [Kernel contract findings and experiments](research/kernel-contracts/README.md)
 - [State composition protocol and evidence findings](research/state-composition/README.md)

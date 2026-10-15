@@ -78,6 +78,11 @@ epics require just-in-time designs; group related work into working capability
 PRs rather than creating a PR for every issue. A roadmap issue closing does not
 establish implementation or provider support.
 
+[The Scion review](../research/2026-10-15-scion.md) adds query, immutable-object
+reuse and publication-cost criteria to existing G01/N01/S01 contracts. It adds
+no epic, dependency, M2 workload or new runtime admission. K05 remains next;
+new optimization work must preserve exact acceptance and prove useful outcomes.
+
 ## Working rules
 
 Record issue ownership before execution. Keep findings and accepted decisions in

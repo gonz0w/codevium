@@ -524,7 +524,8 @@
       ],
       "objective": "Turn the runner isolation findings into an admitted native implementation and qualification slice.",
       "deliverables": [
-        "Just-in-time M3 PRD/EDD/TDD, implementation issues, and actual BSD evidence."
+        "Just-in-time M3 PRD/EDD/TDD, implementation issues, and actual BSD evidence.",
+        "Evaluate sparse source hydration and optional immutable-object reuse under docs/research/2026-10-15-scion.md; record cold/warm transfer/startup cost and corruption/miss recovery, with G02 enforcing credential/cache isolation and current authorization before reuse."
       ],
       "acceptance": [
         "Demonstrate process isolation, credential boundaries, cancellation, worker replacement, and cleanup.",
@@ -632,7 +633,8 @@
       "deliverables": [
         "Admitted PRD/EDD/TDD for project namespaces, principal membership/roles, scoped objectives, versioned project documents and bounded authorized search/history APIs.",
         "Machine CLI/API flows for project creation, work discovery, dependency assignment and evidence-linked decisions; optional Go/HTMX views use the same API and suite CSS.",
-        "A migration path from the single-objective authority and an explicit first-release tenant/isolation model; later organization features are scoped separately."
+        "A migration path from the single-objective authority and an explicit first-release tenant/isolation model; later organization features are scoped separately.",
+        "Apply docs/research/2026-10-15-scion.md when admitting source queries: bounded authorized history/ancestry/diff operations should avoid workspace materialization where possible; derived indexes remain rebuildable and cannot bypass project isolation or current revocation."
       ],
       "acceptance": [
         "Run two projects concurrently and prove source, work, search, artifacts and events cannot be read or mutated across unauthorized project boundaries.",
@@ -773,7 +775,8 @@
       "deliverables": [
         "Admitted end-to-end qualification packet tracing CV-001 through CV-023 for the declared project class and actual platform/provider coverage.",
         "A native Codevium project with objectives/docs/source, concurrent agents, governed builds/tests, artifacts, releases, service plans, health and ongoing repair; external Git hosting may receive an optional mirror.",
-        "Reproducible native and existing-toolchain baseline runs using the same inputs, independent acceptance oracle, failure schedule, resources and explicitly recorded setup/support costs."
+        "Reproducible native and existing-toolchain baseline runs using the same inputs, independent acceptance oracle, failure schedule, resources and explicitly recorded setup/support costs.",
+        "Use docs/research/2026-10-15-scion.md to examine source cost as repository size grows at fixed changed bytes and to separate proposal throughput from exact-composition acceptance and healthy delivery. Freeze workloads/thresholds before experiments; admit storage/index/cache changes only from measured benefit with identity, authority and recovery preserved."
       ],
       "acceptance": [
         "From an independently available recovery bundle, bootstrap and complete a source-to-healthy-FWS-release objective with GitHub/Gitea/Forgejo/GitLab, external Actions/workflow services, Git, Terraform/OpenTofu and Argo unavailable to the native run.",

@@ -79,3 +79,11 @@ binds dated official Go advisory responses and source/linked-binary SBOMs;
 [results](admission/results.json) bind native driver/TLS tests and the schema.
 All primary references and version/security limits are recorded in the findings.
 These are local admission mechanisms, not BSD/provider/product qualification.
+
+## Scion review
+
+[The October 15 Scion review](2026-10-15-scion.md) uses Anthropic's
+[engineering article](https://www.anthropic.com/engineering/redesigning-source-control),
+published October 13, 2026 and accessed October 15. It maps candidate improvements
+to existing G01/N01/S01 work without adopting a new source format, distributed
+service or M2 runtime behavior. Reported external performance is not local evidence.
