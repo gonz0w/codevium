@@ -1,18 +1,19 @@
 {
-  "candidate": "f178329e920407e38405da0597685c6bbc90d4c8",
+  "candidate": "c2e864280053b6e7435dd55c5248f820b4876c3e",
   "input_sha256": {
     ".go-version": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
-    "cmd/codevium/authority.go": "2060b7f8f7f34d7c2771b19a104c3b51afc4fd5b36b8e82bba5231e486ec3f1a",
-    "cmd/codevium/main.go": "4f8a408aa0c5d802aaa1bf8a2051192898852acc3b4260db1a05d3fbb89b69d9",
-    "cmd/codevium/main_test.go": "f057cf8dcbadafd7f1667290f1ea137636dc42c0f90e99c3c503ac48fb40bf46",
-    "cmd/codevium/validation.go": "b6af3e42abd6d886223256aecd159a272f67662c939ff8a9446f794261ada75d",
-    "docs/milestones/M2-local-kernel/budgets.json": "779fe823150e5766e4d697144390ccb1b5430b1a2a15f538e381dfbc650037c9",
+    "cmd/codevium/authority.go": "8546521f99f092120002f08b90a1625bd8badaca97f37262b055ecf1757b366f",
+    "cmd/codevium/main.go": "416197a00b17a1f0dd6e6ef178b4a3b3f72de5330133765954a36b1ab9c067a6",
+    "cmd/codevium/main_test.go": "470ac01f2cdaa7695b0ce28b4891a6f470812746b954d27101b05021e0c92a60",
+    "cmd/codevium/supervisor.go": "c5735542b00e3e0e478ee2182ad7292429545fed44852c0ca1b2306dfe8df9ee",
+    "cmd/codevium/validation.go": "c46115e31f1b84f0ca410e9678dbf31d71888e18ac8083fed34c639ecc0fe84b",
+    "docs/milestones/M2-local-kernel/budgets.json": "bb6729c3a4a439fb627fb5b70f4cc639184a86ce053c87eaeef86f4c2d62c617",
     "docs/milestones/M2-local-kernel/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
     "docs/research/admission/experiments/pins.json": "024af2a96e4da30e2359827c7c4046a16008617e24ab887057acbf747b1c8437",
     "go.mod": "6e134084edc4e8a133ee72eec4b6d5d4114baeba466af1530b55934dd5fab097",
     "go.sum": "9eb975c181ebee792e06f732fc13ef81acad0779d94731f75133ad2bba52c5ca",
     "internal/fixture/agent.go": "3cc2c878f5814b4b5401138c48294aafe3cbad3433004d7e56b2e0159b272d6e",
-    "internal/fixture/verifier.go": "a2a48d0adea9a57e6e3aa6e88291782456a2ea0cbcf280507e2458f29a99c65b",
+    "internal/fixture/verifier.go": "55883e207e3ced70b7f7bfd283beedae74870efc1ec4d697796a55ff18f650c1",
     "internal/infra/model.go": "cd32bbde8d2e1cc905554522788189694c735496da428af4fc4a0bd0f66e3adf",
     "internal/infra/model_test.go": "4721c603c44cb35708a48989d18816faacb98e2329349e62ac0e1b9cf899cc71",
     "internal/security/security.go": "12ac55c20bca7a18c9f9dd0dcb512c4f0aff198573a01c01dde6458edfeb8933",
@@ -20,26 +21,27 @@
     "internal/source/filesystem.go": "bc3cc9b5c24379b9652ccfbb76e821e7928ec1dbce29bc5fde0ca73ad22deb72",
     "internal/source/model.go": "adea3209b0a857aeccc7f04fe767c1b4415ab7ddd55eb14d384ae49918d0f3a6",
     "internal/source/model_test.go": "e07431b700d1b8de68fec5e91b64f635240922e8ef8b1337a0195f66a8f5e8f7",
-    "internal/store/authority.go": "2e3ee3379dfaf86c2f331145b66fcf3dd3aa9261b7c281a938f2fc782ac839de",
-    "internal/store/authority_recovery.go": "41cc77cc4f8437a91242f1ad5a81853bdc563098af5572fae59741dcdb629ef5",
+    "internal/store/authority.go": "a1758a73d43787884d9a953e66fab721c694fe988ade4daadb199c20bade7a52",
+    "internal/store/authority_recovery.go": "a5f19b321722596a4343af8a05eec9159dc03559b44a7a6eca145712e40715fc",
     "internal/store/authority_test.go": "86579d9518095dd5d7860311486b49bfcdd3223bb7d751bbaf2d4c2f7bd8c689",
-    "internal/store/commands.go": "c8fad7a53bf762fcbe4bdee13a1d15370c2953cbda01fd60474c1b1993814c6a",
-    "internal/store/evidence.go": "5e760f856ba75a867f1e6e6f8d801b0390f7eb7c70388a7000df22a7ca4a783e",
+    "internal/store/commands.go": "02b62883579570f979dfc7960872a43c020d6ece1970f38b5ecb02dbe23ee60f",
+    "internal/store/evidence.go": "70948dd8166b2fc0d08b4644e5f3abdbecfaa01c81d28e0d4059f95c2e8b8183",
     "internal/store/evidence_test.go": "e5050951028a6bc9cd57acbfe6d7a4631cd962a836433bdce106df2e70c18747",
     "internal/store/head.go": "9ff3b3686c5fdc18d4b73751eb1862f15f8ce9950f2e41e8b22381a2edbe822a",
-    "internal/store/infrastructure.go": "f966b400e0ddbc34997a9b1f9ae2b03c69853e70f6d3543d9f98e5e6ae2eb636",
+    "internal/store/infrastructure.go": "8a628d3a48ee660e413eb29489789b5c905bf89d9949ab92a9593c35dee1d86f",
     "internal/store/infrastructure_recovery.go": "0a2102c2735481d1c9dd07f242ed5c6a7a45b41c736a1d7c1eb9da29f46721cd",
     "internal/store/infrastructure_test.go": "b31231a21b6a28cf6a89278696a7d343f8cd5caa170245e83dae6ea25801935c",
     "internal/store/recovery.go": "dbc9e985fff33d1577b806c759a9a7ba66e52265b85753aa49dbd07059714a17",
     "internal/store/recovery_test.go": "bfd4ac5a04eb94f03d5a3c98e4bce54a194dbf6fa7df7ef3b06eb6eff44ed763",
-    "internal/store/release.go": "cee684ad451ff29bc092da155f34b5afb9e3ad35a438d789d57ab49f29abf028",
+    "internal/store/release.go": "2286e03a3dbc162558e9f97c5f7837a1c31f6062d4d498d6f0960041c469e110",
     "internal/store/release_test.go": "eab1c3aac1c553f6b649451960310bd8ba3a140fdef729efd00f17b41ec98e6f",
     "internal/store/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
     "internal/store/source.go": "031541be1e4fac8c834e44700c2d72fec7ab5cf842ca0def08edb9d029cbaeb7",
     "internal/store/source_test.go": "a120cabc04a3fc7c8f945f6cbda93456d408875db29057abfdeccba5bfef7563",
-    "internal/store/store.go": "63597fe0d4ed0e4566ad3a9b530afa8bae0dc67806705501ca849d1a94858231",
+    "internal/store/store.go": "2460b60e1cf16ba17ced4223117c9ef638492756f3ec8f4ec8669248f57f2213",
     "internal/store/upload.go": "eb07796be0c9fdc81f98b3f31becee7c17fa0aa9b28ec5ee07dbd03872db3307",
-    "internal/store/work.go": "e018b839ab51fdfaf8cede5b4d5f6307d608335d0bb531f2cb9e2c4a6e66a29d",
+    "internal/store/verifier_test.go": "29f5b9036631282d0725a2db5612316de036e7c1d45023b88483c2bb17d81166",
+    "internal/store/work.go": "46eed8e0954b62e471ea9dcbefb2903d131bf4b766c84f2ea2539ae22dfbc306",
     "internal/store/work_integrity.go": "281fc7711cd34eaf9b6c72c8c08639328b21c16e88d6d18c8f975acd2371d183",
     "internal/synthetic/client.go": "6c43f8fd70b45c16a6d5196d06527e8e46cb8e248ebb70a608ea08dba8ad631a",
     "internal/synthetic/provider.go": "95f7091b8804fea4e866303404358688ef6627de1f640692a36127a8f26958b7",
@@ -50,10 +52,14 @@
     "internal/validation/model.go": "a5370f0318cb6d65f2c71785f995ff933227a038be1e415088345958a63ebfa8",
     "internal/validation/model_test.go": "935704c6b6915a7c3724a5c2c0d0b04180efd5fe3cb9d3a726b10de68b477728",
     "internal/validation/oracle.go": "1d093e40afa963ad52888c0a42a70ef9297424020823b7cfccf9802a8903e47e",
-    "internal/validation/runner.go": "c186949151df931f2b42a7e137502f120d5808864b3db2196c004231f0f7c633",
+    "internal/validation/retirement.go": "94cab76e93cc5e5d09a6be4b8a07b34728eede25f6302380e30c5a2bd646352f",
+    "internal/validation/runner.go": "914bb92e2f053d3844c40bc8ac1148dff87310cf582912ae2783c611f1221d4f",
+    "internal/validation/session.go": "e8fbf74b60c90da990910c1348e8081bc5291d732938c4b7d6403ea9b50ccf8d",
+    "internal/validation/session_test.go": "0a5ea389f46ba4b70effa7e412443642eddee8bec4aae8f826e351c3ca19815a",
+    "internal/validation/supervised.go": "873e046b8bc790a7a60e1593a793658f282a6f8fbf4ea71f32471e6b735e1845",
     "internal/wire/wire.go": "e3263cfde60a319913e3441c58bc9cb5ade3f75752bbb950fe0f79dc35107d87",
     "internal/wire/wire_test.go": "ffb17d415145decb395022b0926d07b667f45e836b8c0c5a46d9952c9f5914cf",
-    "tools/product-check.py": "5384c7ac6f398c7a9d000e527f4ffe3eff1bdb6132b659477bce1e6d83c38cf5",
+    "tools/product-check.py": "613f12c2a8b0e7a669f0a53366041f81f1708f25be2e347645645bb08b95b206",
     "tools/scan-product.py": "21ecc75baa48b93e038bdac67368faf9ba5f01ff14cfae0f4a41240cab619d58"
   },
   "go": "go version go1.27.2 darwin/arm64",
@@ -107,29 +113,35 @@
     "actual_go_http_build": true,
     "independent_composition_failure": true,
     "killed_during_actual_compiler": true,
+    "interruption": "controller",
+    "interruption_cleanup_ms": 289.0029172413051,
     "interrupted_descendants_after_cleanup": 0,
-    "failed_composition": "fcc611c69715add8a3486d8483596dda67868050b078fcee8fffbcf6d90f4b70",
-    "repair_composition": "00ffc7d5cad249e71e8a4148888da2eeb5264f3f913fe7a32bb9b5b6bfba3fe9",
-    "accepted_revision": "a889a727f4776f89456c770ef6e8696d888ab41209b06ae7a23602dfceb39e41",
+    "interrupted_caches_after_cleanup": 0,
+    "issuer_rotated_while_compiler_alive": false,
+    "compiler_paused_during_offline_rotation": false,
+    "session_retirement_ms": [],
+    "failed_composition": "33409c17c3b333c9724eaeafcc1c681367e8c9fbddf064d6804bf0d8a8f00d9f",
+    "repair_composition": "91f5400786ded27d359559889548aafc29c36082eb994582073edc2cb4100a35",
+    "accepted_revision": "465ca4fec5a7ec07a045558c2e9f8ceadc890c201e71353d78b3718174aaff70",
     "artifact_sha256": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
     "artifact_blob": "da87e8d876274e5a7fb932f3c95a7461e871279a2fa65b40a05d6e4a2b430d29",
     "artifact_bytes": 5622674,
     "accepted_composition": {
-      "base_revision": "db5769fc5a5b1b69e327c7e103ed01df9c225152c987a9a6a35aac21a8347f89",
+      "base_revision": "0a3d25d2d56ad95bfde08d2ed7469676eca31984b47c4756357294821557f951",
       "members": [
-        "81be5b2f73e456406a126fb0f95d50a730033e7436bbebe9ac050d874ab877cb"
+        "c7eaf865f04816cdb28617b74e00cbda724130ea7ef4317b57c69519dc80f083"
       ],
-      "objective_id": "33ce202d336405f0cb8015d62330f338",
+      "objective_id": "77f9533376b580564e06b3c7f45cb7a1",
       "tree_id": "8fee389e2195a37cbf2e3d601de25bc202a689f456289386a216745b48253cd3"
     },
     "failed_composition_details": {
-      "base_revision": "db5769fc5a5b1b69e327c7e103ed01df9c225152c987a9a6a35aac21a8347f89",
+      "base_revision": "0a3d25d2d56ad95bfde08d2ed7469676eca31984b47c4756357294821557f951",
       "members": [
-        "2a1fcb7d5aee394022594811903ccc74e7bcd15ff170a20031cd4db1516bebb0",
-        "359762e95d03959f64a097f858191a250b3ab4fa28bc02ef2d81fdda7946cf00",
-        "46763dc420e6691307f579fca1c9e7795e22f17a3a0c4e0d8ff0a1c619eb7aaa"
+        "2e85d680acc8427a00eb522718207def2aecf944c872c08c2e80fd2ac12f0ba9",
+        "470901404769f73d1363fceec5b578ac433562e0f9038fe62b434eaad2591d3f",
+        "afaeada913fc2f3404706285b442517ab6f55bcf269df41bc20b2352b8241809"
       ],
-      "objective_id": "33ce202d336405f0cb8015d62330f338",
+      "objective_id": "77f9533376b580564e06b3c7f45cb7a1",
       "tree_id": "057e69a70e8f17cce3e6cbdedae79e96a00a106a8a4c29f8b661c4000957b2d9"
     },
     "fixture_manifest": {
@@ -146,16 +158,16 @@
         "GOTOOLCHAIN=local",
         "GOWORK=off"
       ],
-      "issuer": "6d1e072a4c186a3bdb56c3a18a58ecb4",
+      "issuer": "c0c18f264594557235d098d42a6b5c70",
       "oracle": "c1db4a95ea20f3dc6d0960488c89554695955c58b3dac5776c6bb2616061b59a",
-      "public_key": "dECTaMFZJj6v3VrpbaQI8qSdbEqlJ6Hei6U/j1EQgno=",
+      "public_key": "sQH7q4ngep4lCnyIR7dlPWLQ+ystbxolUWasj2vjZuQ=",
       "required": [
         "SESSION-BOUNDARY",
         "SESSION-EXPIRED-CACHE-HIT",
         "STATUS-ESCAPED-FACTUAL"
       ],
       "schema": "codevium.validation-fixture/v1",
-      "scope": "33ce202d336405f0cb8015d62330f338",
+      "scope": "77f9533376b580564e06b3c7f45cb7a1",
       "target_trees": [
         "057e69a70e8f17cce3e6cbdedae79e96a00a106a8a4c29f8b661c4000957b2d9",
         "8fee389e2195a37cbf2e3d601de25bc202a689f456289386a216745b48253cd3"
@@ -203,34 +215,38 @@
     "exported_evidence": [
       {
         "envelope": {
-          "payload": "eyJhcnRpZmFjdF9ibG9iIjoiZWRlZDYzZjNjNmI3ODliNWE5NDU4M2Y3OWM5M2Q0YmIyODgyYWM1ZjNhY2E3MzcyYmFjZDZlODViZTBmOWNkOSIsImFydGlmYWN0X3NoYTI1NiI6ImZkYzgwNmI2ODZiNzhlMzM1NmI0NjQ1MWU4MWMzNTlkMjIzNWQyNzZkYjYwODljNWQ1NjQ3NjJlMTNkYWFiYjciLCJiYXNlX3JldmlzaW9uIjoiZGI1NzY5ZmM1YTViMWI2OWUzMjdjN2UxMDNlZDAxZGY5YzIyNTE1MmM5ODdhOWE2YTM1YWFjMjFhODM0N2Y4OSIsImNhcGFiaWxpdHlfaWRzIjpbIjI1MTYyNWU1MGEzMTcwYzExN2FlOGFlYTAwZWRkMjMyN2Q4Mjg2NmM5MDk2MDdiY2Y2MjkxMzZkNzVmMjllZTUiLCIyZjdiNzE1M2JjNGI3NGIzMzhlZTlhYjkzNWNlYjMyZjAxNjQ5OTE1MTg5N2M1ZDZkMTEwMmFhZmU4NzE2ZmZiIl0sImNsYXNzIjoiaW5kZXBlbmRlbnQtdHJ1c3RlZC1maXh0dXJlIiwiY29tcG9zaXRpb25faWQiOiJmY2M2MTFjNjk3MTVhZGQ4YTM0ODZkODQ4MzU5NmRkYTY3ODY4MDUwYjA3OGZjZWU4ZmZmYmNmNmQ5MGY0YjcwIiwiZW52aXJvbm1lbnRfaWQiOiIzZGVlN2Y1YjU1ZDU0NWU4NjA3NTJmZDQ4OTcxNTViZTYxZmU3MDIyN2Q5ZDU3ODFhMzQ5ZDJkMWNmYWE4ZWNlIiwiZXhwaXJlcyI6NjAsImZhaWx1cmVzIjpbIlNFU1NJT04tQk9VTkRBUlkiLCJTRVNTSU9OLUVYUElSRUQtQ0FDSEUtSElUIl0sImlzc3VlZCI6MCwiaXNzdWVyIjoiNmQxZTA3MmE0YzE4NmEzYmRiNTZjM2ExOGE1OGVjYjQiLCJpc3N1ZXJfZXBvY2giOjEsIm1hbmlmZXN0X2lkIjoiNTcxNTcxN2RiZThhMmFiMzMzYWU0OWE4NzVjY2IxNmVjMTZkZjdiZWQ1YmVlNGFkMmE3NzYxOWZhMjEyOTRjNiIsIm1lbWJlcnMiOlsiMmExZmNiN2Q1YWVlMzk0MDIyNTk0ODExOTAzY2NjNzRlN2JjZDE1ZmYxNzBhMjAwMzFjZDRkYjE1MTZiZWJiMCIsIjM1OTc2MmU5NWQwMzk1OWY2NGEwOTdmODU4MTkxYTI1MGIzYWI0ZmEyOGJjMDJlZjJkODFmZGRhNzk0NmNmMDAiLCI0Njc2M2RjNDIwZTY2OTEzMDdmNTc5ZmNhMWM5ZTc3OTVlMjJmMTdhM2EwYzRlMGQ4ZmYwYTFjNjE5ZWI3YWFhIl0sIm9yYWNsZV9pZCI6ImMxZGI0YTk1ZWEyMGYzZGM2ZDA5NjA0ODhjODk1NTQ2OTU5NTVjNThiM2RhYzU3NzZjNmJiMjYxNjA2MWI1OWEiLCJwYXNzZWQiOmZhbHNlLCJwb2xpY3lfZXBvY2giOjMsInBvbGljeV9pZCI6IjliMDg4OTA1YTkyOTQ0M2ZjMmE5ODFlNjRhYjJkZGI2M2MyMTA5MzBiOWNkY2IxNmYyNDZjMWU2YjM5NzIzNGUiLCJwdXJwb3NlIjoiZ292ZXJuaW5nLWFjY2VwdGFuY2UiLCJyZXF1aXJlZCI6WyJTRVNTSU9OLUJPVU5EQVJZIiwiU0VTU0lPTi1FWFBJUkVELUNBQ0hFLUhJVCIsIlNUQVRVUy1FU0NBUEVELUZBQ1RVQUwiXSwic2NoZW1hIjoiY29kZXZpdW0udmFsaWRhdGlvbi92MSIsInNjb3BlIjoiMzNjZTIwMmQzMzY0MDVmMGNiODAxNWQ2MjMzMGYzMzgiLCJ0b29sX2lkIjoiZGI3MDZhNDFmMDAxYTFkYjc4ZGM1NGU5NjI4ZGY5ODQ5Y2EyNTc3YmI4ZjlkODViYWQ2ODI1NmFlYjg2ZWNkMCIsInRyZWVfaWQiOiIwNTdlNjlhNzBlOGYxN2NjZTNlNmNiZGVkYWU3OWU5NmEwMGExMDZhOGE0YzI5ZjhiNjYxYzQwMDA5NTdiMmQ5IiwidHJ1c3RfZXBvY2giOjJ9",
+          "payload": "eyJhcnRpZmFjdF9ibG9iIjoiZGE4N2U4ZDg3NjI3NGU1YTdmYjkzMmYzYzk1YTc0NjFlODcxMjc5YTJmYTY1YjQwYTA1ZDZlNGEyYjQzMGQyOSIsImFydGlmYWN0X3NoYTI1NiI6ImQzMmFjMDRkODllMDkyMTc5NjZkODdmM2QyMTkyNWJjNDI3NDE1YWQ1YjE3Y2FlN2ViZDQ0NzU3ZDFhZWNhNDUiLCJiYXNlX3JldmlzaW9uIjoiMGEzZDI1ZDJkNTZhZDk1YmZkZTA4ZDJlZDc0Njk2NzZlY2EzMTk4NGI0N2M0NzU2MzU3Mjk0ODIxNTU3Zjk1MSIsImNhcGFiaWxpdHlfaWRzIjpbIjI1MTYyNWU1MGEzMTcwYzExN2FlOGFlYTAwZWRkMjMyN2Q4Mjg2NmM5MDk2MDdiY2Y2MjkxMzZkNzVmMjllZTUiLCIyZjdiNzE1M2JjNGI3NGIzMzhlZTlhYjkzNWNlYjMyZjAxNjQ5OTE1MTg5N2M1ZDZkMTEwMmFhZmU4NzE2ZmZiIl0sImNsYXNzIjoiaW5kZXBlbmRlbnQtdHJ1c3RlZC1maXh0dXJlIiwiY29tcG9zaXRpb25faWQiOiI5MWY1NDAwNzg2ZGVkMjdkMzU5NTU5ODg5NTQ4YWFmYzI5YzM2MDgyZWI5OTQ1ODIwNzNlZGMyY2I0MTAwYTM1IiwiZW52aXJvbm1lbnRfaWQiOiIzZGVlN2Y1YjU1ZDU0NWU4NjA3NTJmZDQ4OTcxNTViZTYxZmU3MDIyN2Q5ZDU3ODFhMzQ5ZDJkMWNmYWE4ZWNlIiwiZXhwaXJlcyI6NjAsImZhaWx1cmVzIjpbXSwiaXNzdWVkIjowLCJpc3N1ZXIiOiJjMGMxOGYyNjQ1OTQ1NTcyMzVkMDk4ZDQyYTZiNWM3MCIsImlzc3Vlcl9lcG9jaCI6MSwibWFuaWZlc3RfaWQiOiIyMmMwZDk3OTFmYWI0MGJkZDVlOWQ1ODU1MWNlNGE0M2FmMmRiYTA0ODA3ZGU1MjE3Mzg5Y2VlNTk1NDQ5ZWFmIiwibWVtYmVycyI6WyJjN2VhZjg2NWYwNDgxNmNkYjI4NjE3Yjc0ZTAwY2JkYTcyNDEzMGVhN2VmNDMxN2I1N2M2OTUxOWRjODBmMDgzIl0sIm9yYWNsZV9pZCI6ImMxZGI0YTk1ZWEyMGYzZGM2ZDA5NjA0ODhjODk1NTQ2OTU5NTVjNThiM2RhYzU3NzZjNmJiMjYxNjA2MWI1OWEiLCJwYXNzZWQiOnRydWUsInBvbGljeV9lcG9jaCI6MywicG9saWN5X2lkIjoiOWIwODg5MDVhOTI5NDQzZmMyYTk4MWU2NGFiMmRkYjYzYzIxMDkzMGI5Y2RjYjE2ZjI0NmMxZTZiMzk3MjM0ZSIsInB1cnBvc2UiOiJnb3Zlcm5pbmctYWNjZXB0YW5jZSIsInJlcXVpcmVkIjpbIlNFU1NJT04tQk9VTkRBUlkiLCJTRVNTSU9OLUVYUElSRUQtQ0FDSEUtSElUIiwiU1RBVFVTLUVTQ0FQRUQtRkFDVFVBTCJdLCJzY2hlbWEiOiJjb2Rldml1bS52YWxpZGF0aW9uL3YxIiwic2NvcGUiOiI3N2Y5NTMzMzc2YjU4MDU2NGUwNmIzYzdmNDVjYjdhMSIsInRvb2xfaWQiOiJkYjcwNmE0MWYwMDFhMWRiNzhkYzU0ZTk2MjhkZjk4NDljYTI1NzdiYjhmOWQ4NWJhZDY4MjU2YWViODZlY2QwIiwidHJlZV9pZCI6IjhmZWUzODllMjE5NWEzN2NiZjJlM2Q2MDFkZTI1YmMyMDJhNjg5ZjQ1NjI4OTM4NmEyMTY3NDViNDgyNTNjZDMiLCJ0cnVzdF9lcG9jaCI6Mn0=",
           "payload_type": "application/vnd.codevium.validation.v1+json",
-          "signature": "ivC9PIvyXnhni9ieBX7+UjMbjt6kSAI48R7HXh0OJqV1SFX2bFc/UVvsW/+/KH1Ayes8HmS5eDcJExxtAjlzDw=="
+          "signature": "pLrDZ+9IcpQMgZs7sAN0HLVF5r8/Q5p02svhAZ9kKYlWN12OUBBp3S6Vz4xBHw5D1EpotDv+gtN9YocTeQyhDA=="
         },
-        "id": "461531ab797ccbe3817e1ff9cc0d688ff7f2c293c929f475b384799c771ac245"
+        "id": "270807f58d39000ea46c73ab3e01564445509bbf207e3f493c339a57df904754"
       },
       {
         "envelope": {
-          "payload": "eyJhcnRpZmFjdF9ibG9iIjoiZGE4N2U4ZDg3NjI3NGU1YTdmYjkzMmYzYzk1YTc0NjFlODcxMjc5YTJmYTY1YjQwYTA1ZDZlNGEyYjQzMGQyOSIsImFydGlmYWN0X3NoYTI1NiI6ImQzMmFjMDRkODllMDkyMTc5NjZkODdmM2QyMTkyNWJjNDI3NDE1YWQ1YjE3Y2FlN2ViZDQ0NzU3ZDFhZWNhNDUiLCJiYXNlX3JldmlzaW9uIjoiZGI1NzY5ZmM1YTViMWI2OWUzMjdjN2UxMDNlZDAxZGY5YzIyNTE1MmM5ODdhOWE2YTM1YWFjMjFhODM0N2Y4OSIsImNhcGFiaWxpdHlfaWRzIjpbIjI1MTYyNWU1MGEzMTcwYzExN2FlOGFlYTAwZWRkMjMyN2Q4Mjg2NmM5MDk2MDdiY2Y2MjkxMzZkNzVmMjllZTUiLCIyZjdiNzE1M2JjNGI3NGIzMzhlZTlhYjkzNWNlYjMyZjAxNjQ5OTE1MTg5N2M1ZDZkMTEwMmFhZmU4NzE2ZmZiIl0sImNsYXNzIjoiaW5kZXBlbmRlbnQtdHJ1c3RlZC1maXh0dXJlIiwiY29tcG9zaXRpb25faWQiOiIwMGZmYzdkNWNhZDI0OWU3MWU4YTQxNDg4ODhkYTJlZWI1MjY0ZjNmOTEzZmU3YTMyYmI5YjViNmJmYmEzZmU5IiwiZW52aXJvbm1lbnRfaWQiOiIzZGVlN2Y1YjU1ZDU0NWU4NjA3NTJmZDQ4OTcxNTViZTYxZmU3MDIyN2Q5ZDU3ODFhMzQ5ZDJkMWNmYWE4ZWNlIiwiZXhwaXJlcyI6NjAsImZhaWx1cmVzIjpbXSwiaXNzdWVkIjowLCJpc3N1ZXIiOiI2ZDFlMDcyYTRjMTg2YTNiZGI1NmMzYTE4YTU4ZWNiNCIsImlzc3Vlcl9lcG9jaCI6MSwibWFuaWZlc3RfaWQiOiI1NzE1NzE3ZGJlOGEyYWIzMzNhZTQ5YTg3NWNjYjE2ZWMxNmRmN2JlZDViZWU0YWQyYTc3NjE5ZmEyMTI5NGM2IiwibWVtYmVycyI6WyI4MWJlNWIyZjczZTQ1NjQwNmExMjZmYjBmOTVkNTBhNzMwMDMzZTc0MzZiYmViZTlhYzA1MGQ4NzRhYjg3N2NiIl0sIm9yYWNsZV9pZCI6ImMxZGI0YTk1ZWEyMGYzZGM2ZDA5NjA0ODhjODk1NTQ2OTU5NTVjNThiM2RhYzU3NzZjNmJiMjYxNjA2MWI1OWEiLCJwYXNzZWQiOnRydWUsInBvbGljeV9lcG9jaCI6MywicG9saWN5X2lkIjoiOWIwODg5MDVhOTI5NDQzZmMyYTk4MWU2NGFiMmRkYjYzYzIxMDkzMGI5Y2RjYjE2ZjI0NmMxZTZiMzk3MjM0ZSIsInB1cnBvc2UiOiJnb3Zlcm5pbmctYWNjZXB0YW5jZSIsInJlcXVpcmVkIjpbIlNFU1NJT04tQk9VTkRBUlkiLCJTRVNTSU9OLUVYUElSRUQtQ0FDSEUtSElUIiwiU1RBVFVTLUVTQ0FQRUQtRkFDVFVBTCJdLCJzY2hlbWEiOiJjb2Rldml1bS52YWxpZGF0aW9uL3YxIiwic2NvcGUiOiIzM2NlMjAyZDMzNjQwNWYwY2I4MDE1ZDYyMzMwZjMzOCIsInRvb2xfaWQiOiJkYjcwNmE0MWYwMDFhMWRiNzhkYzU0ZTk2MjhkZjk4NDljYTI1NzdiYjhmOWQ4NWJhZDY4MjU2YWViODZlY2QwIiwidHJlZV9pZCI6IjhmZWUzODllMjE5NWEzN2NiZjJlM2Q2MDFkZTI1YmMyMDJhNjg5ZjQ1NjI4OTM4NmEyMTY3NDViNDgyNTNjZDMiLCJ0cnVzdF9lcG9jaCI6Mn0=",
+          "payload": "eyJhcnRpZmFjdF9ibG9iIjoiZWRlZDYzZjNjNmI3ODliNWE5NDU4M2Y3OWM5M2Q0YmIyODgyYWM1ZjNhY2E3MzcyYmFjZDZlODViZTBmOWNkOSIsImFydGlmYWN0X3NoYTI1NiI6ImZkYzgwNmI2ODZiNzhlMzM1NmI0NjQ1MWU4MWMzNTlkMjIzNWQyNzZkYjYwODljNWQ1NjQ3NjJlMTNkYWFiYjciLCJiYXNlX3JldmlzaW9uIjoiMGEzZDI1ZDJkNTZhZDk1YmZkZTA4ZDJlZDc0Njk2NzZlY2EzMTk4NGI0N2M0NzU2MzU3Mjk0ODIxNTU3Zjk1MSIsImNhcGFiaWxpdHlfaWRzIjpbIjI1MTYyNWU1MGEzMTcwYzExN2FlOGFlYTAwZWRkMjMyN2Q4Mjg2NmM5MDk2MDdiY2Y2MjkxMzZkNzVmMjllZTUiLCIyZjdiNzE1M2JjNGI3NGIzMzhlZTlhYjkzNWNlYjMyZjAxNjQ5OTE1MTg5N2M1ZDZkMTEwMmFhZmU4NzE2ZmZiIl0sImNsYXNzIjoiaW5kZXBlbmRlbnQtdHJ1c3RlZC1maXh0dXJlIiwiY29tcG9zaXRpb25faWQiOiIzMzQwOWMxN2MzYjMzM2M5NzI0ZWFlYWZjYzFjNjgxMzY3ZThjOWZiZGRmMDY0ZDY4MDRiZjBkOGE4ZjAwZDlmIiwiZW52aXJvbm1lbnRfaWQiOiIzZGVlN2Y1YjU1ZDU0NWU4NjA3NTJmZDQ4OTcxNTViZTYxZmU3MDIyN2Q5ZDU3ODFhMzQ5ZDJkMWNmYWE4ZWNlIiwiZXhwaXJlcyI6NjAsImZhaWx1cmVzIjpbIlNFU1NJT04tQk9VTkRBUlkiLCJTRVNTSU9OLUVYUElSRUQtQ0FDSEUtSElUIl0sImlzc3VlZCI6MCwiaXNzdWVyIjoiYzBjMThmMjY0NTk0NTU3MjM1ZDA5OGQ0MmE2YjVjNzAiLCJpc3N1ZXJfZXBvY2giOjEsIm1hbmlmZXN0X2lkIjoiMjJjMGQ5NzkxZmFiNDBiZGQ1ZTlkNTg1NTFjZTRhNDNhZjJkYmEwNDgwN2RlNTIxNzM4OWNlZTU5NTQ0OWVhZiIsIm1lbWJlcnMiOlsiMmU4NWQ2ODBhY2M4NDI3YTAwZWI1MjI3MTgyMDdkZWYyYWVjZjk0NGM4NzJjMDhjMmU4MGZkMmFjMTJmMGJhOSIsIjQ3MDkwMTQwNDc2OWY3M2QxMzYzZmNlZWM1YjU3OGFjNDMzNTYyZTBmOTAzOGZlNjJiNDM0ZWFhZDI1OTFkM2YiLCJhZmFlYWRhOTEzZmMyZjM0MDQ3MDYyODViNDQyNTE3YWI2ZjU1YmNmMjY5ZGY0MWJjMjBiMjM1MmI4MjQxODA5Il0sIm9yYWNsZV9pZCI6ImMxZGI0YTk1ZWEyMGYzZGM2ZDA5NjA0ODhjODk1NTQ2OTU5NTVjNThiM2RhYzU3NzZjNmJiMjYxNjA2MWI1OWEiLCJwYXNzZWQiOmZhbHNlLCJwb2xpY3lfZXBvY2giOjMsInBvbGljeV9pZCI6IjliMDg4OTA1YTkyOTQ0M2ZjMmE5ODFlNjRhYjJkZGI2M2MyMTA5MzBiOWNkY2IxNmYyNDZjMWU2YjM5NzIzNGUiLCJwdXJwb3NlIjoiZ292ZXJuaW5nLWFjY2VwdGFuY2UiLCJyZXF1aXJlZCI6WyJTRVNTSU9OLUJPVU5EQVJZIiwiU0VTU0lPTi1FWFBJUkVELUNBQ0hFLUhJVCIsIlNUQVRVUy1FU0NBUEVELUZBQ1RVQUwiXSwic2NoZW1hIjoiY29kZXZpdW0udmFsaWRhdGlvbi92MSIsInNjb3BlIjoiNzdmOTUzMzM3NmI1ODA1NjRlMDZiM2M3ZjQ1Y2I3YTEiLCJ0b29sX2lkIjoiZGI3MDZhNDFmMDAxYTFkYjc4ZGM1NGU5NjI4ZGY5ODQ5Y2EyNTc3YmI4ZjlkODViYWQ2ODI1NmFlYjg2ZWNkMCIsInRyZWVfaWQiOiIwNTdlNjlhNzBlOGYxN2NjZTNlNmNiZGVkYWU3OWU5NmEwMGExMDZhOGE0YzI5ZjhiNjYxYzQwMDA5NTdiMmQ5IiwidHJ1c3RfZXBvY2giOjJ9",
           "payload_type": "application/vnd.codevium.validation.v1+json",
-          "signature": "giYcwvN/VRJQ5JMSKILhVt7BTLgLeYUDG3/BUPjQ5bqEQ3QmiFQv8IMwRNPmrSeFOaL/GxKA+U2OcohcnB1GCg=="
+          "signature": "EaaaRFyplALkUSw5vEtTplJijP5jQcaSOEAU9YaOiJIjcDj8xS1emIhmRL8WQpfjkEw+IHkicoJnK6b7Zg2tDg=="
         },
-        "id": "f7c7f25f733b69c8bbc4c647037100e0841bf1ce467719f285c91a991be2ab23"
+        "id": "44a959d09c26f4b28198fd59f7f6797d3505ad58a53a77e4361c84e66725911a"
       }
     ],
     "oracle_id": "c1db4a95ea20f3dc6d0960488c89554695955c58b3dac5776c6bb2616061b59a",
-    "manifest_id": "5715717dbe8a2ab333ae49a875ccb16ec16df7bed5bee4ad2a77619fa21294c6",
+    "manifest_id": "22c0d9791fab40bdd5e9d58551ce4a43af2dba04807de5217389cee595449eaf",
     "tool_id": "db706a41f001a1db78dc54e9628df9849ca2577bb8f9d85bad68256aeb86ecd0",
     "evidence_ids": [
-      "461531ab797ccbe3817e1ff9cc0d688ff7f2c293c929f475b384799c771ac245",
-      "f7c7f25f733b69c8bbc4c647037100e0841bf1ce467719f285c91a991be2ab23"
+      "270807f58d39000ea46c73ab3e01564445509bbf207e3f493c339a57df904754",
+      "44a959d09c26f4b28198fd59f7f6797d3505ad58a53a77e4361c84e66725911a"
     ],
     "atomic_source_evidence_reservation_intent": true,
     "provider_frontiers": 2,
     "final_state": "cancelled",
     "owned_resources_after_cleanup": 0,
     "owned_processes_after_cleanup": 0,
-    "delivery": {},
+    "delivery": {
+      "restart_inspection_ms": [
+        222.30662498623133
+      ]
+    },
     "human_approval_events": 0,
     "qualification": "single native lifecycle capability run; K05 full failure/resource/workload/30-seed matrix pending"
   },
@@ -239,29 +255,35 @@
     "actual_go_http_build": true,
     "independent_composition_failure": true,
     "killed_during_actual_compiler": true,
+    "interruption": "controller",
+    "interruption_cleanup_ms": 308.60791681334376,
     "interrupted_descendants_after_cleanup": 0,
-    "failed_composition": "fbabdb2b45b221d6eec4db1276d1d205c5be4e5998dc43a1557fbf5a62fc9155",
-    "repair_composition": "2326200bd489f16a0fe4a3d2680cd562e78bf058e80b103ef0d61f8b4fd725bf",
-    "accepted_revision": "ae85965767963e7a1e732e738857effeb73ce64aed34abd9bcada540da70b23c",
+    "interrupted_caches_after_cleanup": 0,
+    "issuer_rotated_while_compiler_alive": false,
+    "compiler_paused_during_offline_rotation": false,
+    "session_retirement_ms": [],
+    "failed_composition": "3814ab2846c86e98e3d7a698201f74918fffd69fe2e576e4d1eb51f5a2b740db",
+    "repair_composition": "2851ef034b5261141748ef30587af7790514f5bbf918f899740d27c0f3bbd273",
+    "accepted_revision": "96b2fa6b19889673bb823c9b3526232a044884c448b0dc74d9bf5fb64893acff",
     "artifact_sha256": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
     "artifact_blob": "da87e8d876274e5a7fb932f3c95a7461e871279a2fa65b40a05d6e4a2b430d29",
     "artifact_bytes": 5622674,
     "accepted_composition": {
-      "base_revision": "fc01963a11b41487de26871035cd734abf84370d623e850efa10cf780dcecb9a",
+      "base_revision": "530fe99af1d42b334d7c2be7937b5b530399089eeab8c5430a24380a032c9574",
       "members": [
-        "d5eaa2598d16970779fee473652094b75a5ddd779aefc21283ea288348134283"
+        "ca8a3970a632d0c3f709a1d56527821ceb1836b78acc60f03b11e451d3525055"
       ],
-      "objective_id": "b8805dc4bd36ca37d0f9b2297bf2617d",
+      "objective_id": "068f84565d197eece2a7c126e11641d7",
       "tree_id": "8fee389e2195a37cbf2e3d601de25bc202a689f456289386a216745b48253cd3"
     },
     "failed_composition_details": {
-      "base_revision": "fc01963a11b41487de26871035cd734abf84370d623e850efa10cf780dcecb9a",
+      "base_revision": "530fe99af1d42b334d7c2be7937b5b530399089eeab8c5430a24380a032c9574",
       "members": [
-        "4651f94ace547957f5ad4ec4efadffe273ae20e4cc5a0c72908b7a11664eea50",
-        "7cabed9a3841c7add49a59a51a7eff303e6cdb2b82c927ff9165a01af09641ae",
-        "e67ea2ce02245f5902283073e4b42c1f6ed1f2b4f37482106d9a52b79c307104"
+        "0b01bb097d651601b39bfff7e4a5f2de8713b20c060c3fb01d75db079bff03d7",
+        "8d4709704e1c0c93bee01e8be01af302be92553560ab32d4925b584755c19324",
+        "f8ef3551f7b89e99ca71a8be474d25f84bf0f472a00c886973fcb7044fe70944"
       ],
-      "objective_id": "b8805dc4bd36ca37d0f9b2297bf2617d",
+      "objective_id": "068f84565d197eece2a7c126e11641d7",
       "tree_id": "057e69a70e8f17cce3e6cbdedae79e96a00a106a8a4c29f8b661c4000957b2d9"
     },
     "fixture_manifest": {
@@ -278,16 +300,16 @@
         "GOTOOLCHAIN=local",
         "GOWORK=off"
       ],
-      "issuer": "d1c78bbe6f6d5eee3e7b1b4ea15d0a7a",
+      "issuer": "08ef169031505d385b0436e7678aab2c",
       "oracle": "c1db4a95ea20f3dc6d0960488c89554695955c58b3dac5776c6bb2616061b59a",
-      "public_key": "WD6k6dl0yubYSVEdWQG6w+ge08aodxYpCLKM3fMSZBg=",
+      "public_key": "8/FVLdXe/B6nglAonhp1501hBMOK2G97Sft3UFgtCT0=",
       "required": [
         "SESSION-BOUNDARY",
         "SESSION-EXPIRED-CACHE-HIT",
         "STATUS-ESCAPED-FACTUAL"
       ],
       "schema": "codevium.validation-fixture/v1",
-      "scope": "b8805dc4bd36ca37d0f9b2297bf2617d",
+      "scope": "068f84565d197eece2a7c126e11641d7",
       "target_trees": [
         "057e69a70e8f17cce3e6cbdedae79e96a00a106a8a4c29f8b661c4000957b2d9",
         "8fee389e2195a37cbf2e3d601de25bc202a689f456289386a216745b48253cd3"
@@ -335,27 +357,27 @@
     "exported_evidence": [
       {
         "envelope": {
-          "payload": "eyJhcnRpZmFjdF9ibG9iIjoiZGE4N2U4ZDg3NjI3NGU1YTdmYjkzMmYzYzk1YTc0NjFlODcxMjc5YTJmYTY1YjQwYTA1ZDZlNGEyYjQzMGQyOSIsImFydGlmYWN0X3NoYTI1NiI6ImQzMmFjMDRkODllMDkyMTc5NjZkODdmM2QyMTkyNWJjNDI3NDE1YWQ1YjE3Y2FlN2ViZDQ0NzU3ZDFhZWNhNDUiLCJiYXNlX3JldmlzaW9uIjoiZmMwMTk2M2ExMWI0MTQ4N2RlMjY4NzEwMzVjZDczNGFiZjg0MzcwZDYyM2U4NTBlZmExMGNmNzgwZGNlY2I5YSIsImNhcGFiaWxpdHlfaWRzIjpbIjI1MTYyNWU1MGEzMTcwYzExN2FlOGFlYTAwZWRkMjMyN2Q4Mjg2NmM5MDk2MDdiY2Y2MjkxMzZkNzVmMjllZTUiLCIyZjdiNzE1M2JjNGI3NGIzMzhlZTlhYjkzNWNlYjMyZjAxNjQ5OTE1MTg5N2M1ZDZkMTEwMmFhZmU4NzE2ZmZiIl0sImNsYXNzIjoiaW5kZXBlbmRlbnQtdHJ1c3RlZC1maXh0dXJlIiwiY29tcG9zaXRpb25faWQiOiIyMzI2MjAwYmQ0ODlmMTZhMGZlNGEzZDI2ODBjZDU2MmU3OGJmMDU4ZTgwYjEwM2VmMGQ2MWY4YjRmZDcyNWJmIiwiZW52aXJvbm1lbnRfaWQiOiIzZGVlN2Y1YjU1ZDU0NWU4NjA3NTJmZDQ4OTcxNTViZTYxZmU3MDIyN2Q5ZDU3ODFhMzQ5ZDJkMWNmYWE4ZWNlIiwiZXhwaXJlcyI6NjAsImZhaWx1cmVzIjpbXSwiaXNzdWVkIjowLCJpc3N1ZXIiOiJkMWM3OGJiZTZmNmQ1ZWVlM2U3YjFiNGVhMTVkMGE3YSIsImlzc3Vlcl9lcG9jaCI6MiwibWFuaWZlc3RfaWQiOiIzNTc3YzAyYmNjZjY3MmVlMWI3NDUzNDgxNWYxOWNhMWI5ODMxYWQxNDU2NTczZGY3NjE4MmJlN2EzZTcwMGU4IiwibWVtYmVycyI6WyJkNWVhYTI1OThkMTY5NzA3NzlmZWU0NzM2NTIwOTRiNzVhNWRkZDc3OWFlZmMyMTI4M2VhMjg4MzQ4MTM0MjgzIl0sIm9yYWNsZV9pZCI6ImMxZGI0YTk1ZWEyMGYzZGM2ZDA5NjA0ODhjODk1NTQ2OTU5NTVjNThiM2RhYzU3NzZjNmJiMjYxNjA2MWI1OWEiLCJwYXNzZWQiOnRydWUsInBvbGljeV9lcG9jaCI6MywicG9saWN5X2lkIjoiOWIwODg5MDVhOTI5NDQzZmMyYTk4MWU2NGFiMmRkYjYzYzIxMDkzMGI5Y2RjYjE2ZjI0NmMxZTZiMzk3MjM0ZSIsInB1cnBvc2UiOiJnb3Zlcm5pbmctYWNjZXB0YW5jZSIsInJlcXVpcmVkIjpbIlNFU1NJT04tQk9VTkRBUlkiLCJTRVNTSU9OLUVYUElSRUQtQ0FDSEUtSElUIiwiU1RBVFVTLUVTQ0FQRUQtRkFDVFVBTCJdLCJzY2hlbWEiOiJjb2Rldml1bS52YWxpZGF0aW9uL3YxIiwic2NvcGUiOiJiODgwNWRjNGJkMzZjYTM3ZDBmOWIyMjk3YmYyNjE3ZCIsInRvb2xfaWQiOiJkYjcwNmE0MWYwMDFhMWRiNzhkYzU0ZTk2MjhkZjk4NDljYTI1NzdiYjhmOWQ4NWJhZDY4MjU2YWViODZlY2QwIiwidHJlZV9pZCI6IjhmZWUzODllMjE5NWEzN2NiZjJlM2Q2MDFkZTI1YmMyMDJhNjg5ZjQ1NjI4OTM4NmEyMTY3NDViNDgyNTNjZDMiLCJ0cnVzdF9lcG9jaCI6M30=",
+          "payload": "eyJhcnRpZmFjdF9ibG9iIjoiZWRlZDYzZjNjNmI3ODliNWE5NDU4M2Y3OWM5M2Q0YmIyODgyYWM1ZjNhY2E3MzcyYmFjZDZlODViZTBmOWNkOSIsImFydGlmYWN0X3NoYTI1NiI6ImZkYzgwNmI2ODZiNzhlMzM1NmI0NjQ1MWU4MWMzNTlkMjIzNWQyNzZkYjYwODljNWQ1NjQ3NjJlMTNkYWFiYjciLCJiYXNlX3JldmlzaW9uIjoiNTMwZmU5OWFmMWQ0MmIzMzRkN2MyYmU3OTM3YjViNTMwMzk5MDg5ZWVhYjhjNTQzMGEyNDM4MGEwMzJjOTU3NCIsImNhcGFiaWxpdHlfaWRzIjpbIjI1MTYyNWU1MGEzMTcwYzExN2FlOGFlYTAwZWRkMjMyN2Q4Mjg2NmM5MDk2MDdiY2Y2MjkxMzZkNzVmMjllZTUiLCIyZjdiNzE1M2JjNGI3NGIzMzhlZTlhYjkzNWNlYjMyZjAxNjQ5OTE1MTg5N2M1ZDZkMTEwMmFhZmU4NzE2ZmZiIl0sImNsYXNzIjoiaW5kZXBlbmRlbnQtdHJ1c3RlZC1maXh0dXJlIiwiY29tcG9zaXRpb25faWQiOiIzODE0YWIyODQ2Yzg2ZTk4ZTNkN2E2OTgyMDFmNzQ5MThmZmZkNjlmZTJlNTc2ZTRkMWViNTFmNWEyYjc0MGRiIiwiZW52aXJvbm1lbnRfaWQiOiIzZGVlN2Y1YjU1ZDU0NWU4NjA3NTJmZDQ4OTcxNTViZTYxZmU3MDIyN2Q5ZDU3ODFhMzQ5ZDJkMWNmYWE4ZWNlIiwiZXhwaXJlcyI6NjAsImZhaWx1cmVzIjpbIlNFU1NJT04tQk9VTkRBUlkiLCJTRVNTSU9OLUVYUElSRUQtQ0FDSEUtSElUIl0sImlzc3VlZCI6MCwiaXNzdWVyIjoiMDhlZjE2OTAzMTUwNWQzODViMDQzNmU3Njc4YWFiMmMiLCJpc3N1ZXJfZXBvY2giOjIsIm1hbmlmZXN0X2lkIjoiMTRjYjQ1M2Q0ZjMzZWNjODkyZGYxOWYyMTEzMGY1MmY5YzFiYmQzNmZjOWQyODlmZGZmYzcyZWU0ZmUxZTdiZCIsIm1lbWJlcnMiOlsiMGIwMWJiMDk3ZDY1MTYwMWIzOWJmZmY3ZTRhNWYyZGU4NzEzYjIwYzA2MGMzZmIwMWQ3NWRiMDc5YmZmMDNkNyIsIjhkNDcwOTcwNGUxYzBjOTNiZWUwMWU4YmUwMWFmMzAyYmU5MjU1MzU2MGFiMzJkNDkyNWI1ODQ3NTVjMTkzMjQiLCJmOGVmMzU1MWY3Yjg5ZTk5Y2E3MWE4YmU0NzRkMjVmODRiZjBmNDcyYTAwYzg4Njk3M2ZjYjcwNDRmZTcwOTQ0Il0sIm9yYWNsZV9pZCI6ImMxZGI0YTk1ZWEyMGYzZGM2ZDA5NjA0ODhjODk1NTQ2OTU5NTVjNThiM2RhYzU3NzZjNmJiMjYxNjA2MWI1OWEiLCJwYXNzZWQiOmZhbHNlLCJwb2xpY3lfZXBvY2giOjMsInBvbGljeV9pZCI6IjliMDg4OTA1YTkyOTQ0M2ZjMmE5ODFlNjRhYjJkZGI2M2MyMTA5MzBiOWNkY2IxNmYyNDZjMWU2YjM5NzIzNGUiLCJwdXJwb3NlIjoiZ292ZXJuaW5nLWFjY2VwdGFuY2UiLCJyZXF1aXJlZCI6WyJTRVNTSU9OLUJPVU5EQVJZIiwiU0VTU0lPTi1FWFBJUkVELUNBQ0hFLUhJVCIsIlNUQVRVUy1FU0NBUEVELUZBQ1RVQUwiXSwic2NoZW1hIjoiY29kZXZpdW0udmFsaWRhdGlvbi92MSIsInNjb3BlIjoiMDY4Zjg0NTY1ZDE5N2VlY2UyYTdjMTI2ZTExNjQxZDciLCJ0b29sX2lkIjoiZGI3MDZhNDFmMDAxYTFkYjc4ZGM1NGU5NjI4ZGY5ODQ5Y2EyNTc3YmI4ZjlkODViYWQ2ODI1NmFlYjg2ZWNkMCIsInRyZWVfaWQiOiIwNTdlNjlhNzBlOGYxN2NjZTNlNmNiZGVkYWU3OWU5NmEwMGExMDZhOGE0YzI5ZjhiNjYxYzQwMDA5NTdiMmQ5IiwidHJ1c3RfZXBvY2giOjN9",
           "payload_type": "application/vnd.codevium.validation.v1+json",
-          "signature": "KxL/wjsPaX0d7k5Ab5i02OipcgstATIDvsspyxafjL9f/ePbCMQNYctZv3NDNC/9tlrb3pRp6o84mZn/tFvACw=="
+          "signature": "lakjJbhG/voq5RUsqe/ZDrizeEeZNeTrD4w5dah0eGPN2CiPsSH0QeYv4kX8VaD60vTzAqbrumWnEqUclBvSDg=="
         },
-        "id": "4714ea7da0f89194b58c4a41d8e608da2ca247735111f07f943e97fd14e35a69"
+        "id": "13f3fc7e2facd17ba0f5777f3d6bc4ba1a624e075319cb04cdfeee32638ac48b"
       },
       {
         "envelope": {
-          "payload": "eyJhcnRpZmFjdF9ibG9iIjoiZWRlZDYzZjNjNmI3ODliNWE5NDU4M2Y3OWM5M2Q0YmIyODgyYWM1ZjNhY2E3MzcyYmFjZDZlODViZTBmOWNkOSIsImFydGlmYWN0X3NoYTI1NiI6ImZkYzgwNmI2ODZiNzhlMzM1NmI0NjQ1MWU4MWMzNTlkMjIzNWQyNzZkYjYwODljNWQ1NjQ3NjJlMTNkYWFiYjciLCJiYXNlX3JldmlzaW9uIjoiZmMwMTk2M2ExMWI0MTQ4N2RlMjY4NzEwMzVjZDczNGFiZjg0MzcwZDYyM2U4NTBlZmExMGNmNzgwZGNlY2I5YSIsImNhcGFiaWxpdHlfaWRzIjpbIjI1MTYyNWU1MGEzMTcwYzExN2FlOGFlYTAwZWRkMjMyN2Q4Mjg2NmM5MDk2MDdiY2Y2MjkxMzZkNzVmMjllZTUiLCIyZjdiNzE1M2JjNGI3NGIzMzhlZTlhYjkzNWNlYjMyZjAxNjQ5OTE1MTg5N2M1ZDZkMTEwMmFhZmU4NzE2ZmZiIl0sImNsYXNzIjoiaW5kZXBlbmRlbnQtdHJ1c3RlZC1maXh0dXJlIiwiY29tcG9zaXRpb25faWQiOiJmYmFiZGIyYjQ1YjIyMWQ2ZWVjNGRiMTI3NmQxZDIwNWM1YmU0ZTU5OThkYzQzYTE1NTdmYmY1YTYyZmM5MTU1IiwiZW52aXJvbm1lbnRfaWQiOiIzZGVlN2Y1YjU1ZDU0NWU4NjA3NTJmZDQ4OTcxNTViZTYxZmU3MDIyN2Q5ZDU3ODFhMzQ5ZDJkMWNmYWE4ZWNlIiwiZXhwaXJlcyI6NjAsImZhaWx1cmVzIjpbIlNFU1NJT04tQk9VTkRBUlkiLCJTRVNTSU9OLUVYUElSRUQtQ0FDSEUtSElUIl0sImlzc3VlZCI6MCwiaXNzdWVyIjoiZDFjNzhiYmU2ZjZkNWVlZTNlN2IxYjRlYTE1ZDBhN2EiLCJpc3N1ZXJfZXBvY2giOjIsIm1hbmlmZXN0X2lkIjoiMzU3N2MwMmJjY2Y2NzJlZTFiNzQ1MzQ4MTVmMTljYTFiOTgzMWFkMTQ1NjU3M2RmNzYxODJiZTdhM2U3MDBlOCIsIm1lbWJlcnMiOlsiNDY1MWY5NGFjZTU0Nzk1N2Y1YWQ0ZWM0ZWZhZGZmZTI3M2FlMjBlNGNjNWEwYzcyOTA4YjdhMTE2NjRlZWE1MCIsIjdjYWJlZDlhMzg0MWM3YWRkNDlhNTlhNTFhN2VmZjMwM2U2Y2RiMmI4MmM5MjdmZjkxNjVhMDFhZjA5NjQxYWUiLCJlNjdlYTJjZTAyMjQ1ZjU5MDIyODMwNzNlNGI0MmMxZjZlZDFmMmI0ZjM3NDgyMTA2ZDlhNTJiNzljMzA3MTA0Il0sIm9yYWNsZV9pZCI6ImMxZGI0YTk1ZWEyMGYzZGM2ZDA5NjA0ODhjODk1NTQ2OTU5NTVjNThiM2RhYzU3NzZjNmJiMjYxNjA2MWI1OWEiLCJwYXNzZWQiOmZhbHNlLCJwb2xpY3lfZXBvY2giOjMsInBvbGljeV9pZCI6IjliMDg4OTA1YTkyOTQ0M2ZjMmE5ODFlNjRhYjJkZGI2M2MyMTA5MzBiOWNkY2IxNmYyNDZjMWU2YjM5NzIzNGUiLCJwdXJwb3NlIjoiZ292ZXJuaW5nLWFjY2VwdGFuY2UiLCJyZXF1aXJlZCI6WyJTRVNTSU9OLUJPVU5EQVJZIiwiU0VTU0lPTi1FWFBJUkVELUNBQ0hFLUhJVCIsIlNUQVRVUy1FU0NBUEVELUZBQ1RVQUwiXSwic2NoZW1hIjoiY29kZXZpdW0udmFsaWRhdGlvbi92MSIsInNjb3BlIjoiYjg4MDVkYzRiZDM2Y2EzN2QwZjliMjI5N2JmMjYxN2QiLCJ0b29sX2lkIjoiZGI3MDZhNDFmMDAxYTFkYjc4ZGM1NGU5NjI4ZGY5ODQ5Y2EyNTc3YmI4ZjlkODViYWQ2ODI1NmFlYjg2ZWNkMCIsInRyZWVfaWQiOiIwNTdlNjlhNzBlOGYxN2NjZTNlNmNiZGVkYWU3OWU5NmEwMGExMDZhOGE0YzI5ZjhiNjYxYzQwMDA5NTdiMmQ5IiwidHJ1c3RfZXBvY2giOjN9",
+          "payload": "eyJhcnRpZmFjdF9ibG9iIjoiZGE4N2U4ZDg3NjI3NGU1YTdmYjkzMmYzYzk1YTc0NjFlODcxMjc5YTJmYTY1YjQwYTA1ZDZlNGEyYjQzMGQyOSIsImFydGlmYWN0X3NoYTI1NiI6ImQzMmFjMDRkODllMDkyMTc5NjZkODdmM2QyMTkyNWJjNDI3NDE1YWQ1YjE3Y2FlN2ViZDQ0NzU3ZDFhZWNhNDUiLCJiYXNlX3JldmlzaW9uIjoiNTMwZmU5OWFmMWQ0MmIzMzRkN2MyYmU3OTM3YjViNTMwMzk5MDg5ZWVhYjhjNTQzMGEyNDM4MGEwMzJjOTU3NCIsImNhcGFiaWxpdHlfaWRzIjpbIjI1MTYyNWU1MGEzMTcwYzExN2FlOGFlYTAwZWRkMjMyN2Q4Mjg2NmM5MDk2MDdiY2Y2MjkxMzZkNzVmMjllZTUiLCIyZjdiNzE1M2JjNGI3NGIzMzhlZTlhYjkzNWNlYjMyZjAxNjQ5OTE1MTg5N2M1ZDZkMTEwMmFhZmU4NzE2ZmZiIl0sImNsYXNzIjoiaW5kZXBlbmRlbnQtdHJ1c3RlZC1maXh0dXJlIiwiY29tcG9zaXRpb25faWQiOiIyODUxZWYwMzRiNTI2MTE0MTc0OGVmMzA1ODdhZjc3OTA1MTRmNWJiZjkxOGY4OTk3NDBkMjdjMGYzYmJkMjczIiwiZW52aXJvbm1lbnRfaWQiOiIzZGVlN2Y1YjU1ZDU0NWU4NjA3NTJmZDQ4OTcxNTViZTYxZmU3MDIyN2Q5ZDU3ODFhMzQ5ZDJkMWNmYWE4ZWNlIiwiZXhwaXJlcyI6NjAsImZhaWx1cmVzIjpbXSwiaXNzdWVkIjowLCJpc3N1ZXIiOiIwOGVmMTY5MDMxNTA1ZDM4NWIwNDM2ZTc2NzhhYWIyYyIsImlzc3Vlcl9lcG9jaCI6MiwibWFuaWZlc3RfaWQiOiIxNGNiNDUzZDRmMzNlY2M4OTJkZjE5ZjIxMTMwZjUyZjljMWJiZDM2ZmM5ZDI4OWZkZmZjNzJlZTRmZTFlN2JkIiwibWVtYmVycyI6WyJjYThhMzk3MGE2MzJkMGMzZjcwOWExZDU2NTI3ODIxY2ViMTgzNmI3OGFjYzYwZjAzYjExZTQ1MWQzNTI1MDU1Il0sIm9yYWNsZV9pZCI6ImMxZGI0YTk1ZWEyMGYzZGM2ZDA5NjA0ODhjODk1NTQ2OTU5NTVjNThiM2RhYzU3NzZjNmJiMjYxNjA2MWI1OWEiLCJwYXNzZWQiOnRydWUsInBvbGljeV9lcG9jaCI6MywicG9saWN5X2lkIjoiOWIwODg5MDVhOTI5NDQzZmMyYTk4MWU2NGFiMmRkYjYzYzIxMDkzMGI5Y2RjYjE2ZjI0NmMxZTZiMzk3MjM0ZSIsInB1cnBvc2UiOiJnb3Zlcm5pbmctYWNjZXB0YW5jZSIsInJlcXVpcmVkIjpbIlNFU1NJT04tQk9VTkRBUlkiLCJTRVNTSU9OLUVYUElSRUQtQ0FDSEUtSElUIiwiU1RBVFVTLUVTQ0FQRUQtRkFDVFVBTCJdLCJzY2hlbWEiOiJjb2Rldml1bS52YWxpZGF0aW9uL3YxIiwic2NvcGUiOiIwNjhmODQ1NjVkMTk3ZWVjZTJhN2MxMjZlMTE2NDFkNyIsInRvb2xfaWQiOiJkYjcwNmE0MWYwMDFhMWRiNzhkYzU0ZTk2MjhkZjk4NDljYTI1NzdiYjhmOWQ4NWJhZDY4MjU2YWViODZlY2QwIiwidHJlZV9pZCI6IjhmZWUzODllMjE5NWEzN2NiZjJlM2Q2MDFkZTI1YmMyMDJhNjg5ZjQ1NjI4OTM4NmEyMTY3NDViNDgyNTNjZDMiLCJ0cnVzdF9lcG9jaCI6M30=",
           "payload_type": "application/vnd.codevium.validation.v1+json",
-          "signature": "kPFe/sBb7LkfySyHILNMThcfhtLuIekXUURpwErlszWBMsO7Ot6qHhrMgeV75hQklZqage/eqUKmWR4LsEb6CA=="
+          "signature": "uF/Xj8s24i83GUKmt53i9WSc43Ch6CCbpWD1SVgqLQgLYxWDZfbm7jNFxds4fMWVKvPHzqBnQF1N1M9J6BKWAQ=="
         },
-        "id": "af4f45a7ea6d6c7aa26f62e5558735779b35a866de847b447d8277f677b7f174"
+        "id": "5dfd58637652edb2e5c966981a76e6972ffe23f5f220daf808d3a3028ef61b22"
       }
     ],
     "oracle_id": "c1db4a95ea20f3dc6d0960488c89554695955c58b3dac5776c6bb2616061b59a",
-    "manifest_id": "3577c02bccf672ee1b74534815f19ca1b9831ad1456573df76182be7a3e700e8",
+    "manifest_id": "14cb453d4f33ecc892df19f21130f52f9c1bbd36fc9d289fdffc72ee4fe1e7bd",
     "tool_id": "db706a41f001a1db78dc54e9628df9849ca2577bb8f9d85bad68256aeb86ecd0",
     "evidence_ids": [
-      "4714ea7da0f89194b58c4a41d8e608da2ca247735111f07f943e97fd14e35a69",
-      "af4f45a7ea6d6c7aa26f62e5558735779b35a866de847b447d8277f677b7f174"
+      "13f3fc7e2facd17ba0f5777f3d6bc4ba1a624e075319cb04cdfeee32638ac48b",
+      "5dfd58637652edb2e5c966981a76e6972ffe23f5f220daf808d3a3028ef61b22"
     ],
     "atomic_source_evidence_reservation_intent": true,
     "provider_frontiers": 2,
@@ -364,27 +386,28 @@
     "owned_processes_after_cleanup": 0,
     "delivery": {
       "restart_inspection_ms": [
-        156.60041710361838,
-        152.51450007781386,
-        151.79991675540805
+        219.95591605082154,
+        275.6430832669139,
+        142.52216694876552,
+        139.15495807304978
       ],
-      "unknown_reconciliation_ms": 178.51791717112064,
-      "lost_operation_id": "13aa3925a6d0bdbeebbd2b4b09ba0b36",
-      "recovered_resource_id": "8833ffe33108876f2e78c668e90ce0c3",
+      "unknown_reconciliation_ms": 292.3441659659147,
+      "lost_operation_id": "040fc37a277c75545cf3f1924c307fa5",
+      "recovered_resource_id": "72ef88480b7ad9b4f5c4edd2990c43e9",
       "accepted_stale_effects": 0,
-      "backup_restore_ms": 582.8906656242907,
-      "cleanup_ms": 540.0492092594504,
+      "backup_restore_ms": 500.2355417236686,
+      "cleanup_ms": 408.7030002847314,
       "issuer_rotated_before_validation": true,
       "old_issuer_rejected": true,
       "release_observations": [
         {
           "authority": {
-            "incarnation": "a0ea6eae728eebcc7f5b814260f305f04e38c15c3ca79f113fb946eacba0d00a",
+            "incarnation": "63ae479a0011a8486d75e11cbab6ab64205eccced1582ea631ce242a07bec96b",
             "logical_time": 0,
             "mode": "active",
-            "objective_id": "b8805dc4bd36ca37d0f9b2297bf2617d"
+            "objective_id": "068f84565d197eece2a7c126e11641d7"
           },
-          "observation_id": "f2075f3e101cdc8d341e83c99015af47baafa8d57828753a237ea33de633f5f0",
+          "observation_id": "95cccb3e5c6e43bf245705d82017a0f581be189a468bd8db4e12cf450395e97b",
           "phase": "release-observed",
           "plan": {
             "bindings": [
@@ -394,11 +417,11 @@
                 "resource": {
                   "adapter_id": "alpha",
                   "depends_on": [],
-                  "endpoint": "synthetic://alpha/8833ffe33108876f2e78c668e90ce0c3",
+                  "endpoint": "synthetic://alpha/72ef88480b7ad9b4f5c4edd2990c43e9",
                   "generation": 1,
-                  "id": "8833ffe33108876f2e78c668e90ce0c3",
+                  "id": "72ef88480b7ad9b4f5c4edd2990c43e9",
                   "logical_id": "service",
-                  "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+                  "owner": "068f84565d197eece2a7c126e11641d7",
                   "parameters": {
                     "artifact": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
                     "secret_reference": "",
@@ -421,16 +444,16 @@
                   "depends_on": [
                     "alpha/service"
                   ],
-                  "endpoint": "synthetic://beta/a1b1b4a27ad1ab7c38c4f99c3e089c3e",
+                  "endpoint": "synthetic://beta/bb9c5279cdf7049cb8cabd584433234c",
                   "generation": 1,
-                  "id": "a1b1b4a27ad1ab7c38c4f99c3e089c3e",
+                  "id": "bb9c5279cdf7049cb8cabd584433234c",
                   "logical_id": "service",
-                  "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+                  "owner": "068f84565d197eece2a7c126e11641d7",
                   "parameters": {
                     "artifact": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
                     "secret_reference": "",
                     "size": 1,
-                    "upstream": "synthetic://alpha/8833ffe33108876f2e78c668e90ce0c3",
+                    "upstream": "synthetic://alpha/72ef88480b7ad9b4f5c4edd2990c43e9",
                     "zone": "fixture"
                   },
                   "ready": true,
@@ -447,7 +470,7 @@
                   "inputs": [],
                   "kind": "synthetic.service/v1",
                   "logical_id": "service",
-                  "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+                  "owner": "068f84565d197eece2a7c126e11641d7",
                   "properties": [
                     {
                       "boolean": null,
@@ -489,7 +512,7 @@
                   ],
                   "kind": "synthetic.service/v1",
                   "logical_id": "service",
-                  "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+                  "owner": "068f84565d197eece2a7c126e11641d7",
                   "properties": [
                     {
                       "boolean": null,
@@ -535,7 +558,7 @@
                 "alpha",
                 "beta"
               ],
-              "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+              "owner": "068f84565d197eece2a7c126e11641d7",
               "scope": "fixture"
             },
             "imports": {},
@@ -579,11 +602,11 @@
                   {
                     "adapter_id": "alpha",
                     "depends_on": [],
-                    "endpoint": "synthetic://alpha/8833ffe33108876f2e78c668e90ce0c3",
+                    "endpoint": "synthetic://alpha/72ef88480b7ad9b4f5c4edd2990c43e9",
                     "generation": 1,
-                    "id": "8833ffe33108876f2e78c668e90ce0c3",
+                    "id": "72ef88480b7ad9b4f5c4edd2990c43e9",
                     "logical_id": "service",
-                    "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+                    "owner": "068f84565d197eece2a7c126e11641d7",
                     "parameters": {
                       "artifact": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
                       "secret_reference": "",
@@ -637,16 +660,16 @@
                     "depends_on": [
                       "alpha/service"
                     ],
-                    "endpoint": "synthetic://beta/a1b1b4a27ad1ab7c38c4f99c3e089c3e",
+                    "endpoint": "synthetic://beta/bb9c5279cdf7049cb8cabd584433234c",
                     "generation": 1,
-                    "id": "a1b1b4a27ad1ab7c38c4f99c3e089c3e",
+                    "id": "bb9c5279cdf7049cb8cabd584433234c",
                     "logical_id": "service",
-                    "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+                    "owner": "068f84565d197eece2a7c126e11641d7",
                     "parameters": {
                       "artifact": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
                       "secret_reference": "",
                       "size": 1,
-                      "upstream": "synthetic://alpha/8833ffe33108876f2e78c668e90ce0c3",
+                      "upstream": "synthetic://alpha/72ef88480b7ad9b4f5c4edd2990c43e9",
                       "zone": "fixture"
                     },
                     "ready": true,
@@ -660,23 +683,23 @@
             "trust_epoch": 3,
             "wait": ""
           },
-          "plan_id": "79b1125e81dd395991a1faddcec6454da3a4d14af39107d7114d8edd02c1728d",
+          "plan_id": "b856b5ad605217eec10744ce4c4269b20320897c0649a9d0a163fe87f3dc2db8",
           "schema": "codevium.release-observation/v1",
           "subject": {
             "artifact": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
-            "composition_id": "2326200bd489f16a0fe4a3d2680cd562e78bf058e80b103ef0d61f8b4fd725bf",
-            "evidence_id": "4714ea7da0f89194b58c4a41d8e608da2ca247735111f07f943e97fd14e35a69",
-            "revision_id": "ae85965767963e7a1e732e738857effeb73ce64aed34abd9bcada540da70b23c"
+            "composition_id": "2851ef034b5261141748ef30587af7790514f5bbf918f899740d27c0f3bbd273",
+            "evidence_id": "5dfd58637652edb2e5c966981a76e6972ffe23f5f220daf808d3a3028ef61b22",
+            "revision_id": "96b2fa6b19889673bb823c9b3526232a044884c448b0dc74d9bf5fb64893acff"
           }
         },
         {
           "authority": {
-            "incarnation": "59dc6d6dfa1cd1fde6672bcb0063a4f25b91fbd949e956f0d3fe20b9094c74cd",
+            "incarnation": "5f3001661eb78195e36bd5cc2c6b693299d68af1e71f4d0ac409bc63e4a8ace2",
             "logical_time": 0,
             "mode": "active",
-            "objective_id": "b8805dc4bd36ca37d0f9b2297bf2617d"
+            "objective_id": "068f84565d197eece2a7c126e11641d7"
           },
-          "observation_id": "f94a57c80cffdd839870c7afe607efdaf2687633833afbd7d98ce32bcf134b5e",
+          "observation_id": "e2e35f62d6aca4d45044391f8ce95aef3e1d80c2eaa8e8056e5ec4cdefdf4909",
           "phase": "release-healthy",
           "plan": {
             "bindings": [
@@ -686,11 +709,11 @@
                 "resource": {
                   "adapter_id": "alpha",
                   "depends_on": [],
-                  "endpoint": "synthetic://alpha/8833ffe33108876f2e78c668e90ce0c3",
+                  "endpoint": "synthetic://alpha/72ef88480b7ad9b4f5c4edd2990c43e9",
                   "generation": 3,
-                  "id": "8833ffe33108876f2e78c668e90ce0c3",
+                  "id": "72ef88480b7ad9b4f5c4edd2990c43e9",
                   "logical_id": "service",
-                  "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+                  "owner": "068f84565d197eece2a7c126e11641d7",
                   "parameters": {
                     "artifact": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
                     "secret_reference": "",
@@ -713,16 +736,16 @@
                   "depends_on": [
                     "alpha/service"
                   ],
-                  "endpoint": "synthetic://beta/a1b1b4a27ad1ab7c38c4f99c3e089c3e",
+                  "endpoint": "synthetic://beta/bb9c5279cdf7049cb8cabd584433234c",
                   "generation": 1,
-                  "id": "a1b1b4a27ad1ab7c38c4f99c3e089c3e",
+                  "id": "bb9c5279cdf7049cb8cabd584433234c",
                   "logical_id": "service",
-                  "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+                  "owner": "068f84565d197eece2a7c126e11641d7",
                   "parameters": {
                     "artifact": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
                     "secret_reference": "",
                     "size": 1,
-                    "upstream": "synthetic://alpha/8833ffe33108876f2e78c668e90ce0c3",
+                    "upstream": "synthetic://alpha/72ef88480b7ad9b4f5c4edd2990c43e9",
                     "zone": "fixture"
                   },
                   "ready": true,
@@ -739,7 +762,7 @@
                   "inputs": [],
                   "kind": "synthetic.service/v1",
                   "logical_id": "service",
-                  "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+                  "owner": "068f84565d197eece2a7c126e11641d7",
                   "properties": [
                     {
                       "boolean": null,
@@ -781,7 +804,7 @@
                   ],
                   "kind": "synthetic.service/v1",
                   "logical_id": "service",
-                  "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+                  "owner": "068f84565d197eece2a7c126e11641d7",
                   "properties": [
                     {
                       "boolean": null,
@@ -827,7 +850,7 @@
                 "alpha",
                 "beta"
               ],
-              "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+              "owner": "068f84565d197eece2a7c126e11641d7",
               "scope": "fixture"
             },
             "imports": {},
@@ -871,11 +894,11 @@
                   {
                     "adapter_id": "alpha",
                     "depends_on": [],
-                    "endpoint": "synthetic://alpha/8833ffe33108876f2e78c668e90ce0c3",
+                    "endpoint": "synthetic://alpha/72ef88480b7ad9b4f5c4edd2990c43e9",
                     "generation": 3,
-                    "id": "8833ffe33108876f2e78c668e90ce0c3",
+                    "id": "72ef88480b7ad9b4f5c4edd2990c43e9",
                     "logical_id": "service",
-                    "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+                    "owner": "068f84565d197eece2a7c126e11641d7",
                     "parameters": {
                       "artifact": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
                       "secret_reference": "",
@@ -929,16 +952,16 @@
                     "depends_on": [
                       "alpha/service"
                     ],
-                    "endpoint": "synthetic://beta/a1b1b4a27ad1ab7c38c4f99c3e089c3e",
+                    "endpoint": "synthetic://beta/bb9c5279cdf7049cb8cabd584433234c",
                     "generation": 1,
-                    "id": "a1b1b4a27ad1ab7c38c4f99c3e089c3e",
+                    "id": "bb9c5279cdf7049cb8cabd584433234c",
                     "logical_id": "service",
-                    "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+                    "owner": "068f84565d197eece2a7c126e11641d7",
                     "parameters": {
                       "artifact": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
                       "secret_reference": "",
                       "size": 1,
-                      "upstream": "synthetic://alpha/8833ffe33108876f2e78c668e90ce0c3",
+                      "upstream": "synthetic://alpha/72ef88480b7ad9b4f5c4edd2990c43e9",
                       "zone": "fixture"
                     },
                     "ready": true,
@@ -952,23 +975,23 @@
             "trust_epoch": 3,
             "wait": ""
           },
-          "plan_id": "2e82b0558d6c22ee9e630c076cbbcc8f46c99fcab1a84b755046eb566d94f085",
+          "plan_id": "7e4fbe3b077ee6b126adae090ecd7e5266335d0659ee0d40869c37106fe892b1",
           "schema": "codevium.release-observation/v1",
           "subject": {
             "artifact": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
-            "composition_id": "2326200bd489f16a0fe4a3d2680cd562e78bf058e80b103ef0d61f8b4fd725bf",
-            "evidence_id": "4714ea7da0f89194b58c4a41d8e608da2ca247735111f07f943e97fd14e35a69",
-            "revision_id": "ae85965767963e7a1e732e738857effeb73ce64aed34abd9bcada540da70b23c"
+            "composition_id": "2851ef034b5261141748ef30587af7790514f5bbf918f899740d27c0f3bbd273",
+            "evidence_id": "5dfd58637652edb2e5c966981a76e6972ffe23f5f220daf808d3a3028ef61b22",
+            "revision_id": "96b2fa6b19889673bb823c9b3526232a044884c448b0dc74d9bf5fb64893acff"
           }
         },
         {
           "authority": {
-            "incarnation": "59dc6d6dfa1cd1fde6672bcb0063a4f25b91fbd949e956f0d3fe20b9094c74cd",
+            "incarnation": "5f3001661eb78195e36bd5cc2c6b693299d68af1e71f4d0ac409bc63e4a8ace2",
             "logical_time": 0,
             "mode": "active",
-            "objective_id": "b8805dc4bd36ca37d0f9b2297bf2617d"
+            "objective_id": "068f84565d197eece2a7c126e11641d7"
           },
-          "observation_id": "001bd6f5dd2dd8718ea371bb4f1b3399cdbf1d52c8a545ba73f21fe9876c4d8a",
+          "observation_id": "5f535e6964684ce98641d528c6f6c31387ae898ee288a6fa682d564f93e1cffa",
           "phase": "release-complete",
           "plan": {
             "bindings": [],
@@ -990,7 +1013,7 @@
                 "alpha",
                 "beta"
               ],
-              "owner": "b8805dc4bd36ca37d0f9b2297bf2617d",
+              "owner": "068f84565d197eece2a7c126e11641d7",
               "scope": "fixture"
             },
             "imports": {},
@@ -1075,13 +1098,13 @@
             "trust_epoch": 3,
             "wait": ""
           },
-          "plan_id": "24a6ea0506808bcc0b51b7f6931048b8a0060faa8e157de9e56252f0527ee4ef",
+          "plan_id": "4511315791356b18ca4ba7db5e11575550ee47f8b8e62f21a3e8c2735a31051a",
           "schema": "codevium.release-observation/v1",
           "subject": {
             "artifact": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
-            "composition_id": "2326200bd489f16a0fe4a3d2680cd562e78bf058e80b103ef0d61f8b4fd725bf",
-            "evidence_id": "4714ea7da0f89194b58c4a41d8e608da2ca247735111f07f943e97fd14e35a69",
-            "revision_id": "ae85965767963e7a1e732e738857effeb73ce64aed34abd9bcada540da70b23c"
+            "composition_id": "2851ef034b5261141748ef30587af7790514f5bbf918f899740d27c0f3bbd273",
+            "evidence_id": "5dfd58637652edb2e5c966981a76e6972ffe23f5f220daf808d3a3028ef61b22",
+            "revision_id": "96b2fa6b19889673bb823c9b3526232a044884c448b0dc74d9bf5fb64893acff"
           }
         }
       ],
@@ -1181,7 +1204,328 @@
     "human_approval_events": 0,
     "qualification": "single native lifecycle capability run; K05 full failure/resource/workload/30-seed matrix pending"
   },
-  "binary_sha256": "11a2f8cfd49bdf0682778a44db578728ec09bc0a2ba06523cda1f66357918f39",
+  "compiled_interruptions": [
+    {
+      "actual_tls": true,
+      "actual_go_http_build": true,
+      "independent_composition_failure": true,
+      "killed_during_actual_compiler": true,
+      "interruption": "verifier",
+      "interruption_cleanup_ms": 377.1788328886032,
+      "interrupted_descendants_after_cleanup": 0,
+      "interrupted_caches_after_cleanup": 0,
+      "issuer_rotated_while_compiler_alive": false,
+      "compiler_paused_during_offline_rotation": false,
+      "session_retirement_ms": [
+        377.1212911233306
+      ],
+      "failed_composition": "4e5d57bc3289d3ad19e3ab1f46956ca953fb86722e4753fc1788d26a2ffa4d0f",
+      "repair_composition": "d3582300024a0029d61fd495c551eba69639fea37659464af921ff06eb7ed8c1",
+      "accepted_revision": "f633c0308a31cbe58ba052ef8a6e80d6f53aba383b227c0ad29ace9f91461717",
+      "artifact_sha256": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
+      "artifact_blob": "da87e8d876274e5a7fb932f3c95a7461e871279a2fa65b40a05d6e4a2b430d29",
+      "artifact_bytes": 5622674,
+      "accepted_composition": {
+        "base_revision": "8bef44f5c4162531a4e85c94d29b734934e51cdf78f1b7ac6e1b62b11459f3cb",
+        "members": [
+          "0d0916f3ccafc838e23cafffe19c43cc293c4cfe5161da71474354d11d5d6e55"
+        ],
+        "objective_id": "f844852f7d0d41187ba0644770b27465",
+        "tree_id": "8fee389e2195a37cbf2e3d601de25bc202a689f456289386a216745b48253cd3"
+      },
+      "failed_composition_details": {
+        "base_revision": "8bef44f5c4162531a4e85c94d29b734934e51cdf78f1b7ac6e1b62b11459f3cb",
+        "members": [
+          "12af837739de6531828c9abfc4f175cb3b14fbc03a92f10624eb3c29da3254c5",
+          "b6b3476b21bca6dcd3167489d871155c836d18f1a812812ec4a5aba04a511fa4",
+          "d6a5b04e2a9314eca75e08c5320fe29e636d3993bb2b3f1f729a934cf40661a3"
+        ],
+        "objective_id": "f844852f7d0d41187ba0644770b27465",
+        "tree_id": "057e69a70e8f17cce3e6cbdedae79e96a00a106a8a4c29f8b661c4000957b2d9"
+      },
+      "fixture_manifest": {
+        "capability_ids": [
+          "251625e50a3170c117ae8aea00edd2327d82866c909607bcf629136d75f29ee5",
+          "2f7b7153bc4b74b338ee9ab935ceb32f016499151897c5d6d1102aafe8716ffb"
+        ],
+        "environment": [
+          "CGO_ENABLED=0",
+          "GOENV=off",
+          "GOMAXPROCS=4",
+          "GOPROXY=off",
+          "GOSUMDB=off",
+          "GOTOOLCHAIN=local",
+          "GOWORK=off"
+        ],
+        "issuer": "9c87447385e512bc657c3e0ddb8b18a5",
+        "oracle": "c1db4a95ea20f3dc6d0960488c89554695955c58b3dac5776c6bb2616061b59a",
+        "public_key": "DtvsNar8Yyzt7dbqLauDzebzDqSk4d8WIkREz9M5Sm8=",
+        "required": [
+          "SESSION-BOUNDARY",
+          "SESSION-EXPIRED-CACHE-HIT",
+          "STATUS-ESCAPED-FACTUAL"
+        ],
+        "schema": "codevium.validation-fixture/v1",
+        "scope": "f844852f7d0d41187ba0644770b27465",
+        "target_trees": [
+          "057e69a70e8f17cce3e6cbdedae79e96a00a106a8a4c29f8b661c4000957b2d9",
+          "8fee389e2195a37cbf2e3d601de25bc202a689f456289386a216745b48253cd3"
+        ],
+        "tool": {
+          "argv": [
+            "build",
+            "-trimpath",
+            "-buildvcs=false",
+            "-ldflags=-s -w",
+            "-o",
+            "service",
+            "."
+          ],
+          "binary": "/Users/cam/Codevium/.tools/go/bin/go",
+          "files": {
+            "VERSION": "b8491590f9ef7072d890b6a47475283d420379df6b0b34df9ea58b45731b280d",
+            "bin/go": "516c1fbb53b5f8f4852f0c3c379d45bcff53a1032e5cd1a9ca1738f03ba07cb1",
+            "pkg/tool/darwin_arm64/asm": "e610c8c44885d1f35275a35f6c1bbde6657d09c5938d00fffce5febf1dffe921",
+            "pkg/tool/darwin_arm64/compile": "8a3add4030b0f724c535afe946a4fcd27ca235ba869d4d4b91091e0ef8a611e2",
+            "pkg/tool/darwin_arm64/link": "5dfb0e5cb785cbd930b87c96095117bb7844b13c1dbad13dc6932d9cf0820f35"
+          },
+          "platform": "darwin/arm64",
+          "version": "go1.27.2"
+        },
+        "trees": [
+          "057e69a70e8f17cce3e6cbdedae79e96a00a106a8a4c29f8b661c4000957b2d9",
+          "0a4f667a1dfff7019d2a84c2d4e802a1a775692ce37f325c4f665cf85bb835c1",
+          "1d4ef7ccb58f8e917dacc3f42cdd51d2ae5dbcafec2c65167edf2e56e3e74575",
+          "3293ac67ffb32e5be1e6e2cf9ccaf29691c7da2efc56bbd612b31586d0217ca7",
+          "54aec2ffeb2dc85eec3984859a2226ec5a16465fb1b20311a8a06f302f0f48b2",
+          "81ddfbbb638df1ff7543747e6a6e751ce8e39ea35da11ca83a5f1ecde1ce4214",
+          "8fee389e2195a37cbf2e3d601de25bc202a689f456289386a216745b48253cd3",
+          "9f31de7b059b721dd4e1de4daf9c1f1148cf3df5b4ccf20bd7f8e83f635eee82",
+          "d30f21c14028734f745497dd90ce5e877d6f25edb8ba35205992fa92254ac51b",
+          "d885aa3a548c833c135854d2ac436a2e29638cdbdc9f4f40f01691822d4108c3",
+          "da8d5d209db617edb5a67d6144c054e854d326d7f2f19893a54b351bb5aae312",
+          "daffd94a4bb1593725730d2473cead5f882fdab2797cc7bea27e0715a8b657a1",
+          "e48d7ed89a67a82cb6c78de607baeb637627f4db3667c3bb4d209903ca5b162b",
+          "e758d104fb16d493ce93ae90cad6e98b3df7330de0dfdf6b87676ee73e8fb68f",
+          "fd6af0d1d2872af3c67f5605a5205732948c5ac80a1564edba312516bb00c85b",
+          "fe14589645c9e70cf1f9c4dbeb187f926fd88db958b516dcf7c9e759b7d8f919"
+        ]
+      },
+      "exported_evidence": [
+        {
+          "envelope": {
+            "payload": "eyJhcnRpZmFjdF9ibG9iIjoiZGE4N2U4ZDg3NjI3NGU1YTdmYjkzMmYzYzk1YTc0NjFlODcxMjc5YTJmYTY1YjQwYTA1ZDZlNGEyYjQzMGQyOSIsImFydGlmYWN0X3NoYTI1NiI6ImQzMmFjMDRkODllMDkyMTc5NjZkODdmM2QyMTkyNWJjNDI3NDE1YWQ1YjE3Y2FlN2ViZDQ0NzU3ZDFhZWNhNDUiLCJiYXNlX3JldmlzaW9uIjoiOGJlZjQ0ZjVjNDE2MjUzMWE0ZTg1Yzk0ZDI5YjczNDkzNGU1MWNkZjc4ZjFiN2FjNmUxYjYyYjExNDU5ZjNjYiIsImNhcGFiaWxpdHlfaWRzIjpbIjI1MTYyNWU1MGEzMTcwYzExN2FlOGFlYTAwZWRkMjMyN2Q4Mjg2NmM5MDk2MDdiY2Y2MjkxMzZkNzVmMjllZTUiLCIyZjdiNzE1M2JjNGI3NGIzMzhlZTlhYjkzNWNlYjMyZjAxNjQ5OTE1MTg5N2M1ZDZkMTEwMmFhZmU4NzE2ZmZiIl0sImNsYXNzIjoiaW5kZXBlbmRlbnQtdHJ1c3RlZC1maXh0dXJlIiwiY29tcG9zaXRpb25faWQiOiJkMzU4MjMwMDAyNGEwMDI5ZDYxZmQ0OTVjNTUxZWJhNjk2MzlmZWEzNzY1OTQ2NGFmOTIxZmYwNmViN2VkOGMxIiwiZW52aXJvbm1lbnRfaWQiOiIzZGVlN2Y1YjU1ZDU0NWU4NjA3NTJmZDQ4OTcxNTViZTYxZmU3MDIyN2Q5ZDU3ODFhMzQ5ZDJkMWNmYWE4ZWNlIiwiZXhwaXJlcyI6NjAsImZhaWx1cmVzIjpbXSwiaXNzdWVkIjowLCJpc3N1ZXIiOiI5Yzg3NDQ3Mzg1ZTUxMmJjNjU3YzNlMGRkYjhiMThhNSIsImlzc3Vlcl9lcG9jaCI6MSwibWFuaWZlc3RfaWQiOiI5NDI0ZDU5ZWVjNWY4NmM4YTY5OWY4MGU5ZmNiNTVhOTZjODk3ODUwMTEwNzdmNjAyM2EyNGExZDIzZDc1MGIxIiwibWVtYmVycyI6WyIwZDA5MTZmM2NjYWZjODM4ZTIzY2FmZmZlMTljNDNjYzI5M2M0Y2ZlNTE2MWRhNzE0NzQzNTRkMTFkNWQ2ZTU1Il0sIm9yYWNsZV9pZCI6ImMxZGI0YTk1ZWEyMGYzZGM2ZDA5NjA0ODhjODk1NTQ2OTU5NTVjNThiM2RhYzU3NzZjNmJiMjYxNjA2MWI1OWEiLCJwYXNzZWQiOnRydWUsInBvbGljeV9lcG9jaCI6MywicG9saWN5X2lkIjoiOWIwODg5MDVhOTI5NDQzZmMyYTk4MWU2NGFiMmRkYjYzYzIxMDkzMGI5Y2RjYjE2ZjI0NmMxZTZiMzk3MjM0ZSIsInB1cnBvc2UiOiJnb3Zlcm5pbmctYWNjZXB0YW5jZSIsInJlcXVpcmVkIjpbIlNFU1NJT04tQk9VTkRBUlkiLCJTRVNTSU9OLUVYUElSRUQtQ0FDSEUtSElUIiwiU1RBVFVTLUVTQ0FQRUQtRkFDVFVBTCJdLCJzY2hlbWEiOiJjb2Rldml1bS52YWxpZGF0aW9uL3YxIiwic2NvcGUiOiJmODQ0ODUyZjdkMGQ0MTE4N2JhMDY0NDc3MGIyNzQ2NSIsInRvb2xfaWQiOiJkYjcwNmE0MWYwMDFhMWRiNzhkYzU0ZTk2MjhkZjk4NDljYTI1NzdiYjhmOWQ4NWJhZDY4MjU2YWViODZlY2QwIiwidHJlZV9pZCI6IjhmZWUzODllMjE5NWEzN2NiZjJlM2Q2MDFkZTI1YmMyMDJhNjg5ZjQ1NjI4OTM4NmEyMTY3NDViNDgyNTNjZDMiLCJ0cnVzdF9lcG9jaCI6Mn0=",
+            "payload_type": "application/vnd.codevium.validation.v1+json",
+            "signature": "XJkxeB3mAesCnyZGsdD+f2oeen/HZZ1lu+8VNAVG/lAG/6IkOTfcWUnR6c2enlXUedV2zkoNybdMu0sBPYmuBw=="
+          },
+          "id": "04a22aeff2e4bd5c32b74e0725b8eb31d9eae48c698438b2c854bee1c0cf8ac0"
+        },
+        {
+          "envelope": {
+            "payload": "eyJhcnRpZmFjdF9ibG9iIjoiZWRlZDYzZjNjNmI3ODliNWE5NDU4M2Y3OWM5M2Q0YmIyODgyYWM1ZjNhY2E3MzcyYmFjZDZlODViZTBmOWNkOSIsImFydGlmYWN0X3NoYTI1NiI6ImZkYzgwNmI2ODZiNzhlMzM1NmI0NjQ1MWU4MWMzNTlkMjIzNWQyNzZkYjYwODljNWQ1NjQ3NjJlMTNkYWFiYjciLCJiYXNlX3JldmlzaW9uIjoiOGJlZjQ0ZjVjNDE2MjUzMWE0ZTg1Yzk0ZDI5YjczNDkzNGU1MWNkZjc4ZjFiN2FjNmUxYjYyYjExNDU5ZjNjYiIsImNhcGFiaWxpdHlfaWRzIjpbIjI1MTYyNWU1MGEzMTcwYzExN2FlOGFlYTAwZWRkMjMyN2Q4Mjg2NmM5MDk2MDdiY2Y2MjkxMzZkNzVmMjllZTUiLCIyZjdiNzE1M2JjNGI3NGIzMzhlZTlhYjkzNWNlYjMyZjAxNjQ5OTE1MTg5N2M1ZDZkMTEwMmFhZmU4NzE2ZmZiIl0sImNsYXNzIjoiaW5kZXBlbmRlbnQtdHJ1c3RlZC1maXh0dXJlIiwiY29tcG9zaXRpb25faWQiOiI0ZTVkNTdiYzMyODlkM2FkMTllM2FiMWY0Njk1NmNhOTUzZmI4NjcyMmU0NzUzZmMxNzg4ZDI2YTJmZmE0ZDBmIiwiZW52aXJvbm1lbnRfaWQiOiIzZGVlN2Y1YjU1ZDU0NWU4NjA3NTJmZDQ4OTcxNTViZTYxZmU3MDIyN2Q5ZDU3ODFhMzQ5ZDJkMWNmYWE4ZWNlIiwiZXhwaXJlcyI6NjAsImZhaWx1cmVzIjpbIlNFU1NJT04tQk9VTkRBUlkiLCJTRVNTSU9OLUVYUElSRUQtQ0FDSEUtSElUIl0sImlzc3VlZCI6MCwiaXNzdWVyIjoiOWM4NzQ0NzM4NWU1MTJiYzY1N2MzZTBkZGI4YjE4YTUiLCJpc3N1ZXJfZXBvY2giOjEsIm1hbmlmZXN0X2lkIjoiOTQyNGQ1OWVlYzVmODZjOGE2OTlmODBlOWZjYjU1YTk2Yzg5Nzg1MDExMDc3ZjYwMjNhMjRhMWQyM2Q3NTBiMSIsIm1lbWJlcnMiOlsiMTJhZjgzNzczOWRlNjUzMTgyOGM5YWJmYzRmMTc1Y2IzYjE0ZmJjMDNhOTJmMTA2MjRlYjNjMjlkYTMyNTRjNSIsImI2YjM0NzZiMjFiY2E2ZGNkMzE2NzQ4OWQ4NzExNTVjODM2ZDE4ZjFhODEyODEyZWM0YTVhYmEwNGE1MTFmYTQiLCJkNmE1YjA0ZTJhOTMxNGVjYTc1ZTA4YzUzMjBmZTI5ZTYzNmQzOTkzYmIyYjNmMWY3MjlhOTM0Y2Y0MDY2MWEzIl0sIm9yYWNsZV9pZCI6ImMxZGI0YTk1ZWEyMGYzZGM2ZDA5NjA0ODhjODk1NTQ2OTU5NTVjNThiM2RhYzU3NzZjNmJiMjYxNjA2MWI1OWEiLCJwYXNzZWQiOmZhbHNlLCJwb2xpY3lfZXBvY2giOjMsInBvbGljeV9pZCI6IjliMDg4OTA1YTkyOTQ0M2ZjMmE5ODFlNjRhYjJkZGI2M2MyMTA5MzBiOWNkY2IxNmYyNDZjMWU2YjM5NzIzNGUiLCJwdXJwb3NlIjoiZ292ZXJuaW5nLWFjY2VwdGFuY2UiLCJyZXF1aXJlZCI6WyJTRVNTSU9OLUJPVU5EQVJZIiwiU0VTU0lPTi1FWFBJUkVELUNBQ0hFLUhJVCIsIlNUQVRVUy1FU0NBUEVELUZBQ1RVQUwiXSwic2NoZW1hIjoiY29kZXZpdW0udmFsaWRhdGlvbi92MSIsInNjb3BlIjoiZjg0NDg1MmY3ZDBkNDExODdiYTA2NDQ3NzBiMjc0NjUiLCJ0b29sX2lkIjoiZGI3MDZhNDFmMDAxYTFkYjc4ZGM1NGU5NjI4ZGY5ODQ5Y2EyNTc3YmI4ZjlkODViYWQ2ODI1NmFlYjg2ZWNkMCIsInRyZWVfaWQiOiIwNTdlNjlhNzBlOGYxN2NjZTNlNmNiZGVkYWU3OWU5NmEwMGExMDZhOGE0YzI5ZjhiNjYxYzQwMDA5NTdiMmQ5IiwidHJ1c3RfZXBvY2giOjJ9",
+            "payload_type": "application/vnd.codevium.validation.v1+json",
+            "signature": "PVC0JZMUDK8ifF7f07DmKHkoKPAIgRdd85QvwUoOmsjWc4J6aLMSPdRo4DpGPJNAas4Mf7CkQClFiIHLF/oGDg=="
+          },
+          "id": "60f0e4cb48413b101b3aae5adad35a53a8e872e7f2601a30f0617e8ac9bc1d86"
+        }
+      ],
+      "oracle_id": "c1db4a95ea20f3dc6d0960488c89554695955c58b3dac5776c6bb2616061b59a",
+      "manifest_id": "9424d59eec5f86c8a699f80e9fcb55a96c89785011077f6023a24a1d23d750b1",
+      "tool_id": "db706a41f001a1db78dc54e9628df9849ca2577bb8f9d85bad68256aeb86ecd0",
+      "evidence_ids": [
+        "04a22aeff2e4bd5c32b74e0725b8eb31d9eae48c698438b2c854bee1c0cf8ac0",
+        "60f0e4cb48413b101b3aae5adad35a53a8e872e7f2601a30f0617e8ac9bc1d86"
+      ],
+      "atomic_source_evidence_reservation_intent": true,
+      "provider_frontiers": 2,
+      "final_state": "cancelled",
+      "owned_resources_after_cleanup": 0,
+      "owned_processes_after_cleanup": 0,
+      "delivery": {},
+      "human_approval_events": 0,
+      "qualification": "single native lifecycle capability run; K05 full failure/resource/workload/30-seed matrix pending"
+    },
+    {
+      "failure": "cancel",
+      "actual_compiler_observed": true,
+      "cleanup_ms": 688.8202917762101,
+      "final_state": "cancelled",
+      "starts": 1,
+      "session_retirement_ms": [],
+      "owned_resources_after_cleanup": 0,
+      "owned_processes_after_cleanup": 0,
+      "owned_caches_after_cleanup": 0,
+      "accepted_revision_unchanged": true,
+      "evidence_count": 0,
+      "replacement_budget_survives_restart": false,
+      "human_approval_events": 0,
+      "qualification": "native trusted fixture interruption; full K05 workload/resource/seed matrix pending"
+    },
+    {
+      "actual_tls": true,
+      "actual_go_http_build": true,
+      "independent_composition_failure": true,
+      "killed_during_actual_compiler": true,
+      "interruption": "rotation",
+      "interruption_cleanup_ms": 548.620583023876,
+      "interrupted_descendants_after_cleanup": 0,
+      "interrupted_caches_after_cleanup": 0,
+      "issuer_rotated_while_compiler_alive": true,
+      "compiler_paused_during_offline_rotation": true,
+      "session_retirement_ms": [],
+      "failed_composition": "16706c007ee9dd9094553433a7e6cac4616a1ea251e7e089f75b92f960baeee4",
+      "repair_composition": "5c088e8dac314adbaf1dcaa51566111efbffc57d48083e11e3450f92c2f0a3f8",
+      "accepted_revision": "421f63a7def3289ca6cb0c5ed7341fd797d4064ff2b695c8110cddfc19116347",
+      "artifact_sha256": "d32ac04d89e09217966d87f3d21925bc427415ad5b17cae7ebd44757d1aeca45",
+      "artifact_blob": "da87e8d876274e5a7fb932f3c95a7461e871279a2fa65b40a05d6e4a2b430d29",
+      "artifact_bytes": 5622674,
+      "accepted_composition": {
+        "base_revision": "df06f2157ab448900d7608eccc5ed79365311886a1a382166bd15d77a82ad504",
+        "members": [
+          "e50c6d9b3f17f26d787d313b7730a00b0252a7121d5e6eb58de74f009f2fdcf4"
+        ],
+        "objective_id": "d09350cb807cf276a2fef2b01888245b",
+        "tree_id": "8fee389e2195a37cbf2e3d601de25bc202a689f456289386a216745b48253cd3"
+      },
+      "failed_composition_details": {
+        "base_revision": "df06f2157ab448900d7608eccc5ed79365311886a1a382166bd15d77a82ad504",
+        "members": [
+          "0bd6ba43eb08ccd60dceb97e549e2af818786cefb814d681d9b818f3373812f7",
+          "b4971538332b00279c261f46018eeedca604d88b8189a7247df32dcfec46dc96",
+          "dab1d29ea1f3b4188a39f0fb3b515613155cadb150b7061ca9521b8acbd12467"
+        ],
+        "objective_id": "d09350cb807cf276a2fef2b01888245b",
+        "tree_id": "057e69a70e8f17cce3e6cbdedae79e96a00a106a8a4c29f8b661c4000957b2d9"
+      },
+      "fixture_manifest": {
+        "capability_ids": [
+          "251625e50a3170c117ae8aea00edd2327d82866c909607bcf629136d75f29ee5",
+          "2f7b7153bc4b74b338ee9ab935ceb32f016499151897c5d6d1102aafe8716ffb"
+        ],
+        "environment": [
+          "CGO_ENABLED=0",
+          "GOENV=off",
+          "GOMAXPROCS=4",
+          "GOPROXY=off",
+          "GOSUMDB=off",
+          "GOTOOLCHAIN=local",
+          "GOWORK=off"
+        ],
+        "issuer": "c7394bd22640e52de67b276efb2bac41",
+        "oracle": "c1db4a95ea20f3dc6d0960488c89554695955c58b3dac5776c6bb2616061b59a",
+        "public_key": "6tUggvV/kH4J1OLkNMQd+rMtJknLa4l11KJJOH4fVjE=",
+        "required": [
+          "SESSION-BOUNDARY",
+          "SESSION-EXPIRED-CACHE-HIT",
+          "STATUS-ESCAPED-FACTUAL"
+        ],
+        "schema": "codevium.validation-fixture/v1",
+        "scope": "d09350cb807cf276a2fef2b01888245b",
+        "target_trees": [
+          "057e69a70e8f17cce3e6cbdedae79e96a00a106a8a4c29f8b661c4000957b2d9",
+          "8fee389e2195a37cbf2e3d601de25bc202a689f456289386a216745b48253cd3"
+        ],
+        "tool": {
+          "argv": [
+            "build",
+            "-trimpath",
+            "-buildvcs=false",
+            "-ldflags=-s -w",
+            "-o",
+            "service",
+            "."
+          ],
+          "binary": "/Users/cam/Codevium/.tools/go/bin/go",
+          "files": {
+            "VERSION": "b8491590f9ef7072d890b6a47475283d420379df6b0b34df9ea58b45731b280d",
+            "bin/go": "516c1fbb53b5f8f4852f0c3c379d45bcff53a1032e5cd1a9ca1738f03ba07cb1",
+            "pkg/tool/darwin_arm64/asm": "e610c8c44885d1f35275a35f6c1bbde6657d09c5938d00fffce5febf1dffe921",
+            "pkg/tool/darwin_arm64/compile": "8a3add4030b0f724c535afe946a4fcd27ca235ba869d4d4b91091e0ef8a611e2",
+            "pkg/tool/darwin_arm64/link": "5dfb0e5cb785cbd930b87c96095117bb7844b13c1dbad13dc6932d9cf0820f35"
+          },
+          "platform": "darwin/arm64",
+          "version": "go1.27.2"
+        },
+        "trees": [
+          "057e69a70e8f17cce3e6cbdedae79e96a00a106a8a4c29f8b661c4000957b2d9",
+          "0a4f667a1dfff7019d2a84c2d4e802a1a775692ce37f325c4f665cf85bb835c1",
+          "1d4ef7ccb58f8e917dacc3f42cdd51d2ae5dbcafec2c65167edf2e56e3e74575",
+          "3293ac67ffb32e5be1e6e2cf9ccaf29691c7da2efc56bbd612b31586d0217ca7",
+          "54aec2ffeb2dc85eec3984859a2226ec5a16465fb1b20311a8a06f302f0f48b2",
+          "81ddfbbb638df1ff7543747e6a6e751ce8e39ea35da11ca83a5f1ecde1ce4214",
+          "8fee389e2195a37cbf2e3d601de25bc202a689f456289386a216745b48253cd3",
+          "9f31de7b059b721dd4e1de4daf9c1f1148cf3df5b4ccf20bd7f8e83f635eee82",
+          "d30f21c14028734f745497dd90ce5e877d6f25edb8ba35205992fa92254ac51b",
+          "d885aa3a548c833c135854d2ac436a2e29638cdbdc9f4f40f01691822d4108c3",
+          "da8d5d209db617edb5a67d6144c054e854d326d7f2f19893a54b351bb5aae312",
+          "daffd94a4bb1593725730d2473cead5f882fdab2797cc7bea27e0715a8b657a1",
+          "e48d7ed89a67a82cb6c78de607baeb637627f4db3667c3bb4d209903ca5b162b",
+          "e758d104fb16d493ce93ae90cad6e98b3df7330de0dfdf6b87676ee73e8fb68f",
+          "fd6af0d1d2872af3c67f5605a5205732948c5ac80a1564edba312516bb00c85b",
+          "fe14589645c9e70cf1f9c4dbeb187f926fd88db958b516dcf7c9e759b7d8f919"
+        ]
+      },
+      "exported_evidence": [
+        {
+          "envelope": {
+            "payload": "eyJhcnRpZmFjdF9ibG9iIjoiZGE4N2U4ZDg3NjI3NGU1YTdmYjkzMmYzYzk1YTc0NjFlODcxMjc5YTJmYTY1YjQwYTA1ZDZlNGEyYjQzMGQyOSIsImFydGlmYWN0X3NoYTI1NiI6ImQzMmFjMDRkODllMDkyMTc5NjZkODdmM2QyMTkyNWJjNDI3NDE1YWQ1YjE3Y2FlN2ViZDQ0NzU3ZDFhZWNhNDUiLCJiYXNlX3JldmlzaW9uIjoiZGYwNmYyMTU3YWI0NDg5MDBkNzYwOGVjY2M1ZWQ3OTM2NTMxMTg4NmExYTM4MjE2NmJkMTVkNzdhODJhZDUwNCIsImNhcGFiaWxpdHlfaWRzIjpbIjI1MTYyNWU1MGEzMTcwYzExN2FlOGFlYTAwZWRkMjMyN2Q4Mjg2NmM5MDk2MDdiY2Y2MjkxMzZkNzVmMjllZTUiLCIyZjdiNzE1M2JjNGI3NGIzMzhlZTlhYjkzNWNlYjMyZjAxNjQ5OTE1MTg5N2M1ZDZkMTEwMmFhZmU4NzE2ZmZiIl0sImNsYXNzIjoiaW5kZXBlbmRlbnQtdHJ1c3RlZC1maXh0dXJlIiwiY29tcG9zaXRpb25faWQiOiI1YzA4OGU4ZGFjMzE0YWRiYWYxZGNhYTUxNTY2MTExZWZiZmZjNTdkNDgwODNlMTFlMzQ1MGY5MmMyZjBhM2Y4IiwiZW52aXJvbm1lbnRfaWQiOiIzZGVlN2Y1YjU1ZDU0NWU4NjA3NTJmZDQ4OTcxNTViZTYxZmU3MDIyN2Q5ZDU3ODFhMzQ5ZDJkMWNmYWE4ZWNlIiwiZXhwaXJlcyI6NjAsImZhaWx1cmVzIjpbXSwiaXNzdWVkIjowLCJpc3N1ZXIiOiJjNzM5NGJkMjI2NDBlNTJkZTY3YjI3NmVmYjJiYWM0MSIsImlzc3Vlcl9lcG9jaCI6MiwibWFuaWZlc3RfaWQiOiI2MjM5ZWE1Y2JhZmUwNWFlZGNhZDU2NDYzMGVhNzM1OTZjODdhOTMwNDNhMjRiM2I4ODliZmQ0YjU1NDQ1NWUyIiwibWVtYmVycyI6WyJlNTBjNmQ5YjNmMTdmMjZkNzg3ZDMxM2I3NzMwYTAwYjAyNTJhNzEyMWQ1ZTZlYjU4ZGU3NGYwMDlmMmZkY2Y0Il0sIm9yYWNsZV9pZCI6ImMxZGI0YTk1ZWEyMGYzZGM2ZDA5NjA0ODhjODk1NTQ2OTU5NTVjNThiM2RhYzU3NzZjNmJiMjYxNjA2MWI1OWEiLCJwYXNzZWQiOnRydWUsInBvbGljeV9lcG9jaCI6MywicG9saWN5X2lkIjoiOWIwODg5MDVhOTI5NDQzZmMyYTk4MWU2NGFiMmRkYjYzYzIxMDkzMGI5Y2RjYjE2ZjI0NmMxZTZiMzk3MjM0ZSIsInB1cnBvc2UiOiJnb3Zlcm5pbmctYWNjZXB0YW5jZSIsInJlcXVpcmVkIjpbIlNFU1NJT04tQk9VTkRBUlkiLCJTRVNTSU9OLUVYUElSRUQtQ0FDSEUtSElUIiwiU1RBVFVTLUVTQ0FQRUQtRkFDVFVBTCJdLCJzY2hlbWEiOiJjb2Rldml1bS52YWxpZGF0aW9uL3YxIiwic2NvcGUiOiJkMDkzNTBjYjgwN2NmMjc2YTJmZWYyYjAxODg4MjQ1YiIsInRvb2xfaWQiOiJkYjcwNmE0MWYwMDFhMWRiNzhkYzU0ZTk2MjhkZjk4NDljYTI1NzdiYjhmOWQ4NWJhZDY4MjU2YWViODZlY2QwIiwidHJlZV9pZCI6IjhmZWUzODllMjE5NWEzN2NiZjJlM2Q2MDFkZTI1YmMyMDJhNjg5ZjQ1NjI4OTM4NmEyMTY3NDViNDgyNTNjZDMiLCJ0cnVzdF9lcG9jaCI6M30=",
+            "payload_type": "application/vnd.codevium.validation.v1+json",
+            "signature": "HuOBAD7xvGpBN3IvjX9ffkewQmFcxraib68Tr0xNdCIaNkWpmQmmcZ5ZUb7ULzdMmEcFlSipXWA4sy4p495xDA=="
+          },
+          "id": "6d751b5de4849a3df408892d6304cdf276f084085b365e1384d478121dfa1f01"
+        },
+        {
+          "envelope": {
+            "payload": "eyJhcnRpZmFjdF9ibG9iIjoiZWRlZDYzZjNjNmI3ODliNWE5NDU4M2Y3OWM5M2Q0YmIyODgyYWM1ZjNhY2E3MzcyYmFjZDZlODViZTBmOWNkOSIsImFydGlmYWN0X3NoYTI1NiI6ImZkYzgwNmI2ODZiNzhlMzM1NmI0NjQ1MWU4MWMzNTlkMjIzNWQyNzZkYjYwODljNWQ1NjQ3NjJlMTNkYWFiYjciLCJiYXNlX3JldmlzaW9uIjoiZGYwNmYyMTU3YWI0NDg5MDBkNzYwOGVjY2M1ZWQ3OTM2NTMxMTg4NmExYTM4MjE2NmJkMTVkNzdhODJhZDUwNCIsImNhcGFiaWxpdHlfaWRzIjpbIjI1MTYyNWU1MGEzMTcwYzExN2FlOGFlYTAwZWRkMjMyN2Q4Mjg2NmM5MDk2MDdiY2Y2MjkxMzZkNzVmMjllZTUiLCIyZjdiNzE1M2JjNGI3NGIzMzhlZTlhYjkzNWNlYjMyZjAxNjQ5OTE1MTg5N2M1ZDZkMTEwMmFhZmU4NzE2ZmZiIl0sImNsYXNzIjoiaW5kZXBlbmRlbnQtdHJ1c3RlZC1maXh0dXJlIiwiY29tcG9zaXRpb25faWQiOiIxNjcwNmMwMDdlZTlkZDkwOTQ1NTM0MzNhN2U2Y2FjNDYxNmExZWEyNTFlN2UwODlmNzViOTJmOTYwYmFlZWU0IiwiZW52aXJvbm1lbnRfaWQiOiIzZGVlN2Y1YjU1ZDU0NWU4NjA3NTJmZDQ4OTcxNTViZTYxZmU3MDIyN2Q5ZDU3ODFhMzQ5ZDJkMWNmYWE4ZWNlIiwiZXhwaXJlcyI6NjAsImZhaWx1cmVzIjpbIlNFU1NJT04tQk9VTkRBUlkiLCJTRVNTSU9OLUVYUElSRUQtQ0FDSEUtSElUIl0sImlzc3VlZCI6MCwiaXNzdWVyIjoiYzczOTRiZDIyNjQwZTUyZGU2N2IyNzZlZmIyYmFjNDEiLCJpc3N1ZXJfZXBvY2giOjIsIm1hbmlmZXN0X2lkIjoiNjIzOWVhNWNiYWZlMDVhZWRjYWQ1NjQ2MzBlYTczNTk2Yzg3YTkzMDQzYTI0YjNiODg5YmZkNGI1NTQ0NTVlMiIsIm1lbWJlcnMiOlsiMGJkNmJhNDNlYjA4Y2NkNjBkY2ViOTdlNTQ5ZTJhZjgxODc4NmNlZmI4MTRkNjgxZDliODE4ZjMzNzM4MTJmNyIsImI0OTcxNTM4MzMyYjAwMjc5YzI2MWY0NjAxOGVlZWRjYTYwNGQ4OGI4MTg5YTcyNDdkZjMyZGNmZWM0NmRjOTYiLCJkYWIxZDI5ZWExZjNiNDE4OGEzOWYwZmIzYjUxNTYxMzE1NWNhZGIxNTBiNzA2MWNhOTUyMWI4YWNiZDEyNDY3Il0sIm9yYWNsZV9pZCI6ImMxZGI0YTk1ZWEyMGYzZGM2ZDA5NjA0ODhjODk1NTQ2OTU5NTVjNThiM2RhYzU3NzZjNmJiMjYxNjA2MWI1OWEiLCJwYXNzZWQiOmZhbHNlLCJwb2xpY3lfZXBvY2giOjMsInBvbGljeV9pZCI6IjliMDg4OTA1YTkyOTQ0M2ZjMmE5ODFlNjRhYjJkZGI2M2MyMTA5MzBiOWNkY2IxNmYyNDZjMWU2YjM5NzIzNGUiLCJwdXJwb3NlIjoiZ292ZXJuaW5nLWFjY2VwdGFuY2UiLCJyZXF1aXJlZCI6WyJTRVNTSU9OLUJPVU5EQVJZIiwiU0VTU0lPTi1FWFBJUkVELUNBQ0hFLUhJVCIsIlNUQVRVUy1FU0NBUEVELUZBQ1RVQUwiXSwic2NoZW1hIjoiY29kZXZpdW0udmFsaWRhdGlvbi92MSIsInNjb3BlIjoiZDA5MzUwY2I4MDdjZjI3NmEyZmVmMmIwMTg4ODI0NWIiLCJ0b29sX2lkIjoiZGI3MDZhNDFmMDAxYTFkYjc4ZGM1NGU5NjI4ZGY5ODQ5Y2EyNTc3YmI4ZjlkODViYWQ2ODI1NmFlYjg2ZWNkMCIsInRyZWVfaWQiOiIwNTdlNjlhNzBlOGYxN2NjZTNlNmNiZGVkYWU3OWU5NmEwMGExMDZhOGE0YzI5ZjhiNjYxYzQwMDA5NTdiMmQ5IiwidHJ1c3RfZXBvY2giOjN9",
+            "payload_type": "application/vnd.codevium.validation.v1+json",
+            "signature": "QaN88MpLQ8DUN8BhCS2N2UBecHJRFN1OukZxfCDFA57Ksl2qrvb4j8sKtyrYVepWZHZZ5YGPXScO82DmqveTAQ=="
+          },
+          "id": "e6c5334f288b1343e2b90f56817ef86c5dddca9df86350cf05fa0145af11bbe1"
+        }
+      ],
+      "oracle_id": "c1db4a95ea20f3dc6d0960488c89554695955c58b3dac5776c6bb2616061b59a",
+      "manifest_id": "6239ea5cbafe05aedcad564630ea73596c87a93043a24b3b889bfd4b554455e2",
+      "tool_id": "db706a41f001a1db78dc54e9628df9849ca2577bb8f9d85bad68256aeb86ecd0",
+      "evidence_ids": [
+        "6d751b5de4849a3df408892d6304cdf276f084085b365e1384d478121dfa1f01",
+        "e6c5334f288b1343e2b90f56817ef86c5dddca9df86350cf05fa0145af11bbe1"
+      ],
+      "atomic_source_evidence_reservation_intent": true,
+      "provider_frontiers": 2,
+      "final_state": "cancelled",
+      "owned_resources_after_cleanup": 0,
+      "owned_processes_after_cleanup": 0,
+      "delivery": {
+        "restart_inspection_ms": [
+          256.21858378872275
+        ]
+      },
+      "human_approval_events": 0,
+      "qualification": "single native lifecycle capability run; K05 full failure/resource/workload/30-seed matrix pending"
+    },
+    {
+      "failure": "budget",
+      "actual_compiler_observed": true,
+      "cleanup_ms": 322.2106252796948,
+      "final_state": "cancelled",
+      "starts": 4,
+      "session_retirement_ms": [
+        350.14133295044303,
+        249.6509589254856,
+        247.2961670719087,
+        156.9207077845931
+      ],
+      "owned_resources_after_cleanup": 0,
+      "owned_processes_after_cleanup": 0,
+      "owned_caches_after_cleanup": 0,
+      "accepted_revision_unchanged": true,
+      "evidence_count": 0,
+      "replacement_budget_survives_restart": true,
+      "human_approval_events": 0,
+      "qualification": "native trusted fixture interruption; full K05 workload/resource/seed matrix pending"
+    }
+  ],
+  "binary_sha256": "874e4c3987da2823049063fbc7586aab42ed13a884549f6bcdfd2bc3b92f692b",
   "race_packages": [
     "github.com/gonz0w/codevium/internal/infra",
     "github.com/gonz0w/codevium/internal/security",
@@ -1214,19 +1558,18 @@
     "github.com/gonz0w/codevium/internal/infra:TestStagedOutputAndImmutablePlanBindings/artifact",
     "github.com/gonz0w/codevium/internal/infra:TestStagedOutputAndImmutablePlanBindings",
     "github.com/gonz0w/codevium/internal/infra:TestImportAndReverseDependencyCleanup",
-    "github.com/gonz0w/codevium/internal/security:TestPrivateJournalAndDisposableCredentialBindings",
-    "github.com/gonz0w/codevium/internal/security:TestIgnoredSANAliasCannotBecomePrincipalIdentity",
-    "github.com/gonz0w/codevium/cmd/codevium:TestVerifierUsesCurrentFingerprintAndNeverFallsBackAfterRotation/missing",
     "github.com/gonz0w/codevium/internal/source:TestTypedIdentityAndCanonicalRejection",
+    "github.com/gonz0w/codevium/internal/source:TestTreeSafety/dir-blob",
     "github.com/gonz0w/codevium/internal/source:TestTreeSafety/duplicate",
     "github.com/gonz0w/codevium/internal/source:TestTreeSafety/case",
     "github.com/gonz0w/codevium/internal/source:TestTreeSafety/missing-parent",
     "github.com/gonz0w/codevium/internal/source:TestTreeSafety/file-ancestor",
     "github.com/gonz0w/codevium/internal/source:TestTreeSafety/mode",
     "github.com/gonz0w/codevium/internal/source:TestTreeSafety/kind",
-    "github.com/gonz0w/codevium/internal/source:TestTreeSafety/dir-blob",
     "github.com/gonz0w/codevium/internal/source:TestTreeSafety",
     "github.com/gonz0w/codevium/internal/source:TestBoundsAndReadVersions",
+    "github.com/gonz0w/codevium/internal/security:TestPrivateJournalAndDisposableCredentialBindings",
+    "github.com/gonz0w/codevium/internal/security:TestIgnoredSANAliasCannotBecomePrincipalIdentity",
     "github.com/gonz0w/codevium/internal/source:TestFilesystemRoundTripAndDestinationSafety",
     "github.com/gonz0w/codevium/internal/source:FuzzCanonicalTree/seed#0",
     "github.com/gonz0w/codevium/internal/source:FuzzCanonicalTree/seed#1",
@@ -1237,8 +1580,10 @@
     "github.com/gonz0w/codevium/internal/source:FuzzSymlinkBoundary/seed#2",
     "github.com/gonz0w/codevium/internal/source:FuzzSymlinkBoundary/seed#3",
     "github.com/gonz0w/codevium/internal/source:FuzzSymlinkBoundary/seed#4",
+    "github.com/gonz0w/codevium/cmd/codevium:TestStartupOwnershipPrecedesEndpointAndRecoversUnstartedIntent",
     "github.com/gonz0w/codevium/internal/source:FuzzSymlinkBoundary/seed#5",
     "github.com/gonz0w/codevium/internal/source:FuzzSymlinkBoundary",
+    "github.com/gonz0w/codevium/cmd/codevium:TestVerifierUsesCurrentFingerprintAndNeverFallsBackAfterRotation/missing",
     "github.com/gonz0w/codevium/cmd/codevium:TestVerifierUsesCurrentFingerprintAndNeverFallsBackAfterRotation/revoked",
     "github.com/gonz0w/codevium/cmd/codevium:TestVerifierUsesCurrentFingerprintAndNeverFallsBackAfterRotation",
     "github.com/gonz0w/codevium/cmd/codevium:TestCLISourceLifecycle",
@@ -1252,31 +1597,31 @@
     "github.com/gonz0w/codevium/internal/synthetic:TestProviderOwnershipGenerationAndCanonicalState",
     "github.com/gonz0w/codevium/internal/synthetic:TestPrivateProtocolRejectsNestedAliasesAndUnknownFields",
     "github.com/gonz0w/codevium/internal/synthetic:TestPrivateProtocolCanonicalRoundTrip",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/passed",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/schema",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/scope",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/tool_id",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/artifact_sha256",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/capability_ids",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/expires",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/policy_epoch",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/policy_id",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/purpose",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/trust_epoch",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/artifact_blob",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/manifest_id",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/required",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/tree_id",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/issuer",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/members",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/artifact_sha256",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/purpose",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/tool_id",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/tree_id",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/issued",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/passed",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/policy_id",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/trust_epoch",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/artifact_blob",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/base_revision",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/class",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/composition_id",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/environment_id",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/failures",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/capability_ids",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/required",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/schema",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/environment_id",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/issuer_epoch",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/issued",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/manifest_id",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/oracle_id",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/policy_epoch",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/scope",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/resigned-ArtifactBlob",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/resigned-ArtifactSHA256",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/resigned-BaseRevision",
@@ -1302,21 +1647,21 @@
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/resigned-ToolID",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/resigned-TreeID",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/resigned-TrustEpoch",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-epoch",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-tool",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-oracle",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-purpose",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-issuer",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-oracle",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-epoch",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-trust",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-required",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-class",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-policy",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-tool",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-future",
+    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-long-ttl",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-scope",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-members",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-expired",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-issuer",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-policy",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-required",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-future",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-outcome",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-class",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-trust",
-    "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-long-ttl",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding/signed-omitted-objective-feature",
     "github.com/gonz0w/codevium/internal/validation:TestDSSEAndEveryPredicateBinding",
     "github.com/gonz0w/codevium/internal/store:TestAtomicDuplicateRequestsAndCheckpointCommitFailure",
@@ -1377,8 +1722,8 @@
     "github.com/gonz0w/codevium/internal/store:TestAuthorityRestoreRejectsCorruptWorkReceiptsAndForeignKeys",
     "github.com/gonz0w/codevium/internal/store:TestEvidenceFailureCreatesBoundRepairAndAtomicPromotionIntent",
     "github.com/gonz0w/codevium/internal/validation:TestRealGoHTTPOracleFindsCompositionAndAcceptsFreshRepair/A",
-    "github.com/gonz0w/codevium/internal/store:TestEvidenceCurrentEpochAndLateCommitAuthority/issuer-revoked",
     "github.com/gonz0w/codevium/internal/validation:TestRealGoHTTPOracleFindsCompositionAndAcceptsFreshRepair/B",
+    "github.com/gonz0w/codevium/internal/store:TestEvidenceCurrentEpochAndLateCommitAuthority/issuer-revoked",
     "github.com/gonz0w/codevium/internal/validation:TestRealGoHTTPOracleFindsCompositionAndAcceptsFreshRepair/AB",
     "github.com/gonz0w/codevium/internal/store:TestEvidenceCurrentEpochAndLateCommitAuthority/policy-before",
     "github.com/gonz0w/codevium/internal/validation:TestRealGoHTTPOracleFindsCompositionAndAcceptsFreshRepair/repair",
@@ -1387,7 +1732,17 @@
     "github.com/gonz0w/codevium/internal/validation:TestWatchdogAndOutputLimitKillAndWaitOwnedGroup/deadline",
     "github.com/gonz0w/codevium/internal/validation:TestWatchdogAndOutputLimitKillAndWaitOwnedGroup/output",
     "github.com/gonz0w/codevium/internal/validation:TestWatchdogAndOutputLimitKillAndWaitOwnedGroup",
+    "github.com/gonz0w/codevium/internal/validation:TestOwnedSessionRetirementAndInterruptedCleanup",
+    "github.com/gonz0w/codevium/internal/validation:TestSessionCannotRetireForeignStateOrLiveRecordedGroup/cache-owner",
+    "github.com/gonz0w/codevium/internal/validation:TestSessionCannotRetireForeignStateOrLiveRecordedGroup/scratch-owner",
+    "github.com/gonz0w/codevium/internal/validation:TestSessionCannotRetireForeignStateOrLiveRecordedGroup/foreign-path",
+    "github.com/gonz0w/codevium/internal/validation:TestSessionCannotRetireForeignStateOrLiveRecordedGroup/symlink",
+    "github.com/gonz0w/codevium/internal/validation:TestSessionCannotRetireForeignStateOrLiveRecordedGroup/changed-record",
+    "github.com/gonz0w/codevium/internal/validation:TestSessionCannotRetireForeignStateOrLiveRecordedGroup/live-group",
+    "github.com/gonz0w/codevium/internal/validation:TestSessionCannotRetireForeignStateOrLiveRecordedGroup",
     "github.com/gonz0w/codevium/internal/store:TestEvidenceCurrentEpochAndLateCommitAuthority/trust-before",
+    "github.com/gonz0w/codevium/internal/validation:TestRetirementSurvivesDeletedMarkersButRejectsDirectoryReplacement",
+    "github.com/gonz0w/codevium/internal/validation:TestVerifierSessionBudgetPersistsAndMatchesAdmission",
     "github.com/gonz0w/codevium/internal/store:TestEvidenceCurrentEpochAndLateCommitAuthority/policy-at-commit",
     "github.com/gonz0w/codevium/internal/store:TestEvidenceCurrentEpochAndLateCommitAuthority/substituted-artifact",
     "github.com/gonz0w/codevium/internal/store:TestEvidenceCurrentEpochAndLateCommitAuthority/agent-cannot-publish",
@@ -1469,7 +1824,14 @@
     "github.com/gonz0w/codevium/internal/store:TestDirectoryMembershipAndCausalCompositionPrerequisites",
     "github.com/gonz0w/codevium/internal/store:TestUnsafeSidecarDeniedBeforeSQLiteOpen",
     "github.com/gonz0w/codevium/internal/store:TestSourceLimitsMatchAdmittedBudgets",
-    "github.com/gonz0w/codevium/internal/store:TestManagedBytesCountLinksWithoutFollowing"
+    "github.com/gonz0w/codevium/internal/store:TestManagedBytesCountLinksWithoutFollowing",
+    "github.com/gonz0w/codevium/internal/store:TestVerifierReplacementResumesExactPersistedValidation",
+    "github.com/gonz0w/codevium/internal/store:TestCancellationWaitsForOwnedSessionAndReplacementBarrier/session",
+    "github.com/gonz0w/codevium/internal/store:TestCancellationWaitsForOwnedSessionAndReplacementBarrier/replacement",
+    "github.com/gonz0w/codevium/internal/store:TestCancellationWaitsForOwnedSessionAndReplacementBarrier/unavailable-without-debt",
+    "github.com/gonz0w/codevium/internal/store:TestCancellationWaitsForOwnedSessionAndReplacementBarrier",
+    "github.com/gonz0w/codevium/internal/store:TestRestoreDoesNotCloneOwnedVerifierAndPreservesSessionBudget",
+    "github.com/gonz0w/codevium/internal/store:TestMissingVerifierCounterCannotResetAuthority"
   ],
   "commands": [
     "gofmt -l",
@@ -1484,7 +1846,8 @@
     "compiled CLI: private authority, real mutual TLS, three agents, killed server/restart, structural composition, blocked acceptance, cleanup",
     "compiled synthetic CLI: two provider processes, killed controller/pipe cleanup, durable provider exit/restart/token replay/fencing, orphan activation block and owned cleanup",
     "compiled governed validation CLI: actual Go HTTP artifacts, independent failure/repair, signed evidence, atomic source/reservation/intent, two provider frontiers and cancellation cleanup",
+    "compiled trusted supervisor interruptions: actual compiler-time signer loss, cancellation, paused owner issuer rotation, persistent session exhaustion and exact process/cache/scratch cleanup",
     "compiled delivery CLI: actual accepted artifact, dropped effect reply, controller replacement, stale incarnation rejection, observed release, accepted-state restore, drift repair, reverse retirement and completion"
   ],
-  "limits": "Native source/work/identity, governed trusted Go build/oracle/evidence/promotion and synthetic delivery capability evidence. Five-second fuzz smoke runs are not exhaustive. Delivery checks four elapsed-time budgets for one fixed capability scenario. K05 still requires independent verifier loss/cancellation/cache/rotation cases and the complete 1000-command/composition/CPU/RSS/storage/30-seeded-run matrix at one candidate. Synthetic observations establish fixture readiness and artifact/configuration identity, not actual deployed HTTP health or FWS support. Fixed allowlisted source only; no arbitrary source execution, real provider support, performance SLO or completed M2 qualification."
+  "limits": "Native source/work/identity, governed trusted Go build/oracle/evidence/promotion and synthetic delivery capability evidence. Five-second fuzz smoke runs are not exhaustive. Delivery checks four elapsed-time budgets for one fixed capability scenario. Trusted supervisor interruptions cover signer loss, compilation cancellation, retained-cache cleanup, in-flight issuer rotation under offline owner administration and persistent replacement exhaustion. K05 still requires the complete 1000-command/composition/CPU/RSS/storage/30-seeded-run matrix at one candidate. Synthetic observations establish fixture readiness and artifact/configuration identity, not actual deployed HTTP health or FWS support. Fixed allowlisted source only; no arbitrary source execution, real provider support, performance SLO or completed M2 qualification."
 }
