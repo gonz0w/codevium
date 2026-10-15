@@ -60,6 +60,10 @@ bounded implementation; these existing experiments remain test-only fixtures.
 - Git import/export is a compatibility research topic. Git is currently used to
   develop Codevium, without defining its future source model.
 
+The [native forge replacement roadmap](docs/product/forge-replacement.md) maps
+the complete source/work/CI/CD/infrastructure product to issues and an explicit
+Codevium self-hosting gate. Those capabilities remain future qualification work.
+
 ## Repository layout
 
 ```text
