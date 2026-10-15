@@ -24,8 +24,9 @@ source proposals through mutual TLS, retain checkpoints and recover across contr
 replacement. See [the agent/work guide](docs/implementation/agent-work.md).
 [K03](docs/implementation/infrastructure.md) adds native typed plans, durable
 synthetic effects and provider inventory/fence recovery, including actual private
-provider subprocesses. Governing acceptance, source execution and integrated
-delivery remain K04/K05 work; no real provider support is implemented.
+provider subprocesses. [K04](docs/implementation/validation.md) adds actual governed Go builds, an
+independent HTTP oracle, signed evidence and atomic source/infra-intent promotion.
+K05 integrated qualification remains pending; no real provider support is implemented.
 
 The [first kernel research batch](docs/research/kernel-contracts/README.md)
 contains executable source/authority/recovery/infrastructure fixtures and bounded

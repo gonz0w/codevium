@@ -56,7 +56,7 @@ def run(args, env, timeout=180):
             raw = ''.join(lines) + result.stderr if lines else raw
         except (ValueError, TypeError):
             pass
-        raise SystemExit(raw)
+        raise SystemExit("Command failed: " + " ".join(map(str, args)) + "\n" + raw)
     return result.stdout
 
 
@@ -316,6 +316,204 @@ def exercise_infrastructure(binary, env):
             'evidence_class': 'synthetic-provider-component; no accepted release'}
 
 
+def exercise_validation(binary, env):
+    """Actual authenticated proposal -> build/oracle -> repair -> promotion/intent."""
+    import select
+    import time
+    import uuid
+    with tempfile.TemporaryDirectory(prefix='validation-cli-', dir=ROOT / '.tools') as directory:
+        root = Path(directory) / 'authority'
+        setup = json.loads(run([binary, 'init-authority', '--root', str(root),
+                                '--synthetic-adapters', 'alpha,beta', '--fixture-go', str(ROOT / '.tools/go/bin/go')], env))
+        server = subprocess.Popen([binary, 'serve', '--root', str(root)], cwd=ROOT, env=env,
+                                  text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        child_pids = set()
+        def owned_children():
+            records = run(['ps', '-axo', 'pid=,ppid='], env)
+            pairs = [tuple(map(int, line.split())) for line in records.splitlines() if line.strip()]
+            owned = {server.pid}
+            while True:
+                added = {pid for pid, parent in pairs if parent in owned} - owned
+                if not added:
+                    break
+                owned.update(added)
+            child_pids.update(owned - {server.pid})
+            return owned - {server.pid}
+        try:
+            if not select.select([server.stdout], [], [], 10)[0]:
+                raise SystemExit('Validation authority startup timeout.')
+            line = server.stdout.readline()
+            if not line:
+                raise SystemExit('Validation authority startup failed: ' + server.stderr.read())
+            readiness = json.loads(line)
+            def call(action, payload, mutation=False):
+                command = dict(schema='codevium.commands/v1', request_id=uuid.uuid4().hex,
+                               objective_id=setup['objective_id'], task_id=None, action=action,
+                               incarnation=None, expected_version=0, worker_epoch=0, base_revision=None,
+                               expires_unix=int(time.time()) + 60, payload=payload)
+                if mutation:
+                    state = inspect()
+                    command.update(incarnation=state['authority']['incarnation'],
+                                   expected_version=state['objective']['version'],
+                                   base_revision=state['objective']['accepted_revision'])
+                path = Path(directory) / 'request.json'
+                path.write_text(json.dumps(command))
+                try:
+                    return json.loads(run([binary, 'command', '--endpoint', readiness['endpoint'],
+                                           '--credential', setup['credentials']['controller'], '--request', str(path)], env))['data']
+                except SystemExit as error:
+                    raise SystemExit('Validation action ' + action + ' payload ' + str(payload) + ': ' + str(error)) from error
+            def inspect():
+                return call('inspect', dict(id=None, kind='objective', offset=0))
+            def agent(task):
+                return json.loads(run([binary, 'agent-fixture', '--endpoint', readiness['endpoint'],
+                                       '--credential', setup['credentials']['agent-a'], '--objective', setup['objective_id'],
+                                       '--task', task['id']], env))
+            initial = inspect()['objective']['accepted_revision']
+            call('create-objective', dict(budget=32, deadline=120), True)
+            for task in inspect()['tasks']:
+                agent(task)
+            call('step', dict(advance=0), True)
+            call('step', dict(advance=0), True)
+            failed_job = call('inspect', dict(id=None, kind='validation', offset=0))
+            failed_composition = failed_job['composition_id']
+            # Kill the authority while its separate verifier owns an actual Go
+            # compiler. EOF must cancel/reap the build before the same job resumes.
+            deadline = time.monotonic() + 10
+            while time.monotonic() < deadline:
+                owned = owned_children()
+                commands = run(['ps', '-axo', 'pid=,command='], env)
+                if any(int(line.split()[0]) in owned and ' build -trimpath ' in line for line in commands.splitlines() if line.strip()):
+                    break
+                time.sleep(0.02)
+            else:
+                raise SystemExit('Did not observe an owned fixture compiler before crash injection.')
+            interrupted_pids = set(child_pids)
+            old_incarnation = readiness['authority']['incarnation']
+            server.kill()
+            server.communicate(timeout=5)
+            server = None
+            deadline = time.monotonic() + 5
+            while time.monotonic() < deadline:
+                remaining = {int(line.split()[0]) for line in run(['ps', '-axo', 'pid=,ppid='], env).splitlines() if line.strip()}
+                if not remaining & interrupted_pids:
+                    break
+                time.sleep(0.02)
+            else:
+                raise SystemExit('Interrupted validation descendants remained after controller EOF.')
+            server = subprocess.Popen([binary, 'serve', '--root', str(root)], cwd=ROOT, env=env,
+                                      text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            if not select.select([server.stdout], [], [], 10)[0]:
+                raise SystemExit('Validation restart readiness timeout.')
+            line = server.stdout.readline()
+            if not line:
+                raise SystemExit('Validation restart failed: ' + server.stderr.read())
+            readiness = json.loads(line)
+            if readiness['authority']['incarnation'] == old_incarnation or readiness['authority']['mode'] != 'active':
+                raise SystemExit('Validation restart did not install a fresh active incarnation.')
+            def wait_state(wanted):
+                deadline = time.monotonic() + 90
+                while time.monotonic() < deadline:
+                    owned_children()
+                    state = inspect()
+                    if state['objective']['state'] == wanted:
+                        return state
+                    if state['objective']['state'] == 'blocked' or (root / 'security/validation.failure').exists():
+                        raise SystemExit('Validation worker blocked: ' + str(state['objective']))
+                    time.sleep(0.1)
+                raise SystemExit('Independent fixture validation timeout.')
+            failed = wait_state('running')
+            repairs = [task for task in failed['tasks'] if task['checkpoint']['role'] == 'repair']
+            if len(repairs) != 1 or repairs[0]['checkpoint']['context']['composition_id'] != failed_composition:
+                raise SystemExit('Failed composition did not create bound repair.')
+            if failed['objective']['accepted_revision'] != initial or failed['pending_operations'] != 0:
+                raise SystemExit('Failed proof promoted source or effects.')
+            if not repairs[0]['fixture_digest']:
+                raise SystemExit('Repair has no authoritative fixture binding.')
+            agent(repairs[0])
+            repaired_task = next(task for task in inspect()['tasks'] if task['id'] == repairs[0]['id'])
+            if repaired_task['fixture_digest'] != repairs[0]['fixture_digest']:
+                raise SystemExit('Agent checkpoint changed authoritative repair binding.')
+            binding_chunk = call('inspect', dict(id=repaired_task['fixture_digest'], kind='blob', offset=0))
+            import base64
+            binding = json.loads(base64.b64decode(binding_chunk['bytes_b64']))
+            if binding['composition_id'] != failed_composition or binding['schema'] != 'codevium.repair-binding/v1':
+                raise SystemExit('Authoritative repair binding lost failed composition.')
+            call('step', dict(advance=0), True)
+            repair_job = call('inspect', dict(id=None, kind='validation', offset=0))
+            accepted = wait_state('deploying')
+            if accepted['objective']['accepted_revision'] == initial or accepted['pending_operations'] != 1 or accepted['objective']['budget_reserved'] != 1:
+                raise SystemExit('Independent proof did not atomically promote/reserve/create intent.')
+            infrastructure = call('inspect', dict(id=None, kind='infrastructure', offset=0))
+            # Inspection is cached state; only actual inventory is used in planning.
+            if infrastructure['bindings']:
+                raise SystemExit('Evidence acceptance dispatched an external effect.')
+            call('step', dict(advance=0), True)
+            call('step', dict(advance=0), True)
+            infrastructure = call('inspect', dict(id=None, kind='infrastructure', offset=0))
+            if len(infrastructure['bindings']) != 2:
+                raise SystemExit('Accepted intent did not advance the two-provider frontier.')
+            artifacts = {binding['resource']['parameters']['artifact'] for binding in infrastructure['bindings']}
+            if len(artifacts) != 1:
+                raise SystemExit('Deployment subjects disagree.')
+            artifact = artifacts.pop()
+            import base64
+            evidence = call('inspect', dict(id=None, kind='evidence', offset=0))
+            predicates = [json.loads(base64.b64decode(record['envelope']['payload'])) for record in evidence]
+            passes = [predicate for predicate in predicates if predicate['passed']]
+            failures = [predicate for predicate in predicates if not predicate['passed']]
+            if len(passes) != 1 or len(failures) != 1 or passes[0]['composition_id'] != repair_job['composition_id'] or failures[0]['composition_id'] != failed_composition:
+                raise SystemExit('Stored evidence does not bind the failed/repaired compositions.')
+            predicate = passes[0]
+            if predicate['artifact_sha256'] != artifact or predicate['artifact_sha256'] == failures[0]['artifact_sha256']:
+                raise SystemExit('Deployment is not the fresh accepted artifact.')
+            output = bytearray()
+            while True:
+                chunk = call('inspect', dict(id=predicate['artifact_blob'], kind='blob', offset=len(output)))
+                output.extend(base64.b64decode(chunk['bytes_b64']))
+                if len(output) == chunk['total_bytes']:
+                    break
+            if hashlib.sha256(output).hexdigest() != artifact or hashlib.sha256(b'codevium/blob/v1\x00' + output).hexdigest() != predicate['artifact_blob']:
+                raise SystemExit('Actual artifact bytes differ from accepted evidence.')
+            call('cancel', {}, True)
+            for _ in range(6):
+                state = inspect()
+                if state['objective']['state'] == 'cancelled':
+                    break
+                call('step', dict(advance=0), True)
+            infrastructure = call('inspect', dict(id=None, kind='infrastructure', offset=0))
+            if inspect()['objective']['state'] != 'cancelled' or infrastructure['bindings']:
+                raise SystemExit('Fixture owned resource cleanup incomplete.')
+            owned_children()
+            server.terminate()
+            server.communicate(timeout=10)
+            if server.returncode:
+                raise SystemExit('Validation authority shutdown failed.')
+            server = None
+            remaining = {int(line.split()[0]) for line in run(['ps', '-axo', 'pid=,ppid='], env).splitlines() if line.strip()}
+            if remaining & child_pids:
+                raise SystemExit('Validation worker/provider descendants remain after shutdown.')
+            return dict(actual_tls=True, actual_go_http_build=True, independent_composition_failure=True,
+                        killed_during_actual_compiler=True, interrupted_descendants_after_cleanup=0,
+                        failed_composition=failed_composition, repair_composition=repair_job['composition_id'],
+                        accepted_revision=accepted['objective']['accepted_revision'], artifact_sha256=artifact, artifact_blob=predicate['artifact_blob'], artifact_bytes=len(output),
+                        accepted_composition=repair_job['composition'], failed_composition_details=failed_job['composition'],
+                        fixture_manifest=repair_job['manifest'], exported_evidence=evidence,
+                        oracle_id=predicate['oracle_id'], manifest_id=predicate['manifest_id'],
+                        tool_id=predicate['tool_id'], evidence_ids=[record['id'] for record in evidence],
+                        atomic_source_evidence_reservation_intent=True, provider_frontiers=2,
+                        final_state='cancelled', owned_resources_after_cleanup=0, owned_processes_after_cleanup=0,
+                        human_approval_events=0, qualification='single K04 capability run; K05 integrated budgets/seed matrix pending')
+        finally:
+            if server is not None:
+                server.terminate()
+                try:
+                    server.communicate(timeout=10)
+                except subprocess.TimeoutExpired:
+                    server.kill()
+                    server.communicate(timeout=5)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--record', action='store_true')
@@ -368,6 +566,7 @@ def main():
     cli_commands = exercise_cli(binary, env)
     authority = exercise_authority(binary, env)
     infrastructure = exercise_infrastructure(binary, env)
+    validation = exercise_validation(binary, env)
     for package, target in (('./internal/source', 'FuzzCanonicalTree'), ('./internal/source', 'FuzzSymlinkBoundary'), ('./internal/wire', 'FuzzCommandEnvelope')):
         run([go, 'test', package, '-run=^$', '-fuzz=^' + target + '$', '-fuzztime=5s', '-parallel=2'], env)
     if inputs() != before:
@@ -377,7 +576,7 @@ def main():
               'os': platform.platform(), 'umask': run(['/bin/sh', '-c', 'umask'], env).strip(), 'compiler': run([profile['cc'], '--version'], env).splitlines()[0],
               'sdk': run(['xcrun', '--show-sdk-version'], env).strip(),
               'driver': 'github.com/mattn/go-sqlite3 v1.14.52; bundled SQLite 3.53.4',
-              'tags': profile['tags'], 'compiled_cli_commands': cli_commands, 'compiled_authority': authority, 'compiled_infrastructure': infrastructure,
+              'tags': profile['tags'], 'compiled_cli_commands': cli_commands, 'compiled_authority': authority, 'compiled_infrastructure': infrastructure, 'compiled_validation': validation,
               'binary_sha256': hashlib.sha256(Path(binary).read_bytes()).hexdigest(), 'race_packages': packages, 'passed_tests_including_subtests_and_fuzz_seeds': passed,
               'commands': ['gofmt -l', 'go mod verify', 'go vet ./...', 'staticcheck ./...',
                            'go test -count=1 -race -json ./...', 'go build -trimpath -buildvcs=false ./cmd/codevium',
@@ -385,11 +584,12 @@ def main():
                            'go test -fuzz=FuzzSymlinkBoundary -fuzztime=5s -parallel=2',
                            'go test -fuzz=FuzzCommandEnvelope -fuzztime=5s -parallel=2',
                            'compiled CLI: private authority, real mutual TLS, three agents, killed server/restart, structural composition, blocked acceptance, cleanup',
-                           'compiled synthetic CLI: two provider processes, killed controller/pipe cleanup, durable provider exit/restart/token replay/fencing, orphan activation block and owned cleanup'],
-              'limits': 'K01/K02/K03 native source/work/identity and synthetic infrastructure component evidence. Five-second fuzz smoke runs are not exhaustive. Authenticated local agent operations and work/security restore only. Synthetic provider effects/reconciliation and real private subprocesses are qualified only by the declared component fixtures. No independent acceptance, source execution, real provider support, performance SLO or integrated M2 qualification.'}
+                           'compiled synthetic CLI: two provider processes, killed controller/pipe cleanup, durable provider exit/restart/token replay/fencing, orphan activation block and owned cleanup',
+                           'compiled governed validation CLI: actual Go HTTP artifacts, independent failure/repair, signed evidence, atomic source/reservation/intent, two provider frontiers and cancellation cleanup'],
+              'limits': 'K01–K04 native source/work/identity, governed trusted Go build/oracle/evidence/promotion and synthetic infrastructure capability evidence. Five-second fuzz smoke runs are not exhaustive. Authenticated local agent operations and work/security restore only. Synthetic provider effects/reconciliation and real private subprocesses are qualified only by the declared component fixtures. Fixed allowlisted source only; no arbitrary source execution, real provider support, performance SLO or integrated M2 qualification.'}
     target = REPORT if args.record else ROOT / '.tools/product-results.json'
     target.write_text(json.dumps(report, indent=2) + '\n')
-    print(f'Product: {len(packages)} race-tested packages, {len(passed)} passing cases; build, vet, Staticcheck and three bounded fuzz targets passed; compiled TLS agent/restart and synthetic provider/crash fixtures passed.')
+    print(f'Product: {len(packages)} race-tested packages, {len(passed)} passing cases; build, vet, Staticcheck and three bounded fuzz targets passed; compiled TLS agent/restart, synthetic provider/crash and governed validation/repair fixtures passed.')
 
 
 if __name__ == '__main__':

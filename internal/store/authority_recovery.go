@@ -23,6 +23,12 @@ func (s *Store) BackupAuthority() (result string, err error) {
 	if _, err = s.loadSecurity(); err != nil {
 		return "", err
 	}
+	if err = s.validationMetadata(s.db); err != nil {
+		return "", err
+	}
+	if err = s.evidenceIntegrity(s.db); err != nil {
+		return "", err
+	}
 	if err = s.infrastructureIntegrity(s.db); err != nil {
 		return "", err
 	}

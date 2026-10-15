@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 
@@ -30,6 +32,7 @@ type Checkpoint struct {
 type Task struct {
 	Cancelled      bool       `json:"cancelled"`
 	Checkpoint     Checkpoint `json:"checkpoint"`
+	FixtureDigest  *string    `json:"fixture_digest"`
 	ID             string     `json:"id"`
 	Kind           string     `json:"kind"`
 	LeaseDeadline  int64      `json:"lease_deadline"`
@@ -75,14 +78,15 @@ func saveCheckpoint(tx *sql.Tx, c Checkpoint) (string, error) {
 }
 func (s *Store) task(q queryer, id string) (Task, error) {
 	t := Task{ID: id}
-	var parent, owner, revision, checkpoint sql.NullString
-	e := q.QueryRow("SELECT parent_id,kind,state,owner,owner_epoch,version,lease_deadline,source_revision,checkpoint_digest,cancelled FROM tasks WHERE id=? AND objective_id=?", id, s.objective).Scan(&parent, &t.Kind, &t.State, &owner, &t.OwnerEpoch, &t.Version, &t.LeaseDeadline, &revision, &checkpoint, &t.Cancelled)
+	var parent, owner, revision, checkpoint, fixture sql.NullString
+	e := q.QueryRow("SELECT parent_id,kind,state,owner,owner_epoch,version,lease_deadline,source_revision,checkpoint_digest,fixture_digest,cancelled FROM tasks WHERE id=? AND objective_id=?", id, s.objective).Scan(&parent, &t.Kind, &t.State, &owner, &t.OwnerEpoch, &t.Version, &t.LeaseDeadline, &revision, &checkpoint, &fixture, &t.Cancelled)
 	if e != nil {
 		return t, e
 	}
 	t.ParentID = stringPointer(parent)
 	t.Owner = stringPointer(owner)
 	t.SourceRevision = stringPointer(revision)
+	t.FixtureDigest = stringPointer(fixture)
 	if !checkpoint.Valid {
 		return t, errors.New("missing authoritative checkpoint")
 	}
@@ -183,7 +187,13 @@ func (s *Store) createTask(tx *sql.Tx, parent *string, base *string, c Checkpoin
 	if e != nil {
 		return Task{}, e
 	}
-	if _, e = tx.Exec("INSERT INTO tasks VALUES(?,?,?,'agent','ready',NULL,0,1,0,?,?,NULL,0)", id, s.objective, nullID(parent), nullID(base), checkpoint); e != nil {
+	var fixture sql.NullString
+	if parent != nil {
+		if e = tx.QueryRow("SELECT fixture_digest FROM tasks WHERE id=? AND objective_id=?", *parent, s.objective).Scan(&fixture); e != nil {
+			return Task{}, e
+		}
+	}
+	if _, e = tx.Exec("INSERT INTO tasks VALUES(?,?,?,'agent','ready',NULL,0,1,0,?,?,?,0)", id, s.objective, nullID(parent), nullID(base), checkpoint, fixture); e != nil {
 		return Task{}, e
 	}
 	return s.task(tx, id)
@@ -370,6 +380,9 @@ func (s *Store) workAction(tx *sql.Tx, c wire.Command, p security.Principal, j *
 				return nil, e
 			}
 			state := "cancelled"
+			if s.verifierFailed() {
+				pending++
+			}
 			if pending > 0 {
 				state = "cancelling"
 			}
@@ -407,6 +420,8 @@ func (s *Store) workAction(tx *sql.Tx, c wire.Command, p security.Principal, j *
 			return nil, e
 		}
 		switch {
+		case s.verifierFailed() && o.State != "cancelled" && o.State != "complete" && o.State != "cancelling":
+			_, e = tx.Exec("UPDATE objectives SET state='blocked',block_reason='verifier-unavailable-or-cleanup-debt',version=version+1 WHERE id=?", s.objective)
 		case o.State == "cancelled" || o.State == "complete":
 			return o, nil
 		case j.LogicalTime >= o.Deadline && o.State != "proposed":
@@ -421,8 +436,16 @@ func (s *Store) workAction(tx *sql.Tx, c wire.Command, p security.Principal, j *
 				return nil, e
 			}
 			if remaining == 0 {
+				if s.validationConfigured() {
+					if e = s.prepareValidation(tx, *j, o); e != nil {
+						return nil, e
+					}
+					break
+				}
 				_, e = tx.Exec("UPDATE objectives SET state='validating',version=version+1,block_reason='independent-validation-required' WHERE id=?", s.objective)
 			}
+		case o.State == "validating" && s.validationConfigured():
+			// Independent verifier submits through the API; never build in SQL or HTTP.
 		case o.State == "validating":
 			_, e = tx.Exec("UPDATE objectives SET state='blocked',version=version+1,block_reason='independent-validation-unavailable' WHERE id=?", s.objective)
 		}
@@ -432,4 +455,12 @@ func (s *Store) workAction(tx *sql.Tx, c wire.Command, p security.Principal, j *
 		return s.objectiveState(tx)
 	}
 	return nil, wire.Fail(400, "unsupported-action")
+}
+
+func (s *Store) verifierFailed() bool {
+	if !s.validationConfigured() {
+		return false
+	}
+	_, e := os.Lstat(filepath.Join(s.securityDir(), "validation.failure"))
+	return !os.IsNotExist(e)
 }

@@ -401,13 +401,22 @@ func (s *Store) transaction(fn func(*sql.Tx) error) error {
 }
 func (s *Store) managedBytes() (int64, error) {
 	var total int64
-	visit := func(_ string, d os.DirEntry, e error) error {
+	visit := func(path string, d os.DirEntry, e error) error {
+		// The governed compiler owns transient scratch files concurrently with API
+		// inspection. A file removed during enumeration consumes no retained bytes.
+		transient := strings.HasPrefix(path, filepath.Join(s.root, "scratch")+string(os.PathSeparator))
+		if transient && os.IsNotExist(e) {
+			return nil
+		}
 		if e != nil {
 			return e
 		}
 		// DirEntry.Info uses Lstat: count links and directory metadata without following
 		// source links into another view or a foreign host directory.
 		info, e := d.Info()
+		if transient && os.IsNotExist(e) {
+			return nil
+		}
 		if e != nil {
 			return e
 		}

@@ -60,3 +60,7 @@ R13 must admit the bounded M2 coverage and name later qualification work. Simula
 local/cloud client profiles and multiple synthetic adapter instances can validate
 contracts in M2, but do not qualify real cloud agents, lab services or providers.
 Real deployment and multi-host evidence remain M3–M5 work as applicable.
+
+K04 component and compiled API coverage for CV-T02/CV-T03/CV-T08 is mapped in
+[the validation guide](../implementation/validation.md#qualification-trace). Exact
+candidate results remain separate from K05 integrated/quantitative qualification.

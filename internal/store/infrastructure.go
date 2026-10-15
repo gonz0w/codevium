@@ -317,6 +317,12 @@ func (s *Store) prepareInfrastructure(tx *sql.Tx, p infra.Plan, principal string
 	if e != nil {
 		return "", e
 	}
+	if e = s.validationMetadata(tx); e != nil {
+		return "", e
+	}
+	if e = s.desiredEvidence(tx, p.Desired); e != nil {
+		return "", e
+	}
 	if e = securityMatches(tx, j); e != nil {
 		return "", e
 	}
@@ -409,6 +415,9 @@ func (s *Store) prepareInfrastructure(tx *sql.Tx, p infra.Plan, principal string
 	}{id, planID}, j.LogicalTime)
 }
 func (s *Store) dispatchCheck(tx *sql.Tx, op infrastructureOperation, clock func() time.Time) (Authority, error) {
+	if s.verifierFailed() && op.Parameters.Effect.Action != "delete" {
+		return Authority{}, errors.New("fixture cleanup requires reconciliation")
+	}
 	a, e := s.current(tx)
 	if e != nil {
 		return a, e
@@ -422,6 +431,9 @@ func (s *Store) dispatchCheck(tx *sql.Tx, op infrastructureOperation, clock func
 	}
 	m, e := s.infrastructureManifest()
 	if e != nil {
+		return a, e
+	}
+	if e = s.validationMetadata(tx); e != nil {
 		return a, e
 	}
 	p, e := s.loadPlan(tx, op.PlanID)
@@ -799,6 +811,9 @@ func (s *Store) advanceInfrastructure(ctx context.Context, clock func() time.Tim
 		return e
 	}
 	if o.State == "cancelling" && len(bindings) == 0 {
+		if s.verifierFailed() {
+			return errors.New("fixture cleanup debt")
+		}
 		return s.transaction(func(tx *sql.Tx) error {
 			_, e := tx.Exec("UPDATE objectives SET state='cancelled',block_reason=NULL,version=version+1 WHERE id=?", s.objective)
 			return e
