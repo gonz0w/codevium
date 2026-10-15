@@ -34,6 +34,7 @@
 - [Trusted verifier supervision, cleanup and interruption qualification](implementation/verifier-recovery.md)
 - [Native durable-command and concurrent-proposal workload](implementation/kernel-workload.md)
 - [Native full-lifecycle resource measurement and seeded qualification](implementation/native-resources.md)
+- [Interrupted trusted-build CPU bounds and native resource qualification](implementation/interrupted-resources.md)
 - [Backlog](backlog/README.md)
 - [Research process](process/research.md)
 - [Document lifecycle](process/document-lifecycle.md)

@@ -1,7 +1,7 @@
 # M2 local kernel engineering design
 
 Status: Admitted for bounded implementation; [admission record](admission.md).
-Inputs: [PRD](PRD.md), [TDD](TDD.md), ADRs 0003–0008 and R01–R12 evidence.
+Inputs: [PRD](PRD.md), [TDD](TDD.md), ADRs 0003–0009 and R01–R12 evidence.
 Canonical format-1 DDL: [schema.sql](schema.sql). Limits: [budgets.json](budgets.json).
 This is the complete bounded design; it is not a claim of implemented behavior.
 
@@ -410,3 +410,14 @@ and wait durations are retained separately. Actual gaps still govern coverage,
 and the scheduling request is not a real-time guarantee.
 Observer deadlines start with each poll; work consumes its existing period.
 Overdue work incurs no additional deliberate sleep or busy catch-up burst.
+
+[ADR 0009](../../adr/0009-interrupted-build-resource-accounting.md) admits a
+test-only CPU capacity bound for the existing compiler-interruption schedules.
+Charge every online CPU from before any owned launch through independently proved
+retirement of all interrupted sessions; add all available compiler wait CPU without
+refunding overlap. Cancellation/exhaustion close this interval only after terminal
+cleanup. Keep observed wait user/system usage separate from that upper bound.
+The fixed trusted compiler/descendants inherit the owned group; arbitrary escaping
+source is not admitted. No runtime or API change is needed. Native sampling and
+all existing numeric gates remain mandatory, with exact-candidate evidence separate
+from the decision. Exact aborted CPU attribution is not claimed.

@@ -244,6 +244,20 @@ Native cadence cases must establish that work consumes the existing five-ms poll
 period: remaining wait is four ms after one ms of work and zero after exactly
 five ms or an overrun. Do not deliberately add a new sleep to an overdue poll.
 
+[ADR 0009](../../adr/0009-interrupted-build-resource-accounting.md) extends native
+measurements to the six existing controller/delivery-controller/signer/cancel/
+rotation/exhaustion schedules. The interrupted interval starts before any owned
+launch, includes the recorded actual compiler observation, and ends only after
+every affected session proves group/cache/scratch absence. Cancellation/exhaustion
+must reach terminal cleanup first. Charge all online CPU capacity for the whole
+interval, then add every available compiler wait without subtracting overlap.
+Gate this conservative CPU bound at 180 seconds and the whole interrupted phase
+at 90 seconds. Missing retirement, invalid time/capacity, missing normal waits or
+wait/interval composition mismatch fails. Preserve all six outcomes and samples,
+even after an earlier failure; the report is input/digest-bound and independently
+rerun by CI alongside all 30 normal-wait scenarios. Exact aborted CPU remains
+unattributed. Keep governed throughput and the full failure-matrix audit open.
+
 Reports include exact candidate and executable input hashes, Go/compiler/SDK/OS,
 driver module and SQLite identities, schema/budget/oracle/fixture manifests, seed/
 logical-clock schedule, commands, actual native measurements, failure boundary,

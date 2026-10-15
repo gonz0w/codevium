@@ -15,3 +15,7 @@ K03 native plans/synthetic providers, K04 governed build/evidence/promotion, the
 K05 integrated qualification. Batch related capabilities rather than splitting
 packages or experiments into separate PRs. No runtime is implemented by this packet.
 Native driver/TLS evidence is in the [admission research](../../research/admission/README.md).
+Qualification refinements [ADR 0008](../../adr/0008-native-sampling-and-terminal-accounting.md)
+and [ADR 0009](../../adr/0009-interrupted-build-resource-accounting.md) define
+native sampling/terminal visibility and conservative interrupted-build CPU bounds
+without changing the admitted numeric budgets or implying completed qualification.

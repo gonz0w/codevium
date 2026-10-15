@@ -8,6 +8,9 @@ identity and distribution summary are bound by [work-results.json](work-results.
 K05 remains open for governed acceptance throughput and the remaining complete
 failure-matrix audit; this lane does not claim arbitrary execution, real providers,
 host isolation or production scale.
+The separate [interrupted resource lane](interrupted-resources.md) uses ADR 0009's
+conservative capacity bound when signer loss prevents a final compiler wait.
+Normal-wait data does not itself establish that bound or exact aborted CPU.
 
 ## Recorded outcome
 
