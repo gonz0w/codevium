@@ -81,6 +81,13 @@ func absent(cmd *exec.Cmd) error {
 // watchdog must cancel ctx when its controller pipe closes. A nil result means
 // both groups were waited and independently checked absent.
 func Run(ctx context.Context, m Manifest, tree source.Tree, blobs map[string][]byte, scratch, cache string) (artifact []byte, failures []string, err error) {
+	artifact, failures, _, err = RunMeasured(ctx, m, tree, blobs, scratch, cache)
+	return
+}
+
+// RunMeasured additionally returns actual compiler wait accounting. A killed
+// signer cannot publish a receipt; callers must treat that interval as unmeasured.
+func RunMeasured(ctx context.Context, m Manifest, tree source.Tree, blobs map[string][]byte, scratch, cache string) (artifact []byte, failures []string, usage BuildUsage, err error) {
 	if err = m.Check(); err != nil {
 		return
 	}
@@ -110,7 +117,10 @@ func Run(ctx context.Context, m Manifest, tree source.Tree, blobs map[string][]b
 	compiler.Dir = scratch
 	compiler.Stdout = output
 	compiler.Stderr = output
-	if err = compiler.Run(); err != nil {
+	started := time.Now()
+	err = compiler.Run()
+	usage = measuredWait(compiler, started)
+	if err != nil {
 		if debt := commandAbsent(ctx, compiler); debt != nil {
 			err = debt
 		}

@@ -219,6 +219,31 @@ throughput unqualified. Do not relabel these 18 component rounds as the 30 full
 scenarios or use their post-shutdown inventory in place of peak process resources.
 This narrows evidence claims without changing any admitted numeric gate.
 
+The [native resource lane](../../implementation/native-resources.md) executes the
+30 full seeded schedules with actual compiler wait accounting and five-ms native
+sampling, retaining real sample gaps, conservative control CPU bounds, complete
+RSS/state traces, operation accounting and every failed result. Missing metrics,
+unproved owned absence or a measured gate over budget fail the lane. The additional
+64-receipt diagnostic limit bounds retained accounting without changing authority.
+Its normal-wait CPU evidence does not cover aborted compilers in the separate
+interruption cases. Governed acceptance throughput remains separately unqualified.
+Under [ADR 0008](../../adr/0008-native-sampling-and-terminal-accounting.md), enforce
+50 ms for actual ticks and active-to-active reading gaps; separately retain and
+bound terminal visibility by cleanup, charge control CPU uncertainty and require
+independent absence. Check compiler wait maximum RSS as well as sampled aggregate.
+Unreadable terminal RSS is not evidence of a hard peak-memory limit.
+Require actual PID-bound native idle/system sleep assertions on AC throughout
+qualification and check release under a deliberate exception. Keep failed
+sleep-interrupted matrices; a previously passing recording does not erase a
+later independent verification failure at the same executable inputs.
+Verify the observer's explicit native user-interactive QoS request through the
+pthread API; record work/wait phase maxima and retain all coverage failures.
+Neither scheduling hints nor passing self-tests substitute for 30 measured
+scenarios and their independent CI rerun under the unchanged 50-ms limit.
+Native cadence cases must establish that work consumes the existing five-ms poll
+period: remaining wait is four ms after one ms of work and zero after exactly
+five ms or an overrun. Do not deliberately add a new sleep to an overdue poll.
+
 Reports include exact candidate and executable input hashes, Go/compiler/SDK/OS,
 driver module and SQLite identities, schema/budget/oracle/fixture manifests, seed/
 logical-clock schedule, commands, actual native measurements, failure boundary,

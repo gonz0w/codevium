@@ -133,3 +133,18 @@ provider effects remain outside its scope.
 The private runner uses umask `077`. Source fixtures explicitly set their admitted
 file/directory modes; product evidence records the inherited umask. CLI/storage
 permissions are tested without weakening the owner-only runner default.
+
+K05 also records and executes all 30 full normal-wait lifecycle/resource schedules.
+See [the resource method](../implementation/native-resources.md) and
+[ADR 0008](../adr/0008-native-sampling-and-terminal-accounting.md) for native
+sampling cadence, terminal visibility, conservative CPU bounds, complete traces
+and preserved failures. Interrupted-compiler CPU and governed throughput remain
+separate gates. The 20-minute native job limit includes this serial matrix; avoid
+running another Codevium qualification matrix concurrently on the same host.
+The product harness verifies temporary native idle/system sleep assertions owned
+by its guard PID. The native host must use AC power. Assertions end with the
+qualification process, including failure, without changing persistent power
+settings. Forced sleep still fails the sampling gate; preserve that failed run.
+The test observer requests verified native user-interactive thread QoS and records
+sampling work/wait durations. This is an explicit measurement profile, not a
+real-time scheduling guarantee; actual 50-ms coverage remains required.

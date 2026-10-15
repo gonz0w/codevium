@@ -146,10 +146,13 @@ workLoop:
 				}
 			}
 		}()
-		artifact, failures, buildErr := validation.Run(buildCtx, job.Manifest, job.Tree, job.Blobs, dir, cache)
+		artifact, failures, usage, buildErr := validation.RunMeasured(buildCtx, job.Manifest, job.Tree, job.Blobs, dir, cache)
 		invalidated := buildCtx.Err() != nil && ctx.Err() == nil
 		cancelBuild()
 		<-monitorDone
+		if e = validation.RecordBuildUsage(securityDir, job.CompositionID, usage); e != nil {
+			return e
+		}
 		removeErr := os.RemoveAll(dir)
 		if errors.Is(buildErr, validation.ErrCleanupDebt) || removeErr != nil {
 			_ = security.Atomic(filepath.Join(securityDir, "validation.failure"), []byte("owned fixture cleanup debt"))

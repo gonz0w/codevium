@@ -33,8 +33,9 @@ adds bounded replacement, compiler-time cancellation/rotation and owned cleanup;
 no real provider support is implemented.
 The [native workload lane](docs/implementation/kernel-workload.md) measures 1,000
 durable API commands and concurrent 64-KiB proposals, with crash recovery and an
-independent byte oracle. Governed acceptance throughput and the full integrated
-resource/scenario matrix remain unqualified.
+independent byte oracle. Governed acceptance throughput remains unqualified.
+The [native lifecycle resource lane](docs/implementation/native-resources.md)
+measures the 30 complete normal-wait delivery scenarios and their resource gates.
 
 The [first kernel research batch](docs/research/kernel-contracts/README.md)
 contains executable source/authority/recovery/infrastructure fixtures and bounded

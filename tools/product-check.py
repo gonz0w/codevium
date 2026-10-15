@@ -10,6 +10,7 @@ import platform
 import subprocess
 import tempfile
 import re
+import runpy
 import contextlib
 import shutil
 
@@ -17,6 +18,38 @@ ROOT = Path(__file__).resolve().parents[1]
 PINS = ROOT / 'docs/research/admission/experiments/pins.json'
 REPORT = ROOT / 'docs/implementation/work-results.json'
 SECURITY = ROOT / 'docs/implementation/security-review.json'
+
+
+@contextlib.contextmanager
+def qualification_power():
+    """Keep the admitted native host awake only while qualification owns it."""
+    import time
+    if platform.system() != 'Darwin':
+        raise SystemExit('Native power assertions require the admitted macOS host.')
+    guard = subprocess.Popen(['/usr/bin/caffeinate', '-is', '-w', str(os.getpid())],
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL)
+    try:
+        deadline = time.monotonic() + 5
+        required = {'PreventUserIdleSystemSleep', 'PreventSystemSleep'}
+        while True:
+            snapshot = subprocess.check_output(['/usr/bin/pmset', '-g', 'assertions'], text=True)
+            owned = [line for line in snapshot.splitlines()
+                     if re.match(r'\s*pid ' + str(guard.pid) + r'\(caffeinate\):', line)]
+            observed = {kind for kind in required if any(kind in line for line in owned)}
+            if observed == required and guard.poll() is None:
+                break
+            if guard.poll() is not None or time.monotonic() >= deadline:
+                raise SystemExit('Qualification needs verified owned idle/system sleep assertions on AC power.')
+            time.sleep(.02)
+        yield dict(tool='/usr/bin/caffeinate', pid=guard.pid,
+                   assertions=sorted(required), scope='qualification-process-lifetime; AC power; forced sleep still fails sampling')
+        if guard.poll() is not None:
+            raise SystemExit('Native qualification power assertion ended before its owner.')
+    finally:
+        if guard.poll() is None:
+            guard.terminate()
+        guard.wait(timeout=5)
 
 
 @contextlib.contextmanager
@@ -36,10 +69,10 @@ def qualification_directory(prefix):
 
 
 def inputs():
-    paths = [ROOT / 'go.mod', ROOT / 'go.sum', ROOT / '.go-version', Path(__file__).resolve(), ROOT / 'tools/scan-product.py', PINS,
+    paths = [ROOT / 'go.mod', ROOT / 'go.sum', ROOT / '.go-version', Path(__file__).resolve(), ROOT / 'tools/scan-product.py', ROOT / 'tools/tests/test_native_resource.py', PINS,
              ROOT / 'docs/milestones/M2-local-kernel/schema.sql', ROOT / 'docs/milestones/M2-local-kernel/budgets.json']
-    for name in ('cmd', 'internal', 'tools/kernel-workload'):
-        paths.extend(p for p in (ROOT / name).rglob('*') if p.is_file())
+    for name in ('cmd', 'internal', 'tools/kernel-workload', 'tools/native-resource'):
+        paths.extend(p for p in (ROOT / name).rglob('*') if p.is_file() and '__pycache__' not in p.parts)
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(paths)}
 
 
@@ -357,12 +390,15 @@ def exercise_infrastructure(binary, env):
             'evidence_class': 'synthetic-provider-component; no accepted release'}
 
 
-def exercise_validation(binary, env, delivery=False, failure="controller"):
+def exercise_validation(binary, env, delivery=False, failure="controller", qualification=None):
     """Actual authenticated proposal -> build/oracle -> repair -> promotion/intent."""
     import select
     import time
     import uuid
+    import resource
     with qualification_directory('validation-cli-') as directory:
+        scenario_started = time.monotonic()
+        measurement = None
         root = Path(directory) / 'authority'
         setup = json.loads(run([binary, 'init-authority', '--root', str(root),
                                 '--synthetic-adapters', 'alpha,beta', '--fixture-go', str(ROOT / '.tools/go/bin/go')], env))
@@ -374,8 +410,32 @@ def exercise_validation(binary, env, delivery=False, failure="controller"):
             # journal's exact current fingerprint, never its bootstrap bundle.
             issuer = json.loads(Path(setup['credentials']['verifier']).read_text())['principal_id']
             run([binary, 'rotate', '--root', str(root), '--principal', issuer], env)
-        server = subprocess.Popen([binary, 'serve', '--root', str(root)], cwd=ROOT, env=env,
-                                  text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        if qualification is not None:
+            measure = runpy.run_path(str(ROOT / 'tools/native-resource/measure.py'))
+            measurement = measure['Measurement'](str(ROOT / '.tools/native-sampler'), directory)
+            failure = 'none'
+        def spawn_server(args):
+            process = subprocess.Popen([binary, *args], cwd=ROOT, env=env,
+                                       text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            if measurement:
+                try:
+                    measurement.register(process)
+                except BaseException:
+                    process.terminate()
+                    try:
+                        process.communicate(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        process.kill()
+                        process.communicate(timeout=5)
+                    measurement.abort()
+                    raise
+            return process
+        def wait_controller(process, timeout):
+            before = resource.getrusage(resource.RUSAGE_CHILDREN)
+            process.communicate(timeout=timeout)
+            if measurement:
+                measurement.waited(process, before, resource.getrusage(resource.RUSAGE_CHILDREN))
+        server = spawn_server(['serve', '--root', str(root)])
         child_pids = set()
         frozen_supervisor = None
         def owned_children():
@@ -396,7 +456,7 @@ def exercise_validation(binary, env, delivery=False, failure="controller"):
                 server.kill()
             else:
                 server.terminate()
-            server.communicate(timeout=5)
+            wait_controller(server, 5)
             if not kill and server.returncode:
                 raise SystemExit('Delivery authority failed shutdown.')
             server = None
@@ -410,8 +470,7 @@ def exercise_validation(binary, env, delivery=False, failure="controller"):
         def start_server():
             nonlocal server, readiness
             started = time.monotonic()
-            server = subprocess.Popen([binary, 'serve', '--root', str(root), '--provider-state', str(providers)], cwd=ROOT, env=env,
-                                      text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            server = spawn_server(['serve', '--root', str(root), '--provider-state', str(providers)])
             if not select.select([server.stdout], [], [], 5)[0]:
                 raise SystemExit('Delivery restart timeout.')
             line = server.stdout.readline()
@@ -480,155 +539,161 @@ def exercise_validation(binary, env, delivery=False, failure="controller"):
                 if old_issuer.returncode == 0 or 'identity-rejected' not in old_issuer.stdout + old_issuer.stderr:
                     raise SystemExit('Rotated verifier bootstrap credential remained usable.')
             call('create-objective', dict(budget=32, deadline=120), True)
-            for task in inspect()['tasks']:
+            initial_tasks = sorted(inspect()['tasks'], key=lambda task: task['checkpoint']['role'])
+            if qualification:
+                initial_tasks = [initial_tasks[index] for index in qualification['agent_order']]
+            for task in initial_tasks:
                 agent(task)
             call('step', dict(advance=0), True)
             call('step', dict(advance=0), True)
             failed_job = call('inspect', dict(id=None, kind='validation', offset=0))
             failed_composition = failed_job['composition_id']
-            # Kill the authority while its separate verifier owns an actual Go
-            # compiler. EOF must cancel/reap the build before the same job resumes.
-            deadline = time.monotonic() + 10
-            while time.monotonic() < deadline:
-                owned = owned_children()
-                commands = run(['ps', '-axo', 'pid=,command='], env)
-                compilers = [int(line.split()[0]) for line in commands.splitlines() if line.strip() and int(line.split()[0]) in owned and ' build -trimpath ' in line]
-                if compilers:
-                    compiler_pid = compilers[0]
-                    break
-                time.sleep(0.02)
-            else:
-                raise SystemExit('Did not observe an owned fixture compiler before crash injection.')
-            import signal
-            interrupted_pids = set(child_pids)
-            old_incarnation = readiness['authority']['incarnation']
-            session_path = root / 'security/validation.run'
-            interrupted_session = json.loads(session_path.read_text())
-            sessions = [interrupted_session]
-            def session_absent(session):
-                rows = run(['ps', '-axo', 'pid=,pgid='], env)
-                group_live = any(int(line.split()[1]) == session['group'] for line in rows.splitlines() if line.strip())
-                return not group_live and not Path(session['cache']).exists() and not (root / 'scratch' / ('validation-worker-' + session['id'])).exists()
-            def current_session():
-                try:
-                    return json.loads(session_path.read_text())
-                except FileNotFoundError:
-                    return None
-            def signer_pid():
-                deadline = time.monotonic() + 2
+            interruption_cleanup_ms = 0
+            session_retirement_ms = []
+            if qualification is None:
+                # Kill the authority while its separate verifier owns an actual Go
+                # compiler. EOF must cancel/reap the build before the same job resumes.
+                deadline = time.monotonic() + 10
                 while time.monotonic() < deadline:
                     owned = owned_children()
-                    rows = run(['ps', '-axo', 'pid=,command='], env)
-                    matches = [int(line.split()[0]) for line in rows.splitlines() if line.strip() and int(line.split()[0]) in owned and ' verifier-fixture ' in line]
-                    if len(matches) == 1:
-                        return matches[0]
-                    if len(matches) > 1:
+                    commands = run(['ps', '-axo', 'pid=,command='], env)
+                    compilers = [int(line.split()[0]) for line in commands.splitlines() if line.strip() and int(line.split()[0]) in owned and ' build -trimpath ' in line]
+                    if compilers:
+                        compiler_pid = compilers[0]
                         break
                     time.sleep(0.02)
-                raise SystemExit('Did not identify exactly one signer for fault injection.')
-            session_retirement_ms = []
-            interrupted_started = time.monotonic()
-            if failure in ('verifier', 'budget'):
-                for index in range(1 if failure == 'verifier' else budgets['verifier_replacements'] + 1):
-                    killed = current_session()
-                    if killed is None:
-                        raise SystemExit('Verifier session missing before fault.')
-                    if killed not in sessions:
-                        sessions.append(killed)
-                    retirement_started = time.monotonic()
-                    os.kill(signer_pid(), signal.SIGKILL)
-                    deadline = time.monotonic() + budgets['cleanup_ms'] / 1000
+                else:
+                    raise SystemExit('Did not observe an owned fixture compiler before crash injection.')
+                import signal
+                interrupted_pids = set(child_pids)
+                old_incarnation = readiness['authority']['incarnation']
+                session_path = root / 'security/validation.run'
+                interrupted_session = json.loads(session_path.read_text())
+                sessions = [interrupted_session]
+                def session_absent(session):
+                    rows = run(['ps', '-axo', 'pid=,pgid='], env)
+                    group_live = any(int(line.split()[1]) == session['group'] for line in rows.splitlines() if line.strip())
+                    return not group_live and not Path(session['cache']).exists() and not (root / 'scratch' / ('validation-worker-' + session['id'])).exists()
+                def current_session():
+                    try:
+                        return json.loads(session_path.read_text())
+                    except FileNotFoundError:
+                        return None
+                def signer_pid():
+                    deadline = time.monotonic() + 2
                     while time.monotonic() < deadline:
-                        owned_children()
-                        next_session = current_session()
-                        if session_absent(killed) and (next_session is not None and next_session['group'] > 0 and next_session['id'] != killed['id'] or failure == 'budget' and (root / 'security/validation.unavailable').exists() and not (root / 'security/validation.replacing').exists() and next_session is None and int((root / 'security/validation.starts').read_text()) == budgets['verifier_replacements'] + 1):
+                        owned = owned_children()
+                        rows = run(['ps', '-axo', 'pid=,command='], env)
+                        matches = [int(line.split()[0]) for line in rows.splitlines() if line.strip() and int(line.split()[0]) in owned and ' verifier-fixture ' in line]
+                        if len(matches) == 1:
+                            return matches[0]
+                        if len(matches) > 1:
+                            break
+                        time.sleep(0.02)
+                    raise SystemExit('Did not identify exactly one signer for fault injection.')
+                session_retirement_ms = []
+                interrupted_started = time.monotonic()
+                if failure in ('verifier', 'budget'):
+                    for index in range(1 if failure == 'verifier' else budgets['verifier_replacements'] + 1):
+                        killed = current_session()
+                        if killed is None:
+                            raise SystemExit('Verifier session missing before fault.')
+                        if killed not in sessions:
+                            sessions.append(killed)
+                        retirement_started = time.monotonic()
+                        os.kill(signer_pid(), signal.SIGKILL)
+                        deadline = time.monotonic() + budgets['cleanup_ms'] / 1000
+                        while time.monotonic() < deadline:
+                            owned_children()
+                            next_session = current_session()
+                            if session_absent(killed) and (next_session is not None and next_session['group'] > 0 and next_session['id'] != killed['id'] or failure == 'budget' and (root / 'security/validation.unavailable').exists() and not (root / 'security/validation.replacing').exists() and next_session is None and int((root / 'security/validation.starts').read_text()) == budgets['verifier_replacements'] + 1):
+                                break
+                            time.sleep(0.02)
+                        else:
+                            raise SystemExit('Verifier loss did not prove/retire its process group, cache and scratch before replacement.')
+                        session_retirement_ms.append((time.monotonic() - retirement_started) * 1000)
+                    if failure == 'budget':
+                        call('step', dict(advance=0), True)
+                        facility = inspect()['verifier']
+                        if facility != dict(cleanup_pending=False, max_sessions=4, sessions_started=4, unavailable=True):
+                            raise SystemExit('Public facility quota/debt status differs from actual exhaustion.')
+                        if inspect()['objective']['state'] != 'blocked' or current_session() is not None:
+                            raise SystemExit('Verifier exhaustion did not block without a fifth session.')
+                        stop_server()
+                        start_server()
+                        if current_session() is not None or int((root / 'security/validation.starts').read_text()) != budgets['verifier_replacements'] + 1:
+                            raise SystemExit('Authority restart reset the verifier replacement budget.')
+                elif failure == 'cancel':
+                    call('cancel', {}, True)
+                    if inspect()['objective']['state'] != 'cancelling':
+                        raise SystemExit('Cancellation skipped owned process/cache debt.')
+                else:
+                    if failure == 'rotation':
+                        # Freeze the actual Go invocation and its trusted lifetime/
+                        # signing processes. Offline rotation then overlaps a paused
+                        # native build; the old signer cannot publish in this window.
+                        os.kill(compiler_pid, signal.SIGSTOP)
+                        os.kill(interrupted_session['group'], signal.SIGSTOP)
+                        frozen_supervisor = interrupted_session
+                        os.kill(signer_pid(), signal.SIGSTOP)
+                    server.kill()
+                    wait_controller(server, 5)
+                    server = None
+                    if failure == 'rotation':
+                        issuer = json.loads(Path(setup['credentials']['verifier']).read_text())['principal_id']
+                        run([binary, 'rotate', '--root', str(root), '--principal', issuer], env)
+                        rows = run(['ps', '-ww', '-axo', 'pid=,pgid=,state=,command='], env)
+                        if not any(int(line.split()[1]) == interrupted_session['group'] and 'Z' not in line.split()[2] and ' build -trimpath ' in line for line in rows.splitlines() if line.strip()):
+                            (Path(directory) / 'rotation-owned-processes.txt').write_text('group=' + str(interrupted_session['group']) + ' compiler=' + str(compiler_pid) + '\n' + '\n'.join(line for line in rows.splitlines() if line.strip() and (int(line.split()[0]) in interrupted_pids or int(line.split()[1]) == interrupted_session['group'])))
+                            raise SystemExit('Issuer rotation did not overlap an actual live compiler.')
+                        os.kill(interrupted_session['group'], signal.SIGCONT)
+                        frozen_supervisor = None
+                    deadline = time.monotonic() + 5
+                    while time.monotonic() < deadline:
+                        remaining = {int(line.split()[0]) for line in run(['ps', '-axo', 'pid=,ppid='], env).splitlines() if line.strip()}
+                        if not remaining & interrupted_pids:
                             break
                         time.sleep(0.02)
                     else:
-                        raise SystemExit('Verifier loss did not prove/retire its process group, cache and scratch before replacement.')
-                    session_retirement_ms.append((time.monotonic() - retirement_started) * 1000)
-                if failure == 'budget':
-                    call('step', dict(advance=0), True)
-                    facility = inspect()['verifier']
-                    if facility != dict(cleanup_pending=False, max_sessions=4, sessions_started=4, unavailable=True):
-                        raise SystemExit('Public facility quota/debt status differs from actual exhaustion.')
-                    if inspect()['objective']['state'] != 'blocked' or current_session() is not None:
-                        raise SystemExit('Verifier exhaustion did not block without a fifth session.')
-                    stop_server()
+                        raise SystemExit('Interrupted validation descendants remained after controller EOF.')
+                    if delivery:
+                        provider_message('alpha', 'inject', fault='drop-next')
                     start_server()
-                    if current_session() is not None or int((root / 'security/validation.starts').read_text()) != budgets['verifier_replacements'] + 1:
-                        raise SystemExit('Authority restart reset the verifier replacement budget.')
-            elif failure == 'cancel':
-                call('cancel', {}, True)
-                if inspect()['objective']['state'] != 'cancelling':
-                    raise SystemExit('Cancellation skipped owned process/cache debt.')
-            else:
-                if failure == 'rotation':
-                    # Freeze the actual Go invocation and its trusted lifetime/
-                    # signing processes. Offline rotation then overlaps a paused
-                    # native build; the old signer cannot publish in this window.
-                    os.kill(compiler_pid, signal.SIGSTOP)
-                    os.kill(interrupted_session['group'], signal.SIGSTOP)
-                    frozen_supervisor = interrupted_session
-                    os.kill(signer_pid(), signal.SIGSTOP)
-                server.kill()
-                server.communicate(timeout=5)
-                server = None
-                if failure == 'rotation':
-                    issuer = json.loads(Path(setup['credentials']['verifier']).read_text())['principal_id']
-                    run([binary, 'rotate', '--root', str(root), '--principal', issuer], env)
-                    rows = run(['ps', '-ww', '-axo', 'pid=,pgid=,state=,command='], env)
-                    if not any(int(line.split()[1]) == interrupted_session['group'] and 'Z' not in line.split()[2] and ' build -trimpath ' in line for line in rows.splitlines() if line.strip()):
-                        (Path(directory) / 'rotation-owned-processes.txt').write_text('group=' + str(interrupted_session['group']) + ' compiler=' + str(compiler_pid) + '\n' + '\n'.join(line for line in rows.splitlines() if line.strip() and (int(line.split()[0]) in interrupted_pids or int(line.split()[1]) == interrupted_session['group'])))
-                        raise SystemExit('Issuer rotation did not overlap an actual live compiler.')
-                    os.kill(interrupted_session['group'], signal.SIGCONT)
-                    frozen_supervisor = None
-                deadline = time.monotonic() + 5
-                while time.monotonic() < deadline:
-                    remaining = {int(line.split()[0]) for line in run(['ps', '-axo', 'pid=,ppid='], env).splitlines() if line.strip()}
-                    if not remaining & interrupted_pids:
-                        break
-                    time.sleep(0.02)
-                else:
-                    raise SystemExit('Interrupted validation descendants remained after controller EOF.')
-                if delivery:
-                    provider_message('alpha', 'inject', fault='drop-next')
-                start_server()
-                if readiness['authority']['incarnation'] == old_incarnation:
-                    raise SystemExit('Validation restart reused its incarnation.')
-                if not session_absent(interrupted_session):
-                    raise SystemExit('Authority recovery did not retire the interrupted cache/scratch.')
-            interruption_cleanup_ms = (time.monotonic() - interrupted_started) * 1000
-            if failure in ('controller', 'verifier', 'rotation') and interruption_cleanup_ms > budgets['cleanup_ms']:
-                raise SystemExit('Interrupted verifier cleanup/replacement exceeded budget.')
-            if failure in ('cancel', 'budget'):
-                if failure == 'budget':
-                    call('cancel', {}, True)
-                deadline = time.monotonic() + budgets['cleanup_ms'] / 1000
-                while time.monotonic() < deadline:
-                    owned_children()
-                    current = current_session()
-                    if current is not None and current not in sessions:
-                        sessions.append(current)
-                    state = inspect()
-                    if state['objective']['state'] == 'cancelled':
-                        break
-                    call('step', dict(advance=0), True)
-                    time.sleep(0.02)
-                else:
-                    raise SystemExit('Compilation cancellation did not finish within cleanup budget.')
-                if inspect()['objective']['accepted_revision'] != initial or call('inspect', dict(id=None, kind='evidence', offset=0)) or any(not session_absent(session) for session in sessions) or current_session() is not None:
-                    raise SystemExit('Cancelled compilation leaked proof/source/process/cache/scratch.')
-                cleanup_ms = (time.monotonic() - (interrupted_started if failure == 'cancel' else deadline - budgets['cleanup_ms'] / 1000)) * 1000
-                if cleanup_ms > budgets['cleanup_ms']:
-                    raise SystemExit('Compilation cancellation exceeded cleanup budget.')
-                final_facility = inspect()['verifier']
-                stop_server()
-                return dict(failure=failure, actual_compiler_observed=True, cleanup_ms=cleanup_ms, final_state='cancelled',
-                            starts=final_facility['sessions_started'], session_retirement_ms=session_retirement_ms,
-                            owned_resources_after_cleanup=0, owned_processes_after_cleanup=0, owned_caches_after_cleanup=0,
-                            accepted_revision_unchanged=True, evidence_count=0, replacement_budget_survives_restart=failure == 'budget',
-                            human_approval_events=0, qualification='native trusted fixture interruption; full K05 workload/resource/seed matrix pending')
+                    if readiness['authority']['incarnation'] == old_incarnation:
+                        raise SystemExit('Validation restart reused its incarnation.')
+                    if not session_absent(interrupted_session):
+                        raise SystemExit('Authority recovery did not retire the interrupted cache/scratch.')
+                interruption_cleanup_ms = (time.monotonic() - interrupted_started) * 1000
+                if failure in ('controller', 'verifier', 'rotation') and interruption_cleanup_ms > budgets['cleanup_ms']:
+                    raise SystemExit('Interrupted verifier cleanup/replacement exceeded budget.')
+                if failure in ('cancel', 'budget'):
+                    if failure == 'budget':
+                        call('cancel', {}, True)
+                    deadline = time.monotonic() + budgets['cleanup_ms'] / 1000
+                    while time.monotonic() < deadline:
+                        owned_children()
+                        current = current_session()
+                        if current is not None and current not in sessions:
+                            sessions.append(current)
+                        state = inspect()
+                        if state['objective']['state'] == 'cancelled':
+                            break
+                        call('step', dict(advance=0), True)
+                        time.sleep(0.02)
+                    else:
+                        raise SystemExit('Compilation cancellation did not finish within cleanup budget.')
+                    if inspect()['objective']['accepted_revision'] != initial or call('inspect', dict(id=None, kind='evidence', offset=0)) or any(not session_absent(session) for session in sessions) or current_session() is not None:
+                        raise SystemExit('Cancelled compilation leaked proof/source/process/cache/scratch.')
+                    cleanup_ms = (time.monotonic() - (interrupted_started if failure == 'cancel' else deadline - budgets['cleanup_ms'] / 1000)) * 1000
+                    if cleanup_ms > budgets['cleanup_ms']:
+                        raise SystemExit('Compilation cancellation exceeded cleanup budget.')
+                    final_facility = inspect()['verifier']
+                    stop_server()
+                    return dict(failure=failure, actual_compiler_observed=True, cleanup_ms=cleanup_ms, final_state='cancelled',
+                                starts=final_facility['sessions_started'], session_retirement_ms=session_retirement_ms,
+                                owned_resources_after_cleanup=0, owned_processes_after_cleanup=0, owned_caches_after_cleanup=0,
+                                accepted_revision_unchanged=True, evidence_count=0, replacement_budget_survives_restart=failure == 'budget',
+                                human_approval_events=0, qualification='native trusted fixture interruption; aborted-compiler CPU unqualified, complete M2 qualification separate')
             def wait_state(wanted):
                 deadline = time.monotonic() + 90
                 while time.monotonic() < deadline:
@@ -675,12 +740,20 @@ def exercise_validation(binary, env, delivery=False, failure="controller"):
             # Inspection is cached state; only actual inventory is used in planning.
             if infrastructure['bindings']:
                 raise SystemExit('Evidence acceptance dispatched an external effect.')
+            if qualification:
+                # Fault injection is offline owner administration. Providers
+                # retain their flock while serving; never bypass that boundary.
+                stop_server()
+                provider_message('alpha', 'inject', fault=qualification['lost_reply_fault'])
+                start_server()
             call('step', dict(advance=0), True)
             if delivery:
                 infrastructure = call('inspect', dict(id=None, kind='infrastructure', offset=0))
-                if len(infrastructure['operations']) != 1 or infrastructure['operations'][0]['state'] != 'unknown':
-                    raise SystemExit('Lost provider reply did not retain unknown effect/reservation.')
-                lost = infrastructure['operations'][0]
+                unknown = [op for op in infrastructure['operations'] if op['state'] == 'unknown']
+                if len(unknown) != 1 or any(op['reserved'] for op in infrastructure['operations'] if op['state'] != 'unknown'):
+                    raise SystemExit('Lost provider reply did not retain exactly one unknown effect/reservation.')
+                lost = unknown[0]
+                operation_ids_before_recovery = {op['id'] for op in infrastructure['operations']}
                 stale = dict(schema='codevium.commands/v1', request_id=uuid.uuid4().hex,
                              objective_id=setup['objective_id'], task_id=None, action='step',
                              incarnation=readiness['authority']['incarnation'], expected_version=inspect()['objective']['version'],
@@ -691,7 +764,8 @@ def exercise_validation(binary, env, delivery=False, failure="controller"):
                 start_server()
                 recovered = call('inspect', dict(id=None, kind='infrastructure', offset=0))
                 recovery_ms = (time.monotonic() - reconciliation_started) * 1000
-                if recovery_ms > budgets['unknown_reconciliation_ms'] or len(recovered['bindings']) != 1 or len(recovered['operations']) != 1 or recovered['operations'][0]['id'] != lost['id'] or recovered['operations'][0]['attempts'] != 1 or recovered['operations'][0]['state'] != 'reconciled':
+                reconciled = [op for op in recovered['operations'] if op['id'] == lost['id']]
+                if recovery_ms > budgets['unknown_reconciliation_ms'] or len(recovered['bindings']) != 1 or {op['id'] for op in recovered['operations']} != operation_ids_before_recovery or len(reconciled) != 1 or reconciled[0]['attempts'] != 1 or reconciled[0]['state'] != 'reconciled':
                     raise SystemExit('Lost-effect recovery failed identity/accounting/time gate.')
                 path = Path(directory) / 'stale.json'
                 path.write_text(json.dumps(stale))
@@ -755,11 +829,12 @@ def exercise_validation(binary, env, delivery=False, failure="controller"):
                 if restored != observed or inspect()['objective']['accepted_revision'] != accepted['objective']['accepted_revision']:
                     raise SystemExit('Restore changed release/source identity.')
                 stop_server()
-                live = provider_message('alpha', 'inventory')['snapshot']['view']['resources']
+                drift_adapter = qualification['drift_adapter'] if qualification else 'alpha'
+                live = provider_message(drift_adapter, 'inventory')['snapshot']['view']['resources']
                 if len(live) != 1:
                     raise SystemExit('Ambiguous create did not leave exactly one resource.')
-                drifted = dict(live[0], parameters=dict(live[0]['parameters'], artifact='0' * 64, size=2))
-                provider_message('alpha', 'fixture-observation', resource=drifted)
+                drifted = dict(live[0], parameters=dict(live[0]['parameters'], artifact='0' * 64, size=qualification['drift_size'] if qualification else 2))
+                provider_message(drift_adapter, 'fixture-observation', resource=drifted)
                 start_server()
                 call('step', dict(advance=0), True)
                 if len(call('inspect', dict(id=None, kind='release', offset=0))) != 1:
@@ -768,7 +843,7 @@ def exercise_validation(binary, env, delivery=False, failure="controller"):
                 healthy = call('inspect', dict(id=None, kind='release', offset=0))
                 if len(healthy) != 2 or healthy[1]['phase'] != 'release-healthy':
                     raise SystemExit('Repaired delivery was not independently observed healthy.')
-                repaired = healthy[1]['plan']['observations'][0]['resources']
+                repaired = healthy[1]['plan']['observations'][0 if drift_adapter == 'alpha' else 1]['resources']
                 if len(repaired) != 1 or repaired[0]['id'] != live[0]['id'] or repaired[0]['parameters'] != live[0]['parameters']:
                     raise SystemExit('Drift repair lost identity or exact accepted artifact/configuration.')
                 cleanup_started = time.monotonic()
@@ -787,8 +862,15 @@ def exercise_validation(binary, env, delivery=False, failure="controller"):
                 if len(release) != 3 or release[2]['phase'] != 'release-complete' or any(record['subject'] != release[0]['subject'] for record in release):
                     raise SystemExit('Completed release lost observation lineage.')
             owned_children()
+            if qualification:
+                final_work = inspect()
+                delivery_results['final_accounting'] = dict(
+                    spent=final_work['objective']['budget_spent'], reserved=final_work['objective']['budget_reserved'],
+                    limit=final_work['objective']['budget_limit'], logical_time=final_work['authority']['logical_time'])
+                delivery_results['operation_attempts'] = [dict(id=op['id'], attempts=op['attempts'], state=op['state'], reserved=op['reserved'])
+                                                         for op in infrastructure['operations']]
             server.terminate()
-            server.communicate(timeout=10)
+            wait_controller(server, 10)
             if server.returncode:
                 raise SystemExit('Validation authority shutdown failed.')
             server = None
@@ -804,15 +886,21 @@ def exercise_validation(binary, env, delivery=False, failure="controller"):
                 delivery_results.update(backup_restore_ms=restore_ms, cleanup_ms=cleanup_ms,
                                         issuer_rotated_before_validation=True, old_issuer_rejected=True,
                                         release_observations=release, final_provider_inventory=inventories,
-                                        schedule=['verifier rotation and old credential rejection', 'three agent proposals', 'controller SIGKILL during Go compilation',
+                                        schedule=['verifier rotation and old credential rejection', 'three agent proposals', 'complete compiler wait accounting' if qualification else 'controller SIGKILL during Go compilation',
                                                   'independent conflict and bound repair', 'atomic artifact/source acceptance',
                                                   'durable provider mutation with dropped reply', 'controller SIGKILL before reconciliation',
                                                   'fresh fence, same-operation recovery, old-incarnation rejection',
                                                   'dependent provider delivery', 'fresh release observation', 'accepted-state backup/restore',
                                                   'artifact/configuration drift injection', 'fresh plan repair and health observation',
                                                   'reverse retirement, fresh owned absence, terminal completion'])
-            return dict(actual_tls=True, actual_go_http_build=True, independent_composition_failure=True,
-                        killed_during_actual_compiler=True, interruption=failure, interruption_cleanup_ms=interruption_cleanup_ms,
+            resources, trace = {}, {}
+            if measurement:
+                resources, trace = measurement.finish()
+                resources['scenario_ms'] = (time.monotonic() - scenario_started) * 1000
+                resources['scenario_ms_excluding_build'] = resources['scenario_ms'] - resources['trusted_build_ms']
+            return dict(resources=resources, resource_trace=trace, qualification_schedule=qualification,
+                        actual_tls=True, actual_go_http_build=True, independent_composition_failure=True,
+                        killed_during_actual_compiler=qualification is None, interruption=failure, interruption_cleanup_ms=interruption_cleanup_ms,
                         interrupted_descendants_after_cleanup=0, interrupted_caches_after_cleanup=0,
                         issuer_rotated_while_compiler_alive=failure == 'rotation',
                         compiler_paused_during_offline_rotation=failure == 'rotation', session_retirement_ms=session_retirement_ms,
@@ -825,7 +913,7 @@ def exercise_validation(binary, env, delivery=False, failure="controller"):
                         atomic_source_evidence_reservation_intent=True, provider_frontiers=2,
                         final_state='complete' if delivery else 'cancelled', owned_resources_after_cleanup=0, owned_processes_after_cleanup=0,
                         delivery=delivery_results, human_approval_events=0,
-                        qualification='single native lifecycle capability run; K05 full failure/resource/workload/30-seed matrix pending')
+                        qualification='single native lifecycle capability result; complete M2 qualification reported separately')
         finally:
             if frozen_supervisor is not None:
                 # Release only the exact stopped fixture we created. The leader
@@ -837,13 +925,141 @@ def exercise_validation(binary, env, delivery=False, failure="controller"):
             if server is not None:
                 server.terminate()
                 try:
-                    server.communicate(timeout=10)
+                    wait_controller(server, 10)
                 except subprocess.TimeoutExpired:
                     server.kill()
-                    server.communicate(timeout=5)
+                    wait_controller(server, 5)
+            if measurement:
+                measurement.abort()
 
 
-def main():
+def qualification_schedule(seed, repetition):
+    import random
+    rng = random.Random(seed * 1000 + repetition)
+    return dict(seed=seed, repetition=repetition, agent_order=rng.sample(range(3), 3),
+                lost_reply_fault=rng.choice(['drop-next', 'exit-after-effect']),
+                drift_adapter=rng.choice(['alpha', 'beta']), drift_size=rng.choice([2, 3, 4]))
+
+
+def resource_failures(result, budgets):
+    import math
+    metrics = result['resources']
+    gates = [('sampling', metrics['max_sample_gap_ms'], 50),
+             ('terminal visibility/retirement', metrics['max_terminal_visibility_gap_ms'], budgets['cleanup_ms']),
+             ('control RSS', metrics['control_rss_bytes'], budgets['control_rss_bytes']),
+             ('trusted executor RSS', metrics['trusted_executor_rss_bytes'], budgets['trusted_build_rss_bytes']),
+             ('control CPU upper bound', metrics['control_cpu_seconds_upper_bound'], budgets['control_cpu_seconds_max']),
+             ('trusted build CPU', metrics['trusted_build_user_seconds'] + metrics['trusted_build_system_seconds'], budgets['trusted_build_cpu_seconds_max']),
+             ('managed state', metrics['managed_peak_bytes'], budgets['managed_state_bytes']),
+             ('scenario excluding actual compiler spans', metrics['scenario_ms_excluding_build'], budgets['scenario_ms_excluding_build'])]
+    gates.extend(('compiler wait', row['elapsed_ns'] / 1e6, budgets['trusted_build_ms']) for row in metrics['build_waits'])
+    gates.extend(('compiler wait maximum RSS', row['max_rss_bytes'], budgets['trusted_build_rss_bytes']) for row in metrics['build_waits'])
+    failures = [name + ' outside budget: ' + str(value) + ' (max ' + str(limit) + ')' for name, value, limit in gates if not math.isfinite(value) or value < 0 or value > limit]
+    if any(metrics[key] <= 0 for key in ('control_rss_bytes', 'trusted_executor_rss_bytes', 'managed_peak_bytes')):
+        failures.append('missing native resource measurements')
+    if {row['composition'] for row in metrics['build_waits']} != {result['failed_composition'], result['repair_composition']}:
+        failures.append('compiler wait receipts do not bind both exact compositions')
+    if len(metrics['build_waits']) > budgets['build_usage_records']:
+        failures.append('compiler accounting receipt limit exceeded')
+    if result['final_state'] != 'complete' or result['human_approval_events'] or result['owned_resources_after_cleanup'] or metrics['owned_processes_after_cleanup'] or metrics['owned_build_caches_after_cleanup']:
+        failures.append('terminal outcome or owned cleanup contract failed')
+    accounting = result['delivery']['final_accounting']
+    operations = result['delivery']['operation_attempts']
+    if accounting['reserved'] or accounting['spent'] > budgets['mutating_operations'] or len(operations) > budgets['mutating_operations'] or any(op['attempts'] > budgets['attempts_per_operation'] or op['reserved'] for op in operations):
+        failures.append('persistent attempts/reservation/budget contract failed')
+    return failures
+
+
+def write_qualification(path, report):
+    metadata = {key: value for key, value in report.items() if key != 'runs'}
+    body = json.dumps(metadata, indent=2)[:-2] + ',\n  "runs": [\n'
+    body += ',\n'.join('    ' + json.dumps(row, separators=(',', ':')) for row in report['runs'])
+    fd, temporary = tempfile.mkstemp(prefix='native-report-', dir=path.parent)
+    try:
+        with os.fdopen(fd, 'w') as output:
+            output.write(body + '\n  ]\n}\n')
+            output.flush()
+            os.fsync(output.fileno())
+        os.replace(temporary, path)
+        directory = os.open(path.parent, os.O_RDONLY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+
+
+def exercise_qualification(binary, env, before, record=False, host_power=None):
+    import math
+    budgets = json.loads((ROOT / 'docs/milestones/M2-local-kernel/budgets.json').read_text())
+    sampler = str(ROOT / '.tools/native-sampler')
+    profile = json.loads(PINS.read_text())['profile']
+    run([profile['cc'], '-std=c11', '-D_DARWIN_C_SOURCE', '-Wall', '-Wextra', '-Werror',
+         str(ROOT / 'tools/native-resource/sampler.c'), '-o', sampler], env)
+    native_probe = run([sampler, '--self-test'], env).strip()
+    report = dict(schema='codevium.native-scenarios/v1', candidate=run(['git', 'rev-parse', 'HEAD'], env).strip(),
+                  input_sha256=before, platform=platform.platform(), native_probe=native_probe,
+                  measurement_decision='docs/adr/0008-native-sampling-and-terminal-accounting.md',
+                  host_power=host_power,
+                  online_cpus=os.cpu_count(), runs=[], all_runs_passed=False,
+                  limits='Fixed trusted Go/synthetic lifecycle and resource qualification; governed acceptance throughput remains unqualified. RSS is native sampled aggregate, not a hard peak guarantee. Control CPU uses conservative image/counter segments plus full-online-CPU bounds for counter transitions and exit tails. Compiler waits include reaped descendants. Abort-time compiler CPU from interruption-only component cases is not qualified by these normal-wait scenarios.')
+    import uuid
+    progress = ROOT / ('.tools/native-progress-' + uuid.uuid4().hex + '.json')
+    report['unresolved_prior_same_input_failure'] = any(
+        prior['input_sha256'] == before and any(row['failures'] for row in prior['runs'])
+        for prior in (json.loads(p.read_text()) for p in (ROOT / '.tools').glob('native-progress-*.json')))
+    write_qualification(progress, report)
+    for seed in budgets['seeds']:
+        for repetition in range(budgets['repetitions_per_seed']):
+            schedule = qualification_schedule(seed, repetition)
+            report['active_schedule'] = schedule
+            write_qualification(progress, report)
+            row = dict(schedule=schedule, result=None, failures=[])
+            try:
+                row['result'] = exercise_validation(binary, env, delivery=True, qualification=schedule)
+                row['failures'] = resource_failures(row['result'], budgets)
+            except (Exception, SystemExit) as error:
+                row['failures'] = [str(error)[:4096]]
+            report['runs'].append(row)
+            del report['active_schedule']
+            write_qualification(progress, report)
+            print('Native qualification seed=' + str(seed) + ' repetition=' + str(repetition) +
+                  ': ' + ('PASS' if not row['failures'] else 'FAIL ' + '; '.join(row['failures'])), flush=True)
+    report['all_runs_passed'] = len(report['runs']) == 30 and all(not row['failures'] for row in report['runs']) and not report['unresolved_prior_same_input_failure']
+    if inputs() != before:
+        report['all_runs_passed'] = False
+        report['input_change_failure'] = True
+    path = ROOT / ('docs/implementation/native-scenarios.json' if record else '.tools/native-scenarios.json')
+    if path.exists():
+        prior = json.loads(path.read_text())
+        if not prior['all_runs_passed']:
+            archive_dir = ROOT / ('docs/implementation/native-scenario-failures' if record else '.tools')
+            archive_dir.mkdir(parents=True, exist_ok=True)
+            archive = archive_dir / ('failed-qualification-' + hashlib.sha256(path.read_bytes()).hexdigest()[:16] + '.json')
+            if not archive.exists():
+                archive.write_bytes(path.read_bytes())
+            if prior['input_sha256'] == before:
+                report['all_runs_passed'] = False
+                report['unresolved_prior_same_input_failure'] = True
+    write_qualification(path, report)
+    write_qualification(progress, report)
+    if not report['all_runs_passed']:
+        raise SystemExit('Native qualification failed; all 30 results retained at ' + str(path))
+    def distribution(key):
+        values = sorted(row['result']['resources'][key] for row in report['runs'])
+        return dict(count=len(values), p50=values[math.ceil(len(values)*.5)-1],
+                    p95=values[math.ceil(len(values)*.95)-1], max=values[-1])
+    return dict(runs=30, seeds=budgets['seeds'], repetitions_per_seed=budgets['repetitions_per_seed'],
+                all_runs_passed=True, report_path=str(path.relative_to(ROOT)),
+                report_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                metrics={key: distribution(key) for key in ('control_rss_bytes', 'trusted_executor_rss_bytes',
+                    'control_cpu_seconds_upper_bound', 'trusted_build_user_seconds', 'trusted_build_system_seconds',
+                    'managed_peak_bytes', 'trusted_build_ms', 'scenario_ms_excluding_build', 'max_sample_gap_ms', 'max_terminal_visibility_gap_ms')},
+                governing_acceptance_throughput_qualified=False)
+
+
+def main(host_power):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--record', action='store_true')
     parser.add_argument('--explore', action='store_true')
@@ -860,8 +1076,13 @@ def main():
         if review['input_sha256'] != before:
             raise SystemExit('Security review inputs differ; scan implemented runtime first.')
     if not args.record and not args.explore:
-        if json.loads(REPORT.read_text())['input_sha256'] != before:
+        admitted = json.loads(REPORT.read_text())
+        if admitted['input_sha256'] != before:
             raise SystemExit('Product evidence differs; record the exact clean candidate.')
+        native_path = ROOT / admitted['compiled_qualification']['report_path']
+        native = json.loads(native_path.read_text())
+        if not native['all_runs_passed'] or native['input_sha256'] != before or hashlib.sha256(native_path.read_bytes()).hexdigest() != admitted['compiled_qualification']['report_sha256']:
+            raise SystemExit('Native scenario evidence is missing, failed or differs from its bound report.')
     env = environment()
     go = str(ROOT / '.tools/go/bin/go')
     pins = json.loads(PINS.read_text())
@@ -899,16 +1120,18 @@ def main():
     validation = exercise_validation(binary, env)
     delivery = exercise_validation(binary, env, delivery=True)
     interruptions = [exercise_validation(binary, env, failure=failure) for failure in ('verifier', 'cancel', 'rotation', 'budget')]
+    qualification = exercise_qualification(binary, env, before, args.record, host_power)
     for package, target in (('./internal/source', 'FuzzCanonicalTree'), ('./internal/source', 'FuzzSymlinkBoundary'), ('./internal/wire', 'FuzzCommandEnvelope')):
         run([go, 'test', package, '-run=^$', '-fuzz=^' + target + '$', '-fuzztime=5s', '-parallel=2'], env)
     if inputs() != before:
         raise SystemExit('Product inputs changed while executing; repeat checks.')
     report = {'candidate': run(['git', 'rev-parse', 'HEAD'], env).strip(),
+              'host_power': host_power,
               'input_sha256': before, 'go': actual_go,
               'os': platform.platform(), 'umask': run(['/bin/sh', '-c', 'umask'], env).strip(), 'compiler': run([profile['cc'], '--version'], env).splitlines()[0],
               'sdk': run(['xcrun', '--show-sdk-version'], env).strip(),
               'driver': 'github.com/mattn/go-sqlite3 v1.14.52; bundled SQLite 3.53.4',
-              'tags': profile['tags'], 'compiled_cli_commands': cli_commands, 'compiled_authority': authority, 'compiled_workload': workload, 'compiled_infrastructure': infrastructure, 'compiled_validation': validation, 'compiled_delivery': delivery, 'compiled_interruptions': interruptions,
+              'tags': profile['tags'], 'compiled_cli_commands': cli_commands, 'compiled_authority': authority, 'compiled_workload': workload, 'compiled_infrastructure': infrastructure, 'compiled_validation': validation, 'compiled_delivery': delivery, 'compiled_interruptions': interruptions, 'compiled_qualification': qualification,
               'binary_sha256': hashlib.sha256(Path(binary).read_bytes()).hexdigest(), 'race_packages': packages, 'passed_tests_including_subtests_and_fuzz_seeds': passed,
               'commands': ['gofmt -l', 'go mod verify', 'go vet ./...', 'staticcheck ./...',
                            'go test -count=1 -race -json ./...', 'go build -trimpath -buildvcs=false ./cmd/codevium',
@@ -921,11 +1144,12 @@ def main():
                            'compiled governed validation CLI: actual Go HTTP artifacts, independent failure/repair, signed evidence, atomic source/reservation/intent, two provider frontiers and cancellation cleanup',
                            'compiled trusted supervisor interruptions: actual compiler-time signer loss, cancellation, paused owner issuer rotation, persistent session exhaustion and exact process/cache/scratch cleanup',
                            'compiled delivery CLI: actual accepted artifact, dropped effect reply, controller replacement, stale incarnation rejection, observed release, accepted-state restore, drift repair, reverse retirement and completion'],
-              'limits': 'Native source/work/identity, governed trusted Go build/oracle/evidence/promotion and synthetic delivery capability evidence. Five-second fuzz smoke runs are not exhaustive. Delivery checks four elapsed-time budgets for one fixed capability scenario. Trusted supervisor interruptions cover signer loss, compilation cancellation, retained-cache cleanup, in-flight issuer rotation under offline owner administration and persistent replacement exhaustion. The native workload records 1000 durable TLS checkpoints and 18 seeded 50-file/64-KiB proposal rounds with exact byte checks. Proposal throughput does not qualify governed acceptance. K05 still requires governed acceptance throughput and the complete CPU/RSS/peak-storage/30-seeded-full-scenario matrix at one candidate. Synthetic observations establish fixture readiness and artifact/configuration identity, not actual deployed HTTP health or FWS support. Fixed allowlisted source only; no arbitrary source execution, real provider support, performance SLO or completed M2 qualification.'}
+              'limits': 'Native source/work/identity, governed trusted Go build/oracle/evidence/promotion and synthetic delivery capability evidence. Five-second fuzz smoke runs are not exhaustive. Delivery checks four elapsed-time budgets for one fixed capability scenario. Trusted supervisor interruptions cover signer loss, compilation cancellation, retained-cache cleanup, in-flight issuer rotation under offline owner administration and persistent replacement exhaustion. The native workload records 1000 durable TLS checkpoints and 18 seeded 50-file/64-KiB proposal rounds with exact byte checks. Proposal throughput does not qualify governed acceptance. The 30 normal-wait full lifecycle schedules record CPU/RSS/state/timing and recovery gates. Governed acceptance throughput and the complete failure-matrix audit, including aborted-compiler CPU, remain unqualified. Synthetic observations establish fixture readiness and artifact/configuration identity, not actual deployed HTTP health or FWS support. Fixed allowlisted source only; no arbitrary source execution, real provider support, performance SLO or completed M2 qualification.'}
     target = REPORT if args.record else ROOT / '.tools/product-results.json'
     target.write_text(json.dumps(report, indent=2) + '\n')
-    print(f'Product: {len(packages)} race-tested packages, {len(passed)} passing cases; build, vet, Staticcheck and three bounded fuzz targets passed; compiled TLS agent/restart, synthetic provider/crash, governed validation/repair and delivery/restore/drift/retirement plus supervised interruptions and the native command/proposal workload passed; governing acceptance throughput and full K05 resource/scenario gates remain unqualified.')
+    print(f'Product: {len(packages)} race-tested packages, {len(passed)} passing cases; build, vet, Staticcheck and three bounded fuzz targets passed; compiled TLS agent/restart, synthetic provider/crash, governed validation/repair and delivery/restore/drift/retirement plus supervised interruptions and the native command/proposal workload passed; 30 seeded normal-wait resource/lifecycle scenarios passed; governed throughput and complete M2 qualification remain open.')
 
 
 if __name__ == '__main__':
-    main()
+    with qualification_power() as host_power:
+        main(host_power)

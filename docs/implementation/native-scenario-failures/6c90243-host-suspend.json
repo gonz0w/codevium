@@ -1,0 +1,231 @@
+{
+  "schema": "codevium.native-host-incident/v1",
+  "candidate": "6c90243ec94e73f6743dbda6f6ed4bc8db380eb1",
+  "qualification": false,
+  "recording": "6c90243-recording.json",
+  "verification": "6c90243-verification.json",
+  "verification_runs": 30,
+  "failed_runs": 18,
+  "observer_clock": "CLOCK_MONOTONIC",
+  "source": "local pmset -g log; only timestamp/reason categories retained",
+  "timezone": "America/Denver",
+  "events": [
+    {
+      "local_time": "2026-10-15 12:13:19",
+      "reason": "idle-sleep"
+    },
+    {
+      "local_time": "2026-10-15 12:14:06",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:14:08",
+      "reason": "other-sleep-or-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:18:07",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:18:33",
+      "reason": "other-sleep-or-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:19:07",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:19:17",
+      "reason": "maintenance-sleep"
+    },
+    {
+      "local_time": "2026-10-15 12:22:05",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:22:14",
+      "reason": "maintenance-sleep"
+    },
+    {
+      "local_time": "2026-10-15 12:23:11",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:23:21",
+      "reason": "maintenance-sleep"
+    },
+    {
+      "local_time": "2026-10-15 12:24:21",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:24:31",
+      "reason": "maintenance-sleep"
+    },
+    {
+      "local_time": "2026-10-15 12:25:14",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:25:24",
+      "reason": "maintenance-sleep"
+    },
+    {
+      "local_time": "2026-10-15 12:26:23",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:26:33",
+      "reason": "maintenance-sleep"
+    },
+    {
+      "local_time": "2026-10-15 12:30:18",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:30:46",
+      "reason": "other-sleep-or-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:31:27",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:31:44",
+      "reason": "maintenance-sleep"
+    },
+    {
+      "local_time": "2026-10-15 12:36:10",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:36:20",
+      "reason": "maintenance-sleep"
+    },
+    {
+      "local_time": "2026-10-15 12:36:33",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:36:43",
+      "reason": "maintenance-sleep"
+    },
+    {
+      "local_time": "2026-10-15 12:37:04",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:37:14",
+      "reason": "maintenance-sleep"
+    },
+    {
+      "local_time": "2026-10-15 12:38:01",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:38:11",
+      "reason": "maintenance-sleep"
+    },
+    {
+      "local_time": "2026-10-15 12:41:44",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:41:54",
+      "reason": "maintenance-sleep"
+    },
+    {
+      "local_time": "2026-10-15 12:42:55",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:43:05",
+      "reason": "maintenance-sleep"
+    },
+    {
+      "local_time": "2026-10-15 12:45:28",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:45:38",
+      "reason": "maintenance-sleep"
+    },
+    {
+      "local_time": "2026-10-15 12:46:45",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:47:03",
+      "reason": "maintenance-sleep"
+    },
+    {
+      "local_time": "2026-10-15 12:47:27",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:47:37",
+      "reason": "maintenance-sleep"
+    },
+    {
+      "local_time": "2026-10-15 12:53:34",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:53:44",
+      "reason": "maintenance-sleep"
+    },
+    {
+      "local_time": "2026-10-15 12:55:57",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:56:35",
+      "reason": "other-sleep-or-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:57:07",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:57:17",
+      "reason": "maintenance-sleep"
+    },
+    {
+      "local_time": "2026-10-15 12:59:46",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 12:59:59",
+      "reason": "maintenance-sleep"
+    },
+    {
+      "local_time": "2026-10-15 13:00:09",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 13:00:19",
+      "reason": "maintenance-sleep"
+    },
+    {
+      "local_time": "2026-10-15 13:02:58",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 13:03:08",
+      "reason": "maintenance-sleep"
+    },
+    {
+      "local_time": "2026-10-15 13:05:59",
+      "reason": "dark-wake"
+    },
+    {
+      "local_time": "2026-10-15 13:06:09",
+      "reason": "maintenance-sleep"
+    },
+    {
+      "local_time": "2026-10-15 13:11:04",
+      "reason": "user-wake"
+    }
+  ],
+  "decision": "The earlier passing recording is historical only: independent verification failed during host sleep/wake cycles. Preserve all outcomes. Add and verify owner-scoped native idle/system sleep assertions on AC for qualification, with release on failure; forced sleep continues to fail unchanged sampling gates. Record and verify a fresh executable candidate. No numeric budget change."
+}

@@ -1,7 +1,7 @@
 # M2 local kernel engineering design
 
 Status: Admitted for bounded implementation; [admission record](admission.md).
-Inputs: [PRD](PRD.md), [TDD](TDD.md), ADRs 0003–0007 and R01–R12 evidence.
+Inputs: [PRD](PRD.md), [TDD](TDD.md), ADRs 0003–0008 and R01–R12 evidence.
 Canonical format-1 DDL: [schema.sql](schema.sql). Limits: [budgets.json](budgets.json).
 This is the complete bounded design; it is not a claim of implemented behavior.
 
@@ -390,3 +390,23 @@ stage. Missing counters cannot reset attempts. Restore refuses unsettled current
 ownership. The objective API projects facility quota/cleanup/unavailability;
 current credentials and queued inputs remain authoritative. Actual native and
 negative regression evidence is required before claiming these paths qualified.
+
+K05's [resource qualification](../../implementation/native-resources.md) adds a
+test-only native observer and owner-private compiler wait diagnostics. The latter
+are bounded to 64 receipts, excluded from governing predicates, and cannot confer
+acceptance authority. Recorded full scenarios use completed compiler waits while
+the existing interruption cases retain their explicit aborted-CPU limitation.
+No schema, public API, dependency, provider or human approval stage is added.
+[ADR 0008](../../adr/0008-native-sampling-and-terminal-accounting.md) distinguishes
+the existing sampling-period gate from terminal visibility, preserves all prior
+failures, and requires fresh qualification without changing numeric limits.
+The native qualification harness holds and verifies owner-scoped macOS idle/system
+sleep assertions on AC only during its execution, then releases them even on
+failure. Forced sleep remains a visible sampling failure. This test-only host
+condition adds no product service or persistent power-setting change.
+The single test observer thread requests and verifies native user-interactive
+QoS; monitored product processes retain their scheduling policy. Sampling-work
+and wait durations are retained separately. Actual gaps still govern coverage,
+and the scheduling request is not a real-time guarantee.
+Observer deadlines start with each poll; work consumes its existing period.
+Overdue work incurs no additional deliberate sleep or busy catch-up burst.
