@@ -11,21 +11,21 @@ host isolation or production scale.
 
 ## Recorded outcome
 
-The fresh executable candidate must pass all 30 schedules and independent
-verification on the pinned native macOS ARM64 profile. The report's
+Signed executable candidate `748aa8078c332f7a3535db1f7537f23cd1cd741e`
+passed all 30 schedules on the pinned native macOS ARM64 profile. The report's
 complete executable input inventory matches the linked work-results record.
 Observed maxima across those runs were:
 
 | Measurement | Maximum | Admitted bound |
 | --- | ---: | ---: |
-| Aggregate control RSS, sampled | 62.954 MiB | 512 MiB |
-| Aggregate trusted executor RSS, sampled | 430.704 MiB | 1,024 MiB |
-| Conservative control CPU | 8.482 s | 30 s |
-| Compiler wait CPU, user + system | 22.041 s | 180 s |
-| Managed state inventory | 105.521 MiB | 256 MiB |
-| Scenario time excluding actual compiler spans | 15.685 s | 30 s |
-| Sampling/active-reading gap | 38.463 ms | 50 ms |
-| Terminal visibility gap | 54.577 ms | 5,000 ms |
+| Aggregate control RSS, sampled | 61.032 MiB | 512 MiB |
+| Aggregate trusted executor RSS, sampled | 476.266 MiB | 1,024 MiB |
+| Conservative control CPU | 10.101 s | 30 s |
+| Compiler wait CPU, user + system | 23.020 s | 180 s |
+| Managed state inventory | 106.148 MiB | 256 MiB |
+| Scenario time excluding actual compiler spans | 15.550 s | 30 s |
+| Sampling/active-reading gap | 41.503 ms | 50 ms |
+| Terminal visibility gap | 51.918 ms | 5,000 ms |
 
 Values are rounded upward; full samples and p50/p95/max distributions remain in
 the reports. Every completed run established zero remaining owned provider
@@ -34,8 +34,6 @@ reported separately from disposable resources. Between zero and two discovered
 short processes per run lacked an RSS sample; the wait receipts still account for
 compiler descendant CPU. These results establish this bounded synthetic workload,
 with the sampling limitations below, rather than a hard peak-memory guarantee.
-The table above describes the historical `6c90243` recording; its subsequent
-verification failed and it is not the final qualification claim.
 
 ## Scope and schedule
 
