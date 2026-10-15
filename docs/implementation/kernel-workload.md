@@ -74,6 +74,15 @@ Regression coverage checks private partial/completed uploads, cross-principal AP
 denial, unreferenced blobs, published sharing and query-error refusal. No schema,
 dependency, cache service or acceptance interface is added.
 
+At signed executable candidate `d752ab6db0068bfd14263d9377592ce3252b8f18`, the
+recorded command p50/p95/max were 31.31/33.72/36.51 ms. All 1,000 receipts survived
+SIGKILL; 16 exact replays and eight stale-incarnation rejections passed. The 18
+rounds produced 144 independently checked composition prefixes and 63 explicit
+shared-file repairs. The maximum queue duration was 963.18 ms, and proposal rates
+ranged from 8.31 to 27.45 edits/second. Final managed logical bytes were 21,186,551.
+These are measurements of the declared component workload on the pinned native
+profile, including retained history and warm reuse; they are not a general SLO.
+
 ## Remaining qualification
 
 `component_gates_passed` covers the durable command, structural composition,

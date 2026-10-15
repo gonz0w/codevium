@@ -24,7 +24,7 @@
     "internal/store/authority.go": "a1758a73d43787884d9a953e66fab721c694fe988ade4daadb199c20bade7a52",
     "internal/store/authority_recovery.go": "a5f19b321722596a4343af8a05eec9159dc03559b44a7a6eca145712e40715fc",
     "internal/store/authority_test.go": "86579d9518095dd5d7860311486b49bfcdd3223bb7d751bbaf2d4c2f7bd8c689",
-    "internal/store/commands.go": "02b62883579570f979dfc7960872a43c020d6ece1970f38b5ecb02dbe23ee60f",
+    "internal/store/commands.go": "30c319a0b3afe770ba65b3bb5a9f84236b3c2153e883e1648b4136436dcdf196",
     "internal/store/evidence.go": "70948dd8166b2fc0d08b4644e5f3abdbecfaa01c81d28e0d4059f95c2e8b8183",
     "internal/store/evidence_test.go": "e5050951028a6bc9cd57acbfe6d7a4631cd962a836433bdce106df2e70c18747",
     "internal/store/head.go": "9ff3b3686c5fdc18d4b73751eb1862f15f8ce9950f2e41e8b22381a2edbe822a",
@@ -41,6 +41,7 @@
     "internal/store/store.go": "2460b60e1cf16ba17ced4223117c9ef638492756f3ec8f4ec8669248f57f2213",
     "internal/store/upload.go": "eb07796be0c9fdc81f98b3f31becee7c17fa0aa9b28ec5ee07dbd03872db3307",
     "internal/store/verifier_test.go": "29f5b9036631282d0725a2db5612316de036e7c1d45023b88483c2bb17d81166",
+    "internal/store/visibility_test.go": "d71761086fe46ab2ffe67edb68df2e1562acbe1a59d664aacb586bd046bbd28c",
     "internal/store/work.go": "46eed8e0954b62e471ea9dcbefb2903d131bf4b766c84f2ea2539ae22dfbc306",
     "internal/store/work_integrity.go": "281fc7711cd34eaf9b6c72c8c08639328b21c16e88d6d18c8f975acd2371d183",
     "internal/synthetic/client.go": "6c43f8fd70b45c16a6d5196d06527e8e46cb8e248ebb70a608ea08dba8ad631a",
@@ -59,7 +60,10 @@
     "internal/validation/supervised.go": "873e046b8bc790a7a60e1593a793658f282a6f8fbf4ea71f32471e6b735e1845",
     "internal/wire/wire.go": "e3263cfde60a319913e3441c58bc9cb5ade3f75752bbb950fe0f79dc35107d87",
     "internal/wire/wire_test.go": "ffb17d415145decb395022b0926d07b667f45e836b8c0c5a46d9952c9f5914cf",
-    "tools/product-check.py": "613f12c2a8b0e7a669f0a53366041f81f1708f25be2e347645645bb08b95b206",
+    "tools/kernel-workload/main.go": "1ddeaa7dc27ada066f9e57a8f1bc21de401687af05b5f0551b710e0385a65517",
+    "tools/kernel-workload/workload.go": "220d5057adbd9e9968a70adb89a5c339add9248758b50cd4dafe4b7b9cff3f70",
+    "tools/kernel-workload/workload_test.go": "8c45aac1f8e6a679125ea152722ba1a06649a2411376e3e37d4104d691ff2ac3",
+    "tools/product-check.py": "34521fb76ea1eea788ed0ba117e0c9948603296a2787a851cfe146d48d88d08e",
     "tools/scan-product.py": "21ecc75baa48b93e038bdac67368faf9ba5f01ff14cfae0f4a41240cab619d58"
   },
   "scanner_build": [
@@ -84,7 +88,7 @@
   "scans": [
     {
       "mode": "source",
-      "raw_sha256": "3ace433b525e3e61848121573eaf3c4a4bf688781f8abc2acf3ceaef3c359ffa",
+      "raw_sha256": "7318c17a141eaa1dd13e4a535de5ff60b23f14939a3e3b17bbf38a75a8d4c558",
       "config": {
         "protocol_version": "v1.0.0",
         "scanner_name": "govulncheck",
@@ -121,6 +125,7 @@
           "github.com/gonz0w/codevium/internal/transport",
           "github.com/gonz0w/codevium/internal/fixture",
           "github.com/gonz0w/codevium/cmd/codevium",
+          "github.com/gonz0w/codevium/tools/kernel-workload",
           "github.com/gonz0w/codevium/cmd/codevium",
           "github.com/gonz0w/codevium/cmd/codevium.test",
           "github.com/gonz0w/codevium/internal/infra",
@@ -138,7 +143,9 @@
           "github.com/gonz0w/codevium/internal/validation",
           "github.com/gonz0w/codevium/internal/validation.test",
           "github.com/gonz0w/codevium/internal/wire",
-          "github.com/gonz0w/codevium/internal/wire.test"
+          "github.com/gonz0w/codevium/internal/wire.test",
+          "github.com/gonz0w/codevium/tools/kernel-workload",
+          "github.com/gonz0w/codevium/tools/kernel-workload.test"
         ]
       },
       "findings": []
