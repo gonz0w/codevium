@@ -5,7 +5,8 @@ software and infrastructure work. R01–R12 research is merged and R13 admits th
 [M2 design packet](docs/milestones/M2-local-kernel/README.md) in the current candidate.
 K01 adds the first runtime capability: [native source storage and CLI](docs/implementation/source-store.md).
 K02 adds [authenticated agents and durable work](docs/implementation/agent-work.md).
-K03 native infrastructure and K04 governing acceptance are the next capabilities.
+K03 adds [native infrastructure and synthetic recovery](docs/implementation/infrastructure.md).
+K04 governing acceptance and K05 integrated qualification are next.
 
 The [forge replacement roadmap](docs/product/forge-replacement.md) extends that
 kernel into projects/work/docs, native execution/artifacts/releases/secrets,
@@ -26,8 +27,11 @@ capability-sized batches, not a separate PR for every issue.
    merged in PR 26. R13's [native admission](docs/research/admission/README.md)
    resolves the remaining choices. Read the [M2 packet](docs/milestones/M2-local-kernel/README.md)
    and the [source](docs/implementation/source-store.md) /
-   [work](docs/implementation/agent-work.md) implementation guides, then execute
-   coherent K03–K05 capabilities with their admitted gates.
+   [work](docs/implementation/agent-work.md) /
+   [infrastructure](docs/implementation/infrastructure.md) implementation guides, then execute
+   coherent K04/K05 capabilities with their admitted gates. K04 must bind its
+   verified artifact and accepted source to K03 plan/intent in one transaction;
+   controller `step` then drives committed effects outside the SQL transaction.
 3. Claim a coherent issue or related batch in GitHub. Record the candidate
    revision, experiment scope, resource budget, and intended output before a spike.
 4. Follow the [research protocol](docs/process/research.md). Store reusable

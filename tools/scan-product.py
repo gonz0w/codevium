@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-3-Clause
-"""Explicit dated Go advisory scan of the actual K01/K02 source and linked CLI."""
+"""Explicit dated Go advisory scan of the actual K01/K02/K03 source and linked CLI."""
 import datetime
 import hashlib
 import json

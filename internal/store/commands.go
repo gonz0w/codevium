@@ -12,6 +12,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/gonz0w/codevium/internal/infra"
 	"github.com/gonz0w/codevium/internal/security"
 	"github.com/gonz0w/codevium/internal/source"
 	"github.com/gonz0w/codevium/internal/wire"
@@ -125,6 +126,7 @@ func (s *Store) Execute(ctx context.Context, cert *x509.Certificate, c wire.Comm
 	s.commandContext = ctx
 	defer func() { s.commandContext = nil; s.commandGuard = nil }()
 	var scratch string
+	replayed := false
 	e = s.transaction(func(tx *sql.Tx) error {
 		p, e := s.authenticate(tx, cert, j, clock())
 		if e != nil {
@@ -205,6 +207,7 @@ func (s *Store) Execute(ctx context.Context, cert *x509.Certificate, c wire.Comm
 				if prior != digest {
 					return wire.Fail(409, "request-reused")
 				}
+				replayed = true
 				if e = source.DecodeCanonical(response, &reply); e != nil {
 					return wire.Fail(503, "recovering")
 				}
@@ -244,14 +247,15 @@ func (s *Store) Execute(ctx context.Context, cert *x509.Certificate, c wire.Comm
 				return e
 			}
 			data = struct {
-				Actions     []string  `json:"actions"`
-				Adapters    []string  `json:"adapters"`
-				Authority   Authority `json:"authority"`
-				Facility    string    `json:"facility"`
-				MaxCommand  int       `json:"max_command"`
-				MaxResponse int       `json:"max_response"`
-				Schema      string    `json:"schema"`
-			}{wire.Actions, []string{}, a, "native-source-and-work; no source execution", wire.MaxCommand, wire.MaxResponse, "codevium.commands/v1"}
+				Actions       []string           `json:"actions"`
+				Adapters      []infra.Capability `json:"adapters"`
+				Authority     Authority          `json:"authority"`
+				CapabilityIDs []string           `json:"capability_ids"`
+				Facility      string             `json:"facility"`
+				MaxCommand    int                `json:"max_command"`
+				MaxResponse   int                `json:"max_response"`
+				Schema        string             `json:"schema"`
+			}{wire.Actions, s.infrastructureCapabilities(), a, s.infrastructureCapabilityIDs(), "native-source-and-work; optional synthetic infrastructure; no source execution", wire.MaxCommand, wire.MaxResponse, "codevium.commands/v1"}
 		case "inspect":
 			data, e = s.inspect(tx, c, o, a, p)
 		case "history":
@@ -393,6 +397,32 @@ func (s *Store) Execute(ctx context.Context, cert *x509.Certificate, c wire.Comm
 		}
 		return wire.Response{}, externalError(e)
 	}
+	if c.Action == "step" && !replayed && len(s.providers) > 0 && clock().Unix() < c.ExpiresUnix {
+		// The step receipt commits before any external call. A retry replays it and
+		// cannot dispatch twice; inspection reports the later durable effect result.
+		check, err := s.db.Begin()
+		if err == nil {
+			current, loadErr := s.loadSecurity()
+			if loadErr == nil {
+				_, err = s.authenticate(check, cert, current, clock())
+				if err == nil {
+					err = securityMatches(check, current)
+				}
+			} else {
+				err = loadErr
+			}
+			_ = check.Rollback()
+		}
+		if err == nil {
+			if err = s.advanceInfrastructure(ctx, clock); err != nil {
+				_ = s.transaction(func(tx *sql.Tx) error {
+					return s.event(tx, "infrastructure-step-blocked", struct {
+						Reason string `json:"reason"`
+					}{"inspect-infrastructure-and-reconcile"}, 0)
+				})
+			}
+		}
+	}
 	return reply, nil
 }
 func (s *Store) blobVisible(tx *sql.Tx, id, principal string) bool {
@@ -506,6 +536,11 @@ func (s *Store) inspect(tx *sql.Tx, c wire.Command, o Objective, a Authority, p 
 		return nil, e
 	}
 	switch payload.Kind {
+	case "infrastructure":
+		if payload.ID != nil || payload.Offset != 0 {
+			return nil, wire.Fail(400, "invalid-envelope")
+		}
+		return s.infrastructureInspection(tx)
 	case "objective":
 		if payload.ID != nil || payload.Offset != 0 {
 			return nil, wire.Fail(400, "invalid-envelope")
@@ -518,7 +553,7 @@ func (s *Store) inspect(tx *sql.Tx, c wire.Command, o Objective, a Authority, p 
 			return nil, wire.Fail(413, "limit-exceeded")
 		}
 		var pending int
-		if e = tx.QueryRow("SELECT count(*) FROM operations WHERE state NOT IN ('reconciled','blocked')").Scan(&pending); e != nil {
+		if e = tx.QueryRow("SELECT count(*) FROM operations WHERE state NOT IN ('reconciled','blocked') OR reserved_units>0").Scan(&pending); e != nil {
 			return nil, e
 		}
 		return struct {

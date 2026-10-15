@@ -2,6 +2,10 @@
 
 Status: requirements and experiment scope for R06 and R11, not an implemented API.
 
+[K03 implementation evidence](../implementation/infrastructure.md) now covers the
+admitted bounded planner and two persistent synthetic adapters. The general
+real-provider lifecycle remains a requirement, with no real adapter support yet.
+
 Codevium owns desired resource state and the bindings needed to manage it.
 Provisioning, validation environments, rollout, and maintenance use the same
 resource lifecycle. Terraform or OpenTofu wrappers may be migration adapters,

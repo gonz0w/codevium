@@ -347,3 +347,12 @@ providers. K04 adds governed fixture build/oracle/evidence/promotion. K05 runs t
 full independent failure and measured budget matrix. These are coherent capability
 batches, not a request for one PR per package or document. Tests and docs must track
 which behavior is implemented; admission does not pre-mark any gate as passing.
+
+K03's [implementation guide](../../implementation/infrastructure.md) refines this
+bounded contract with initialization-only governed adapter configuration, private
+subprocess IPC and one-effect frontier plans. Controller step receipts commit
+before external calls; duplicate step commands replay their receipt. K04 integrates
+its accepted source/artifact with the plan/intent transaction before dispatch.
+Complete synthetic token absence after a new provider fence is an independently
+reconciled no-effect outcome: retain/refund the old intent and require fresh
+planning under current authority. Unqualified adapters cannot use that inference.

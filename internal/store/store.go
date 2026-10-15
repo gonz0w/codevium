@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Package store owns the format-1 local source database. All mutation is serialized
-// under one process lock; no API in this package executes code or provider effects.
+// under one process lock; only the internal broker dispatches governed synthetic effects.
 package store
 
 import (
@@ -17,6 +17,7 @@ import (
 	"syscall"
 
 	"github.com/gonz0w/codevium/internal/source"
+	"github.com/gonz0w/codevium/internal/synthetic"
 	_ "github.com/mattn/go-sqlite3"
 )
 
@@ -35,6 +36,9 @@ type Store struct {
 	lock      *os.File
 	objective string
 	// beforeCommit is an internal failure boundary, never supplied by a client.
+	providers      map[string]synthetic.Provider
+	providerRoot   string
+	effectBoundary func(string, string) error
 	beforeCommit   func(*sql.Tx) error
 	afterJournal   func()
 	commandContext context.Context
@@ -265,6 +269,10 @@ func (s *Store) Close() error {
 	if s.db == nil {
 		return nil
 	}
+	for _, p := range s.providers {
+		_ = p.Close()
+	}
+	s.providers = nil
 	e := s.db.Close()
 	s.db = nil
 	lockErr := s.lock.Close()
@@ -393,7 +401,7 @@ func (s *Store) transaction(fn func(*sql.Tx) error) error {
 }
 func (s *Store) managedBytes() (int64, error) {
 	var total int64
-	err := filepath.WalkDir(s.root, func(_ string, d os.DirEntry, e error) error {
+	visit := func(_ string, d os.DirEntry, e error) error {
 		if e != nil {
 			return e
 		}
@@ -408,7 +416,11 @@ func (s *Store) managedBytes() (int64, error) {
 			return errors.New("managed state byte limit")
 		}
 		return nil
-	})
+	}
+	err := filepath.WalkDir(s.root, visit)
+	if err == nil && s.providerRoot != "" && s.providerRoot != filepath.Join(s.root, "providers") {
+		err = filepath.WalkDir(s.providerRoot, visit)
+	}
 	return total, err
 }
 func (s *Store) stateSize() error { return s.capacity(0) }

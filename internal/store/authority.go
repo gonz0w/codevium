@@ -2,6 +2,7 @@
 package store
 
 import (
+	"context"
 	"crypto/ed25519"
 	"crypto/tls"
 	"crypto/x509"
@@ -68,6 +69,35 @@ func (s *Store) loadSecurity() (security.Journal, error) {
 			return j, errors.New("current credential missing")
 		}
 	}
+	marker := filepath.Join(s.securityDir(), "infrastructure.configured")
+	if _, err := os.Lstat(marker); err == nil {
+		digest, e := security.ReadPrivate(marker, 128)
+		if e != nil {
+			return j, e
+		}
+		body, e := security.ReadPrivate(filepath.Join(s.securityDir(), "infrastructure.manifest"), 65536)
+		if e != nil {
+			return j, e
+		}
+		var m infrastructureManifest
+		if e = source.DecodeCanonical(body, &m); e != nil {
+			return j, e
+		}
+		if string(digest) != source.ID("policy", body) || !slices.Contains(j.Governed, string(digest)) || m.Schema != "codevium.infrastructure-authority/v1" || m.Grant.Owner != s.objective {
+			return j, errors.New("governed infrastructure manifest mismatch")
+		}
+		initialized, e := security.ReadPrivate(filepath.Join(s.securityDir(), "infrastructure.initialized"), 128)
+		if e != nil {
+			return j, errors.New("provider initialization marker unavailable")
+		}
+		if string(initialized) != s.objective && string(initialized) != "new:"+s.objective {
+			return j, errors.New("invalid provider initialization marker")
+		}
+
+	} else if !os.IsNotExist(err) {
+		return j, err
+	}
+
 	return j, nil
 }
 func (s *Store) Protect(now time.Time) (map[string]string, error) {
@@ -218,8 +248,8 @@ func (s *Store) current(q queryer) (Authority, error) {
 	return a, e
 }
 
-// Activate is controller startup. No provider/effect recovery is fabricated: those
-// records leave the store recovering until the K03 recovery broker is implemented.
+// Activate installs a fresh incarnation before any configured provider recovery.
+// Missing or unreconciled provider state leaves the authority recovering.
 func (s *Store) Activate() (Authority, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -270,6 +300,13 @@ func (s *Store) Activate() (Authority, error) {
 			return e
 		}
 		if mode == "recovering" {
+			if previous.State != "blocked" {
+				if e = s.event(tx, "infrastructure-resume", struct {
+					State string `json:"state"`
+				}{previous.State}, j.LogicalTime); e != nil {
+					return e
+				}
+			}
 			if _, e = tx.Exec("UPDATE objectives SET state=CASE WHEN state IN ('complete','cancelled') THEN state ELSE 'blocked' END,block_reason='provider-recovery-unavailable',version=version+1 WHERE id=?", s.objective); e != nil {
 				return e
 			}
@@ -285,6 +322,15 @@ func (s *Store) Activate() (Authority, error) {
 	})
 	if e != nil {
 		return a, e
+	}
+	if len(s.providers) > 0 {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if recoveryErr := s.recoverInfrastructure(ctx); recoveryErr != nil {
+			if e = s.blockInfrastructureRecovery(recoveryErr); e != nil {
+				return a, e
+			}
+		}
 	}
 	return s.current(s.db)
 }
