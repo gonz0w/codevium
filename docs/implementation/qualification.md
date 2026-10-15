@@ -16,6 +16,24 @@ unproved interrupted retirement. Capability CI fails when reviewed failure
 coverage is incomplete. It does not report M2 qualified merely because that
 coverage is complete.
 
+## Recorded outcome
+
+Signed executable candidate `4a98f7ded7a92421135c57dbaf88787c2f1bba49`
+recorded all six interrupted and all 30 normal full lifecycles, 304 passing Go
+cases across 10 race-tested packages, vet, Staticcheck and three bounded fuzz
+targets. Its advisory scan reported zero source/binary findings. The embedded
+audit reports **36/36 reviewed cases covered** and **M2 unqualified**; both native
+report digests, complete input inventories and the catalog digest were checked.
+The standalone audit returned zero, while `--require-complete` returned one as
+required for the unmet throughput gate.
+
+The 30 distinct governing promotions charged 367.370 seconds in total across
+serial runs, for approximately 0.08166 promotions/second. Their observed rate
+min/p50/p95/max was 0.05820/0.08314/0.09084/0.09348 per second. Every run used three
+builders and five files, with the largest file 1,267 bytes. These measured
+dimensions and rates do not qualify the eight-builder 50-file/64-KiB workload or
+10/second target. Full windows, phases and identities remain in the native report.
+
 ## Governing throughput
 
 Every normal native scenario captures four real monotonic endpoints: before the
