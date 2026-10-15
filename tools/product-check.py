@@ -21,6 +21,38 @@ SECURITY = ROOT / 'docs/implementation/security-review.json'
 
 
 @contextlib.contextmanager
+def qualification_power():
+    """Keep the admitted native host awake only while qualification owns it."""
+    import time
+    if platform.system() != 'Darwin':
+        raise SystemExit('Native power assertions require the admitted macOS host.')
+    guard = subprocess.Popen(['/usr/bin/caffeinate', '-is', '-w', str(os.getpid())],
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL)
+    try:
+        deadline = time.monotonic() + 5
+        required = {'PreventUserIdleSystemSleep', 'PreventSystemSleep'}
+        while True:
+            snapshot = subprocess.check_output(['/usr/bin/pmset', '-g', 'assertions'], text=True)
+            owned = [line for line in snapshot.splitlines()
+                     if re.match(r'\s*pid ' + str(guard.pid) + r'\(caffeinate\):', line)]
+            observed = {kind for kind in required if any(kind in line for line in owned)}
+            if observed == required and guard.poll() is None:
+                break
+            if guard.poll() is not None or time.monotonic() >= deadline:
+                raise SystemExit('Qualification needs verified owned idle/system sleep assertions on AC power.')
+            time.sleep(.02)
+        yield dict(tool='/usr/bin/caffeinate', pid=guard.pid,
+                   assertions=sorted(required), scope='qualification-process-lifetime; AC power; forced sleep still fails sampling')
+        if guard.poll() is not None:
+            raise SystemExit('Native qualification power assertion ended before its owner.')
+    finally:
+        if guard.poll() is None:
+            guard.terminate()
+        guard.wait(timeout=5)
+
+
+@contextlib.contextmanager
 def qualification_directory(prefix):
     """Keep failed native runs private and recoverable, including ownership debt."""
     directory = Path(tempfile.mkdtemp(prefix=prefix, dir=ROOT / '.tools'))
@@ -958,7 +990,7 @@ def write_qualification(path, report):
         Path(temporary).unlink(missing_ok=True)
 
 
-def exercise_qualification(binary, env, before, record=False):
+def exercise_qualification(binary, env, before, record=False, host_power=None):
     import math
     budgets = json.loads((ROOT / 'docs/milestones/M2-local-kernel/budgets.json').read_text())
     sampler = str(ROOT / '.tools/native-sampler')
@@ -969,6 +1001,7 @@ def exercise_qualification(binary, env, before, record=False):
     report = dict(schema='codevium.native-scenarios/v1', candidate=run(['git', 'rev-parse', 'HEAD'], env).strip(),
                   input_sha256=before, platform=platform.platform(), native_probe=native_probe,
                   measurement_decision='docs/adr/0008-native-sampling-and-terminal-accounting.md',
+                  host_power=host_power,
                   online_cpus=os.cpu_count(), runs=[], all_runs_passed=False,
                   limits='Fixed trusted Go/synthetic lifecycle and resource qualification; governed acceptance throughput remains unqualified. RSS is native sampled aggregate, not a hard peak guarantee. Control CPU uses conservative image/counter segments plus full-online-CPU bounds for counter transitions and exit tails. Compiler waits include reaped descendants. Abort-time compiler CPU from interruption-only component cases is not qualified by these normal-wait scenarios.')
     import uuid
@@ -1026,7 +1059,7 @@ def exercise_qualification(binary, env, before, record=False):
                 governing_acceptance_throughput_qualified=False)
 
 
-def main():
+def main(host_power):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--record', action='store_true')
     parser.add_argument('--explore', action='store_true')
@@ -1087,12 +1120,13 @@ def main():
     validation = exercise_validation(binary, env)
     delivery = exercise_validation(binary, env, delivery=True)
     interruptions = [exercise_validation(binary, env, failure=failure) for failure in ('verifier', 'cancel', 'rotation', 'budget')]
-    qualification = exercise_qualification(binary, env, before, args.record)
+    qualification = exercise_qualification(binary, env, before, args.record, host_power)
     for package, target in (('./internal/source', 'FuzzCanonicalTree'), ('./internal/source', 'FuzzSymlinkBoundary'), ('./internal/wire', 'FuzzCommandEnvelope')):
         run([go, 'test', package, '-run=^$', '-fuzz=^' + target + '$', '-fuzztime=5s', '-parallel=2'], env)
     if inputs() != before:
         raise SystemExit('Product inputs changed while executing; repeat checks.')
     report = {'candidate': run(['git', 'rev-parse', 'HEAD'], env).strip(),
+              'host_power': host_power,
               'input_sha256': before, 'go': actual_go,
               'os': platform.platform(), 'umask': run(['/bin/sh', '-c', 'umask'], env).strip(), 'compiler': run([profile['cc'], '--version'], env).splitlines()[0],
               'sdk': run(['xcrun', '--show-sdk-version'], env).strip(),
@@ -1117,4 +1151,5 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    with qualification_power() as host_power:
+        main(host_power)

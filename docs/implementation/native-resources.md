@@ -2,12 +2,40 @@
 
 K05 uses a bounded native observer and actual compiler wait accounting for its
 30 full lifecycle scenarios. The lane is part of `make product` / `make verify`.
-The recorded scenario report (`native-scenarios.json`, written by the record command) retains every seeded result,
+The [recorded scenario report](native-scenarios.json) retains every seeded result,
 schedule, resource measurement and aggregate RSS/state sample. The source/input
 identity and distribution summary are bound by [work-results.json](work-results.json).
 K05 remains open for governed acceptance throughput and the remaining complete
 failure-matrix audit; this lane does not claim arbitrary execution, real providers,
 host isolation or production scale.
+
+## Recorded outcome
+
+The fresh executable candidate must pass all 30 schedules and independent
+verification on the pinned native macOS ARM64 profile. The report's
+complete executable input inventory matches the linked work-results record.
+Observed maxima across those runs were:
+
+| Measurement | Maximum | Admitted bound |
+| --- | ---: | ---: |
+| Aggregate control RSS, sampled | 62.954 MiB | 512 MiB |
+| Aggregate trusted executor RSS, sampled | 430.704 MiB | 1,024 MiB |
+| Conservative control CPU | 8.482 s | 30 s |
+| Compiler wait CPU, user + system | 22.041 s | 180 s |
+| Managed state inventory | 105.521 MiB | 256 MiB |
+| Scenario time excluding actual compiler spans | 15.685 s | 30 s |
+| Sampling/active-reading gap | 38.463 ms | 50 ms |
+| Terminal visibility gap | 54.577 ms | 5,000 ms |
+
+Values are rounded upward; full samples and p50/p95/max distributions remain in
+the reports. Every completed run established zero remaining owned provider
+resources, processes and build caches. Retained final authority/state bytes are
+reported separately from disposable resources. Between zero and two discovered
+short processes per run lacked an RSS sample; the wait receipts still account for
+compiler descendant CPU. These results establish this bounded synthetic workload,
+with the sampling limitations below, rather than a hard peak-memory guarantee.
+The table above describes the historical `6c90243` recording; its subsequent
+verification failed and it is not the final qualification claim.
 
 ## Scope and schedule
 
@@ -137,6 +165,23 @@ actual tick gap of 14.011 ms. ADR 0008 separates those quantities while preservi
 the original failure. Fresh recording is required; it is not retrospectively
 marked qualified. Active sampling still has its original 50-ms gate, and terminal
 uncertainty remains visible, CPU-charged and bounded by the cleanup contract.
+
+The [6c90243 recording](native-scenario-failures/6c90243-recording.json) passed
+30 runs, but its [independent verification](native-scenario-failures/6c90243-verification.json)
+then failed 18 of 30 schedules during repeated host sleep/wake cycles. Native tick
+gaps reached minutes; expired request envelopes and validation timeouts also
+failed honestly. The [sanitized host incident](native-scenario-failures/6c90243-host-suspend.json)
+retains time/reason categories from the local power log. The passing recording
+alone cannot qualify this candidate; both complete matrices remain retained.
+
+Qualification now owns temporary native idle/system sleep assertions on AC power,
+verified against its exact `caffeinate` PID before execution. The guard watches
+the qualification parent and is reaped on success or failure. A native regression
+checks actual assertion ownership and release on failure. This uses the admitted
+OS utility, adds no product service, and changes no machine power configuration.
+Forced sleep or another scheduling outage can still fail the unchanged sampling
+gate. The new assertion scope and workload condition require fresh recording and
+verification at the changed executable input inventory.
 
 Trace rows use microseconds relative to the first sample. Process columns are
 `[elapsed_us, control_rss_bytes, executor_rss_bytes, auxiliary_rss_bytes]`; state

@@ -400,3 +400,7 @@ No schema, public API, dependency, provider or human approval stage is added.
 [ADR 0008](../../adr/0008-native-sampling-and-terminal-accounting.md) distinguishes
 the existing sampling-period gate from terminal visibility, preserves all prior
 failures, and requires fresh qualification without changing numeric limits.
+The native qualification harness holds and verifies owner-scoped macOS idle/system
+sleep assertions on AC only during its execution, then releases them even on
+failure. Forced sleep remains a visible sampling failure. This test-only host
+condition adds no product service or persistent power-setting change.

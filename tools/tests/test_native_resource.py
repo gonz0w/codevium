@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import runpy
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -12,6 +13,19 @@ PRODUCT = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'product-chec
 
 
 class NativeResourceTests(unittest.TestCase):
+    @unittest.skipUnless(sys.platform == 'darwin', 'native macOS qualification guard')
+    def test_owned_power_assertions_release_on_failure(self):
+        guard_pid = None
+        with self.assertRaisesRegex(RuntimeError, 'deliberate qualification failure'):
+            with PRODUCT['qualification_power']() as power:
+                guard_pid = power['pid']
+                self.assertEqual(power['assertions'], ['PreventSystemSleep', 'PreventUserIdleSystemSleep'])
+                os.kill(guard_pid, 0)
+                raise RuntimeError('deliberate qualification failure')
+        self.assertIsNotNone(guard_pid)
+        with self.assertRaises(ProcessLookupError):
+            os.kill(guard_pid, 0)
+
     def rows(self):
         rows = []
         for tick in (100, 200):

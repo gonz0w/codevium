@@ -232,6 +232,10 @@ Under [ADR 0008](../../adr/0008-native-sampling-and-terminal-accounting.md), enf
 bound terminal visibility by cleanup, charge control CPU uncertainty and require
 independent absence. Check compiler wait maximum RSS as well as sampled aggregate.
 Unreadable terminal RSS is not evidence of a hard peak-memory limit.
+Require actual PID-bound native idle/system sleep assertions on AC throughout
+qualification and check release under a deliberate exception. Keep failed
+sleep-interrupted matrices; a previously passing recording does not erase a
+later independent verification failure at the same executable inputs.
 
 Reports include exact candidate and executable input hashes, Go/compiler/SDK/OS,
 driver module and SQLite identities, schema/budget/oracle/fixture manifests, seed/
