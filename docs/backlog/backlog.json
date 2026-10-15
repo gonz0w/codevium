@@ -444,7 +444,8 @@
         "Plan execution, resource bindings, provider operation records, drift and teardown.",
         "Ambiguous-result and failure injection controls.",
         "Implement the admitted M2 contract in docs/milestones/M2-local-kernel/ (PRD, EDD, TDD, schema and budgets); preserve the exact admission scope and record actual qualification separately.",
-        "Integrate K02 current-security/incarnation/task/budget checks with operation intent and effect-time dispatch. Replace provider-recovery-unavailable only after real synthetic provider fences, inventory, reservations and orphan reconciliation pass; retain prior phase and unknown effects."
+        "Integrate K02 current-security/incarnation/task/budget checks with operation intent and effect-time dispatch. Replace provider-recovery-unavailable only after real synthetic provider fences, inventory, reservations and orphan reconciliation pass; retain prior phase and unknown effects.",
+        "K03 implementation/evidence: docs/implementation/infrastructure.md and the exact-input component/security records. Qualified synthetic recovery replaces the K02 placeholder only for configured providers; orphan or unknown history remains blocked."
       ],
       "acceptance": [
         "Satisfy admitted CV-T05, CV-T06, and CV-T09.",
@@ -470,7 +471,8 @@
         "Composition identity, evidence records, invalidation, artifacts, and repair assignment.",
         "Implement the admitted M2 contract in docs/milestones/M2-local-kernel/ (PRD, EDD, TDD, schema and budgets); preserve the exact admission scope and record actual qualification separately.",
         "Wire the K01 internal accepted-head CAS to independent evidence and current epochs in one transaction with request receipts, reservation and plan intents; structural source composition alone cannot promote.",
-        "Replace K02 independent-validation-unavailable using only governed fixed service builds and independent evidence; source-only role fixtures and complete proposal tasks do not establish accepted source or delivery."
+        "Replace K02 independent-validation-unavailable using only governed fixed service builds and independent evidence; source-only role fixtures and complete proposal tasks do not establish accepted source or delivery.",
+        "Use K03 prepareInfrastructure in the accepted-source/artifact/evidence transaction; step drives only committed intents. Validate desired artifact subjects against independent evidence before entering deploying; private mechanism fixtures never grant acceptance."
       ],
       "acceptance": [
         "Satisfy admitted CV-T02, CV-T03, and CV-T08.",
@@ -496,7 +498,8 @@
       "deliverables": [
         "Recorded CV-T01\u2013CV-T12 and CV-T14\u2013CV-T16 matrix, source/artifact identities, complete latency/resource/conflict/recovery samples, cleanup inventory, and restore report; CV-T13 remains the later console gate.",
         "Implement the admitted M2 contract in docs/milestones/M2-local-kernel/ (PRD, EDD, TDD, schema and budgets); preserve the exact admission scope and record actual qualification separately.",
-        "Identify reusable native lifecycle evidence and the fixture-only limits feeding P01/S01 replacement qualification; the bounded kernel proof does not close the forge replacement milestone."
+        "Identify reusable native lifecycle evidence and the fixture-only limits feeding P01/S01 replacement qualification; the bounded kernel proof does not close the forge replacement milestone.",
+        "Consume K03 component crash/fence/dependency/cleanup evidence and actual private subprocess fixture, then run the complete admitted scenario and all quantitative gates; component success alone does not establish K05 completion."
       ],
       "acceptance": [
         "No human approval event occurs during normal execution.",

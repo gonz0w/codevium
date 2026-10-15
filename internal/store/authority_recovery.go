@@ -23,6 +23,9 @@ func (s *Store) BackupAuthority() (result string, err error) {
 	if _, err = s.loadSecurity(); err != nil {
 		return "", err
 	}
+	if err = s.infrastructureIntegrity(s.db); err != nil {
+		return "", err
+	}
 	if err = s.check(); err != nil {
 		return "", err
 	}
@@ -155,6 +158,9 @@ func RestoreAuthority(root, backup, currentSecurity string) (result *Store, err 
 	}
 	check := &Store{root: backup, db: ro, objective: authority}
 	if err = check.workIntegrity(ro); err != nil {
+		return nil, err
+	}
+	if err = check.infrastructureIntegrity(ro); err != nil {
 		return nil, err
 	}
 	if err = check.verifySource(); err != nil {

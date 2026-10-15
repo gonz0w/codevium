@@ -178,6 +178,144 @@ def exercise_authority(binary, env):
             'source_executions': 0, 'provider_effects': 0, 'owned_processes_after_cleanup': 0}
 
 
+def exercise_infrastructure(binary, env):
+    import select
+    import time
+    import uuid
+    with tempfile.TemporaryDirectory(prefix='infra-cli-', dir=ROOT / '.tools') as directory:
+        root = Path(directory) / 'authority'
+        initialized = json.loads(run([binary, 'init-authority', '--root', str(root),
+                                      '--synthetic-adapters', 'east,west'], env))
+        owner = initialized['objective_id']
+        active = []
+        def launch(args):
+            process = subprocess.Popen([binary, *args], cwd=ROOT, env=env, text=True,
+                                       stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            active.append(process)
+            return process
+        def read(process):
+            ready, _, _ = select.select([process.stdout], [], [], 5)
+            if not ready:
+                raise SystemExit('Compiled infrastructure process did not reply within five seconds.')
+            line = process.stdout.readline()
+            return json.loads(line) if line else None
+        def stop(process):
+            if process.poll() is None:
+                process.terminate()
+            process.communicate(timeout=5)
+        def server():
+            process = launch(['serve', '--root', str(root), '--listen', '127.0.0.1:0'])
+            readiness = read(process)
+            if readiness is None:
+                diagnostic = process.communicate(timeout=5)[1]
+                raise SystemExit('Compiled infrastructure authority failed startup: ' + diagnostic)
+            return process, readiness
+        def command(endpoint, action, payload):
+            request = dict(action=action, base_revision=None, expires_unix=int(time.time()) + 45,
+                           expected_version=0, incarnation=None, objective_id=owner, payload=payload,
+                           request_id=uuid.uuid4().hex, schema='codevium.commands/v1', task_id=None, worker_epoch=0)
+            path = Path(directory) / 'request.json'
+            path.write_text(json.dumps(request))
+            return json.loads(run([binary, 'command', '--endpoint', endpoint,
+                                   '--credential', initialized['credentials']['controller'], '--request', str(path)], env))
+        def provider():
+            return launch(['synthetic-provider', '--state', str(root / 'providers/east'), '--adapter', 'east', '--owner', owner])
+        def message(process, action, **fields):
+            request = dict(action=action, effect=None, epoch=0, fault='', incarnation='', operation_id='',
+                           resource=None, serial=0, task_id='')
+            request.update(fields)
+            process.stdin.write(json.dumps(request) + '\n')
+            process.stdin.flush()
+            return read(process)
+        try:
+            service, first = server()
+            discovery = command(first['endpoint'], 'discover', {})
+            adapters = discovery['data']['adapters']
+            if [a['adapter_id'] for a in adapters] != ['east', 'west'] or first['authority']['mode'] != 'active':
+                raise SystemExit('Configured synthetic adapter capabilities were not discovered.')
+            children = subprocess.run(['ps', '-axo', 'pid=,ppid='], capture_output=True, text=True, check=True)
+            child_ids = [int(pid) for pid, parent in (line.split() for line in children.stdout.splitlines()) if int(parent) == service.pid]
+            if len(child_ids) != 2:
+                raise SystemExit('Authority did not own two actual provider subprocesses.')
+            service.kill()
+            service.communicate(timeout=5)
+            deadline = time.monotonic() + 5
+            while time.monotonic() < deadline:
+                remaining = [pid for pid in child_ids if subprocess.run(['ps', '-p', str(pid), '-o', 'pid='], capture_output=True).returncode == 0]
+                if not remaining:
+                    break
+                time.sleep(0.02)
+            else:
+                raise SystemExit('Provider children remained after their controller pipe closed.')
+            service, second = server()
+            if second['authority']['incarnation'] == first['authority']['incarnation'] or second['authority']['mode'] != 'active':
+                raise SystemExit('Compiled synthetic authority restart failed fencing/recovery.')
+            command(second['endpoint'], 'inspect', {'id': None, 'kind': 'infrastructure', 'offset': 0})
+            stop(service)
+            process = provider()
+            snap = message(process, 'inventory')['snapshot']
+            incarnation = uuid.uuid4().hex + uuid.uuid4().hex
+            message(process, 'fence', incarnation=incarnation, serial=snap['serial'] + 1)
+            message(process, 'epoch', incarnation=incarnation, task_id=owner, epoch=1)
+            effect = dict(action='create', adapter_id='east', before_id='', depends_on=[],
+                          generation=snap['view']['generation'], logical_id='api', owner=owner,
+                          parameters=dict(artifact='b' * 64, secret_reference='', size=1, upstream='', zone='zone-a'),
+                          phase='bind', scope='fixture')
+            token = uuid.uuid4().hex
+            message(process, 'inject', fault='exit-after-effect')
+            lost = message(process, 'apply', effect=effect, epoch=1, incarnation=incarnation,
+                           operation_id=token, task_id=owner)
+            process.communicate(timeout=5)
+            if lost is not None or process.returncode == 0:
+                raise SystemExit('Provider did not exit after its durable mutation and before the reply.')
+            process = provider()
+            observation = message(process, 'observe', operation_id=token)
+            receipt = observation['receipt']
+            if receipt is None or len(observation['snapshot']['view']['resources']) != 1:
+                raise SystemExit('Killed provider lost its resource or receipt.')
+            fresh = uuid.uuid4().hex + uuid.uuid4().hex
+            message(process, 'fence', incarnation=fresh, serial=observation['snapshot']['serial'] + 1)
+            if message(process, 'apply', effect=effect, epoch=1, incarnation=incarnation,
+                       operation_id=token, task_id=owner)['status'] != 'stale-worker':
+                raise SystemExit('Old incarnation accepted by compiled provider.')
+            message(process, 'epoch', incarnation=fresh, task_id=owner, epoch=1)
+            replay = message(process, 'apply', effect=effect, epoch=1, incarnation=fresh,
+                             operation_id=token, task_id=owner)
+            if replay['receipt']['resource']['id'] != receipt['resource']['id']:
+                raise SystemExit('Compiled same-token retry duplicated a resource.')
+            stop(process)
+            service, orphan = server()
+            state = command(orphan['endpoint'], 'inspect', {'id': None, 'kind': 'objective', 'offset': 0})
+            if orphan['authority']['mode'] != 'recovering' or state['data']['objective']['block_reason'] != 'provider-reconciliation-required':
+                raise SystemExit('Unrecorded provider effect did not block control activation.')
+            stop(service)
+            process = provider()
+            snap = message(process, 'inventory')['snapshot']
+            if len(snap['view']['resources']) != 1:
+                raise SystemExit('Orphan recovery discarded owned state.')
+            fresh = uuid.uuid4().hex + uuid.uuid4().hex
+            message(process, 'fence', incarnation=fresh, serial=snap['serial'] + 1)
+            message(process, 'epoch', incarnation=fresh, task_id=owner, epoch=1)
+            deletion = dict(effect, action='delete', before_id=receipt['resource']['id'],
+                            generation=snap['view']['generation'], phase='unbind')
+            result = message(process, 'apply', effect=deletion, epoch=1, incarnation=fresh,
+                             operation_id=uuid.uuid4().hex, task_id=owner)
+            if result['status'] != 'ok' or message(process, 'inventory')['snapshot']['view']['resources']:
+                raise SystemExit('Fixture-owned resource cleanup failed.')
+            stop(process)
+        finally:
+            for process in active:
+                if process.poll() is None:
+                    process.kill()
+                process.communicate(timeout=5)
+    return {'adapter_names': ['east', 'west'], 'actual_provider_subprocesses': 2,
+            'killed_control_children_reaped': True, 'provider_exit_after_mutation': True,
+            'durable_same_token_retry': True, 'stale_incarnation_rejected': True,
+            'orphan_blocks_activation': True, 'owned_resources_after_cleanup': 0,
+            'owned_processes_after_cleanup': 0, 'public_source_acceptances': 0,
+            'evidence_class': 'synthetic-provider-component; no accepted release'}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--record', action='store_true')
@@ -229,6 +367,7 @@ def main():
     run([go, 'build', '-trimpath', '-buildvcs=false', '-o', binary, './cmd/codevium'], env)
     cli_commands = exercise_cli(binary, env)
     authority = exercise_authority(binary, env)
+    infrastructure = exercise_infrastructure(binary, env)
     for package, target in (('./internal/source', 'FuzzCanonicalTree'), ('./internal/source', 'FuzzSymlinkBoundary'), ('./internal/wire', 'FuzzCommandEnvelope')):
         run([go, 'test', package, '-run=^$', '-fuzz=^' + target + '$', '-fuzztime=5s', '-parallel=2'], env)
     if inputs() != before:
@@ -238,18 +377,19 @@ def main():
               'os': platform.platform(), 'umask': run(['/bin/sh', '-c', 'umask'], env).strip(), 'compiler': run([profile['cc'], '--version'], env).splitlines()[0],
               'sdk': run(['xcrun', '--show-sdk-version'], env).strip(),
               'driver': 'github.com/mattn/go-sqlite3 v1.14.52; bundled SQLite 3.53.4',
-              'tags': profile['tags'], 'compiled_cli_commands': cli_commands, 'compiled_authority': authority,
+              'tags': profile['tags'], 'compiled_cli_commands': cli_commands, 'compiled_authority': authority, 'compiled_infrastructure': infrastructure,
               'binary_sha256': hashlib.sha256(Path(binary).read_bytes()).hexdigest(), 'race_packages': packages, 'passed_tests_including_subtests_and_fuzz_seeds': passed,
               'commands': ['gofmt -l', 'go mod verify', 'go vet ./...', 'staticcheck ./...',
                            'go test -count=1 -race -json ./...', 'go build -trimpath -buildvcs=false ./cmd/codevium',
                            'go test -fuzz=FuzzCanonicalTree -fuzztime=5s -parallel=2',
                            'go test -fuzz=FuzzSymlinkBoundary -fuzztime=5s -parallel=2',
                            'go test -fuzz=FuzzCommandEnvelope -fuzztime=5s -parallel=2',
-                           'compiled CLI: private authority, real mutual TLS, three agents, killed server/restart, structural composition, blocked acceptance, cleanup'],
-              'limits': 'K01/K02 native source/work/identity component evidence. Five-second fuzz smoke runs are not exhaustive. Authenticated local agent operations and work/security restore only. No independent acceptance, source execution, provider effects/reconciliation, performance SLO or integrated M2 qualification.'}
+                           'compiled CLI: private authority, real mutual TLS, three agents, killed server/restart, structural composition, blocked acceptance, cleanup',
+                           'compiled synthetic CLI: two provider processes, killed controller/pipe cleanup, durable provider exit/restart/token replay/fencing, orphan activation block and owned cleanup'],
+              'limits': 'K01/K02/K03 native source/work/identity and synthetic infrastructure component evidence. Five-second fuzz smoke runs are not exhaustive. Authenticated local agent operations and work/security restore only. Synthetic provider effects/reconciliation and real private subprocesses are qualified only by the declared component fixtures. No independent acceptance, source execution, real provider support, performance SLO or integrated M2 qualification.'}
     target = REPORT if args.record else ROOT / '.tools/product-results.json'
     target.write_text(json.dumps(report, indent=2) + '\n')
-    print(f'Product: {len(packages)} race-tested packages, {len(passed)} passing cases; build, vet, Staticcheck and three bounded fuzz targets passed; compiled TLS agent/restart fixture passed.')
+    print(f'Product: {len(packages)} race-tested packages, {len(passed)} passing cases; build, vet, Staticcheck and three bounded fuzz targets passed; compiled TLS agent/restart and synthetic provider/crash fixtures passed.')
 
 
 if __name__ == '__main__':

@@ -22,8 +22,10 @@ support is implemented yet.
 local authority and authenticated agent clients. Three deterministic agents publish
 source proposals through mutual TLS, retain checkpoints and recover across control
 replacement. See [the agent/work guide](docs/implementation/agent-work.md).
-Governing acceptance, source execution, infrastructure and delivery remain K03–K05
-work; no real provider support is implemented.
+[K03](docs/implementation/infrastructure.md) adds native typed plans, durable
+synthetic effects and provider inventory/fence recovery, including actual private
+provider subprocesses. Governing acceptance, source execution and integrated
+delivery remain K04/K05 work; no real provider support is implemented.
 
 The [first kernel research batch](docs/research/kernel-contracts/README.md)
 contains executable source/authority/recovery/infrastructure fixtures and bounded
@@ -82,7 +84,8 @@ tools/            pinned foundation checks and repository operations
 `cmd/codevium/` contains the local CLI. `internal/source/` owns canonical identities
 and filesystem rules; `internal/store/` owns SQLite persistence, source/work and recovery. Security,
 wire, transport and deterministic client packages implement the bounded agent
-contract. [Current implementation evidence](docs/implementation/work-results.json)
+contract. `internal/infra/` and `internal/synthetic/` own native planning and the
+persistent fixture provider protocol. [Current implementation evidence](docs/implementation/work-results.json)
 is separate from the research/admission records.
 
 ## Local checks

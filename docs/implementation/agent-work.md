@@ -13,6 +13,11 @@ the same pinned native macOS ARM64 / Go / Clang / SQLite profile as K01. The
 format-1 DDL and admission record are unchanged. Private package boundaries now
 separate source/state, security, wire, transport and the deterministic client.
 
+This is the K02 slice description. The current component record also includes
+[K03 infrastructure](infrastructure.md): configured synthetic providers can now
+recover/fence/reconcile through the broker. Unconfigured authorities preserve the
+K02 behavior below. K04 independent acceptance/source execution remains absent.
+
 ## Start and use
 
 ```sh

@@ -12,11 +12,26 @@ import (
 	"strings"
 
 	"github.com/gonz0w/codevium/internal/store"
+	"github.com/gonz0w/codevium/internal/synthetic"
 )
 
 func run(args []string, out, diagnostic io.Writer) error {
 	if len(args) == 0 {
 		return errors.New("usage: codevium init|snapshot|inspect|history|materialize|compose|verify|backup|restore --root PATH")
+	}
+	if args[0] == "synthetic-provider" {
+		f := flag.NewFlagSet("synthetic-provider", flag.ContinueOnError)
+		f.SetOutput(diagnostic)
+		state := f.String("state", "", "private persistent provider directory")
+		adapter := f.String("adapter", "", "fixture adapter ID")
+		owner := f.String("owner", "", "authority ID")
+		if e := f.Parse(args[1:]); e != nil {
+			return e
+		}
+		if f.NArg() != 0 {
+			return errors.New("unexpected arguments")
+		}
+		return synthetic.Serve(*state, *adapter, *owner, os.Stdin, out)
 	}
 	switch args[0] {
 	case "init-authority", "serve", "command", "revoke", "rotate", "backup-authority", "restore-authority", "agent-fixture":

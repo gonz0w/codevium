@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"time"
 
@@ -32,6 +33,8 @@ func authorityRun(args []string, out, diagnostic io.Writer) error {
 	request := f.String("request", "", "command JSON file, or - for stdin")
 	principal := f.String("principal", "", "principal ID for owner administration")
 	backup := f.String("backup", "", "authority backup directory")
+	adapters := f.String("synthetic-adapters", "", "two comma-separated fixture adapter IDs (initialization only)")
+	providerState := f.String("provider-state", "", "independently retained provider directory (serve only)")
 	current := f.String("current-security", "", "independent current security directory")
 	if e := f.Parse(args[1:]); e != nil {
 		return e
@@ -96,6 +99,11 @@ func authorityRun(args []string, out, diagnostic io.Writer) error {
 		if e != nil {
 			return e
 		}
+		if *adapters != "" {
+			if e = s.ConfigureSynthetic(strings.Split(*adapters, ",")); e != nil {
+				return e
+			}
+		}
 		return encode(struct {
 			Credentials map[string]string `json:"credentials"`
 			ObjectiveID string            `json:"objective_id"`
@@ -119,6 +127,21 @@ func authorityRun(args []string, out, diagnostic io.Writer) error {
 	defer s.Close()
 	switch args[0] {
 	case "serve":
+		if _, err := os.Lstat(filepath.Join(*root, "security", "infrastructure.manifest")); err == nil {
+			exe, e := os.Executable()
+			if e != nil {
+				return e
+			}
+			dir := *providerState
+			if dir == "" {
+				dir = filepath.Join(*root, "providers")
+			}
+			if e = s.ConnectSynthetic(exe, dir); e != nil {
+				return e
+			}
+		} else if !os.IsNotExist(err) {
+			return err
+		}
 		server, e := transport.Listen(s, *listen, time.Now)
 		if e != nil {
 			return e

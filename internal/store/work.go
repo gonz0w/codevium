@@ -366,7 +366,7 @@ func (s *Store) workAction(tx *sql.Tx, c wire.Command, p security.Principal, j *
 				return nil, e
 			}
 			var pending int
-			if e := tx.QueryRow("SELECT count(*) FROM operations WHERE state NOT IN ('reconciled','blocked')").Scan(&pending); e != nil {
+			if e := tx.QueryRow("SELECT (SELECT count(*) FROM operations WHERE state NOT IN ('reconciled','blocked') OR reserved_units>0)+(SELECT count(*) FROM bindings)").Scan(&pending); e != nil {
 				return nil, e
 			}
 			state := "cancelled"

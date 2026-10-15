@@ -100,4 +100,8 @@ additional services and distributed mechanisms need evidence and an ADR.
 
 [K02](../implementation/agent-work.md) implements the current local machine
 contract, durable ownership/context and security activation. Provider recovery
-remains blocked until K03; source proposals cannot self-accept or execute.
+is implemented for configured synthetic adapters by
+[K03](../implementation/infrastructure.md), including independent state,
+incarnation/worker fences and orphan blocking. Unconfigured/unreconciled provider
+state remains fail-closed; source proposals cannot self-accept or execute. K04
+must govern accepted artifacts before normal delivery can start.

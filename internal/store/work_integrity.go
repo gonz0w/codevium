@@ -126,7 +126,11 @@ func (s *Store) workIntegrity(q queryer) error {
 			return errors.New("invalid durable command receipt")
 		}
 	}
-	return rows.Err()
+	if e = rows.Err(); e != nil {
+		return e
+	}
+	rows.Close()
+	return nil
 }
 
 // VerifyAuthority is an offline integrity check, not activation or provider proof.
@@ -151,5 +155,8 @@ func (s *Store) VerifyAuthority() error {
 	if e = securityMatches(tx, j); e != nil {
 		return e
 	}
-	return s.workIntegrity(tx)
+	if e = s.workIntegrity(tx); e != nil {
+		return e
+	}
+	return s.infrastructureIntegrity(tx)
 }
