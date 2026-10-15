@@ -55,3 +55,20 @@ K05 remains open for governed throughput, aborted-compiler CPU and its complete
 failure-matrix audit. Revisit this decision when qualifying a different OS/kernel,
 arbitrary source execution, hard resource enforcement, or a provider/facility that
 cannot establish terminal identity and absence independently.
+
+## Explicit observer scheduling profile
+
+The later 748aa80 recording passed all 30 scenarios, but independent CI at the
+same complete executable input inventory found a 106.505-ms actual tick delay.
+This is an observation failure, not terminal visibility, and remains failed.
+The observer inherited ordinary scheduling priority. The original trace cannot
+distinguish time blocked inside a native read from time waiting to be scheduled;
+do not claim a proven root cause or discard the failure.
+
+The authorized project agent admits an explicit native user-interactive QoS
+request for the single test observer thread, verified through the native pthread
+API at startup and in its self-test. The monitored product processes retain
+their scheduling policy. Record sampling-work and wait durations separately.
+This adds no service, dependency, persistent setting or numeric budget increase.
+It does not establish a real-time host guarantee. Fresh recording and independent
+CI must pass the same 50-ms actual tick/active-reading gate at the changed inputs.

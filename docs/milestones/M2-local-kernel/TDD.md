@@ -236,6 +236,10 @@ Require actual PID-bound native idle/system sleep assertions on AC throughout
 qualification and check release under a deliberate exception. Keep failed
 sleep-interrupted matrices; a previously passing recording does not erase a
 later independent verification failure at the same executable inputs.
+Verify the observer's explicit native user-interactive QoS request through the
+pthread API; record work/wait phase maxima and retain all coverage failures.
+Neither scheduling hints nor passing self-tests substitute for 30 measured
+scenarios and their independent CI rerun under the unchanged 50-ms limit.
 
 Reports include exact candidate and executable input hashes, Go/compiler/SDK/OS,
 driver module and SQLite identities, schema/budget/oracle/fixture manifests, seed/

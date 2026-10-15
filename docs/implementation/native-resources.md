@@ -14,6 +14,8 @@ host isolation or production scale.
 Signed executable candidate `748aa8078c332f7a3535db1f7537f23cd1cd741e`
 passed all 30 schedules on the pinned native macOS ARM64 profile. The report's
 complete executable input inventory matches the linked work-results record.
+Its later CI verification failed sampling; this recording is historical evidence
+and cannot qualify the candidate by itself. Fresh recording and CI are required.
 Observed maxima across those runs were:
 
 | Measurement | Maximum | Admitted bound |
@@ -88,6 +90,15 @@ are separate. RSS is a sampled aggregate, not a hard peak-memory guarantee.
 Discovered processes that exit before a valid reading are counted explicitly.
 Children created and reaped entirely between polls can escape RSS sampling;
 compiler wait accounting still includes their CPU. No exact peak-RSS claim follows.
+
+The observer explicitly sets and verifies its single sampling thread's native
+`QOS_CLASS_USER_INTERACTIVE` profile. Product processes keep their own scheduling
+policy. This prevents the measurement thread from silently inheriting ordinary
+or background scheduling as though that were an admitted monitoring profile.
+It is a scheduling request, not a real-time guarantee: the 50-ms actual-gap gate
+still fails if the host cannot service it. Tick records retain the previous
+sampling-work and wait durations separately; result summaries expose their
+maxima so a subsequent delay can be diagnosed without weakening coverage.
 
 Mach CPU counters are converted using the native timebase. A self-test compares
 live counters with `getrusage` and verifies that waited descendant CPU reaches
@@ -180,6 +191,16 @@ OS utility, adds no product service, and changes no machine power configuration.
 Forced sleep or another scheduling outage can still fail the unchanged sampling
 gate. The new assertion scope and workload condition require fresh recording and
 verification at the changed executable input inventory.
+
+The [748aa80 recording](native-scenario-failures/748aa80-recording.json) passed
+30 runs, but [independent CI](native-scenario-failures/748aa80-ci.json) retained
+one 106.505-ms actual sampling failure among its 30 completed lifecycles. CI used
+the PR merge candidate `fc16e85e3045123983cf03b0b33eb818c3aed7d4`;
+its complete executable inventory matches the signed 748aa80 recording exactly.
+This failure is not terminal visibility and is not waived. The trace does not
+separate observer work from scheduling wait, so the cause is not proved. The
+explicit observer QoS and phase diagnostics above require fresh recording and CI;
+the earlier passing matrix cannot erase a failed independent verification.
 
 Trace rows use microseconds relative to the first sample. Process columns are
 `[elapsed_us, control_rss_bytes, executor_rss_bytes, auxiliary_rss_bytes]`; state

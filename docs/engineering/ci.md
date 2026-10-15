@@ -145,3 +145,6 @@ The product harness verifies temporary native idle/system sleep assertions owned
 by its guard PID. The native host must use AC power. Assertions end with the
 qualification process, including failure, without changing persistent power
 settings. Forced sleep still fails the sampling gate; preserve that failed run.
+The test observer requests verified native user-interactive thread QoS and records
+sampling work/wait durations. This is an explicit measurement profile, not a
+real-time scheduling guarantee; actual 50-ms coverage remains required.

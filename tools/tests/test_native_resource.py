@@ -45,11 +45,15 @@ class NativeResourceTests(unittest.TestCase):
             return MODULE['summarize_processes'](path, [10], 4)
 
     def test_descendant_rss_and_exit_tail_bound(self):
-        summary, trace = self.summarize(self.rows())
+        rows = self.rows()
+        rows[4].update(previous_work_ns=40, previous_wait_ns=60)
+        summary, trace = self.summarize(rows)
         self.assertEqual(summary['trusted_executor_rss_bytes'], 5000)
         self.assertEqual(summary['control_rss_bytes'], 1000)
         self.assertAlmostEqual(summary['control_cpu_seconds_upper_bound'], 700 / 1e9)
         self.assertEqual(len(trace), 3)
+        self.assertEqual(summary['max_observer_work_ms'], .00004)
+        self.assertEqual(summary['max_observer_wait_ms'], .00006)
 
     def test_missing_live_and_invalid_data_cannot_pass(self):
         cases = []
@@ -57,6 +61,9 @@ class NativeResourceTests(unittest.TestCase):
         cases.append(rows[:-1])  # An executor has no proven exit.
         rows = self.rows()
         rows[5]['user_ns'] = -1
+        cases.append(rows)
+        rows = self.rows()
+        rows[0]['previous_work_ns'] = -1
         cases.append(rows)
         rows = [r for r in self.rows() if r.get('pid') != 10]
         cases.append(rows)

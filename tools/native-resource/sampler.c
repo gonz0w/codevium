@@ -5,6 +5,8 @@
 #include <libproc.h>
 #include <mach/mach_time.h>
 #include <poll.h>
+#include <pthread.h>
+#include <pthread/qos.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -23,6 +25,14 @@ static struct entry entries[MAX_PROCESSES];
 static int count;
 static FILE *output;
 static mach_timebase_info_data_t timebase;
+static unsigned long long last_sample_end, last_sample_work;
+static int observer_qos(void) {
+    qos_class_t actual;
+    int relative;
+    if (pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0)) return 1;
+    if (pthread_get_qos_class_np(pthread_self(), &actual, &relative)) return 1;
+    return actual != QOS_CLASS_USER_INTERACTIVE || relative != 0;
+}
 static unsigned long long cpu_ns(unsigned long long ticks) {
     return (unsigned long long)((__uint128_t)ticks * timebase.numer / timebase.denom);
 }
@@ -45,7 +55,8 @@ static void add(int pid, int role, int parent) {
 }
 static int sample(void) {
     unsigned long long tick = now_ns();
-    fprintf(output, "{\"tick_ns\":%llu}\n", tick);
+    fprintf(output, "{\"tick_ns\":%llu,\"previous_work_ns\":%llu,\"previous_wait_ns\":%llu}\n",
+        tick, last_sample_work, last_sample_end ? tick-last_sample_end : 0);
     for (int i = 0; i < count; i++) {
         struct entry *e = &entries[i];
         if (!e->live) continue;
@@ -106,6 +117,8 @@ static int sample(void) {
             add(children[j], role, i);
         }
     }
+    last_sample_end = now_ns();
+    last_sample_work = last_sample_end - tick;
     return ferror(output) ? 7 : 0;
 }
 static void burn(void) {
@@ -151,11 +164,13 @@ static int self_test(void) {
     if (llabs((long long)cpu_ns(b.ri_user_time+b.ri_system_time)-waited_ns)>10000000LL) return 24;
     if (sample() || entries[slot].live) return 25;
     fclose(output);
-    puts("native Mach-time/RSS/waited-descendant CPU and birth-bound zombie snapshots verified");
+    if (last_sample_work == 0 || observer_qos()) return 26;
+    puts("native interactive observer QoS, Mach-time/RSS/waited-descendant CPU and birth-bound zombie snapshots verified");
     return 0;
 }
 int main(int argc, char **argv) {
     if (mach_timebase_info(&timebase) != KERN_SUCCESS || !timebase.denom) return 1;
+    if (observer_qos()) return 1;
     if (argc == 2 && !strcmp(argv[1], "--self-test")) return self_test();
     if (argc != 2) return 1;
     output = fopen(argv[1], "wx"); if (!output) return 1;

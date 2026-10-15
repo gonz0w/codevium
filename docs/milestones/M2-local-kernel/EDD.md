@@ -404,3 +404,7 @@ The native qualification harness holds and verifies owner-scoped macOS idle/syst
 sleep assertions on AC only during its execution, then releases them even on
 failure. Forced sleep remains a visible sampling failure. This test-only host
 condition adds no product service or persistent power-setting change.
+The single test observer thread requests and verifies native user-interactive
+QoS; monitored product processes retain their scheduling policy. Sampling-work
+and wait durations are retained separately. Actual gaps still govern coverage,
+and the scheduling request is not a real-time guarantee.

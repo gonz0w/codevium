@@ -38,6 +38,7 @@ def unique_bytes(roots, seen=None):
 
 def summarize_processes(path, control_pids, cpu_count):
     processes, ticks, trace = {}, [], []
+    work_ns, wait_ns = [], []
     rss = [0, 0, 0]
     previous_tick = None
     process_gaps = []
@@ -45,6 +46,10 @@ def summarize_processes(path, control_pids, cpu_count):
     for line in Path(path).read_text().splitlines():
         row = json.loads(line)
         if 'tick_ns' in row:
+            work_ns.append(row.get('previous_work_ns', 0))
+            wait_ns.append(row.get('previous_wait_ns', 0))
+            if min(work_ns[-1], wait_ns[-1]) < 0:
+                raise ValueError('negative native observer phase duration')
             if previous_tick is not None:
                 trace.append([previous_tick, *rss])
             previous_tick = row['tick_ns']
@@ -111,6 +116,8 @@ def summarize_processes(path, control_pids, cpu_count):
     origin = ticks[0]
     trace = [[(row[0] - origin) // 1000, *row[1:]] for row in trace]
     return dict(configured_period_ms=5, max_sample_gap_ms=max([b-a for a, b in zip(ticks, ticks[1:])]+process_gaps)/1e6,
+                observer_qos='QOS_CLASS_USER_INTERACTIVE',
+                max_observer_work_ms=max(work_ns)/1e6, max_observer_wait_ms=max(wait_ns)/1e6,
                 max_terminal_visibility_gap_ms=max(terminal_gaps, default=0)/1e6,
                 sample_count=len(ticks), control_rss_bytes=peaks[0], trusted_executor_rss_bytes=peaks[1],
                 auxiliary_rss_bytes=peaks[2], control_user_seconds_sampled=user, control_system_seconds_sampled=system,
