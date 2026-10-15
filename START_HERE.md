@@ -7,7 +7,8 @@ K01 adds the first runtime capability: [native source storage and CLI](docs/impl
 K02 adds [authenticated agents and durable work](docs/implementation/agent-work.md).
 K03 adds [native infrastructure and synthetic recovery](docs/implementation/infrastructure.md).
 K04 adds [governed builds, independent evidence and autonomous promotion](docs/implementation/validation.md).
-K05 integrated qualification is next.
+K05 adds [observed delivery, drift repair and retirement](docs/implementation/delivery.md);
+its complete integrated failure/workload/resource qualification remains open.
 
 The [forge replacement roadmap](docs/product/forge-replacement.md) extends that
 kernel into projects/work/docs, native execution/artifacts/releases/secrets,
@@ -30,7 +31,7 @@ capability-sized batches, not a separate PR for every issue.
    and the [source](docs/implementation/source-store.md) /
    [work](docs/implementation/agent-work.md) /
    [infrastructure](docs/implementation/infrastructure.md) implementation guides, then execute
-   the coherent K05 qualification capability with its admitted gates. K04 must bind its
+   the remaining K05 qualification matrix with its admitted gates. K04 binds its
    verified artifact and accepted source to K03 plan/intent in one transaction;
    controller `step` then drives committed effects outside the SQL transaction.
 3. Claim a coherent issue or related batch in GitHub. Record the candidate

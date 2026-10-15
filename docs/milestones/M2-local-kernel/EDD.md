@@ -367,3 +367,15 @@ verified source/receipt/reservation/native intent commits together. A private
 verifier-failure marker conservatively retains exceptional cleanup debt, and its
 Go build cache is separately disposable/excluded as admitted. These refinements
 introduce no schema/dependency/platform expansion or new human approval stage.
+
+K05's [delivery guide](../../implementation/delivery.md) refines the admitted
+temporary environment lifecycle using existing states/events. A fresh converged
+whole-DAG inventory records the exact release subject and enters observing;
+another fresh observation repairs any intervening drift before recording healthy
+verification. Subsequent steps retire that temporary environment in dependency
+order, preserving failure/backoff debt, and complete only after fresh owned absence.
+The release API exposes historical observations rather than live health claims.
+Backup/restore and activation verify their subject, phase, plan and cleanup
+integrity. Cancellation likewise requires fresh absence even with empty cached
+bindings. These changes require no new schema, dependency, provider or approval
+stage; the admitted numeric budgets and complete K05 qualification gates stand.

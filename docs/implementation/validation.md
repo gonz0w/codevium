@@ -107,6 +107,12 @@ and temporary state before clearing it; this is exceptional recovery, not routin
 source approval. Independent verifier SIGKILL and all recovery/cleanup budgets
 remain explicit K05 qualification work.
 
+The launcher selects the current journal-registered verifier fingerprint from the
+bootstrap or rotated credential bundle. A missing/revoked current bundle cannot
+fall back to the historical key. The delivery lane rotates before validation and
+requires the actual old credential to fail and fresh proofs to bind issuer epoch 2;
+rotation during an in-flight build remains a separate K05 case.
+
 This is trusted fixture process management under the invoking user. The service
 accepts injected logical time for reproducible tests; it is not a production
 session implementation. There is no hostile-source or hostile-host isolation claim.
@@ -159,6 +165,7 @@ restore checks; current revocation still denies new acceptance or dispatch.
 | Governed execution | Unlisted trees never materialize/start; actual process-group watchdog/output cancellation checks; missing configuration blocks activation. |
 | Complete public capability | `tools/product-check.py` compiled validation lane: three API agent proposals; actual compiler interrupted by controller SIGKILL; zero observed descendants; resumed oracle failure/repair; exported evidence/actual artifact hashing; atomic intent; two-provider frontier; cancellation with zero owned resources/processes. |
 
-A capability-sized run demonstrates these boundaries. It does not close K05's
-observed release/health/drift, post-acceptance restore, every worker-loss case,
-1000-command/throughput/RSS/CPU or seed/repetition gates.
+A capability-sized run demonstrates these boundaries. K05's
+[delivery lane](delivery.md) separately exercises observed release/health/drift,
+post-acceptance restore and retirement. Every remaining worker-loss case,
+1000-command/throughput/RSS/CPU and seed/repetition gate remains open.

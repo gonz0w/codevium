@@ -588,6 +588,11 @@ func (s *Store) inspect(tx *sql.Tx, c wire.Command, o Objective, a Authority, p 
 		return nil, e
 	}
 	switch payload.Kind {
+	case "release":
+		if payload.ID != nil || payload.Offset != 0 {
+			return nil, wire.Fail(400, "invalid-envelope")
+		}
+		return s.releaseList(tx)
 	case "evidence":
 		if payload.ID != nil || payload.Offset != 0 {
 			return nil, wire.Fail(400, "invalid-envelope")

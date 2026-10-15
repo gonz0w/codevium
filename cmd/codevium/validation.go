@@ -3,6 +3,7 @@ package main
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"flag"
 	"io"
@@ -16,6 +17,34 @@ import (
 	"github.com/gonz0w/codevium/internal/security"
 	"github.com/gonz0w/codevium/internal/transport"
 )
+
+// Rotation is owner administration recorded in the current journal. The original
+// bootstrap bundle remains historical; it cannot silently select an old issuer.
+func verifierCredential(dir string) (security.Credential, error) {
+	bootstrap, e := security.LoadCredential(filepath.Join(dir, "verifier.json"))
+	if e != nil {
+		return security.Credential{}, e
+	}
+	j, e := security.Load(dir)
+	if e != nil {
+		return security.Credential{}, e
+	}
+	p, ok := j.Principal(bootstrap.PrincipalID)
+	if !ok || p.Class != "verifier" || p.Revoked {
+		return security.Credential{}, errors.New("current verifier unavailable")
+	}
+	for _, name := range []string{"verifier.json", "rotated-" + p.ID + ".json"} {
+		credential, err := security.LoadCredential(filepath.Join(dir, name))
+		if err != nil {
+			continue
+		}
+		pair, err := tls.X509KeyPair(credential.Certificate, credential.Key)
+		if err == nil && credential.PrincipalID == p.ID && security.Fingerprint(pair.Certificate[0]) == p.CertSHA256 {
+			return credential, nil
+		}
+	}
+	return security.Credential{}, errors.New("current verifier credential missing")
+}
 
 // The inherited pipe is a separate watchdog. Controller SIGKILL closes it;
 // validation then cancels/kills/waits its owned compiler/service groups.
@@ -35,7 +64,7 @@ func verifierRun(args []string, diagnostic io.Writer) error {
 	defer cancel()
 	go func() { _, _ = io.Copy(io.Discard, os.Stdin); cancel() }()
 	dir := filepath.Join(*root, "security")
-	credential, e := security.LoadCredential(filepath.Join(dir, "verifier.json"))
+	credential, e := verifierCredential(dir)
 	if e != nil {
 		return e
 	}
