@@ -64,3 +64,8 @@ Real deployment and multi-host evidence remain M3–M5 work as applicable.
 K04 component and compiled API coverage for CV-T02/CV-T03/CV-T08 is mapped in
 [the validation guide](../implementation/validation.md#qualification-trace). Exact
 candidate results remain separate from K05 integrated/quantitative qualification.
+The [native workload lane](../implementation/kernel-workload.md) adds CV-T14/T16
+evidence for 1,000 durable API commands, crash/receipt/epoch recovery and concurrent
+64-KiB source proposals with independent full-byte checks. Its recorded proposal
+rate cannot qualify governed promotion throughput, and its 18 component rounds
+cannot substitute for the 30 full lifecycle/resource scenarios.

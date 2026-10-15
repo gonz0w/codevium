@@ -110,6 +110,11 @@ root-module formatting, module integrity, vet, pinned Staticcheck, uncached race
 unit/component/process-loss tests, CLI build and three five-second fuzz smoke runs. It also launches the compiled TLS authority
 and authenticated agents, kills/restarts the server, checks durable candidate
 context and honest blocked acceptance, and waits for owned process cleanup.
+The [native workload](../implementation/kernel-workload.md) adds 1,000 concurrent
+durable TLS commands, crash/receipt/epoch checks and 18 seeded 64-KiB proposal
+rounds; it retains every timing and checks resulting bytes independently. Proposal
+timings remain distinct from governed acceptance throughput and full lifecycle
+RSS/CPU/30-scenario qualification.
 `make verify` includes this lane. The product schema must match the admitted DDL.
 The tested compiler/SDK/OS and linked SQLite runtime are checked, rather than
 inferred from build tags. Root-module Dependabot updates remain reviewable.

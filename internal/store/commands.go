@@ -478,9 +478,28 @@ func (s *Store) Execute(ctx context.Context, cert *x509.Certificate, c wire.Comm
 	return reply, nil
 }
 func (s *Store) blobVisible(tx *sql.Tx, id, principal string) bool {
-	var n int
-	e := tx.QueryRow(`SELECT (SELECT count(*) FROM tree_entries e JOIN revisions r ON r.tree_id=e.tree_id JOIN changes c ON c.id=r.change_id WHERE c.objective_id=? AND e.blob_digest=?)+(SELECT count(*) FROM evidence e JOIN compositions c ON c.id=e.composition_id WHERE c.objective_id=? AND e.artifact_digest=?)+(SELECT count(*) FROM tasks WHERE objective_id=? AND (checkpoint_digest=? OR fixture_digest=?))+(SELECT count(*) FROM requests WHERE principal=? AND objective_id=? AND json_extract(response,'$.data.blob_id')=? AND json_extract(response,'$.data.complete')=1)`, s.objective, id, s.objective, id, s.objective, id, id, principal, s.objective, id).Scan(&n)
-	return e == nil && n > 0
+	// Published objects are visible within the objective. Stop at the first
+	// witness; counting every private upload receipt makes shared-file repair
+	// cost grow with unrelated durable command history.
+	for _, witness := range []struct {
+		query string
+		args  []any
+	}{
+		{`SELECT 1 FROM tree_entries e JOIN revisions r ON r.tree_id=e.tree_id JOIN changes c ON c.id=r.change_id WHERE c.objective_id=? AND e.blob_digest=? LIMIT 1`, []any{s.objective, id}},
+		{`SELECT 1 FROM evidence e JOIN compositions c ON c.id=e.composition_id WHERE c.objective_id=? AND e.artifact_digest=? LIMIT 1`, []any{s.objective, id}},
+		{`SELECT 1 FROM tasks WHERE objective_id=? AND (checkpoint_digest=? OR fixture_digest=?) LIMIT 1`, []any{s.objective, id, id}},
+		{`SELECT 1 FROM requests WHERE principal=? AND objective_id=? AND json_extract(response,'$.data.blob_id')=? AND json_extract(response,'$.data.complete')=1 LIMIT 1`, []any{principal, s.objective, id}},
+	} {
+		var n int
+		err := tx.QueryRow(witness.query, witness.args...).Scan(&n)
+		if err == nil {
+			return n == 1
+		}
+		if !errors.Is(err, sql.ErrNoRows) {
+			return false
+		}
+	}
+	return false
 }
 func (s *Store) publishCommand(tx *sql.Tx, c wire.Command, p security.Principal, t Task, charter security.Charter) (Published, error) {
 	var out Published
