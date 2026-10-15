@@ -18,7 +18,7 @@
 
 #define MAX_PROCESSES 4096
 #define MAX_CHILDREN 256
-struct entry { int pid, role, live, parent; unsigned long long birth, last; };
+struct entry { int pid, role, live, parent; unsigned long long birth, last, mach_start; };
 static struct entry entries[MAX_PROCESSES];
 static int count;
 static FILE *output;
@@ -41,7 +41,7 @@ static void add(int pid, int role, int parent) {
     for (int i = 0; i < count; i++)
         if (entries[i].pid == pid && entries[i].birth == birth(&b)) return;
     if (count == MAX_PROCESSES) exit(3);
-    entries[count++] = (struct entry){pid, role, 1, parent, birth(&b), now_ns()};
+    entries[count++] = (struct entry){pid, role, 1, parent, birth(&b), now_ns(), 0};
 }
 static int sample(void) {
     unsigned long long tick = now_ns();
@@ -54,13 +54,16 @@ static int sample(void) {
         errno = 0;
         int n = proc_pidinfo(e->pid, PROC_PIDTBSDINFO, 0, &b, sizeof(b));
         int info_errno = errno;
-        int replaced = n == sizeof(b) && birth(&b) != e->birth;
-        int usage_failed = 0;
-        if (n == sizeof(b) && !replaced) {
-            usage_failed = proc_pid_rusage(e->pid, RUSAGE_INFO_V1, (rusage_info_t *)&u) != 0;
-            if (usage_failed) info_errno = errno;
-        }
-        if (n != sizeof(b) || replaced || usage_failed) {
+        int bsd_same = n == sizeof(b) && birth(&b) == e->birth;
+        int replaced = n == sizeof(b) && !bsd_same;
+        // Resource snapshots remain queryable for zombies after basic process
+        // info disappears. Bind that fallback to the previously observed Mach
+        // start identity; a PID alone cannot authorize a replacement process.
+        int usage_failed = proc_pid_rusage(e->pid, RUSAGE_INFO_V1, (rusage_info_t *)&u) != 0;
+        if (usage_failed) info_errno = errno;
+        int usage_same = !usage_failed && e->mach_start && u.ri_proc_start_abstime == e->mach_start;
+        if (!usage_failed && e->mach_start && !usage_same) replaced = 1;
+        if ((!bsd_same && !usage_same) || replaced || usage_failed) {
             int absent = replaced || (kill(e->pid, 0) == -1 && errno == ESRCH);
             if (!absent) {
                 if (info_errno != EPERM && info_errno != EACCES && info_errno != ESRCH && info_errno != ENOENT && info_errno != 0) return 4;
@@ -74,18 +77,20 @@ static int sample(void) {
             e->live = 0;
             continue;
         }
+        e->mach_start = u.ri_proc_start_abstime;
         // A fork can be sampled before its fixed child calls setsid/exec.
         // Re-evaluate ancestry after the parent's session becomes observable.
         if (e->parent >= 0) {
             int parent_role = entries[e->parent].role;
-            int current_role = parent_role == 0 ? (b.pbi_pgid == b.pbi_pid ? 1 : 2) : parent_role;
+            int current_role = parent_role == 0 ? (bsd_same && b.pbi_pgid == b.pbi_pid ? 1 : 2) : parent_role;
             if (e->role == 2 && current_role == 1) e->role = 1;
         }
         e->last = tick;
         char image[33];
         for (int j = 0; j < 16; j++) snprintf(image + j * 2, 3, "%02x", u.ri_uuid[j]);
-        fprintf(output, "{\"pid\":%d,\"birth\":%llu,\"role\":%d,\"time_ns\":%llu,\"live\":true,\"image\":\"%s\",\"rss\":%llu,\"user_ns\":%llu,\"system_ns\":%llu}\n",
-            e->pid, e->birth, e->role, tick, image, u.ri_resident_size, cpu_ns(u.ri_user_time), cpu_ns(u.ri_system_time));
+        fprintf(output, "{\"pid\":%d,\"birth\":%llu,\"role\":%d,\"time_ns\":%llu,\"live\":true,\"image\":\"%s\",\"rss\":%llu,\"user_ns\":%llu,\"system_ns\":%llu,\"kernel_exited\":%s}\n",
+            e->pid, e->birth, e->role, tick, image, u.ri_resident_size, cpu_ns(u.ri_user_time), cpu_ns(u.ri_system_time), u.ri_proc_exit_abstime ? "true" : "false");
+        if (u.ri_proc_exit_abstime) continue;
         int children[MAX_CHILDREN];
         // libproc takes buffer bytes but returns a PID count, unlike proc_listpids.
         int children_count = proc_listchildpids(e->pid, children, sizeof(children));
@@ -130,7 +135,23 @@ static int self_test(void) {
     }
     int status;
     if (wait4(p, &status, 0, &r) != p || status || r.ru_utime.tv_sec * 1000000LL + r.ru_utime.tv_usec + r.ru_stime.tv_sec * 1000000LL + r.ru_stime.tv_usec < 30000) return 16;
-    puts("native rusage nanoseconds/RSS bytes and waited-descendant CPU verified");
+    p = fork();
+    if (p < 0) return 17;
+    if (!p) { burn(); _exit(0); }
+    output = tmpfile(); if (!output) return 18;
+    int slot = count;
+    add(p, 0, -1);
+    if (sample() || count != slot + 1 || !entries[slot].mach_start) return 19;
+    siginfo_t info;
+    if (waitid(P_PID, p, &info, WEXITED | WNOWAIT)) return 20;
+    if (proc_pid_rusage(p, RUSAGE_INFO_V1, (rusage_info_t *)&b) || !b.ri_proc_exit_abstime || b.ri_proc_start_abstime != entries[slot].mach_start) return 21;
+    if (sample() || !entries[slot].live) return 22; // A zombie is not proven absent.
+    if (wait4(p, &status, 0, &r) != p || status) return 23;
+    waited_ns = (r.ru_utime.tv_sec * 1000000LL + r.ru_utime.tv_usec + r.ru_stime.tv_sec * 1000000LL + r.ru_stime.tv_usec) * 1000LL;
+    if (llabs((long long)cpu_ns(b.ri_user_time+b.ri_system_time)-waited_ns)>10000000LL) return 24;
+    if (sample() || entries[slot].live) return 25;
+    fclose(output);
+    puts("native Mach-time/RSS/waited-descendant CPU and birth-bound zombie snapshots verified");
     return 0;
 }
 int main(int argc, char **argv) {

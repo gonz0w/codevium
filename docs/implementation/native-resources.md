@@ -44,6 +44,13 @@ resource reading retains uncertainty until absence is proved; it cannot establis
 successful cleanup. Fork-to-setsid transitions promote the fixed verifier session
 and its descendants into the executor class.
 
+Basic process information can disappear while an exited process remains as a
+zombie. The observer still reads the native resource snapshot, bound to its
+previously observed Mach process-start identity. An exit snapshot preserves actual
+resource coverage but does not establish PID absence; cleanup still requires
+independent absence. The native self-test exercises this state before and after
+`wait4`, including final CPU units and identity binding.
+
 Sampling is configured at five milliseconds. Reports retain actual tick and
 per-process gaps and enforce the admitted 50-ms limit. Aggregate executor RSS
 includes supervisor, signer, compiler descendants, service and diagnostic children;
@@ -109,6 +116,15 @@ at counter resets. It remains explicitly incomplete and unqualified. Its initial
 runner retained completed metrics only in memory; that evidence gap motivated the
 atomic per-run checkpoints. Both corrections precede the final recording; no
 numeric limit was raised.
+
+The [next complete attempt](native-scenario-failures/0798ee0.json) retained all 30
+completed lifecycles and two failed coverage gates: 58.438 and 50.943 ms. Actual
+observer tick gaps in those two runs were 14.817 and 21.954 ms. A controlled child
+probe reproduced the basic-info/zombie distinction; the resource API continued
+returning valid final snapshots. The observer was corrected to query those
+snapshots under the existing birth binding. The 50-ms coverage gate is unchanged.
+Numeric-only raw observer samples are also retained privately under ignored
+`.tools/native-resource-raw/` for diagnosis after disposable fixture cleanup.
 
 Trace rows use microseconds relative to the first sample. Process columns are
 `[elapsed_us, control_rss_bytes, executor_rss_bytes, auxiliary_rss_bytes]`; state

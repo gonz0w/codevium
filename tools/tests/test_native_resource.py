@@ -69,6 +69,13 @@ class NativeResourceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.summarize(rows)
 
+    def test_kernel_exit_snapshot_does_not_prove_pid_absence(self):
+        rows = self.rows()
+        rows[5]['kernel_exited'] = True
+        del rows[-3]
+        with self.assertRaises(ValueError):
+            self.summarize(rows)
+
     def test_seed_matrix_is_replayable_and_covers_both_provider_faults(self):
         schedules = [PRODUCT['qualification_schedule'](seed, rep) for seed in (17, 29, 43) for rep in range(10)]
         self.assertEqual(len(schedules), 30)

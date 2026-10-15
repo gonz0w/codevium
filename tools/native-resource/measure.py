@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import stat
 import subprocess
+import shutil
 import threading
 import time
 
@@ -52,7 +53,7 @@ def summarize_processes(path, control_pids, cpu_count):
         key = (row['pid'], row['birth'])
         item = processes.setdefault(key, dict(role=row['role'], user_ns=0, system_ns=0,
                                               last_ns=None, exit_ns=None, samples=0,
-                                              image=row.get('image'), carry_user_ns=0, carry_system_ns=0, counter_segments=1, unreadable_samples=0, transition_gap_ns=0))
+                                              image=row.get('image'), carry_user_ns=0, carry_system_ns=0, counter_segments=1, unreadable_samples=0, transition_gap_ns=0, kernel_exit_samples=0))
         if item['role'] != row['role']:
             if (item['role'], row['role']) != (2, 1):
                 raise ValueError('process ownership class changed')
@@ -79,6 +80,7 @@ def summarize_processes(path, control_pids, cpu_count):
                 item.update(image=row.get('image'), user_ns=0, system_ns=0)
             item.update(user_ns=row['user_ns'], system_ns=row['system_ns'], last_ns=row['time_ns'])
             item['samples'] += 1
+            item['kernel_exit_samples'] += bool(row.get('kernel_exited'))
             rss[row['role']] += row['rss']
         else:
             item['exit_ns'] = row['time_ns']
@@ -115,6 +117,7 @@ def summarize_processes(path, control_pids, cpu_count):
                     transition_gap_ns=row['transition_gap_ns'],
                     counter_segments=row['counter_segments']) for row in processes.values() if row['role'] == 0],
                 exit_transition_unreadable_samples=sum(row['unreadable_samples'] for row in processes.values()),
+                kernel_exit_resource_snapshots=sum(row['kernel_exit_samples'] for row in processes.values()),
                 unsampled_short_processes=sum(not row['samples'] for row in processes.values()),
                 owned_processes_after_cleanup=0, raw_sample_sha256=hashlib.sha256(Path(path).read_bytes()).hexdigest()), trace
 
@@ -192,6 +195,12 @@ class Measurement:
         if self.observer.returncode:
             self.errors.append('native observer failed: ' + str(self.observer.returncode))
         summary, trace = summarize_processes(self.raw, self.control_pids, os.cpu_count())
+        archive = self.directory.parent / 'native-resource-raw'
+        archive.mkdir(mode=0o700, exist_ok=True)
+        target = archive / (summary['raw_sample_sha256'] + '.ndjson')
+        if not target.exists():
+            shutil.copyfile(self.raw, target)
+            target.chmod(0o600)
         if self.errors:
             raise ValueError('; '.join(self.errors))
         if len(self.wait_usage) != len(self.control_pids):
