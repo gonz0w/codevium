@@ -408,3 +408,5 @@ The single test observer thread requests and verifies native user-interactive
 QoS; monitored product processes retain their scheduling policy. Sampling-work
 and wait durations are retained separately. Actual gaps still govern coverage,
 and the scheduling request is not a real-time guarantee.
+Observer deadlines start with each poll; work consumes its existing period.
+Overdue work incurs no additional deliberate sleep or busy catch-up burst.

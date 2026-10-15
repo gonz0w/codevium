@@ -20,12 +20,17 @@
 
 #define MAX_PROCESSES 4096
 #define MAX_CHILDREN 256
+#define PERIOD_NS 5000000ULL
 struct entry { int pid, role, live, parent; unsigned long long birth, last, mach_start; };
 static struct entry entries[MAX_PROCESSES];
 static int count;
 static FILE *output;
 static mach_timebase_info_data_t timebase;
-static unsigned long long last_sample_end, last_sample_work;
+static unsigned long long last_sample_start, last_sample_end, last_sample_work;
+static unsigned long long period_remaining(unsigned long long start, unsigned long long now) {
+    unsigned long long elapsed = now-start;
+    return elapsed >= PERIOD_NS ? 0 : PERIOD_NS-elapsed;
+}
 static int observer_qos(void) {
     qos_class_t actual;
     int relative;
@@ -55,6 +60,7 @@ static void add(int pid, int role, int parent) {
 }
 static int sample(void) {
     unsigned long long tick = now_ns();
+    last_sample_start = tick;
     fprintf(output, "{\"tick_ns\":%llu,\"previous_work_ns\":%llu,\"previous_wait_ns\":%llu}\n",
         tick, last_sample_work, last_sample_end ? tick-last_sample_end : 0);
     for (int i = 0; i < count; i++) {
@@ -127,6 +133,11 @@ static void burn(void) {
     while (now_ns() < end) x = x * 33 + 1;
 }
 static int self_test(void) {
+    // Independent cadence cases: work consumes the poll's existing five-ms
+    // period. An already-overdue sample must not incur another intentional wait.
+    if (period_remaining(100, 1000100) != 4000000ULL ||
+        period_remaining(100, 5000100) != 0 ||
+        period_remaining(100, 32105100) != 0) return 27;
     struct rusage_info_v1 a, b;
     struct rusage r, before, after;
     if (getrusage(RUSAGE_SELF, &before)) return 9;
@@ -165,7 +176,7 @@ static int self_test(void) {
     if (sample() || entries[slot].live) return 25;
     fclose(output);
     if (last_sample_work == 0 || observer_qos()) return 26;
-    puts("native interactive observer QoS, Mach-time/RSS/waited-descendant CPU and birth-bound zombie snapshots verified");
+    puts("native deadline cadence/interactive observer QoS, Mach-time/RSS/waited-descendant CPU and birth-bound zombie snapshots verified");
     return 0;
 }
 int main(int argc, char **argv) {
@@ -193,8 +204,12 @@ int main(int argc, char **argv) {
             if (used == sizeof(input) - 1) return 1;
         } else if (errno != EAGAIN && errno != EINTR) return 1;
         int err = sample(); if (err) return err;
-        struct timespec delay = {0, 5000000};
-        nanosleep(&delay, NULL);
+        unsigned long long remaining = period_remaining(last_sample_start, now_ns());
+        if (!stopping && remaining) {
+            unsigned long long ticks = (unsigned long long)(((__uint128_t)remaining * timebase.denom + timebase.numer-1) / timebase.numer);
+            kern_return_t waited = mach_wait_until(mach_absolute_time()+ticks);
+            if (waited != KERN_SUCCESS && waited != KERN_ABORTED) return 8;
+        }
     }
     return fclose(output) ? 1 : 0;
 }

@@ -72,3 +72,21 @@ their scheduling policy. Record sampling-work and wait durations separately.
 This adds no service, dependency, persistent setting or numeric budget increase.
 It does not establish a real-time host guarantee. Fresh recording and independent
 CI must pass the same 50-ms actual tick/active-reading gate at the changed inputs.
+
+## Deadline cadence correction
+
+The [fd3154c matrix](../implementation/native-scenario-failures/failed-qualification-bbfa757b10570938.json)
+completed 30 lifecycles with one 65.038-ms sampling failure despite the verified
+QoS request. Its new phase trace records 32.105 ms inside sampling followed by
+32.933 ms outside sampling. The relative loop always added a new five-ms sleep
+after work, including when work had already consumed the intended period.
+Scheduling hints alone did not qualify the observer; preserve that failure.
+
+The authorized project agent adopts deadlines measured from each poll's start.
+Work consumes the existing five-ms period. Wait only for a future deadline using
+the native Mach deadline primitive; an overdue poll gets no additional deliberate
+sleep. There is no busy catch-up burst. Native self-test cases independently
+specify remaining wait after short, exactly full-period and overdue work,
+including the observed 32.105-ms work duration. Actual gaps and phase durations
+remain recorded and the 50-ms gate is unchanged. A native read or scheduling
+delay can still fail it. Fresh recording and CI are required.

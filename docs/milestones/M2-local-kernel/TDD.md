@@ -240,6 +240,9 @@ Verify the observer's explicit native user-interactive QoS request through the
 pthread API; record work/wait phase maxima and retain all coverage failures.
 Neither scheduling hints nor passing self-tests substitute for 30 measured
 scenarios and their independent CI rerun under the unchanged 50-ms limit.
+Native cadence cases must establish that work consumes the existing five-ms poll
+period: remaining wait is four ms after one ms of work and zero after exactly
+five ms or an overrun. Do not deliberately add a new sleep to an overdue poll.
 
 Reports include exact candidate and executable input hashes, Go/compiler/SDK/OS,
 driver module and SQLite identities, schema/budget/oracle/fixture manifests, seed/

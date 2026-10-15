@@ -99,6 +99,9 @@ It is a scheduling request, not a real-time guarantee: the 50-ms actual-gap gate
 still fails if the host cannot service it. Tick records retain the previous
 sampling-work and wait durations separately; result summaries expose their
 maxima so a subsequent delay can be diagnosed without weakening coverage.
+Each poll's work consumes its five-ms period. The loop waits only to a future
+deadline measured from that poll's start; overdue work gets no extra sleep.
+Native cadence cases cover short, exactly full-period and overdue work.
 
 Mach CPU counters are converted using the native timebase. A self-test compares
 live counters with `getrusage` and verifies that waited descendant CPU reaches
@@ -201,6 +204,13 @@ This failure is not terminal visibility and is not waived. The trace does not
 separate observer work from scheduling wait, so the cause is not proved. The
 explicit observer QoS and phase diagnostics above require fresh recording and CI;
 the earlier passing matrix cannot erase a failed independent verification.
+
+The [fd3154c matrix](native-scenario-failures/failed-qualification-bbfa757b10570938.json)
+completed all 30 lifecycles but retained one 65.038-ms sampling failure: 32.105 ms
+of work plus 32.933 ms before the next tick. QoS alone was insufficient. The
+post-work relative sleep consumed an additional period even when the poll was
+already overdue. ADR 0008 adopts the start-bound deadline correction above;
+no failure is relabeled and the same actual-gap gate still applies.
 
 Trace rows use microseconds relative to the first sample. Process columns are
 `[elapsed_us, control_rss_bytes, executor_rss_bytes, auxiliary_rss_bytes]`; state
