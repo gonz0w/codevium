@@ -148,3 +148,11 @@ settings. Forced sleep still fails the sampling gate; preserve that failed run.
 The test observer requests verified native user-interactive thread QoS and records
 sampling work/wait durations. This is an explicit measurement profile, not a
 real-time scheduling guarantee; actual 50-ms coverage remains required.
+
+The product lane also measures all six existing interruption schedules under
+[ADR 0009](../adr/0009-interrupted-build-resource-accounting.md). Their compact
+input/digest-bound report retains full samples and every outcome, including
+failures; same-input retries cannot erase an unresolved failure. The CPU gate
+uses whole-host capacity through proved interrupted-session retirement plus all
+available compiler waits. Exact aborted CPU is not inferred. CI independently
+reruns these six schedules and the 30 normal-wait scenarios at one candidate.

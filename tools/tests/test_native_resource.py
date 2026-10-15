@@ -13,6 +13,64 @@ PRODUCT = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'product-chec
 
 
 class NativeResourceTests(unittest.TestCase):
+    def interrupted(self):
+        return dict(started_ns=100, retired_ns=2000000100, cpu_count=4, cpu_count_end=4,
+                    retired_sessions=[dict(id='owned-session', group=123, absent=True)])
+
+    def test_lost_wait_is_charged_full_capacity(self):
+        result = MODULE['build_accounting']([], self.interrupted())
+        self.assertEqual(result['trusted_build_cpu_ns_upper_bound'], 8000000000)
+        self.assertEqual(result['waited_build_cpu_ns'], 0)
+        self.assertEqual(result['waited_build_user_seconds'], 0)
+        self.assertFalse(result['wait_cpu_complete'])
+        self.assertNotIn('trusted_build_user_seconds', result)
+
+    def test_wait_cpu_is_added_without_refunding_overlap(self):
+        receipt = dict(waited=True, exit_code=-1, user_us=300000, system_us=200000,
+                       max_rss_bytes=4096, elapsed_ns=1000000000)
+        result = MODULE['build_accounting']([receipt], self.interrupted())
+        self.assertEqual(result['trusted_build_cpu_ns_upper_bound'], 8500000000)
+        self.assertEqual(result['build_waits'][0]['exit_code'], -1)
+
+    def test_missing_retirement_or_changed_capacity_cannot_pass(self):
+        for change in (dict(retired_sessions=[]), dict(cpu_count_end=8), dict(retired_ns=50),
+                       dict(cpu_count=0), dict(retired_sessions=[dict(id='owned', group=1, absent=False)])):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                MODULE['build_accounting']([], dict(self.interrupted(), **change))
+
+    def test_missing_waits_still_fail_normal_qualification(self):
+        with self.assertRaises(ValueError):
+            MODULE['build_accounting']([])
+
+    def test_build_gate_uses_capacity_bound_with_no_wait_receipt(self):
+        budgets = json.loads((Path(__file__).resolve().parents[2] / 'docs/milestones/M2-local-kernel/budgets.json').read_text())
+        metrics = dict(control_rss_bytes=1, trusted_executor_rss_bytes=1, control_cpu_seconds_upper_bound=0,
+                       trusted_build_cpu_seconds_upper_bound=181, trusted_build_user_seconds=0, trusted_build_system_seconds=0,
+                       managed_peak_bytes=1, scenario_ms_excluding_build=1, max_sample_gap_ms=5,
+                       max_terminal_visibility_gap_ms=0, build_waits=[])
+        failures = PRODUCT['metric_failures'](metrics, budgets)
+        self.assertTrue(any('trusted build CPU upper bound' in failure for failure in failures))
+
+    def test_interrupted_matrix_retains_all_failures(self):
+        function = PRODUCT['exercise_interrupted_qualification']
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / '.tools').mkdir()
+            path = root / 'docs/milestones/M2-local-kernel'
+            path.mkdir(parents=True)
+            (path / 'budgets.json').write_text('{}')
+            inputs = {'test-source': 'fixed'}
+            with mock.patch.dict(function.__globals__, ROOT=root, inputs=lambda: inputs,
+                                 run=lambda *args: 'test-candidate',
+                                 exercise_validation=mock.Mock(side_effect=ValueError('deliberate case failure'))):
+                with self.assertRaises(SystemExit):
+                    function('binary', {}, inputs, False, {}, 'native-probe')
+            result = json.loads((root / '.tools/interrupted-scenarios.json').read_text())
+            self.assertFalse(result['all_runs_passed'])
+            self.assertEqual({row['schedule'] for row in result['runs']},
+                             {'controller', 'delivery-controller', 'verifier', 'cancel', 'rotation', 'budget'})
+            self.assertTrue(all(row['failures'] == ['deliberate case failure'] for row in result['runs']))
+
     @unittest.skipUnless(sys.platform == 'darwin', 'native macOS qualification guard')
     def test_owned_power_assertions_release_on_failure(self):
         guard_pid = None

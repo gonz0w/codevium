@@ -92,3 +92,15 @@ inherited environment and bounded output/deadline. This is trusted fixture lifet
 management under the invoking user, not arbitrary-code isolation or hostile-host
 rollback protection. Standalone supervisor SIGKILL with an unproved live descendant
 group retains debt; recovery never kills that recorded group by PID.
+
+## Interrupted resource accounting
+
+[ADR 0009](../adr/0009-interrupted-build-resource-accounting.md) and the
+[interrupted-resource guide](interrupted-resources.md) extend these schedules with
+native RSS/state/cadence/control measurements and a conservative interrupted-build
+CPU bound. The interval ends after proved retirement, including terminal cleanup
+for cancellation/exhaustion; it never treats a lost wait receipt as zero CPU.
+The six-case report is input/digest-bound alongside the normal-wait 30-scenario
+report and independently rerun by CI. This can qualify the declared CPU budget
+without claiming exact aborted CPU attribution. Governed throughput and the full
+failure-matrix audit remain separate requirements.

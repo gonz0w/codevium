@@ -8,31 +8,34 @@ identity and distribution summary are bound by [work-results.json](work-results.
 K05 remains open for governed acceptance throughput and the remaining complete
 failure-matrix audit; this lane does not claim arbitrary execution, real providers,
 host isolation or production scale.
+The separate [interrupted resource lane](interrupted-resources.md) uses ADR 0009's
+conservative capacity bound when signer loss prevents a final compiler wait.
+Normal-wait data does not itself establish that bound or exact aborted CPU.
 
 ## Recorded outcome
 
-Signed executable candidate `374a2ca997b1424547f29d256b237d623437a5fe`
+Signed executable candidate `747793c7cb54881bd367eb466aada836bb4be19d`
 passed all 30 schedules on the pinned native macOS ARM64 profile. The report's
 complete executable input inventory matches the linked work-results record.
 Observed maxima across those runs were:
 
 | Measurement | Maximum | Admitted bound |
 | --- | ---: | ---: |
-| Aggregate control RSS, sampled | 60.579 MiB | 512 MiB |
-| Aggregate trusted executor RSS, sampled | 454.454 MiB | 1,024 MiB |
-| Conservative control CPU | 9.291 s | 30 s |
-| Compiler wait CPU, user + system | 22.437 s | 180 s |
-| Managed state inventory | 106.127 MiB | 256 MiB |
-| Scenario time excluding actual compiler spans | 13.740 s | 30 s |
-| Sampling/active-reading gap | 17.724 ms | 50 ms |
-| Terminal visibility gap | 43.893 ms | 5,000 ms |
+| Aggregate control RSS, sampled | 66.235 MiB | 512 MiB |
+| Aggregate trusted executor RSS, sampled | 465.625 MiB | 1,024 MiB |
+| Conservative control CPU | 9.627 s | 30 s |
+| Compiler wait CPU, user + system | 23.136 s | 180 s |
+| Managed state inventory | 106.126 MiB | 256 MiB |
+| Scenario time excluding actual compiler spans | 15.076 s | 30 s |
+| Sampling/active-reading gap | 22.030 ms | 50 ms |
+| Terminal visibility gap | 46.784 ms | 5,000 ms |
 
-Observer work and wait maxima were 10.861 and 17.108 ms
+Observer work and wait maxima were 16.705 and 21.714 ms
 respectively; the actual-gap gate above covers their combined timing.
 Values are rounded upward; full samples and p50/p95/max distributions remain in
 the reports. Every completed run established zero remaining owned provider
 resources, processes and build caches. Retained final authority/state bytes are
-reported separately from disposable resources. Between zero and two discovered
+reported separately from disposable resources. Between 0 and 2 discovered
 short processes per run lacked an RSS sample; the wait receipts still account for
 compiler descendant CPU. These results establish this bounded synthetic workload,
 with the sampling limitations below, rather than a hard peak-memory guarantee.

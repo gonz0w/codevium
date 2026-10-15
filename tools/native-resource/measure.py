@@ -136,6 +136,40 @@ def summarize_processes(path, control_pids, cpu_count):
                 owned_processes_after_cleanup=0, raw_sample_sha256=hashlib.sha256(Path(path).read_bytes()).hexdigest()), trace
 
 
+def build_accounting(records, interrupted=None):
+    records = list(records)
+    if any(row['waited'] is not True or any(type(row[k]) is not int or row[k] < 0
+           for k in ('user_us', 'system_us', 'max_rss_bytes')) or
+           type(row['elapsed_ns']) is not int or row['elapsed_ns'] <= 0 for row in records):
+        raise ValueError('invalid native compiler wait')
+    if interrupted is None and (len(records) != 2 or any(row['exit_code'] for row in records)):
+        raise ValueError('expected two complete native compiler waits')
+    capacity_ns = 0
+    if interrupted is not None:
+        for key in ('started_ns', 'retired_ns', 'cpu_count', 'cpu_count_end'):
+            if type(interrupted[key]) is not int or interrupted[key] <= 0:
+                raise ValueError('invalid interrupted capacity interval')
+        sessions = interrupted['retired_sessions']
+        if (interrupted['retired_ns'] <= interrupted['started_ns'] or
+                interrupted['cpu_count'] != interrupted['cpu_count_end'] or not sessions or
+                len({row['id'] for row in sessions}) != len(sessions) or
+                any(row['absent'] is not True or type(row['group']) is not int or row['group'] <= 0 for row in sessions)):
+            raise ValueError('unproved interrupted session retirement or changed CPU capacity')
+        capacity_ns = interrupted['cpu_count'] * (interrupted['retired_ns'] - interrupted['started_ns'])
+    waited_ns = sum(row['user_us'] + row['system_us'] for row in records) * 1000
+    result = dict(build_waits=records, interrupted_window=interrupted, wait_cpu_complete=interrupted is None,
+                interrupted_capacity_cpu_ns=capacity_ns, waited_build_cpu_ns=waited_ns,
+                trusted_build_cpu_ns_upper_bound=capacity_ns + waited_ns,
+                trusted_build_cpu_seconds_upper_bound=(capacity_ns + waited_ns)/1e9,
+                waited_build_user_seconds=sum(row['user_us'] for row in records)/1e6,
+                waited_build_system_seconds=sum(row['system_us'] for row in records)/1e6,
+                trusted_build_ms=sum(row['elapsed_ns'] for row in records)/1e6)
+    if interrupted is None:
+        result.update(trusted_build_user_seconds=result['waited_build_user_seconds'],
+                      trusted_build_system_seconds=result['waited_build_system_seconds'])
+    return result
+
+
 class Measurement:
     def __init__(self, executable, directory):
         self.directory = Path(directory)
@@ -192,7 +226,7 @@ class Measurement:
         cache = unique_bytes(self.caches, seen)
         self.disk_samples.append([time.monotonic_ns(), managed, cache])
 
-    def finish(self):
+    def finish(self, interrupted=None):
         if self.finished:
             raise ValueError('measurement already finished')
         self.finished = True
@@ -227,14 +261,11 @@ class Measurement:
                     prior = usage.setdefault(record['id'], record)
                     if prior != record:
                         raise ValueError('restored build receipt changed')
-        if len(usage) != 2 or any(not row['waited'] or row['exit_code'] or row['elapsed_ns'] <= 0 for row in usage.values()):
-            raise ValueError('expected two complete native compiler waits')
+        accounting = build_accounting(usage.values(), interrupted)
         if any(path.exists() for path in self.caches):
             raise ValueError('owned build cache remains after cleanup')
-        summary.update(build_waits=list(usage.values()), controller_child_wait_usage=self.wait_usage,
-                       trusted_build_user_seconds=sum(row['user_us'] for row in usage.values())/1e6,
-                       trusted_build_system_seconds=sum(row['system_us'] for row in usage.values())/1e6,
-                       trusted_build_ms=sum(row['elapsed_ns'] for row in usage.values())/1e6,
+        summary.update(accounting)
+        summary.update(controller_child_wait_usage=self.wait_usage,
                        managed_peak_bytes=max(row[1] for row in self.disk_samples),
                        managed_final_bytes=self.disk_samples[-1][1],
                        excluded_owned_build_cache_peak_bytes=max(row[2] for row in self.disk_samples),

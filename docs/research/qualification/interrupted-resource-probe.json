@@ -1,0 +1,79 @@
+{
+  "schema": "codevium.interrupted-probe/v1",
+  "qualification": false,
+  "baseline": "e4c4696",
+  "elapsed_seconds": 75.7542453748174,
+  "wall_budget_seconds": 300,
+  "online_cpus": 18,
+  "harness_sha256": "8715e7bb0a1b291ee52d44e6312c2f4942755878983d9f4ea768de8b5ae9f826",
+  "measure_sha256": "9530445c13ee78e57fe792635e3b5123c0909ff1650e4115c351f62682b82e2b",
+  "method": "Private in-memory harness patch enabled the unchanged observer around existing fixed interruption cases and permitted missing compiler wait receipts. CPU bound charges all online CPU capacity over the initial interruption phase plus all available compiler waits. For cancellation/exhaustion, the complete reported cleanup duration is additionally charged because the prototype captured its phase boundary too early; this double-counts part of cleanup. Exact-candidate implementation must capture its endpoint only after proven retirement. An initial private harness syntax error occurred before any process launch; all five subsequent actual case outcomes are retained here.",
+  "cases": [
+    {
+      "failure": "controller",
+      "cpu_seconds_upper_bound": 58.664976008929436,
+      "control_cpu_seconds_upper_bound": 9.357915666,
+      "control_rss_bytes": 69632000,
+      "executor_rss_bytes": 430063616,
+      "managed_peak_bytes": 106377705,
+      "max_sample_gap_ms": 12.675,
+      "wait_receipts": 2,
+      "raw_sample_sha256": "f058dd972ae2c0391770dbc9b1614f62c6ba0f9616c698bb47fbafe3dadd7a21",
+      "owned_processes_after_cleanup": 0,
+      "owned_caches_after_cleanup": 0
+    },
+    {
+      "failure": "verifier",
+      "cpu_seconds_upper_bound": 58.78250224143392,
+      "control_cpu_seconds_upper_bound": 9.415993374,
+      "control_rss_bytes": 69910528,
+      "executor_rss_bytes": 448331776,
+      "managed_peak_bytes": 106437690,
+      "max_sample_gap_ms": 16.032,
+      "wait_receipts": 2,
+      "raw_sample_sha256": "9e4a8fdbe0c61a51a202d81ef872c0ed209f8b129c5099a31e2b5111d6308067",
+      "owned_processes_after_cleanup": 0,
+      "owned_caches_after_cleanup": 0
+    },
+    {
+      "failure": "cancel",
+      "cpu_seconds_upper_bound": 62.21574224252254,
+      "control_cpu_seconds_upper_bound": 1.003077957,
+      "control_rss_bytes": 26509312,
+      "executor_rss_bytes": 108740608,
+      "managed_peak_bytes": 781129,
+      "max_sample_gap_ms": 19.081,
+      "wait_receipts": 0,
+      "raw_sample_sha256": "170f5f3ac6326f745829ca008fd3bb0cca972ba4b1101a10959caa14662f7034",
+      "owned_processes_after_cleanup": 0,
+      "owned_caches_after_cleanup": 0
+    },
+    {
+      "failure": "rotation",
+      "cpu_seconds_upper_bound": 81.3076792480055,
+      "control_cpu_seconds_upper_bound": 10.148376041,
+      "control_rss_bytes": 68747264,
+      "executor_rss_bytes": 440713216,
+      "managed_peak_bytes": 112412917,
+      "max_sample_gap_ms": 12.323,
+      "wait_receipts": 2,
+      "raw_sample_sha256": "ca1cbe1761ccb85af5e931749ffc3fc03258da98d0ff78cd31e58865d71d73fd",
+      "owned_processes_after_cleanup": 0,
+      "owned_caches_after_cleanup": 0
+    },
+    {
+      "failure": "budget",
+      "cpu_seconds_upper_bound": 67.95418575312942,
+      "control_cpu_seconds_upper_bound": 1.046216457,
+      "control_rss_bytes": 25739264,
+      "executor_rss_bytes": 218202112,
+      "managed_peak_bytes": 2666646,
+      "max_sample_gap_ms": 15.303,
+      "wait_receipts": 0,
+      "raw_sample_sha256": "0d38f61f202b0c32dcceace02f9527aaa39e1d17c30a72bdc3eca6fcb6d72953",
+      "owned_processes_after_cleanup": 0,
+      "owned_caches_after_cleanup": 0
+    }
+  ],
+  "limits": "Exploratory feasibility evidence only; no completed K05 gate, exact interrupted CPU attribution, hard peak-memory, arbitrary-source, provider or scale qualification."
+}

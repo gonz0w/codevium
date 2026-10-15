@@ -36,6 +36,9 @@ durable API commands and concurrent 64-KiB proposals, with crash recovery and an
 independent byte oracle. Governed acceptance throughput remains unqualified.
 The [native lifecycle resource lane](docs/implementation/native-resources.md)
 measures the 30 complete normal-wait delivery scenarios and their resource gates.
+The [interrupted resource lane](docs/implementation/interrupted-resources.md)
+adds conservative CPU capacity bounds and native measurements for the six existing
+compiler-interruption schedules; exact aborted CPU remains unattributed.
 
 The [first kernel research batch](docs/research/kernel-contracts/README.md)
 contains executable source/authority/recovery/infrastructure fixtures and bounded

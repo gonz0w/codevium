@@ -92,6 +92,12 @@ passing constituent fixtures do not close the integrated gates. No performance
 failure may be waived by lowering limits silently; revise the admitted budget and
 record comparative evidence if it must change.
 
+[ADR 0009](../../adr/0009-interrupted-build-resource-accounting.md) qualifies the
+interrupted trusted-compiler budget through a conservative whole-host CPU capacity
+interval plus available waits. Missing wait receipts cannot mean zero work. This
+preserves the numeric gate and does not claim exact aborted CPU attribution or
+arbitrary-source resource confinement.
+
 ## Explicit exclusions and revisit points
 
 No real model integration, hostile multi-tenant execution, real provider deployment,
