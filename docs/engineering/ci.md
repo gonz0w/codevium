@@ -110,6 +110,11 @@ root-module formatting, module integrity, vet, pinned Staticcheck, uncached race
 unit/component/process-loss tests, CLI build and three five-second fuzz smoke runs. It also launches the compiled TLS authority
 and authenticated agents, kills/restarts the server, checks durable candidate
 context and honest blocked acceptance, and waits for owned process cleanup.
+The [native workload](../implementation/kernel-workload.md) adds 1,000 concurrent
+durable TLS commands, crash/receipt/epoch checks and 18 seeded 64-KiB proposal
+rounds; it retains every timing and checks resulting bytes independently. Proposal
+timings remain distinct from governed acceptance throughput and full lifecycle
+RSS/CPU/30-scenario qualification.
 `make verify` includes this lane. The product schema must match the admitted DDL.
 The tested compiler/SDK/OS and linked SQLite runtime are checked, rather than
 inferred from build tags. Root-module Dependabot updates remain reviewable.
@@ -121,7 +126,9 @@ writing tracked evidence. After committing inputs, explicitly run
 The separate networked security scan covers source/tests and the actual linked CLI;
 ordinary CI validates that dated record's complete input inventory offline.
 See [scope and test traceability](../implementation/source-store.md) for shared M2
-gates still owned by K02–K05. No runtime source or provider is executed by this lane.
+gates still owned by K02–K05. The lane executes the admitted fixed Go source
+fixtures and local synthetic providers. Arbitrary source execution and real
+provider effects remain outside its scope.
 
 The private runner uses umask `077`. Source fixtures explicitly set their admitted
 file/directory modes; product evidence records the inherited umask. CLI/storage

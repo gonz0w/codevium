@@ -209,6 +209,16 @@ missing counters cannot reset it, and current-security restore must preserve it.
 Keep the full integrated gates open until all required evidence
 exists at one candidate.
 
+The [native workload lane](../../implementation/kernel-workload.md) adds 1,000
+real TLS checkpoint receipts, SIGKILL durability/epoch checks and 18 seeded
+50-file/64-KiB proposal rounds with an independent byte oracle. Its queue timings
+end at structural composition; its later disk oracle is outside that timing.
+These nonexecuted data proposals are outside the Go fixture allowlist. Report
+their rate explicitly as proposal throughput and leave governed accepted-change
+throughput unqualified. Do not relabel these 18 component rounds as the 30 full
+scenarios or use their post-shutdown inventory in place of peak process resources.
+This narrows evidence claims without changing any admitted numeric gate.
+
 Reports include exact candidate and executable input hashes, Go/compiler/SDK/OS,
 driver module and SQLite identities, schema/budget/oracle/fixture manifests, seed/
 logical-clock schedule, commands, actual native measurements, failure boundary,

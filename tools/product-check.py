@@ -38,7 +38,7 @@ def qualification_directory(prefix):
 def inputs():
     paths = [ROOT / 'go.mod', ROOT / 'go.sum', ROOT / '.go-version', Path(__file__).resolve(), ROOT / 'tools/scan-product.py', PINS,
              ROOT / 'docs/milestones/M2-local-kernel/schema.sql', ROOT / 'docs/milestones/M2-local-kernel/budgets.json']
-    for name in ('cmd', 'internal'):
+    for name in ('cmd', 'internal', 'tools/kernel-workload'):
         paths.extend(p for p in (ROOT / name).rglob('*') if p.is_file())
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(paths)}
 
@@ -105,6 +105,29 @@ def exercise_cli(binary, env):
         if call('history', root=restored) != history or not call('verify', root=restored)['valid']:
             raise SystemExit('Compiled CLI restore changed history or failed integrity.')
     return ['init', 'snapshot', 'inspect', 'history', 'materialize', 'backup', 'restore', 'history(restored)', 'verify(restored)']
+
+
+def exercise_workload(binary, env):
+    """Independent native workload; a proposal rate cannot qualify promotion."""
+    with qualification_directory('kernel-workload-') as directory:
+        executable = str(ROOT / '.tools/kernel-workload')
+        run([str(ROOT / '.tools/go/bin/go'), 'build', '-trimpath', '-buildvcs=false',
+             '-o', executable, './tools/kernel-workload'], env)
+        output = Path(directory) / 'results.json'
+        run([executable, '--binary', binary, '--root', str(Path(directory) / 'authority'),
+             '--budgets', str(ROOT / 'docs/milestones/M2-local-kernel/budgets.json'),
+             '--output', str(output)], env)
+        result = json.loads(output.read_text())
+        matrix = {(r['seed'], r['repetition'], r['placement']) for r in result['rounds']}
+        expected = {(seed, repetition, placement) for seed in (17, 29, 43)
+                    for repetition in range(3) for placement in ('independent', 'shared')}
+        if (not result['component_gates_passed'] or result['failures']
+                or len(result['command_ms']) != 1000 or result['durable_receipts_after_sigkill'] != 1000
+                or result['receipts_replayed_before_sigkill'] != 16 or result['stale_incarnations_rejected'] != 8
+                or len(result['rounds']) != 18 or matrix != expected
+                or result['governing_acceptance_throughput_qualified']):
+            raise SystemExit('Native workload results are incomplete or overstate qualification.')
+        return result
 
 
 def exercise_authority(binary, env):
@@ -850,7 +873,7 @@ def main():
         raise SystemExit('Embedded DDL differs from the admitted schema.')
     if run([profile['cc'], '--version'], env).splitlines()[0] != profile['compiler_first_line'] or run(['xcrun', '--show-sdk-version'], env).strip() != profile['sdk']:
         raise SystemExit('Native compiler/SDK differs from admitted profile.')
-    files = [str(p) for name in ('cmd', 'internal') for p in (ROOT / name).rglob('*.go')]
+    files = [str(p) for name in ('cmd', 'internal', 'tools/kernel-workload') for p in (ROOT / name).rglob('*.go')]
     if run([str(ROOT / '.tools/go/bin/gofmt'), '-l', *files], env).strip():
         raise SystemExit('Product Go formatting differs.')
     run([go, 'mod', 'verify'], env)
@@ -871,6 +894,7 @@ def main():
     run([go, 'build', '-trimpath', '-buildvcs=false', '-o', binary, './cmd/codevium'], env)
     cli_commands = exercise_cli(binary, env)
     authority = exercise_authority(binary, env)
+    workload = exercise_workload(binary, env)
     infrastructure = exercise_infrastructure(binary, env)
     validation = exercise_validation(binary, env)
     delivery = exercise_validation(binary, env, delivery=True)
@@ -884,7 +908,7 @@ def main():
               'os': platform.platform(), 'umask': run(['/bin/sh', '-c', 'umask'], env).strip(), 'compiler': run([profile['cc'], '--version'], env).splitlines()[0],
               'sdk': run(['xcrun', '--show-sdk-version'], env).strip(),
               'driver': 'github.com/mattn/go-sqlite3 v1.14.52; bundled SQLite 3.53.4',
-              'tags': profile['tags'], 'compiled_cli_commands': cli_commands, 'compiled_authority': authority, 'compiled_infrastructure': infrastructure, 'compiled_validation': validation, 'compiled_delivery': delivery, 'compiled_interruptions': interruptions,
+              'tags': profile['tags'], 'compiled_cli_commands': cli_commands, 'compiled_authority': authority, 'compiled_workload': workload, 'compiled_infrastructure': infrastructure, 'compiled_validation': validation, 'compiled_delivery': delivery, 'compiled_interruptions': interruptions,
               'binary_sha256': hashlib.sha256(Path(binary).read_bytes()).hexdigest(), 'race_packages': packages, 'passed_tests_including_subtests_and_fuzz_seeds': passed,
               'commands': ['gofmt -l', 'go mod verify', 'go vet ./...', 'staticcheck ./...',
                            'go test -count=1 -race -json ./...', 'go build -trimpath -buildvcs=false ./cmd/codevium',
@@ -892,14 +916,15 @@ def main():
                            'go test -fuzz=FuzzSymlinkBoundary -fuzztime=5s -parallel=2',
                            'go test -fuzz=FuzzCommandEnvelope -fuzztime=5s -parallel=2',
                            'compiled CLI: private authority, real mutual TLS, three agents, killed server/restart, structural composition, blocked acceptance, cleanup',
+                           'compiled workload: 1000 durable checkpoints on eight concurrent tasks/three profiles, receipt replay/collision, SIGKILL recovery, 18 seeded 50-file/64-KiB proposal rounds with independent byte oracle and explicit shared-file repairs',
                            'compiled synthetic CLI: two provider processes, killed controller/pipe cleanup, durable provider exit/restart/token replay/fencing, orphan activation block and owned cleanup',
                            'compiled governed validation CLI: actual Go HTTP artifacts, independent failure/repair, signed evidence, atomic source/reservation/intent, two provider frontiers and cancellation cleanup',
                            'compiled trusted supervisor interruptions: actual compiler-time signer loss, cancellation, paused owner issuer rotation, persistent session exhaustion and exact process/cache/scratch cleanup',
                            'compiled delivery CLI: actual accepted artifact, dropped effect reply, controller replacement, stale incarnation rejection, observed release, accepted-state restore, drift repair, reverse retirement and completion'],
-              'limits': 'Native source/work/identity, governed trusted Go build/oracle/evidence/promotion and synthetic delivery capability evidence. Five-second fuzz smoke runs are not exhaustive. Delivery checks four elapsed-time budgets for one fixed capability scenario. Trusted supervisor interruptions cover signer loss, compilation cancellation, retained-cache cleanup, in-flight issuer rotation under offline owner administration and persistent replacement exhaustion. K05 still requires the complete 1000-command/composition/CPU/RSS/storage/30-seeded-run matrix at one candidate. Synthetic observations establish fixture readiness and artifact/configuration identity, not actual deployed HTTP health or FWS support. Fixed allowlisted source only; no arbitrary source execution, real provider support, performance SLO or completed M2 qualification.'}
+              'limits': 'Native source/work/identity, governed trusted Go build/oracle/evidence/promotion and synthetic delivery capability evidence. Five-second fuzz smoke runs are not exhaustive. Delivery checks four elapsed-time budgets for one fixed capability scenario. Trusted supervisor interruptions cover signer loss, compilation cancellation, retained-cache cleanup, in-flight issuer rotation under offline owner administration and persistent replacement exhaustion. The native workload records 1000 durable TLS checkpoints and 18 seeded 50-file/64-KiB proposal rounds with exact byte checks. Proposal throughput does not qualify governed acceptance. K05 still requires governed acceptance throughput and the complete CPU/RSS/peak-storage/30-seeded-full-scenario matrix at one candidate. Synthetic observations establish fixture readiness and artifact/configuration identity, not actual deployed HTTP health or FWS support. Fixed allowlisted source only; no arbitrary source execution, real provider support, performance SLO or completed M2 qualification.'}
     target = REPORT if args.record else ROOT / '.tools/product-results.json'
     target.write_text(json.dumps(report, indent=2) + '\n')
-    print(f'Product: {len(packages)} race-tested packages, {len(passed)} passing cases; build, vet, Staticcheck and three bounded fuzz targets passed; compiled TLS agent/restart, synthetic provider/crash, governed validation/repair and delivery/restore/drift/retirement plus supervised interruption fixtures passed.')
+    print(f'Product: {len(packages)} race-tested packages, {len(passed)} passing cases; build, vet, Staticcheck and three bounded fuzz targets passed; compiled TLS agent/restart, synthetic provider/crash, governed validation/repair and delivery/restore/drift/retirement plus supervised interruptions and the native command/proposal workload passed; governing acceptance throughput and full K05 resource/scenario gates remain unqualified.')
 
 
 if __name__ == '__main__':
