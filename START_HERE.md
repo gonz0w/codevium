@@ -39,8 +39,12 @@ capability-sized batches, not a separate PR for every issue.
 4. Follow the [research protocol](docs/process/research.md). Store reusable
    findings and sanitized evidence in `docs/research/`; put disposable code and
    outputs under ignored `.tools/spikes/<issue-id>/`.
-5. Complete the issue's acceptance criteria, update dependent documents, and run
-   `make verify`. Use an ordinary signed, DCO-signed-off PR after bootstrap.
+5. Keep related research, implementation, tests and documentation on one active
+   integration branch/PR through the batch's working outcome. Continue ready
+   dependent issues without stopping for intermediate merges. Complete the
+   batch's acceptance criteria, update traceability and dependent documents,
+   then run `make verify` for the assembled candidate. Use signed,
+   DCO-signed-off commits and group related pushes.
 
 ## First decisions
 
