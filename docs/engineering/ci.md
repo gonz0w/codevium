@@ -156,3 +156,13 @@ failures; same-input retries cannot erase an unresolved failure. The CPU gate
 uses whole-host capacity through proved interrupted-session retirement plus all
 available compiler waits. Exact aborted CPU is not inferred. CI independently
 reruns these six schedules and the 30 normal-wait scenarios at one candidate.
+
+Under [ADR 0010](../adr/0010-governed-throughput-and-qualification-audit.md), the
+same product execution audits the reviewed failure/measurement catalog against
+exact passed Go tests and the complete bound native reports. Missing/skipped
+required tests, duplicate schedules, mixed inputs/candidates, false accounting or
+unproved retirement fail capability CI. Each normal lifecycle retains full
+first-proposal-to-observed-governing-promotion timing and actual dimensions.
+The resulting work-results separates failure coverage from `m2_qualified`.
+`make qualify` additionally requires complete M2; it must fail while the admitted
+governed workload/rate remains unqualified. Required CI stays fully enabled.

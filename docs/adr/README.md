@@ -11,6 +11,7 @@
 | [0007](0007-local-kernel-admission.md) | Accepted for bounded M2 implementation | Native SQLite binding, mutual TLS, restore fencing and M2 packet. |
 | [0008](0008-native-sampling-and-terminal-accounting.md) | Accepted for bounded M2 qualification | Actual sampling cadence, terminal visibility, conservative CPU and unchanged numeric gates. |
 | [0009](0009-interrupted-build-resource-accounting.md) | Accepted for bounded M2 qualification | Interrupted compiler CPU capacity bounds, proved retirement and native fault-schedule resources. |
+| [0010](0010-governed-throughput-and-qualification-audit.md) | Accepted for bounded M2 measurement and audit | Observed governing promotions, executed failure coverage and explicit incomplete-qualification gate. |
 
 Research findings become decisions through an ADR with evidence, consequences,
 and a revisit trigger. ADR 0005 selects bounded SQLite storage semantics with

@@ -258,6 +258,30 @@ even after an earlier failure; the report is input/digest-bound and independentl
 rerun by CI alongside all 30 normal-wait scenarios. Exact aborted CPU remains
 unattributed. Keep governed throughput and the full failure-matrix audit open.
 
+[ADR 0010](../../adr/0010-governed-throughput-and-qualification-audit.md) makes
+the [36-case reviewed failure/measurement catalog](qualification-matrix.json)
+executable. Require exact passed product tests (skips do not count), matching
+candidate/input inventories and digest-bound native reports. Recompute complete
+seed/repetition schedules, resource gates and wait/capacity accounting; reject
+unproved retirement even if a report says passed. Add native process kills before
+and after promotion COMMIT; independently inspect all-or-none head, causal members,
+evidence, operation intent, reservation and request receipt before activation.
+Verify zero external effects and old-incarnation rejection after activation.
+These tests use private transaction artifacts and cannot replace actual Go/HTTP
+acceptance execution.
+
+For each normal lifecycle retain first-proposal, negative-observation,
+repair-ready and committed-promotion observation monotonic endpoints. Count one
+distinct accepted revision with exact original parent/tree/member/proof bindings;
+recompute full-interval/phase durations and rate without subtracting any build.
+Record actual workload dimensions and min/p50/p95/max/aggregate observations.
+The fixed three-agent/five-file lane cannot qualify eight-builder 50-file/64-KiB
+governed throughput, even if a sample is fast. Replays and proposals do not count.
+Keep 10 accepted changes/second unchanged. Regression cases must reject missing
+tests, duplicate schedules/promotions, mixed candidates, changed digests and
+false cleanup/accounting. `make verify` enforces coverage; `make qualify` also
+requires complete M2 and must fail while the governed workload is unqualified.
+
 Reports include exact candidate and executable input hashes, Go/compiler/SDK/OS,
 driver module and SQLite identities, schema/budget/oracle/fixture manifests, seed/
 logical-clock schedule, commands, actual native measurements, failure boundary,

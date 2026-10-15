@@ -98,6 +98,14 @@ interval plus available waits. Missing wait receipts cannot mean zero work. This
 preserves the numeric gate and does not claim exact aborted CPU attribution or
 arbitrary-source resource confinement.
 
+[ADR 0010](../../adr/0010-governed-throughput-and-qualification-audit.md) requires
+the reviewed failure-coverage audit and actual governing-promotion measurements
+at the candidate. Capability CI and complete M2 qualification are distinct machine
+outcomes. A three-agent/five-file fixed-fixture rate cannot qualify the admitted
+eight-builder 50-file/64-KiB workload or replace its 10 accepted changes/second
+target. No budget or evidence rule is weakened; K05 remains incomplete while
+that workload/rate is unqualified.
+
 ## Explicit exclusions and revisit points
 
 No real model integration, hostile multi-tenant execution, real provider deployment,

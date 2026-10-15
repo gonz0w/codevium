@@ -1,7 +1,7 @@
 # M2 local kernel engineering design
 
 Status: Admitted for bounded implementation; [admission record](admission.md).
-Inputs: [PRD](PRD.md), [TDD](TDD.md), ADRs 0003–0009 and R01–R12 evidence.
+Inputs: [PRD](PRD.md), [TDD](TDD.md), ADRs 0003–0010 and R01–R12 evidence.
 Canonical format-1 DDL: [schema.sql](schema.sql). Limits: [budgets.json](budgets.json).
 This is the complete bounded design; it is not a claim of implemented behavior.
 
@@ -336,6 +336,19 @@ of the entire disposable project follows exported evidence and verified owned
 cleanup. Future production retention/encryption is separately admitted.
 
 ## Implementation sequence and verification
+
+[ADR 0010](../../adr/0010-governed-throughput-and-qualification-audit.md) adds
+test-only observed promotion windows and the controller-owned
+[coverage catalog](qualification-matrix.json). Start before proposal work; stop at
+publicly observed committed promotion, retaining intermediate negative/repair
+boundaries. Count distinct accepted revisions with exact parent/tree/causal proof
+bindings; charge all build/oracle/upload/observation time. The serial fixed-fixture
+rate is diagnostic, not the different admitted eight-builder throughput workload.
+The audit consumes exact passed Go tests, the complete normal/interrupted report
+inventory/digests and recomputed resource/accounting gates. Work-results carries
+coverage and incomplete M2 status separately. The explicit complete-qualification
+command fails while the governed workload/rate remains unqualified. These are
+development/qualification tools, with no product API or numeric budget changes.
 
 K01 implements the store/schema/CAS/source identities/materialization/history and
 an owner-only local CLI facade over the same application commands. It cannot run

@@ -1,0 +1,519 @@
+{
+  "schema": "codevium.m2.qualification-matrix/v1",
+  "decision": "docs/adr/0010-governed-throughput-and-qualification-audit.md",
+  "scope": "Reviewed M2 product failure/measurement coverage catalog. Native component tests establish their declared mechanisms; private transaction artifacts do not become compiled service proof. Passing coverage does not qualify unmet throughput or later platform/provider/isolation scope.",
+  "deferred": [
+    {
+      "test_id": "CV-T13",
+      "reason": "Console/browser behavior is explicitly outside M2."
+    }
+  ],
+  "cases": [
+    {
+      "id": "source-identity",
+      "test_ids": [
+        "CV-T01",
+        "CV-T08"
+      ],
+      "evidence": "native-component",
+      "contract": "Typed canonical identities, persisted binary/executable/directory/symlink/rename round trips.",
+      "tests": [
+        "internal/source:TestTypedIdentityAndCanonicalRejection",
+        "internal/source:TestFilesystemRoundTripAndDestinationSafety",
+        "internal/store:TestPersistentSourceHistoryAndRename"
+      ]
+    },
+    {
+      "id": "source-path-safety",
+      "test_ids": [
+        "CV-T01",
+        "CV-T11"
+      ],
+      "evidence": "native-component",
+      "contract": "Unsafe paths, symlink/case/parent collisions, governing overlap and corrupt materialization fail without changing foreign state.",
+      "tests": [
+        "internal/source:TestTreeSafety",
+        "internal/source:TestFilesystemRoundTripAndDestinationSafety",
+        "internal/store:TestCorruptionRejectedBeforeOutput"
+      ]
+    },
+    {
+      "id": "source-causal-reads",
+      "test_ids": [
+        "CV-T01",
+        "CV-T02"
+      ],
+      "evidence": "native-component",
+      "contract": "Positive/negative/directory reads, causal membership, conflicting writers and prerequisites preserve independently specified edits.",
+      "tests": [
+        "internal/source:TestBoundsAndReadVersions",
+        "internal/store:TestCompositionCausalIdentityConflictsAndReads",
+        "internal/store:TestDirectoryMembershipAndCausalCompositionPrerequisites"
+      ]
+    },
+    {
+      "id": "source-cas-rollback",
+      "test_ids": [
+        "CV-T01",
+        "CV-T11"
+      ],
+      "evidence": "native-component",
+      "contract": "Immutable source and concurrent head CAS; real deferred-FK COMMIT failure and process loss before/after COMMIT.",
+      "tests": [
+        "internal/store:TestPublishRollbackImmutabilityAndForeignDependencies",
+        "internal/store:TestHeadCASAndActualCommitFailure",
+        "internal/store:TestKilledWriterBeforeAndAfterCommit/before",
+        "internal/store:TestKilledWriterBeforeAndAfterCommit/after"
+      ]
+    },
+    {
+      "id": "source-allocation-bounds",
+      "test_ids": [
+        "CV-T07",
+        "CV-T11"
+      ],
+      "evidence": "native-component",
+      "contract": "Source/state quotas, incomplete/changed/noncontiguous uploads, visibility and rollback.",
+      "tests": [
+        "internal/store:TestSourceAndManagedStateExhaustionRollback",
+        "internal/store:TestChunkReceiptsContiguityAndIncompleteSource",
+        "internal/store:TestBlobVisibilityRequiresPublicationOrOwnCompletedUpload",
+        "internal/store:TestManagedBytesCountLinksWithoutFollowing"
+      ]
+    },
+    {
+      "id": "storage-profile",
+      "test_ids": [
+        "CV-T11"
+      ],
+      "evidence": "native-component",
+      "contract": "Exclusive writer/private sidecars/unsupported schema, admitted runtime/DDL/extension boundary and exact limits.",
+      "tests": [
+        "internal/store:TestLockPermissionsAndUnsupportedSchema",
+        "internal/store:TestUnsafeSidecarDeniedBeforeSQLiteOpen",
+        "internal/store:TestRuntimeSchemaMatchesAdmittedSchema",
+        "internal/store:TestSourceLimitsMatchAdmittedBudgets",
+        "internal/store:TestPinnedSQLiteRuntimeAndExtensionBoundary"
+      ]
+    },
+    {
+      "id": "tls-identity",
+      "test_ids": [
+        "CV-T07",
+        "CV-T14"
+      ],
+      "evidence": "native-component",
+      "contract": "Actual loopback mutual TLS CA, SAN, fingerprint, role, version/listener and credential-file boundaries.",
+      "tests": [
+        "internal/transport:TestTLSIdentityAndListenerBoundaries",
+        "internal/security:TestPrivateJournalAndDisposableCredentialBindings",
+        "internal/security:TestIgnoredSANAliasCannotBecomePrincipalIdentity"
+      ]
+    },
+    {
+      "id": "tls-current-connection",
+      "test_ids": [
+        "CV-T07",
+        "CV-T14"
+      ],
+      "evidence": "native-component",
+      "contract": "Reused HTTP connections recheck wall expiry and revocation.",
+      "tests": [
+        "internal/transport:TestRevocationAndExpiryOnReusedHTTPConnection"
+      ]
+    },
+    {
+      "id": "strict-protocol",
+      "test_ids": [
+        "CV-T07",
+        "CV-T14"
+      ],
+      "evidence": "native-component",
+      "contract": "Duplicate/unknown/aliased/trailing/oversized JSON, headers, forged identity and stale/unsupported envelopes cannot allocate.",
+      "tests": [
+        "internal/wire:TestStrictEnvelopeAndPayload",
+        "internal/transport:TestEnvelopeLimitsAndForgedIdentityCannotAllocate",
+        "cmd/codevium:TestProtectedCLIRejectsLocalAgentBypass"
+      ]
+    },
+    {
+      "id": "durable-duplicate-command",
+      "test_ids": [
+        "CV-T04",
+        "CV-T11"
+      ],
+      "evidence": "native-component",
+      "contract": "Concurrent duplicate receipt, changed payload collision and failed checkpoint COMMIT.",
+      "tests": [
+        "internal/store:TestAtomicDuplicateRequestsAndCheckpointCommitFailure"
+      ]
+    },
+    {
+      "id": "work-replacement",
+      "test_ids": [
+        "CV-T04",
+        "CV-T14"
+      ],
+      "evidence": "native-component",
+      "contract": "Lease transfer, owner/epoch fencing, durable context and protocol-identical local/cloud fixture profiles.",
+      "tests": [
+        "internal/store:TestLeaseReplacementAndRestartPreserveDurableContext",
+        "internal/transport:TestThreeAgentsUseOneNativeProtocolWithoutPromotion"
+      ]
+    },
+    {
+      "id": "delegation-cancellation",
+      "test_ids": [
+        "CV-T04",
+        "CV-T07"
+      ],
+      "evidence": "native-component",
+      "contract": "Child actions/paths/deadline/shared budget only narrow; parent cancellation and historical-receipt authorization remain current.",
+      "tests": [
+        "internal/store:TestDelegationNarrowingCancellationAndSharedLimits",
+        "internal/store:TestCurrentCharterNarrowingDeniesHistoricalTaskReceipt",
+        "internal/store:TestDeadlineBudgetAndProviderRecoveryAreExplicitBlocks"
+      ]
+    },
+    {
+      "id": "authority-crash-journal",
+      "test_ids": [
+        "CV-T04",
+        "CV-T07",
+        "CV-T11"
+      ],
+      "evidence": "native-component",
+      "contract": "Journal publication/DB gap and checkpoint before/after COMMIT survive actual process kills.",
+      "tests": [
+        "internal/store:TestKilledAuthorityJournalAndCheckpointBoundaries/journal",
+        "internal/store:TestKilledAuthorityJournalAndCheckpointBoundaries/checkpoint-before",
+        "internal/store:TestKilledAuthorityJournalAndCheckpointBoundaries/checkpoint-after",
+        "internal/store:TestCurrentSecurityRecheckRevocationGapAndRollback"
+      ]
+    },
+    {
+      "id": "authority-current-inputs",
+      "test_ids": [
+        "CV-T07",
+        "CV-T11"
+      ],
+      "evidence": "native-component",
+      "contract": "Missing/corrupt/permissive security, wall expiry/cancellation at COMMIT and credential rotation deny stale work.",
+      "tests": [
+        "internal/store:TestMissingCorruptOrPermissiveSecurityBlocksActivation",
+        "internal/store:TestWallExpiryAndCancelledContextCannotCrossCommit",
+        "internal/store:TestRotationRequiresFreshClaimAndCurrentKeys",
+        "cmd/codevium:TestVerifierUsesCurrentFingerprintAndNeverFallsBackAfterRotation"
+      ]
+    },
+    {
+      "id": "infra-preflight",
+      "test_ids": [
+        "CV-T12",
+        "CV-T15"
+      ],
+      "evidence": "native-component",
+      "contract": "Whole-DAG type/dependency/capability/grant/ownership rejection before upstream effects; immutable fresh plan bindings.",
+      "tests": [
+        "internal/infra:TestWholeDAGPreflightAndTypedRejections",
+        "internal/infra:TestStagedOutputAndImmutablePlanBindings",
+        "internal/store:TestInfrastructureStaleSnapshotRefundAndAdmissionGate"
+      ]
+    },
+    {
+      "id": "provider-durable-identity",
+      "test_ids": [
+        "CV-T04",
+        "CV-T05"
+      ],
+      "evidence": "native-component",
+      "contract": "Provider persistent token/parameter/resource identity, locked fencing, strict private protocol and unchanged-token retry.",
+      "tests": [
+        "internal/synthetic:TestDurableDeduplicationFencesAndUnknownResult",
+        "internal/synthetic:TestProviderOwnershipGenerationAndCanonicalState",
+        "internal/synthetic:TestPrivateProtocolRejectsNestedAliasesAndUnknownFields",
+        "internal/synthetic:TestPrivateProtocolCanonicalRoundTrip"
+      ]
+    },
+    {
+      "id": "infra-process-boundaries",
+      "test_ids": [
+        "CV-T04",
+        "CV-T05",
+        "CV-T11"
+      ],
+      "evidence": "native-component",
+      "contract": "Native process kills before intent, after intent, before provider, after durable provider effect and after receipt.",
+      "tests": [
+        "internal/store:TestInfrastructureRealProcessCrashBoundaries/before-intent",
+        "internal/store:TestInfrastructureRealProcessCrashBoundaries/after-intent",
+        "internal/store:TestInfrastructureRealProcessCrashBoundaries/before-provider",
+        "internal/store:TestInfrastructureRealProcessCrashBoundaries/after-provider",
+        "internal/store:TestInfrastructureRealProcessCrashBoundaries/after-receipt"
+      ]
+    },
+    {
+      "id": "infra-commit-failure",
+      "test_ids": [
+        "CV-T05",
+        "CV-T11"
+      ],
+      "evidence": "native-component",
+      "contract": "Real deferred-FK intent/receipt COMMIT failures preserve reservations and reconcile one durable external effect.",
+      "tests": [
+        "internal/store:TestInfrastructureRealCommitFailureBeforeIntentAndReceipt/intent",
+        "internal/store:TestInfrastructureRealCommitFailureBeforeIntentAndReceipt/receipt"
+      ]
+    },
+    {
+      "id": "infra-partial-replacement",
+      "test_ids": [
+        "CV-T06",
+        "CV-T15"
+      ],
+      "evidence": "native-component",
+      "contract": "Two adapters, changed adapter names, output readiness, downstream failure preserves upstream, drift and replacement retirement debt.",
+      "tests": [
+        "internal/store:TestNativeInfrastructureDependencyDriftReplacementAndCleanup",
+        "internal/store:TestInfrastructureControllerStepsComposeFreshFrontiers",
+        "internal/infra:TestImportAndReverseDependencyCleanup"
+      ]
+    },
+    {
+      "id": "infra-late-authority",
+      "test_ids": [
+        "CV-T02",
+        "CV-T04",
+        "CV-T07"
+      ],
+      "evidence": "native-component",
+      "contract": "Policy/revocation/deadline/task/generation/capability/COMMIT changes before dispatch deny external effects.",
+      "tests": [
+        "internal/store:TestInfrastructureDispatchRejectsLateAuthorityAndStaleInputs"
+      ]
+    },
+    {
+      "id": "infra-persistent-accounting",
+      "test_ids": [
+        "CV-T05",
+        "CV-T07"
+      ],
+      "evidence": "native-component",
+      "contract": "Unknown reservations, bounded observe/attempts, durable backoff, restored accounting and no-effect identity cannot reset budgets.",
+      "tests": [
+        "internal/store:TestInfrastructureRetryBackoffAndUnknownReservationSurvive",
+        "internal/store:TestInfrastructureRepeatedNoEffectDoesNotResetPlanAttempts",
+        "internal/store:TestInfrastructureLostReceiptRecoveryAndBackupBoundary"
+      ]
+    },
+    {
+      "id": "infra-ownership-import",
+      "test_ids": [
+        "CV-T09",
+        "CV-T12",
+        "CV-T15"
+      ],
+      "evidence": "native-component",
+      "contract": "Explicit authorized import; missing manifest, orphan debt and foreign ownership block adoption/cleanup.",
+      "tests": [
+        "internal/store:TestInfrastructureImportForeignOwnershipAndCancellation",
+        "internal/store:TestInfrastructureOrphanBlocksRestoreAndKeepsForeignResources",
+        "internal/store:TestInfrastructureMissingInitializationMetadataFailsClosed"
+      ]
+    },
+    {
+      "id": "governed-execution",
+      "test_ids": [
+        "CV-T03",
+        "CV-T08"
+      ],
+      "evidence": "native-go-http",
+      "contract": "Exact fixed allowlist/tool/oracle, real Go service and HTTP behavior: A/B pass, combined fails and fresh repair passes.",
+      "tests": [
+        "internal/validation:TestRealGoHTTPOracleFindsCompositionAndAcceptsFreshRepair",
+        "internal/store:TestFixtureConfigurationAndDesiredSubjectsAreGoverned",
+        "internal/store:TestGovernedTargetCannotDiscardRequiredAgentFeatures"
+      ]
+    },
+    {
+      "id": "execution-watchdog",
+      "test_ids": [
+        "CV-T07",
+        "CV-T09"
+      ],
+      "evidence": "native-component",
+      "contract": "Watchdog/output cancellation kills and waits owned groups; this trusted fixture is not hostile-code isolation.",
+      "tests": [
+        "internal/validation:TestWatchdogAndOutputLimitKillAndWaitOwnedGroup",
+        "internal/validation:TestOwnedSessionRetirementAndInterruptedCleanup"
+      ]
+    },
+    {
+      "id": "evidence-predicate",
+      "test_ids": [
+        "CV-T02",
+        "CV-T08"
+      ],
+      "evidence": "native-component",
+      "contract": "Re-sign incorrect fields, signatures/class/scope/epochs/time/coverage and actual byte substitution; current authority at COMMIT.",
+      "tests": [
+        "internal/validation:TestDSSEAndEveryPredicateBinding",
+        "internal/store:TestEvidenceCurrentEpochAndLateCommitAuthority"
+      ]
+    },
+    {
+      "id": "promotion-atomic-repair",
+      "test_ids": [
+        "CV-T02",
+        "CV-T03",
+        "CV-T08"
+      ],
+      "evidence": "native-component",
+      "contract": "Negative proof creates immutable repair binding; replay, failed COMMIT and standing-authority atomic head/evidence/reservation/intent. Private transaction artifacts only.",
+      "tests": [
+        "internal/store:TestEvidenceFailureCreatesBoundRepairAndAtomicPromotionIntent"
+      ]
+    },
+    {
+      "id": "promotion-process-boundaries",
+      "test_ids": [
+        "CV-T04",
+        "CV-T08",
+        "CV-T11"
+      ],
+      "evidence": "native-component",
+      "contract": "Actual process kill before/after governing promotion COMMIT; head/proof/intent/reservation/receipt agree, no dispatched effect, stale incarnation denied. Private transaction artifacts only.",
+      "tests": [
+        "internal/store:TestKilledPromotionCommitPreservesAtomicSourceProofIntentAndReceipt/before",
+        "internal/store:TestKilledPromotionCommitPreservesAtomicSourceProofIntentAndReceipt/after"
+      ]
+    },
+    {
+      "id": "verifier-owned-replacement",
+      "test_ids": [
+        "CV-T04",
+        "CV-T09"
+      ],
+      "evidence": "native-component",
+      "contract": "Exact persisted validation resumes after owned retirement; foreign/live/replaced directories deny cleanup; replacement barriers and debt survive restore.",
+      "tests": [
+        "internal/validation:TestSessionCannotRetireForeignStateOrLiveRecordedGroup",
+        "internal/validation:TestRetirementSurvivesDeletedMarkersButRejectsDirectoryReplacement",
+        "internal/store:TestVerifierReplacementResumesExactPersistedValidation",
+        "internal/store:TestCancellationWaitsForOwnedSessionAndReplacementBarrier",
+        "internal/store:TestVerifierCleanupDebtBlocksAcceptanceAndTerminalCancellation"
+      ]
+    },
+    {
+      "id": "verifier-persistent-quota",
+      "test_ids": [
+        "CV-T07",
+        "CV-T11"
+      ],
+      "evidence": "native-component",
+      "contract": "Four-session/three-replacement quota matches admission, survives restored authority and cannot reset from a missing counter.",
+      "tests": [
+        "internal/validation:TestVerifierSessionBudgetPersistsAndMatchesAdmission",
+        "internal/store:TestRestoreDoesNotCloneOwnedVerifierAndPreservesSessionBudget",
+        "internal/store:TestMissingVerifierCounterCannotResetAuthority"
+      ]
+    },
+    {
+      "id": "restore-integrity",
+      "test_ids": [
+        "CV-T11"
+      ],
+      "evidence": "native-component",
+      "contract": "Reachable source/receipts/evidence/foreign keys, digest/schema/missing-object corruption rejection, secret-canary exclusion and current security high-water. Format 1 rejects upgrades; no migration implementation is claimed.",
+      "tests": [
+        "internal/store:TestBackupRestoreSourceAndCorruptSnapshots",
+        "internal/store:TestAuthorityRestoreRejectsCorruptWorkReceiptsAndForeignKeys",
+        "internal/store:TestAuthorityBackupRetainsCurrentRevocationsTimeAndWork",
+        "internal/store:TestHistoricalEvidenceIntegrityAndBackupRejectCorruption"
+      ]
+    },
+    {
+      "id": "release-observation",
+      "test_ids": [
+        "CV-T06",
+        "CV-T08",
+        "CV-T10"
+      ],
+      "evidence": "native-component",
+      "contract": "Fresh artifact/configuration observation, unready downstream blocks release, real failed observation COMMIT cannot complete, restore retains lineage.",
+      "tests": [
+        "internal/store:TestReleaseFreshObservationDriftRepairRetirementAndRestore",
+        "internal/store:TestReleaseReadinessDebtAndFailedCommitCannotComplete"
+      ]
+    },
+    {
+      "id": "release-cleanup-debt",
+      "test_ids": [
+        "CV-T09",
+        "CV-T15"
+      ],
+      "evidence": "native-component",
+      "contract": "Failed dependent deletion preserves upstream and debt/backoff; final fresh inventory cannot hide owned resources or report false completion.",
+      "tests": [
+        "internal/store:TestReleaseRetirementFailureRetainsDependenciesAndCompletionDebt",
+        "internal/store:TestReleaseInventoryCannotHideOwnedResources",
+        "internal/store:TestCancellationRequiresFreshOwnedAbsenceEvenWithEmptyBindings"
+      ]
+    },
+    {
+      "id": "native-command-workload",
+      "test_ids": [
+        "CV-T14",
+        "CV-T16"
+      ],
+      "evidence": "commands",
+      "contract": "1000 concurrent durable TLS receipts, actual SIGKILL, exact replay/collision, recovered checkpoints and stale incarnation rejection.",
+      "tests": []
+    },
+    {
+      "id": "native-proposal-workload",
+      "test_ids": [
+        "CV-T01",
+        "CV-T02",
+        "CV-T16"
+      ],
+      "evidence": "proposals",
+      "contract": "18 eight-builder seeded 50-file/64-KiB structural rounds, independent full-byte oracle and bounded explicit repairs; no governing throughput claim.",
+      "tests": [
+        "tools/kernel-workload:TestCompositionOracleRejectsLostEdit",
+        "tools/kernel-workload:TestSharedExpectedFilesSpecifyAllBytes",
+        "tools/kernel-workload:TestManagedBytesDeduplicatesAndRejectsSymlinks"
+      ]
+    },
+    {
+      "id": "native-complete-lifecycles",
+      "test_ids": [
+        "CV-T03",
+        "CV-T04",
+        "CV-T05",
+        "CV-T06",
+        "CV-T08",
+        "CV-T09",
+        "CV-T10",
+        "CV-T11",
+        "CV-T15",
+        "CV-T16"
+      ],
+      "evidence": "normal",
+      "contract": "30 complete seeded real Go/HTTP/synthetic lifecycles, dropped reply/provider exit, owner fencing, delivery, accepted-state restore, drift and retirement; native resource budgets and all samples retained.",
+      "tests": []
+    },
+    {
+      "id": "native-interrupted-lifecycles",
+      "test_ids": [
+        "CV-T04",
+        "CV-T07",
+        "CV-T09",
+        "CV-T16"
+      ],
+      "evidence": "interrupted",
+      "contract": "Six actual compiler interruption schedules: controller/delivery controller/signer/cancellation/issuer rotation/exhaustion; native resources and conservative CPU bound through proved retirement.",
+      "tests": []
+    }
+  ]
+}

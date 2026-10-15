@@ -80,3 +80,15 @@ The [native resource lane](../implementation/native-resources.md) records those
 with per-run CPU/RSS/state/timing gates and full traces. It preserves failed
 attempts, stays distinct from the conservative interrupted-build bound, and keeps
 governed throughput unqualified.
+
+The [qualification audit](../implementation/qualification.md) and
+[reviewed 36-case catalog](../milestones/M2-local-kernel/qualification-matrix.json)
+make declared M2 failure/measurement coverage executable at the same candidate.
+The audit consumes exact passed test IDs and digest-bound native matrices; it
+recomputes schedules and budget/accounting gates. Native promotion process-kill
+tests separately establish all-or-none head/proof/intent/reservation/receipt.
+Their private transaction artifacts do not become compiled service evidence.
+Governing throughput uses distinct accepted revisions and the full monotonic
+first-proposal-to-observed-commit interval, including builds/oracle/upload.
+Coverage can pass while M2 remains unqualified. `make qualify` refuses completion
+until the admitted governed workload/rate and all other required gates pass.

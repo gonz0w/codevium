@@ -19,3 +19,7 @@ Qualification refinements [ADR 0008](../../adr/0008-native-sampling-and-terminal
 and [ADR 0009](../../adr/0009-interrupted-build-resource-accounting.md) define
 native sampling/terminal visibility and conservative interrupted-build CPU bounds
 without changing the admitted numeric budgets or implying completed qualification.
+[ADR 0010](../../adr/0010-governed-throughput-and-qualification-audit.md) adds
+observed governing-promotion timing and the [reviewed executable coverage catalog](qualification-matrix.json).
+Failure coverage and throughput remain separate; the explicit qualification
+command refuses completed M2 while the admitted governed workload is unqualified.
