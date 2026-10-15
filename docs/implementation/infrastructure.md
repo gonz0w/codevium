@@ -3,7 +3,7 @@
 K03 implements the infrastructure component of the admitted
 [M2 design](../milestones/M2-local-kernel/EDD.md). The active
 [component record](work-results.json) binds exact executable inputs across
-K01–K03; the [advisory review](security-review.json) covers the actual source,
+K01–K04; the [advisory review](security-review.json) covers the actual source,
 tests and linked CLI. Component evidence does not establish an accepted release,
 real-provider support or the complete K05 scenario/budgets.
 
@@ -48,8 +48,9 @@ creates a plan from arbitrary agent input or starts a build. The internal
 or authorized cancellation cleanup. K04 must enter that phase only after its
 independent oracle/evidence acceptance. K03 tests deliberately seed that phase as
 an internal mechanism fixture; those tests are not evidence of governing acceptance.
-The existing three-agent public fixture still stops at
-`independent-validation-unavailable`.
+Unconfigured three-agent fixtures still stop at
+`independent-validation-unavailable`. [K04 validation](validation.md) adds opt-in
+governed builds, independent evidence and atomic source/intent promotion.
 
 ## Plans and resource lifecycle
 

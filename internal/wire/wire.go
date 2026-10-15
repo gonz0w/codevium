@@ -18,7 +18,7 @@ import (
 const MaxCommand = 65536
 const MaxResponse = 1 << 20
 
-var Actions = []string{"cancel", "checkpoint", "claim", "compose", "create-objective", "delegate", "discover", "history", "inspect", "materialize", "publish-candidate", "publish-revision", "put-blob", "step"}
+var Actions = []string{"cancel", "checkpoint", "claim", "compose", "create-objective", "delegate", "discover", "history", "inspect", "materialize", "publish-candidate", "publish-evidence", "publish-revision", "put-blob", "step"}
 
 type Command struct {
 	Action          string          `json:"action"`

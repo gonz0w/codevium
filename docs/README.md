@@ -42,3 +42,6 @@
 - [Git and releases](engineering/git-and-releases.md)
 - [Bootstrap status](engineering/bootstrap-status.md)
 - [Design templates](templates/README.md)
+
+[K04 governed validation and promotion](implementation/validation.md) documents the
+independent oracle, evidence API, atomic intent boundary and current limits.

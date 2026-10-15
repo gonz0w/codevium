@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: BSD-3-Clause
+package main
+
+import (
+ "fmt"
+ "html"
+ "io"
+ "net"
+ "net/http"
+ "os"
+ "strconv"
+ "sync"
+)
+
+func main() {
+ // Trusted fixture lifetime follows the independent worker's pipe.
+ go func() { _, _ = io.Copy(io.Discard, os.Stdin); os.Exit(0) }()
+ listener, err := net.Listen("tcp", "127.0.0.1:0")
+ if err != nil { panic(err) }
+ fmt.Println(listener.Addr().String())
+ mux := http.NewServeMux()
+ var cacheMu sync.Mutex
+ cached := false
+ mux.HandleFunc("/session", func(w http.ResponseWriter, r *http.Request) {
+  now, err := strconv.Atoi(r.URL.Query().Get("now"))
+  if err != nil || now < 0 { http.Error(w,"time",400); return }
+  cacheMu.Lock()
+  valid := now < expires
+  if cached && cacheUntil > now && !checkCacheExpiry { valid = true }
+  if valid && cacheUntil > now { cached = true }
+  cacheMu.Unlock()
+  if !valid { http.Error(w,"expired",401); return }
+  fmt.Fprint(w,"valid")
+ })
+ mux.HandleFunc("/status", func(w http.ResponseWriter, r *http.Request) {
+  w.Header().Set("Content-Type","text/html; charset=utf-8")
+  fmt.Fprintf(w,"<p>expires=%d cache=%d status=%t</p><p>%s</p>",expires,cacheUntil,statusEnabled,html.EscapeString(r.URL.Query().Get("label")))
+ })
+ if err := http.Serve(listener,mux); err != nil { panic(err) }
+}

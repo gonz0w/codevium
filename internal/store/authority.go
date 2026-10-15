@@ -16,6 +16,7 @@ import (
 
 	"github.com/gonz0w/codevium/internal/security"
 	"github.com/gonz0w/codevium/internal/source"
+	"github.com/gonz0w/codevium/internal/validation"
 	"github.com/gonz0w/codevium/internal/wire"
 )
 
@@ -98,6 +99,21 @@ func (s *Store) loadSecurity() (security.Journal, error) {
 		return j, err
 	}
 
+	if s.validationConfigured() {
+		m, err := s.validationManifest(j)
+		if err != nil {
+			return j, err
+		}
+		k, err := evidenceKey(s.securityDir())
+		if err != nil {
+			return j, err
+		}
+		if string(k.Public().(ed25519.PublicKey)) != string(m.PublicKey) {
+			return j, errors.New("fixture issuer key mismatch")
+		}
+	} else if _, err := os.Lstat(filepath.Join(s.securityDir(), "validation.manifest")); err == nil {
+		return j, errors.New("validation initialization metadata unavailable")
+	}
 	return j, nil
 }
 func (s *Store) Protect(now time.Time) (map[string]string, error) {
@@ -203,6 +219,16 @@ func (s *Store) mirrorSecurity(tx *sql.Tx, j security.Journal) error {
 			return e
 		}
 	}
+	if s.validationConfigured() {
+		m, err := s.validationManifest(j)
+		if err != nil {
+			return err
+		}
+		classes, _ := source.Canonical([]string{validation.Class})
+		if _, err = tx.Exec("UPDATE principals SET evidence_key=?,evidence_classes=? WHERE id=? AND class='verifier'", m.PublicKey, classes, m.Issuer); err != nil {
+			return err
+		}
+	}
 	if _, e = tx.Exec("UPDATE objectives SET charter_digest=? WHERE id=?", charterID, s.objective); e != nil {
 		return e
 	}
@@ -254,6 +280,9 @@ func (s *Store) Activate() (Authority, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	var a Authority
+	if e := s.validationMetadata(s.db); e != nil {
+		return a, e
+	}
 	j, e := s.loadSecurity()
 	if e != nil {
 		return a, e

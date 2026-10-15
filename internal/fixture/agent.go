@@ -12,6 +12,7 @@ import (
 	"github.com/gonz0w/codevium/internal/source"
 	"github.com/gonz0w/codevium/internal/store"
 	"github.com/gonz0w/codevium/internal/transport"
+	"github.com/gonz0w/codevium/internal/validation"
 	"github.com/gonz0w/codevium/internal/wire"
 )
 
@@ -102,8 +103,14 @@ func RunWithClock(ctx context.Context, client *transport.Client, objective, task
 	if e = json.Unmarshal(response.Data, &baseline); e != nil {
 		return task, e
 	}
-	if len(baseline.Tree) != 0 {
-		return task, errors.New("K02 fixture requires its empty source baseline")
+	governed := len(baseline.Tree) != 0
+	if governed {
+		expected, _ := validation.Variant(false, false, false, false)
+		a, _ := source.ObjectID("tree", expected)
+		b, _ := source.ObjectID("tree", baseline.Tree)
+		if a != b {
+			return task, errors.New("unknown governed fixture baseline")
+		}
 	}
 	upload := func(b []byte) (string, error) {
 		id := source.ID("blob", b)
@@ -121,11 +128,34 @@ func RunWithClock(ctx context.Context, client *transport.Client, objective, task
 		return id, nil
 	}
 	content := []byte("source-only deterministic " + task.Checkpoint.Role + " proposal\n")
-	blob, e := upload(content)
-	if e != nil {
-		return task, e
+	blob := ""
+	if !governed {
+		blob, e = upload(content)
+		if e != nil {
+			return task, e
+		}
 	}
 	tree := source.Tree{{Blob: &blob, Kind: "file", Mode: 0644, Path: task.Checkpoint.Role + ".txt"}}
+	if governed {
+		switch task.Checkpoint.Role {
+		case "expiration":
+			tree, _ = validation.Variant(true, false, false, false)
+		case "cache":
+			tree, _ = validation.Variant(false, true, false, false)
+		case "status":
+			tree, _ = validation.Variant(false, false, true, false)
+		case "repair":
+			tree, _ = validation.Variant(true, true, true, true)
+		default:
+			return task, errors.New("unknown fixture role")
+		}
+		_, all := validation.Variant(task.Checkpoint.Role == "expiration" || task.Checkpoint.Role == "repair", task.Checkpoint.Role == "cache" || task.Checkpoint.Role == "repair", task.Checkpoint.Role == "status" || task.Checkpoint.Role == "repair", task.Checkpoint.Role == "repair")
+		for _, entry := range tree {
+			if _, e = upload(all[*entry.Blob]); e != nil {
+				return task, e
+			}
+		}
+	}
 	manifest, e := source.Canonical(tree)
 	if e != nil {
 		return task, e

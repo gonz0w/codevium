@@ -35,7 +35,7 @@ outcome-level placeholders and must be decomposed at their milestone start.
 | [K01](https://github.com/gonz0w/codevium/issues/15) | feat(source): implement admitted immutable revisions and workspace materialization | [R13](https://github.com/gonz0w/codevium/issues/14) |
 | [K02](https://github.com/gonz0w/codevium/issues/16) | feat(execution): implement durable objectives work ownership and agent protocol | [K01](https://github.com/gonz0w/codevium/issues/15) |
 | [K03](https://github.com/gonz0w/codevium/issues/17) | feat(infra): implement native plans and synthetic provider reconciliation | [K02](https://github.com/gonz0w/codevium/issues/16) |
-| [K04](https://github.com/gonz0w/codevium/issues/18) | feat(evidence): implement composition validation and autonomous promotion | [K02](https://github.com/gonz0w/codevium/issues/16) |
+| [K04](https://github.com/gonz0w/codevium/issues/18) | feat(evidence): implement composition validation and autonomous promotion | [K02](https://github.com/gonz0w/codevium/issues/16), [K03](https://github.com/gonz0w/codevium/issues/17) |
 | [K05](https://github.com/gonz0w/codevium/issues/19) | test(system): qualify the autonomous local kernel scenario | [K03](https://github.com/gonz0w/codevium/issues/17), [K04](https://github.com/gonz0w/codevium/issues/18) |
 | [N01](https://github.com/gonz0w/codevium/issues/20) | epic(runners): qualify real isolated BSD execution | [K05](https://github.com/gonz0w/codevium/issues/19) |
 | [D01](https://github.com/gonz0w/codevium/issues/21) | epic(fws): deliver and reconcile a service through FWS APIs | [N01](https://github.com/gonz0w/codevium/issues/20), [R11](https://github.com/gonz0w/codevium/issues/12), [G02](https://github.com/gonz0w/codevium/issues/32), [I01](https://github.com/gonz0w/codevium/issues/34) |
@@ -69,7 +69,8 @@ I01 (#34) owns concise service declarations; O02 (#35) owns independent
 recovery/upgrades/retention; S01 (#36) qualifies self-hosting and comparative
 outcomes at M6. All seven contracts are published with stable issue markers.
 
-The immediate implementation queue remains K03/K04, then K05. P01 adds no M2
+K03 native infrastructure and K04 governed validation are implemented as coherent
+capabilities; K05 integrated qualification is next. P01 adds no M2
 prerequisite or runtime scope. N01/G02 provide real execution and delivery inputs;
 I01/D01 integrate real services; O02/O01 establish recoverable operations. G01/G03
 complete native project adoption before S01 proves bootstrap independence. Later

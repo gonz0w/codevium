@@ -33,6 +33,7 @@ func authorityRun(args []string, out, diagnostic io.Writer) error {
 	request := f.String("request", "", "command JSON file, or - for stdin")
 	principal := f.String("principal", "", "principal ID for owner administration")
 	backup := f.String("backup", "", "authority backup directory")
+	fixtureGo := f.String("fixture-go", "", "absolute pinned Go executable; enables governed validation at initialization")
 	adapters := f.String("synthetic-adapters", "", "two comma-separated fixture adapter IDs (initialization only)")
 	providerState := f.String("provider-state", "", "independently retained provider directory (serve only)")
 	current := f.String("current-security", "", "independent current security directory")
@@ -104,6 +105,11 @@ func authorityRun(args []string, out, diagnostic io.Writer) error {
 				return e
 			}
 		}
+		if *fixtureGo != "" {
+			if e = s.ConfigureValidation(*fixtureGo); e != nil {
+				return e
+			}
+		}
 		return encode(struct {
 			Credentials map[string]string `json:"credentials"`
 			ObjectiveID string            `json:"objective_id"`
@@ -159,12 +165,17 @@ func authorityRun(args []string, out, diagnostic io.Writer) error {
 			_ = server.Close(ctx)
 			return e
 		}
+		stopVerifier, e := startVerifier(*root, server.Endpoint, s.Objective())
+		if e != nil {
+			return e
+		}
+		defer stopVerifier()
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 		defer stop()
 		<-ctx.Done()
 		shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
-		return server.Close(shutdown)
+		return errors.Join(stopVerifier(), server.Close(shutdown))
 	case "revoke", "rotate":
 		path, e := s.ChangeCredential(*principal, args[0] == "revoke", time.Now())
 		if e != nil {

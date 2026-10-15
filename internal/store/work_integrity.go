@@ -130,7 +130,7 @@ func (s *Store) workIntegrity(q queryer) error {
 		return e
 	}
 	rows.Close()
-	return nil
+	return s.evidenceIntegrity(q)
 }
 
 // VerifyAuthority is an offline integrity check, not activation or provider proof.

@@ -356,3 +356,14 @@ its accepted source/artifact with the plan/intent transaction before dispatch.
 Complete synthetic token absence after a new provider fence is an independently
 reconciled no-effect outcome: retain/refund the old intent and require fresh
 planning under current authority. Unqualified adapters cannot use that inference.
+
+K04's [implementation guide](../../implementation/validation.md) refines the fixed
+fixture boundary: one separate verifier process uses the existing mutual-TLS API;
+`step` persists the composed job, `inspect` projects validation/evidence, and
+`publish-evidence` submits the canonical signed envelope. No build blocks an HTTP
+request or SQL transaction. Signed execution/cleanup failures have distinct negative
+purposes and block; ordinary governing failures assign a bound repair. The first
+verified source/receipt/reservation/native intent commits together. A private
+verifier-failure marker conservatively retains exceptional cleanup debt, and its
+Go build cache is separately disposable/excluded as admitted. These refinements
+introduce no schema/dependency/platform expansion or new human approval stage.

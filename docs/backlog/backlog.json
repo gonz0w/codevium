@@ -464,7 +464,8 @@
         "area/evidence"
       ],
       "dependencies": [
-        "K02"
+        "K02",
+        "K03"
       ],
       "objective": "Evaluate composed candidates and promote only exact inputs satisfying the independent contract and authority.",
       "deliverables": [
@@ -499,7 +500,8 @@
         "Recorded CV-T01\u2013CV-T12 and CV-T14\u2013CV-T16 matrix, source/artifact identities, complete latency/resource/conflict/recovery samples, cleanup inventory, and restore report; CV-T13 remains the later console gate.",
         "Implement the admitted M2 contract in docs/milestones/M2-local-kernel/ (PRD, EDD, TDD, schema and budgets); preserve the exact admission scope and record actual qualification separately.",
         "Identify reusable native lifecycle evidence and the fixture-only limits feeding P01/S01 replacement qualification; the bounded kernel proof does not close the forge replacement milestone.",
-        "Consume K03 component crash/fence/dependency/cleanup evidence and actual private subprocess fixture, then run the complete admitted scenario and all quantitative gates; component success alone does not establish K05 completion."
+        "Consume K03 component crash/fence/dependency/cleanup evidence and actual private subprocess fixture, then run the complete admitted scenario and all quantitative gates; component success alone does not establish K05 completion.",
+        "Consume K04 governed build/oracle/evidence and atomic promotion/intent evidence, including controller loss during an actual compiler run. Qualify remaining runner-loss/cancellation/retained-cache debt, issuer rotation, backup/restore after acceptance, observed release health and all 30 seeded full scenarios; a single K04 capability run does not close K05."
       ],
       "acceptance": [
         "No human approval event occurs during normal execution.",

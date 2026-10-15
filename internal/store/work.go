@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 
@@ -370,6 +372,9 @@ func (s *Store) workAction(tx *sql.Tx, c wire.Command, p security.Principal, j *
 				return nil, e
 			}
 			state := "cancelled"
+			if s.verifierFailed() {
+				pending++
+			}
 			if pending > 0 {
 				state = "cancelling"
 			}
@@ -407,6 +412,8 @@ func (s *Store) workAction(tx *sql.Tx, c wire.Command, p security.Principal, j *
 			return nil, e
 		}
 		switch {
+		case s.verifierFailed() && o.State != "cancelled" && o.State != "complete" && o.State != "cancelling":
+			_, e = tx.Exec("UPDATE objectives SET state='blocked',block_reason='verifier-unavailable-or-cleanup-debt',version=version+1 WHERE id=?", s.objective)
 		case o.State == "cancelled" || o.State == "complete":
 			return o, nil
 		case j.LogicalTime >= o.Deadline && o.State != "proposed":
@@ -421,8 +428,16 @@ func (s *Store) workAction(tx *sql.Tx, c wire.Command, p security.Principal, j *
 				return nil, e
 			}
 			if remaining == 0 {
+				if s.validationConfigured() {
+					if e = s.prepareValidation(tx, *j, o); e != nil {
+						return nil, e
+					}
+					break
+				}
 				_, e = tx.Exec("UPDATE objectives SET state='validating',version=version+1,block_reason='independent-validation-required' WHERE id=?", s.objective)
 			}
+		case o.State == "validating" && s.validationConfigured():
+			// Independent verifier submits through the API; never build in SQL or HTTP.
 		case o.State == "validating":
 			_, e = tx.Exec("UPDATE objectives SET state='blocked',version=version+1,block_reason='independent-validation-unavailable' WHERE id=?", s.objective)
 		}
@@ -432,4 +447,12 @@ func (s *Store) workAction(tx *sql.Tx, c wire.Command, p security.Principal, j *
 		return s.objectiveState(tx)
 	}
 	return nil, wire.Fail(400, "unsupported-action")
+}
+
+func (s *Store) verifierFailed() bool {
+	if !s.validationConfigured() {
+		return false
+	}
+	_, e := os.Lstat(filepath.Join(s.securityDir(), "validation.failure"))
+	return !os.IsNotExist(e)
 }
