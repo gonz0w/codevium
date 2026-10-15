@@ -405,6 +405,10 @@ func (s *Store) managedBytes() (int64, error) {
 		// The governed compiler owns transient scratch files concurrently with API
 		// inspection. A file removed during enumeration consumes no retained bytes.
 		transient := strings.HasPrefix(path, filepath.Join(s.root, "scratch")+string(os.PathSeparator))
+		if filepath.Dir(path) == s.securityDir() {
+			name := filepath.Base(path)
+			transient = strings.HasPrefix(name, ".security-") || name == "validation.run" || name == "validation.retiring" || name == "validation.replacing" || name == "validation.unavailable" || name == "validation.failure"
+		}
 		if transient && os.IsNotExist(e) {
 			return nil
 		}

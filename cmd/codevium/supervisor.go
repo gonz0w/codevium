@@ -80,7 +80,10 @@ func supervisorRun(args []string, diagnostic io.Writer) error {
 func retireVerifier(root string) error {
 	s, e := validation.LoadSession(root)
 	if os.IsNotExist(e) {
-		return nil
+		if _, err := os.Lstat(filepath.Join(root, "security", "validation.retiring")); os.IsNotExist(err) {
+			return nil
+		}
+		e = validation.ErrCleanupDebt
 	}
 	if e == nil {
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)

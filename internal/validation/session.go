@@ -172,15 +172,18 @@ func RetireSession(ctx context.Context, root string, s Session) error {
 	if e != nil || current != s {
 		return ErrCleanupDebt
 	}
-	for _, dir := range []string{s.Cache, s.Scratch(root)} {
-		if e = ownedDirectory(dir, s.ID, true); e != nil {
-			return e
-		}
+	if e = prepareRetirement(root, s); e != nil {
+		return e
 	}
 	for _, dir := range []string{s.Cache, s.Scratch(root)} {
 		if e = os.RemoveAll(dir); e != nil {
 			return ErrCleanupDebt
 		}
+	}
+	// Remove the receipt before the session; a crash between them can recreate an
+	// empty retirement from proved directory absence without allowing a new launch.
+	if e = RemovePrivate(filepath.Join(root, "security", "validation.retiring")); e != nil {
+		return e
 	}
 	return RemovePrivate(SessionPath(root))
 }

@@ -88,8 +88,8 @@ selection are accepted. The actual tool identities are rechecked before each
 build. Source views are private and validated before materialization. Compiler
 and service groups have bounded output, cancellation, kill/wait and group-absence
 checks. The disposable Go build cache lives in a separate private temporary
-directory, excluded from managed-state accounting as admitted; it is removed on
-normal/EOF shutdown. Source, retained binary blobs and authority scratch/state
+directory, excluded from managed-state accounting as admitted; it is retired after checked group absence during
+orderly shutdown or recovery by the next controller. Source, retained binary blobs and authority scratch/state
 remain subject to existing byte limits. Binary artifacts are limited to 16 MiB
 each and share the conservative 32-MiB retained blob/staging pool with source. Concurrent retirement of compiler scratch
 files is safe during state inspection; other filesystem errors still fail closed.

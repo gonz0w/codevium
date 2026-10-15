@@ -509,7 +509,7 @@ func (s *Store) verifierFailed() bool {
 	if !s.validationConfigured() {
 		return false
 	}
-	for _, name := range []string{"validation.failure", "validation.unavailable"} {
+	for _, name := range []string{"validation.failure", "validation.unavailable", "validation.replacing"} {
 		if _, e := os.Lstat(filepath.Join(s.securityDir(), name)); !os.IsNotExist(e) {
 			return true
 		}
@@ -524,8 +524,10 @@ func (s *Store) verifierCleanupDebt() bool {
 	if _, e := os.Lstat(filepath.Join(s.securityDir(), "validation.failure")); !os.IsNotExist(e) {
 		return true
 	}
-	if _, e := os.Lstat(filepath.Join(s.securityDir(), "validation.replacing")); !os.IsNotExist(e) {
-		return true
+	for _, name := range []string{"validation.replacing", "validation.retiring"} {
+		if _, e := os.Lstat(filepath.Join(s.securityDir(), name)); !os.IsNotExist(e) {
+			return true
+		}
 	}
 	_, e := os.Lstat(validation.SessionPath(s.root))
 	return !os.IsNotExist(e)

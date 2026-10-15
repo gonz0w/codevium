@@ -20,7 +20,11 @@ exact governed manifest. Successful execution independently inventories its grou
 before submitting proof.
 
 After group absence, validate directory ownership markers before retiring scratch
-and cache. Missing/corrupt records, live/reused group identities, foreign paths or
+and cache. Before recursive deletion, a durable retirement receipt records the
+validated directory device/inode identities. Recovery can finish deleting partially
+retired directories whose markers are already gone; a replaced directory fails
+closed. The receipt is removed before the session record, so interruption between
+those removals cannot authorize overlapping work. Missing/corrupt records, live/reused group identities, foreign paths or
 unproved cleanup preserve debt and deny replacement. Cleanup failure cannot become
 successful cancellation. Cancellation/completion wait for the owned verifier
 session to retire, including idle cache. Restore cannot clone a still-owned live
@@ -67,7 +71,13 @@ delivery lanes also execute with supervision and use three agent credentials.
 | CV-T04/CV-T11 | Store regressions preserve the exact queued composition across a temporary block, hold cancellation across session/replacement ownership, refuse restore over active ownership and retain the session counter from current security. |
 
 Exploration exposed and fixed a false normal-exit availability block and a
-cancellation/replacement gap. The paused-rotation test also demonstrated POSIX
+cancellation/replacement gap. The [failed signed-candidate run](verifier-recovery-failure.json) additionally
+exposed controller loss during partial cache deletion; its owned fixture was
+retired, its failure retained, and the final code persists retirement before
+deleting markers. A regression verifies both partial deletion and directory
+substitution. Only vanished scratch and explicit ephemeral security files are
+ignored during concurrent byte accounting; required keys/counters remain strict.
+The paused-rotation test also demonstrated POSIX
 orphaned-group HUP/CONT behavior under the initial shared session; the final
 supervisor owns a separate session so its lifetime pipe controls that schedule.
 Failed native explorations retain private ownership/input records under ignored

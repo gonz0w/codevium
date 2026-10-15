@@ -107,6 +107,47 @@ func TestSessionCannotRetireForeignStateOrLiveRecordedGroup(t *testing.T) {
 	}
 }
 
+func TestRetirementSurvivesDeletedMarkersButRejectsDirectoryReplacement(t *testing.T) {
+	for _, replace := range []bool{false, true} {
+		root, s := sessionLab(t)
+		if e := prepareRetirement(root, s); e != nil {
+			t.Fatal(e)
+		}
+		// Simulate controller loss during recursive deletion, after publication of
+		// retirement authority but before the owned directory has disappeared.
+		if e := os.Remove(filepath.Join(s.Cache, "owner")); e != nil {
+			t.Fatal(e)
+		}
+		if e := os.Remove(filepath.Join(s.Scratch(root), "owner")); e != nil {
+			t.Fatal(e)
+		}
+		if replace {
+			old := s.Cache + "-old"
+			if e := os.Rename(s.Cache, old); e != nil {
+				t.Fatal(e)
+			}
+			t.Cleanup(func() { _ = os.RemoveAll(old) })
+			if e := os.Mkdir(s.Cache, 0700); e != nil {
+				t.Fatal(e)
+			}
+			if e := os.WriteFile(filepath.Join(s.Cache, "sentinel"), []byte("keep"), 0600); e != nil {
+				t.Fatal(e)
+			}
+		}
+		e := RetireSession(context.Background(), root, s)
+		if replace {
+			if e == nil {
+				t.Fatal("replaced directory retired")
+			}
+			if b, err := os.ReadFile(filepath.Join(s.Cache, "sentinel")); err != nil || string(b) != "keep" {
+				t.Fatal("foreign state changed", err)
+			}
+		} else if e != nil {
+			t.Fatal("partial retirement could not resume", e)
+		}
+	}
+}
+
 func TestVerifierSessionBudgetPersistsAndMatchesAdmission(t *testing.T) {
 	root, _ := sessionLab(t)
 	if e := security.Atomic(filepath.Join(root, "security", "validation.starts"), []byte("0")); e != nil {
