@@ -940,7 +940,20 @@ def write_qualification(path, report):
     metadata = {key: value for key, value in report.items() if key != 'runs'}
     body = json.dumps(metadata, indent=2)[:-2] + ',\n  "runs": [\n'
     body += ',\n'.join('    ' + json.dumps(row, separators=(',', ':')) for row in report['runs'])
-    path.write_text(body + '\n  ]\n}\n')
+    fd, temporary = tempfile.mkstemp(prefix='native-report-', dir=path.parent)
+    try:
+        with os.fdopen(fd, 'w') as output:
+            output.write(body + '\n  ]\n}\n')
+            output.flush()
+            os.fsync(output.fileno())
+        os.replace(temporary, path)
+        directory = os.open(path.parent, os.O_RDONLY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
 
 
 def exercise_qualification(binary, env, before, record=False):
@@ -954,10 +967,18 @@ def exercise_qualification(binary, env, before, record=False):
     report = dict(schema='codevium.native-scenarios/v1', candidate=run(['git', 'rev-parse', 'HEAD'], env).strip(),
                   input_sha256=before, platform=platform.platform(), native_probe=native_probe,
                   online_cpus=os.cpu_count(), runs=[], all_runs_passed=False,
-                  limits='Fixed trusted Go/synthetic lifecycle and resource qualification; governed acceptance throughput remains unqualified. RSS is native sampled aggregate, not a hard peak guarantee. Control CPU uses conservative image/counter segments plus a full-online-CPU exit-tail bound. Compiler waits include reaped descendants. Abort-time compiler CPU from interruption-only component cases is not qualified by these normal-wait scenarios.')
+                  limits='Fixed trusted Go/synthetic lifecycle and resource qualification; governed acceptance throughput remains unqualified. RSS is native sampled aggregate, not a hard peak guarantee. Control CPU uses conservative image/counter segments plus full-online-CPU bounds for counter transitions and exit tails. Compiler waits include reaped descendants. Abort-time compiler CPU from interruption-only component cases is not qualified by these normal-wait scenarios.')
+    import uuid
+    progress = ROOT / ('.tools/native-progress-' + uuid.uuid4().hex + '.json')
+    report['unresolved_prior_same_input_failure'] = any(
+        prior['input_sha256'] == before and any(row['failures'] for row in prior['runs'])
+        for prior in (json.loads(p.read_text()) for p in (ROOT / '.tools').glob('native-progress-*.json')))
+    write_qualification(progress, report)
     for seed in budgets['seeds']:
         for repetition in range(budgets['repetitions_per_seed']):
             schedule = qualification_schedule(seed, repetition)
+            report['active_schedule'] = schedule
+            write_qualification(progress, report)
             row = dict(schedule=schedule, result=None, failures=[])
             try:
                 row['result'] = exercise_validation(binary, env, delivery=True, qualification=schedule)
@@ -965,9 +986,11 @@ def exercise_qualification(binary, env, before, record=False):
             except (Exception, SystemExit) as error:
                 row['failures'] = [str(error)[:4096]]
             report['runs'].append(row)
+            del report['active_schedule']
+            write_qualification(progress, report)
             print('Native qualification seed=' + str(seed) + ' repetition=' + str(repetition) +
                   ': ' + ('PASS' if not row['failures'] else 'FAIL ' + '; '.join(row['failures'])), flush=True)
-    report['all_runs_passed'] = len(report['runs']) == 30 and all(not row['failures'] for row in report['runs'])
+    report['all_runs_passed'] = len(report['runs']) == 30 and all(not row['failures'] for row in report['runs']) and not report['unresolved_prior_same_input_failure']
     if inputs() != before:
         report['all_runs_passed'] = False
         report['input_change_failure'] = True
@@ -984,6 +1007,7 @@ def exercise_qualification(binary, env, before, record=False):
                 report['all_runs_passed'] = False
                 report['unresolved_prior_same_input_failure'] = True
     write_qualification(path, report)
+    write_qualification(progress, report)
     if not report['all_runs_passed']:
         raise SystemExit('Native qualification failed; all 30 results retained at ' + str(path))
     def distribution(key):

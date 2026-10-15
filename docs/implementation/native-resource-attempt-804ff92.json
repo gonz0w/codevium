@@ -1,0 +1,143 @@
+{
+  "schema": "codevium.incomplete-qualification/v1",
+  "candidate": "804ff92199ec43f34d563bdcff971c8b48ca78e1",
+  "input_sha256": {
+    ".go-version": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
+    "cmd/codevium/authority.go": "8546521f99f092120002f08b90a1625bd8badaca97f37262b055ecf1757b366f",
+    "cmd/codevium/main.go": "416197a00b17a1f0dd6e6ef178b4a3b3f72de5330133765954a36b1ab9c067a6",
+    "cmd/codevium/main_test.go": "470ac01f2cdaa7695b0ce28b4891a6f470812746b954d27101b05021e0c92a60",
+    "cmd/codevium/supervisor.go": "c5735542b00e3e0e478ee2182ad7292429545fed44852c0ca1b2306dfe8df9ee",
+    "cmd/codevium/validation.go": "c46115e31f1b84f0ca410e9678dbf31d71888e18ac8083fed34c639ecc0fe84b",
+    "docs/milestones/M2-local-kernel/budgets.json": "0a61817593d839ebdafe5395cb0111779c480ffe04203594797e4510d71cf39c",
+    "docs/milestones/M2-local-kernel/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
+    "docs/research/admission/experiments/pins.json": "024af2a96e4da30e2359827c7c4046a16008617e24ab887057acbf747b1c8437",
+    "go.mod": "6e134084edc4e8a133ee72eec4b6d5d4114baeba466af1530b55934dd5fab097",
+    "go.sum": "9eb975c181ebee792e06f732fc13ef81acad0779d94731f75133ad2bba52c5ca",
+    "internal/fixture/agent.go": "3cc2c878f5814b4b5401138c48294aafe3cbad3433004d7e56b2e0159b272d6e",
+    "internal/fixture/verifier.go": "d3a51baf115ecfe301fabf63b31088e526ba888a3abe7be1262bdc3d6853d572",
+    "internal/infra/model.go": "cd32bbde8d2e1cc905554522788189694c735496da428af4fc4a0bd0f66e3adf",
+    "internal/infra/model_test.go": "4721c603c44cb35708a48989d18816faacb98e2329349e62ac0e1b9cf899cc71",
+    "internal/security/security.go": "12ac55c20bca7a18c9f9dd0dcb512c4f0aff198573a01c01dde6458edfeb8933",
+    "internal/security/security_test.go": "895a821d25f77492587bd7cf306f94bd8d157ca7df1fbd20f740ac7b0d390529",
+    "internal/source/filesystem.go": "bc3cc9b5c24379b9652ccfbb76e821e7928ec1dbce29bc5fde0ca73ad22deb72",
+    "internal/source/model.go": "adea3209b0a857aeccc7f04fe767c1b4415ab7ddd55eb14d384ae49918d0f3a6",
+    "internal/source/model_test.go": "e07431b700d1b8de68fec5e91b64f635240922e8ef8b1337a0195f66a8f5e8f7",
+    "internal/store/authority.go": "a1758a73d43787884d9a953e66fab721c694fe988ade4daadb199c20bade7a52",
+    "internal/store/authority_recovery.go": "a5f19b321722596a4343af8a05eec9159dc03559b44a7a6eca145712e40715fc",
+    "internal/store/authority_test.go": "86579d9518095dd5d7860311486b49bfcdd3223bb7d751bbaf2d4c2f7bd8c689",
+    "internal/store/commands.go": "30c319a0b3afe770ba65b3bb5a9f84236b3c2153e883e1648b4136436dcdf196",
+    "internal/store/evidence.go": "70948dd8166b2fc0d08b4644e5f3abdbecfaa01c81d28e0d4059f95c2e8b8183",
+    "internal/store/evidence_test.go": "e5050951028a6bc9cd57acbfe6d7a4631cd962a836433bdce106df2e70c18747",
+    "internal/store/head.go": "9ff3b3686c5fdc18d4b73751eb1862f15f8ce9950f2e41e8b22381a2edbe822a",
+    "internal/store/infrastructure.go": "8a628d3a48ee660e413eb29489789b5c905bf89d9949ab92a9593c35dee1d86f",
+    "internal/store/infrastructure_recovery.go": "0a2102c2735481d1c9dd07f242ed5c6a7a45b41c736a1d7c1eb9da29f46721cd",
+    "internal/store/infrastructure_test.go": "b31231a21b6a28cf6a89278696a7d343f8cd5caa170245e83dae6ea25801935c",
+    "internal/store/recovery.go": "dbc9e985fff33d1577b806c759a9a7ba66e52265b85753aa49dbd07059714a17",
+    "internal/store/recovery_test.go": "bfd4ac5a04eb94f03d5a3c98e4bce54a194dbf6fa7df7ef3b06eb6eff44ed763",
+    "internal/store/release.go": "2286e03a3dbc162558e9f97c5f7837a1c31f6062d4d498d6f0960041c469e110",
+    "internal/store/release_test.go": "eab1c3aac1c553f6b649451960310bd8ba3a140fdef729efd00f17b41ec98e6f",
+    "internal/store/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
+    "internal/store/source.go": "031541be1e4fac8c834e44700c2d72fec7ab5cf842ca0def08edb9d029cbaeb7",
+    "internal/store/source_test.go": "a120cabc04a3fc7c8f945f6cbda93456d408875db29057abfdeccba5bfef7563",
+    "internal/store/store.go": "2460b60e1cf16ba17ced4223117c9ef638492756f3ec8f4ec8669248f57f2213",
+    "internal/store/upload.go": "eb07796be0c9fdc81f98b3f31becee7c17fa0aa9b28ec5ee07dbd03872db3307",
+    "internal/store/verifier_test.go": "29f5b9036631282d0725a2db5612316de036e7c1d45023b88483c2bb17d81166",
+    "internal/store/visibility_test.go": "d71761086fe46ab2ffe67edb68df2e1562acbe1a59d664aacb586bd046bbd28c",
+    "internal/store/work.go": "46eed8e0954b62e471ea9dcbefb2903d131bf4b766c84f2ea2539ae22dfbc306",
+    "internal/store/work_integrity.go": "281fc7711cd34eaf9b6c72c8c08639328b21c16e88d6d18c8f975acd2371d183",
+    "internal/synthetic/client.go": "6c43f8fd70b45c16a6d5196d06527e8e46cb8e248ebb70a608ea08dba8ad631a",
+    "internal/synthetic/provider.go": "95f7091b8804fea4e866303404358688ef6627de1f640692a36127a8f26958b7",
+    "internal/synthetic/provider_test.go": "a62db07772f3d90dc4ac333ef7a4e1682553a46d6945ff71dfca20c61dcc4a26",
+    "internal/transport/http.go": "121c8d42265f28e230dc87c148eda42c2416b7163a34ff4d210a58de2c01c4e1",
+    "internal/transport/http_test.go": "4de6802d8ace7b666efd9e435f973e24c966252ad2d3bc185573ab88960ddb9b",
+    "internal/validation/fixture/service.txt": "19233972453f17edad835647a103fc163a84a5c5fe34467adb295812d987706e",
+    "internal/validation/model.go": "a5370f0318cb6d65f2c71785f995ff933227a038be1e415088345958a63ebfa8",
+    "internal/validation/model_test.go": "935704c6b6915a7c3724a5c2c0d0b04180efd5fe3cb9d3a726b10de68b477728",
+    "internal/validation/oracle.go": "1d093e40afa963ad52888c0a42a70ef9297424020823b7cfccf9802a8903e47e",
+    "internal/validation/retirement.go": "94cab76e93cc5e5d09a6be4b8a07b34728eede25f6302380e30c5a2bd646352f",
+    "internal/validation/runner.go": "b35963f7918aa36b7624bf6e3ef591e80538827e9f1d587eaed5461745e44690",
+    "internal/validation/session.go": "e8fbf74b60c90da990910c1348e8081bc5291d732938c4b7d6403ea9b50ccf8d",
+    "internal/validation/session_test.go": "0a5ea389f46ba4b70effa7e412443642eddee8bec4aae8f826e351c3ca19815a",
+    "internal/validation/supervised.go": "873e046b8bc790a7a60e1593a793658f282a6f8fbf4ea71f32471e6b735e1845",
+    "internal/validation/usage.go": "b639b421ffae5bebff52c541b601f1568c7d906a4acb624866ed398569583027",
+    "internal/validation/usage_test.go": "4de9088ccd454e1abe08d44c844d8d2e6eb912f76a1422feb9ac745e501af68d",
+    "internal/wire/wire.go": "e3263cfde60a319913e3441c58bc9cb5ade3f75752bbb950fe0f79dc35107d87",
+    "internal/wire/wire_test.go": "ffb17d415145decb395022b0926d07b667f45e836b8c0c5a46d9952c9f5914cf",
+    "tools/kernel-workload/main.go": "1ddeaa7dc27ada066f9e57a8f1bc21de401687af05b5f0551b710e0385a65517",
+    "tools/kernel-workload/workload.go": "220d5057adbd9e9968a70adb89a5c339add9248758b50cd4dafe4b7b9cff3f70",
+    "tools/kernel-workload/workload_test.go": "8c45aac1f8e6a679125ea152722ba1a06649a2411376e3e37d4104d691ff2ac3",
+    "tools/native-resource/measure.py": "00fdb39f71b90fece7ce860bbb81df14762489c7a3b7991e4ad1d9a871f57cfa",
+    "tools/native-resource/sampler.c": "55a46a333973677a11fda53f72c26be306f01b6af4e3cf50d0ebe207ab730e8b",
+    "tools/product-check.py": "ad7521e689e211c606e802b596f5176985b33656d7534657cd5c1951bcde2227",
+    "tools/scan-product.py": "21ecc75baa48b93e038bdac67368faf9ba5f01ff14cfae0f4a41240cab619d58",
+    "tools/tests/test_native_resource.py": "05fa21b66312063b7702365d3f13433c2823cde7250263a83728f799264f5267"
+  },
+  "qualification": "INCOMPLETE \u2014 NOT QUALIFIED",
+  "reason": "Project agent interrupted formal recording after finding an omitted CPU interval bound at counter/image resets. The correction charges every online CPU for that interval. No numerical budget is lowered.",
+  "completed_subruns": [
+    {
+      "seed": 17,
+      "repetition": 0,
+      "reported_status": "PASS"
+    },
+    {
+      "seed": 17,
+      "repetition": 1,
+      "reported_status": "PASS"
+    },
+    {
+      "seed": 17,
+      "repetition": 2,
+      "reported_status": "PASS"
+    },
+    {
+      "seed": 17,
+      "repetition": 3,
+      "reported_status": "PASS"
+    },
+    {
+      "seed": 17,
+      "repetition": 4,
+      "reported_status": "PASS"
+    },
+    {
+      "seed": 17,
+      "repetition": 5,
+      "reported_status": "PASS"
+    },
+    {
+      "seed": 17,
+      "repetition": 6,
+      "reported_status": "PASS"
+    },
+    {
+      "seed": 17,
+      "repetition": 7,
+      "reported_status": "PASS"
+    },
+    {
+      "seed": 17,
+      "repetition": 8,
+      "reported_status": "PASS"
+    },
+    {
+      "seed": 17,
+      "repetition": 9,
+      "reported_status": "PASS"
+    },
+    {
+      "seed": 29,
+      "repetition": 0,
+      "reported_status": "PASS"
+    },
+    {
+      "seed": 29,
+      "repetition": 1,
+      "reported_status": "PASS"
+    }
+  ],
+  "full_matrix_completed": false,
+  "metrics_for_completed_subruns_retained": false,
+  "limits": "The original runner retained completed subrun measurements only in memory until matrix completion. Its PASS log entries are retained here as incomplete attempt history, not qualification evidence. The revised runner checkpoints every completed result atomically. Failed active fixture state and raw samples remain owner-private under ignored .tools/.",
+  "raw_log_sha256": "a48050c2905da344514dd407a73f9a9d9c3f1c649df46de3051823f493e62893"
+}

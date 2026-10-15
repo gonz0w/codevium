@@ -52,7 +52,7 @@ def summarize_processes(path, control_pids, cpu_count):
         key = (row['pid'], row['birth'])
         item = processes.setdefault(key, dict(role=row['role'], user_ns=0, system_ns=0,
                                               last_ns=None, exit_ns=None, samples=0,
-                                              image=row.get('image'), carry_user_ns=0, carry_system_ns=0, counter_segments=1, unreadable_samples=0))
+                                              image=row.get('image'), carry_user_ns=0, carry_system_ns=0, counter_segments=1, unreadable_samples=0, transition_gap_ns=0))
         if item['role'] != row['role']:
             if (item['role'], row['role']) != (2, 1):
                 raise ValueError('process ownership class changed')
@@ -73,6 +73,8 @@ def summarize_processes(path, control_pids, cpu_count):
                 # Sum image segments conservatively; never drop earlier CPU.
                 item['carry_user_ns'] += item['user_ns']
                 item['carry_system_ns'] += item['system_ns']
+                if item['last_ns'] is not None:
+                    item['transition_gap_ns'] += row['time_ns']-item['last_ns']
                 item['counter_segments'] += 1
                 item.update(image=row.get('image'), user_ns=0, system_ns=0)
             item.update(user_ns=row['user_ns'], system_ns=row['system_ns'], last_ns=row['time_ns'])
@@ -96,18 +98,21 @@ def summarize_processes(path, control_pids, cpu_count):
     # conservative; reported samples alone are a lower bound, never a passing gate.
     tail = sum(max(0, row['exit_ns'] - row['last_ns']) for row in processes.values()
                if row['role'] == 0 and row['last_ns'] is not None) * cpu_count / 1e9
+    transitions = sum(row['transition_gap_ns'] for row in processes.values() if row['role'] == 0) * cpu_count / 1e9
     peaks = [max(row[i + 1] for row in trace) for i in range(3)]
     origin = ticks[0]
     trace = [[(row[0] - origin) // 1000, *row[1:]] for row in trace]
     return dict(configured_period_ms=5, max_sample_gap_ms=max([b-a for a, b in zip(ticks, ticks[1:])]+process_gaps)/1e6,
                 sample_count=len(ticks), control_rss_bytes=peaks[0], trusted_executor_rss_bytes=peaks[1],
                 auxiliary_rss_bytes=peaks[2], control_user_seconds_sampled=user, control_system_seconds_sampled=system,
-                control_exit_tail_cpu_bound_seconds=tail, control_cpu_seconds_upper_bound=user+system+tail,
+                control_exit_tail_cpu_bound_seconds=tail, control_transition_cpu_bound_seconds=transitions,
+                control_cpu_seconds_upper_bound=user+system+tail+transitions,
                 control_incarnations=len(controls), tracked_process_births=len(processes),
                 control_cpu_counter_segments=sum(row['counter_segments'] for row in processes.values() if row['role'] == 0),
                 control_cpu_readings=[dict(user_ns=row['user_ns']+row['carry_user_ns'],
                     system_ns=row['system_ns']+row['carry_system_ns'],
                     exit_tail_ns=row['exit_ns']-row['last_ns'], samples=row['samples'],
+                    transition_gap_ns=row['transition_gap_ns'],
                     counter_segments=row['counter_segments']) for row in processes.values() if row['role'] == 0],
                 exit_transition_unreadable_samples=sum(row['unreadable_samples'] for row in processes.values()),
                 unsampled_short_processes=sum(not row['samples'] for row in processes.values()),

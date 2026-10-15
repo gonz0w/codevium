@@ -54,8 +54,9 @@ Short processes missed between samples are counted explicitly.
 Mach CPU counters are converted using the native timebase. A self-test compares
 live counters with `getrusage` and verifies that waited descendant CPU reaches
 `wait4`. Counter/image changes start conservative accounting segments instead of
-discarding earlier CPU. Control CPU additionally charges every online CPU for the
-entire interval between its last successful reading and proven exit. The gate uses
+discarding earlier CPU. Control CPU additionally charges every online CPU for
+each interval spanning a counter/image reset and the interval between its last
+successful reading and proven exit. The gate uses
 that upper bound, not sampled CPU alone. Per-control readings and exit intervals
 allow the bound to be recomputed. `RUSAGE_CHILDREN` deltas at controller waits are
 reported separately and are not double-counted as control self CPU.
@@ -92,13 +93,22 @@ their full-scenario CPU sum must fit 180 seconds. Control CPU, RSS, managed byte
 recovery, restore, cleanup and persistent attempt/effect gates retain the admitted
 limits. Logical time is used only for the existing scheduler contract.
 
-The report stores all 30 outcomes even if a run fails. A failed recorded attempt
+The runner atomically checkpoints the active schedule and every completed outcome,
+including full samples, after each run. An interrupted write preserves the prior
+checkpoint under `.tools/native-progress-*.json`. The report stores all 30 outcomes even if a run fails. A failed recorded attempt
 is archived before replacement. Repeating identical executable inputs cannot erase
 an unresolved earlier failure and produce a qualification claim. Failed private
 fixtures retain their bounded logs and ownership/state evidence; they are not
 declared successful teardown. Exploratory development caught counter-unit, exec,
 exit-permission and fork/session observation races before recording a clean
 candidate. Regression coverage guards the accounting and uncertainty boundaries.
+
+The [first signed recording attempt](native-resource-attempt-804ff92.json) was
+interrupted after 12 reported passing subruns when review found a missing CPU bound
+at counter resets. It remains explicitly incomplete and unqualified. Its initial
+runner retained completed metrics only in memory; that evidence gap motivated the
+atomic per-run checkpoints. Both corrections precede the final recording; no
+numeric limit was raised.
 
 Trace rows use microseconds relative to the first sample. Process columns are
 `[elapsed_us, control_rss_bytes, executor_rss_bytes, auxiliary_rss_bytes]`; state

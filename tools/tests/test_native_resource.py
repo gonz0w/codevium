@@ -5,6 +5,7 @@ from pathlib import Path
 import runpy
 import tempfile
 import unittest
+from unittest import mock
 
 MODULE = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'native-resource/measure.py'))
 PRODUCT = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'product-check.py'))
@@ -59,6 +60,8 @@ class NativeResourceTests(unittest.TestCase):
         summary, _ = self.summarize(rows)
         self.assertEqual(summary['control_cpu_counter_segments'], 2)
         self.assertAlmostEqual(summary['control_user_seconds_sampled'], 150/1e9)
+        self.assertAlmostEqual(summary['control_transition_cpu_bound_seconds'], 400/1e9)
+        self.assertAlmostEqual(summary['control_cpu_seconds_upper_bound'], 1100/1e9)
 
     def test_exit_permission_gap_does_not_prove_absence(self):
         rows = self.rows()
@@ -74,6 +77,16 @@ class NativeResourceTests(unittest.TestCase):
         self.assertEqual({row['drift_adapter'] for row in schedules}, {'alpha', 'beta'})
         for row in schedules:
             self.assertEqual(sorted(row['agent_order']), [0, 1, 2])
+
+    def test_interrupted_checkpoint_preserves_prior_completed_results(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'progress.json'
+            first = dict(schema='test', all_runs_passed=False, runs=[dict(failures=['retained failure'])])
+            PRODUCT['write_qualification'](path, first)
+            with mock.patch('os.replace', side_effect=OSError('simulated interruption before publication')):
+                with self.assertRaises(OSError):
+                    PRODUCT['write_qualification'](path, dict(schema='test', all_runs_passed=True, runs=[]))
+            self.assertEqual(json.loads(path.read_text()), first)
 
     def test_hardlink_inventory_and_no_symlink_following(self):
         with tempfile.TemporaryDirectory() as directory:
