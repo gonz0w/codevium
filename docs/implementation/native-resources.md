@@ -1,0 +1,107 @@
+# Native lifecycle and resource qualification
+
+K05 uses a bounded native observer and actual compiler wait accounting for its
+30 full lifecycle scenarios. The lane is part of `make product` / `make verify`.
+The recorded scenario report (`native-scenarios.json`, written by the record command) retains every seeded result,
+schedule, resource measurement and aggregate RSS/state sample. The source/input
+identity and distribution summary are bound by [work-results.json](work-results.json).
+K05 remains open for governed acceptance throughput and the remaining complete
+failure-matrix audit; this lane does not claim arbitrary execution, real providers,
+host isolation or production scale.
+
+## Scope and schedule
+
+Seeds 17/29/43 each run ten times. Each repetition deterministically selects agent
+proposal order, a dropped reply or provider exit after a durable mutation, the
+adapter receiving drift, and drift size. Random credentials and immutable change
+IDs remain independent of schedule seeds. Every run executes the actual TLS API,
+three isolated source proposals, negative Go/HTTP oracle result, bound repair,
+positive independent evidence and atomic source/artifact/intent acceptance. It
+then injects the provider failure through offline fixture administration, restarts
+the authority, reconciles the same mutation identity, rejects an old incarnation,
+releases both dependent resources, backs up/restores accepted state, repairs drift,
+observes health and retires the temporary environment to completion.
+
+Fault injection respects the provider's existing exclusive lock. Stopping before
+injection fences the unstarted accepted intent; activation records its independent
+no-effect outcome and replans. That historical operation stays in the ledger.
+Recovery assertions identify the actual unknown operation rather than require an
+empty prior history. Attempts, reservations and final spend remain recorded.
+
+Full runs let both compilers finish so wait accounting is complete. The separate
+compiled interruption cases still kill an actual compiler/signer and exercise
+cancellation, rotation and exhaustion at the same candidate. This report does not
+claim exact wait CPU for an aborted compiler whose owning signer was killed.
+
+## Native process measurements
+
+The observer is a small test-only C program compiled with the admitted Clang/SDK.
+It adds no product dependency or service. Its private stdin registers controller
+PIDs; `libproc` discovers only their descendants and retains PID/start-time
+identity across reparenting. PID reuse ends the old identity. It never signals
+processes, except signal zero to independently query absence. A missing/denied
+resource reading retains uncertainty until absence is proved; it cannot establish
+successful cleanup. Fork-to-setsid transitions promote the fixed verifier session
+and its descendants into the executor class.
+
+Sampling is configured at five milliseconds. Reports retain actual tick and
+per-process gaps and enforce the admitted 50-ms limit. Aggregate executor RSS
+includes supervisor, signer, compiler descendants, service and diagnostic children;
+this conservatively exceeds compiler-only RSS. Control and provider/auxiliary RSS
+are separate. RSS is a sampled aggregate, not a hard peak-memory guarantee.
+Short processes missed between samples are counted explicitly.
+
+Mach CPU counters are converted using the native timebase. A self-test compares
+live counters with `getrusage` and verifies that waited descendant CPU reaches
+`wait4`. Counter/image changes start conservative accounting segments instead of
+discarding earlier CPU. Control CPU additionally charges every online CPU for the
+entire interval between its last successful reading and proven exit. The gate uses
+that upper bound, not sampled CPU alone. Per-control readings and exit intervals
+allow the bound to be recomputed. `RUSAGE_CHILDREN` deltas at controller waits are
+reported separately and are not double-counted as control self CPU.
+
+The verifier now retains owner-private `security/validation.usage` receipts with
+exact composition identity, actual compiler elapsed duration, exit status and
+`ProcessState.SysUsage` CPU/max-RSS at wait. Compiler CPU includes its reaped
+descendants; it closes short-child gaps that sampling cannot cover. At most 64
+receipts are retained, with a required private-file boundary and fail-closed writes.
+These diagnostics are outside signed governing predicates and grant no acceptance
+authority. They survive scratch/cache retirement; restored copies are deduplicated
+by immutable receipt identity when measuring the scenario. No SQL schema changes.
+
+The SDK and native probes are authoritative for this qualification. Apple's
+[libproc implementation](https://github.com/apple-oss-distributions/xnu/blob/main/libsyscall/wrappers/libproc/libproc.c)
+also documents the distinction between PID counts returned by the child-list
+wrapper and buffer bytes accepted as its argument; confusing them omits children.
+
+## State, timing and failure handling
+
+A separate sampler inventories the complete private scenario directory, including
+both authority roots, backups, DB/WAL/SHM, security, providers, logs, retained source,
+artifacts and staging. Logical regular-file bytes count once by device/inode;
+unexpected symlinks/special files fail. Concurrent disappearance during trusted
+build/restore/retirement is expected. Owned external build caches are inventoried
+separately and must be absent after successful cleanup. The pinned compiler/module
+and developer tool caches outside the scenario are excluded from managed state;
+they are not product allocations made by this objective.
+
+Real monotonic elapsed time includes bootstrap, API clients and measurement
+overhead. Only actual serial compiler execution spans are subtracted from the
+scenario's 30-second control gate. Each compiler retains the 90-second limit;
+their full-scenario CPU sum must fit 180 seconds. Control CPU, RSS, managed bytes,
+recovery, restore, cleanup and persistent attempt/effect gates retain the admitted
+limits. Logical time is used only for the existing scheduler contract.
+
+The report stores all 30 outcomes even if a run fails. A failed recorded attempt
+is archived before replacement. Repeating identical executable inputs cannot erase
+an unresolved earlier failure and produce a qualification claim. Failed private
+fixtures retain their bounded logs and ownership/state evidence; they are not
+declared successful teardown. Exploratory development caught counter-unit, exec,
+exit-permission and fork/session observation races before recording a clean
+candidate. Regression coverage guards the accounting and uncertainty boundaries.
+
+Trace rows use microseconds relative to the first sample. Process columns are
+`[elapsed_us, control_rss_bytes, executor_rss_bytes, auxiliary_rss_bytes]`; state
+columns are `[elapsed_us, managed_bytes, excluded_owned_cache_bytes]`. The final
+inventory follows observer flush, and every successful run verifies absence of
+owned processes/resources/caches before discarding its private credentials/state.

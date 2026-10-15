@@ -219,6 +219,15 @@ throughput unqualified. Do not relabel these 18 component rounds as the 30 full
 scenarios or use their post-shutdown inventory in place of peak process resources.
 This narrows evidence claims without changing any admitted numeric gate.
 
+The [native resource lane](../../implementation/native-resources.md) executes the
+30 full seeded schedules with actual compiler wait accounting and five-ms native
+sampling, retaining real sample gaps, conservative control CPU bounds, complete
+RSS/state traces, operation accounting and every failed result. Missing metrics,
+unproved owned absence or a measured gate over budget fail the lane. The additional
+64-receipt diagnostic limit bounds retained accounting without changing authority.
+Its normal-wait CPU evidence does not cover aborted compilers in the separate
+interruption cases. Governed acceptance throughput remains separately unqualified.
+
 Reports include exact candidate and executable input hashes, Go/compiler/SDK/OS,
 driver module and SQLite identities, schema/budget/oracle/fixture manifests, seed/
 logical-clock schedule, commands, actual native measurements, failure boundary,

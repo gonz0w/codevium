@@ -390,3 +390,10 @@ stage. Missing counters cannot reset attempts. Restore refuses unsettled current
 ownership. The objective API projects facility quota/cleanup/unavailability;
 current credentials and queued inputs remain authoritative. Actual native and
 negative regression evidence is required before claiming these paths qualified.
+
+K05's [resource qualification](../../implementation/native-resources.md) adds a
+test-only native observer and owner-private compiler wait diagnostics. The latter
+are bounded to 64 receipts, excluded from governing predicates, and cannot confer
+acceptance authority. Recorded full scenarios use completed compiler waits while
+the existing interruption cases retain their explicit aborted-CPU limitation.
+No schema, public API, dependency, provider or human approval stage is added.

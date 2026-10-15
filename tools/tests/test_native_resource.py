@@ -1,0 +1,86 @@
+# SPDX-License-Identifier: BSD-3-Clause
+import json
+import os
+from pathlib import Path
+import runpy
+import tempfile
+import unittest
+
+MODULE = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'native-resource/measure.py'))
+PRODUCT = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'product-check.py'))
+
+
+class NativeResourceTests(unittest.TestCase):
+    def rows(self):
+        rows = []
+        for tick in (100, 200):
+            rows.append(dict(tick_ns=tick))
+            for pid, role, rss in ((10, 0, 1000), (20, 1, 2000), (21, 1, 3000)):
+                rows.append(dict(pid=pid, birth=pid, role=role, time_ns=tick, live=True,
+                                 rss=rss, user_ns=tick, system_ns=tick // 2))
+        rows.append(dict(tick_ns=300))
+        for pid, role in ((10, 0), (20, 1), (21, 1)):
+            rows.append(dict(pid=pid, birth=pid, role=role, time_ns=300, live=False))
+        return rows
+
+    def summarize(self, rows):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'samples'
+            path.write_text(''.join(json.dumps(row) + '\n' for row in rows))
+            return MODULE['summarize_processes'](path, [10], 4)
+
+    def test_descendant_rss_and_exit_tail_bound(self):
+        summary, trace = self.summarize(self.rows())
+        self.assertEqual(summary['trusted_executor_rss_bytes'], 5000)
+        self.assertEqual(summary['control_rss_bytes'], 1000)
+        self.assertAlmostEqual(summary['control_cpu_seconds_upper_bound'], 700 / 1e9)
+        self.assertEqual(len(trace), 3)
+
+    def test_missing_live_and_invalid_data_cannot_pass(self):
+        cases = []
+        rows = self.rows()
+        cases.append(rows[:-1])  # An executor has no proven exit.
+        rows = self.rows()
+        rows[5]['user_ns'] = -1
+        cases.append(rows)
+        rows = [r for r in self.rows() if r.get('pid') != 10]
+        cases.append(rows)
+        rows = self.rows()
+        rows[-1] = dict(rows[-1], live=True, user_ns=400, system_ns=100, rss=1000)
+        cases.append(rows)
+        for rows in cases:
+            with self.subTest(rows=rows):
+                with self.assertRaises(ValueError):
+                    self.summarize(rows)
+
+    def test_counter_reset_charges_earlier_segment(self):
+        rows = self.rows()
+        rows[5]['user_ns'] = 50
+        summary, _ = self.summarize(rows)
+        self.assertEqual(summary['control_cpu_counter_segments'], 2)
+        self.assertAlmostEqual(summary['control_user_seconds_sampled'], 150/1e9)
+
+    def test_exit_permission_gap_does_not_prove_absence(self):
+        rows = self.rows()
+        rows[-3] = dict(pid=10, birth=10, role=0, time_ns=300, unreadable=True)
+        with self.assertRaises(ValueError):
+            self.summarize(rows)
+
+    def test_seed_matrix_is_replayable_and_covers_both_provider_faults(self):
+        schedules = [PRODUCT['qualification_schedule'](seed, rep) for seed in (17, 29, 43) for rep in range(10)]
+        self.assertEqual(len(schedules), 30)
+        self.assertEqual(schedules, [PRODUCT['qualification_schedule'](row['seed'], row['repetition']) for row in schedules])
+        self.assertEqual({row['lost_reply_fault'] for row in schedules}, {'drop-next', 'exit-after-effect'})
+        self.assertEqual({row['drift_adapter'] for row in schedules}, {'alpha', 'beta'})
+        for row in schedules:
+            self.assertEqual(sorted(row['agent_order']), [0, 1, 2])
+
+    def test_hardlink_inventory_and_no_symlink_following(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'blob').write_bytes(b'once')
+            os.link(root / 'blob', root / 'artifact')
+            self.assertEqual(MODULE['unique_bytes']([root]), 4)
+            os.symlink(root / 'blob', root / 'alias')
+            with self.assertRaises(ValueError):
+                MODULE['unique_bytes']([root])

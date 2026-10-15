@@ -33,6 +33,7 @@
 - [Observed synthetic delivery and remaining integrated qualification](implementation/delivery.md)
 - [Trusted verifier supervision, cleanup and interruption qualification](implementation/verifier-recovery.md)
 - [Native durable-command and concurrent-proposal workload](implementation/kernel-workload.md)
+- [Native full-lifecycle resource measurement and seeded qualification](implementation/native-resources.md)
 - [Backlog](backlog/README.md)
 - [Research process](process/research.md)
 - [Document lifecycle](process/document-lifecycle.md)
