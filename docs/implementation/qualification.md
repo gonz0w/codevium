@@ -3,7 +3,7 @@
 K05 uses [ADR 0010](../adr/0010-governed-throughput-and-qualification-audit.md) and
 the [reviewed coverage catalog](../milestones/M2-local-kernel/qualification-matrix.json)
 to distinguish executed failure coverage from completed M2 qualification. The
-catalog maps 36 source, protocol, authority, infrastructure, evidence, restore,
+catalog maps 37 source, protocol, authority, infrastructure, evidence, restore,
 delivery and workload cases to exact passed product tests/native reports. Private
 transaction artifacts establish their stated mechanisms; compiled Go/HTTP and
 complete synthetic lifecycle evidence remain separate requirements.
@@ -18,18 +18,18 @@ coverage is complete.
 
 ## Recorded outcome
 
-Signed executable candidate `4a98f7ded7a92421135c57dbaf88787c2f1bba49`
-recorded all six interrupted and all 30 normal full lifecycles, 304 passing Go
-cases across 10 race-tested packages, vet, Staticcheck and three bounded fuzz
+Signed executable candidate `d277353d668980541af1f2fcd930adc71007180f`
+recorded all six interrupted and all 30 normal full lifecycles, 330 passing Go
+cases across 11 race-tested packages, vet, Staticcheck and three bounded fuzz
 targets. Its advisory scan reported zero source/binary findings. The embedded
-audit reports **36/36 reviewed cases covered** and **M2 unqualified**; both native
+audit reports **37/37 reviewed cases covered** and **M2 unqualified**; both native
 report digests, complete input inventories and the catalog digest were checked.
 The standalone audit returned zero, while `--require-complete` returned one as
 required for the unmet throughput gate.
 
-The 30 distinct governing promotions charged 367.370 seconds in total across
-serial runs, for approximately 0.08166 promotions/second. Their observed rate
-min/p50/p95/max was 0.05820/0.08314/0.09084/0.09348 per second. Every run used three
+The 30 distinct governing promotions charged 375.162 seconds in total across
+serial runs, for approximately 0.07997 promotions/second. Their observed rate
+min/p50/p95/max was 0.06876/0.08015/0.08618/0.08841 per second. Every run used three
 builders and five files, with the largest file 1,267 bytes. These measured
 dimensions and rates do not qualify the eight-builder 50-file/64-KiB workload or
 10/second target. Full windows, phases and identities remain in the native report.
@@ -92,3 +92,10 @@ atomicity, not hardware power-loss, hostile isolation or compiled-service proof.
 
 CV-T13, real providers, arbitrary execution, other platforms, production scale
 and the forge-replacement milestone remain outside this qualification claim.
+
+[ADR 0011](../adr/0011-bounded-validation-source-transfer.md) adds bounded
+validation source transfer to the reviewed catalog. The maximum-size source
+tests establish transfer and canonical response bounds; actual compiled
+lifecycles still execute the fixed five-file allowlist. All thirty normal runs
+independently fetched and checked complete source bytes through the authenticated
+API, with metadata-only inspection, exact chunk bounds and full digests recorded.

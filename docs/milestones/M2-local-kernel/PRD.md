@@ -120,3 +120,7 @@ Required M2 storage, transport, state, scheduler, wire, oracle, restore and depe
 choices are fixed by the EDD, schema, budget file and ADR 0007. No required choice
 is deferred to an unspecified library or operator workflow. Implementation may
 refactor private package boundaries while preserving these contracts and tests.
+
+[ADR 0011](../../adr/0011-bounded-validation-source-transfer.md) admits metadata-only validation inspection and authenticated bounded
+source fetch, preserving source limits, current authority, exact proof bindings
+and the unchanged governed workload/rate gate.

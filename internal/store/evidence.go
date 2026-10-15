@@ -192,8 +192,10 @@ func loadComposition(q queryer, id, objective string) (source.Composition, error
 }
 
 type ValidationJob struct {
-	Authority     Authority           `json:"authority"`
-	Blobs         map[string][]byte   `json:"blobs"`
+	Authority Authority `json:"authority"`
+	// Verified bytes remain available to internal mechanism fixtures. Public jobs
+	// carry immutable metadata; source transfers use authenticated blob chunks.
+	Blobs         map[string][]byte   `json:"-"`
 	Composition   source.Composition  `json:"composition"`
 	CompositionID string              `json:"composition_id"`
 	IssuerEpoch   int64               `json:"issuer_epoch"`

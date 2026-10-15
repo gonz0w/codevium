@@ -56,3 +56,7 @@ Each actual component and integrated gate must produce source-bound results.
 A new dependency/platform, broader authority or materially changed contract
 requires a recorded design change and applicable evidence. Performance targets
 are enforceable future gates, not observed runtime SLOs.
+
+[ADR 0011](../../adr/0011-bounded-validation-source-transfer.md) records the evidence-based authorized-agent admission for bounded
+validation source transfer on October 15, 2026. The comparative WAL prototype is
+not adopted. Source-size/workload/throughput gates and execution scope stand.

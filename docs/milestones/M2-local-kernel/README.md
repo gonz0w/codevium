@@ -23,3 +23,6 @@ without changing the admitted numeric budgets or implying completed qualificatio
 observed governing-promotion timing and the [reviewed executable coverage catalog](qualification-matrix.json).
 Failure coverage and throughput remain separate; the explicit qualification
 command refuses completed M2 while the admitted governed workload is unqualified.
+
+[ADR 0011](../../adr/0011-bounded-validation-source-transfer.md) admits bounded authenticated validation source transfer without
+changing the execution allowlist, storage policy or qualification targets.
