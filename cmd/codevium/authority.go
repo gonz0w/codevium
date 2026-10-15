@@ -133,6 +133,9 @@ func authorityRun(args []string, out, diagnostic io.Writer) error {
 	defer s.Close()
 	switch args[0] {
 	case "serve":
+		// Retained ownership must be inspected before exposing a fresh endpoint.
+		// Unproved cleanup remains a durable API-visible block, never a replacement.
+		recoverVerifier(*root)
 		if _, err := os.Lstat(filepath.Join(*root, "security", "infrastructure.manifest")); err == nil {
 			exe, e := os.Executable()
 			if e != nil {

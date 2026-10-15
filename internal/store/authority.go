@@ -100,6 +100,9 @@ func (s *Store) loadSecurity() (security.Journal, error) {
 	}
 
 	if s.validationConfigured() {
+		if _, err := validation.SessionStarts(s.root); err != nil {
+			return j, err
+		}
 		m, err := s.validationManifest(j)
 		if err != nil {
 			return j, err

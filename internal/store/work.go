@@ -12,6 +12,7 @@ import (
 
 	"github.com/gonz0w/codevium/internal/security"
 	"github.com/gonz0w/codevium/internal/source"
+	"github.com/gonz0w/codevium/internal/validation"
 	"github.com/gonz0w/codevium/internal/wire"
 )
 
@@ -21,6 +22,25 @@ type Grant struct {
 	Deadline int64    `json:"deadline"`
 	Paths    []string `json:"paths"`
 }
+
+type VerifierStatus struct {
+	CleanupPending  bool `json:"cleanup_pending"`
+	MaxSessions     int  `json:"max_sessions"`
+	SessionsStarted int  `json:"sessions_started"`
+	Unavailable     bool `json:"unavailable"`
+}
+
+func (s *Store) verifierStatus() (*VerifierStatus, error) {
+	if !s.validationConfigured() {
+		return nil, nil
+	}
+	n, e := validation.SessionStarts(s.root)
+	if e != nil {
+		return nil, e
+	}
+	return &VerifierStatus{s.verifierCleanupDebt(), validation.MaxReplacements + 1, n, s.verifierFailed()}, nil
+}
+
 type Checkpoint struct {
 	Candidate *string         `json:"candidate"`
 	Context   json.RawMessage `json:"context"`
@@ -380,7 +400,7 @@ func (s *Store) workAction(tx *sql.Tx, c wire.Command, p security.Principal, j *
 				return nil, e
 			}
 			state := "cancelled"
-			if s.verifierFailed() {
+			if s.verifierCleanupDebt() {
 				pending++
 			}
 			// A configured provider needs a fresh inventory even when cached bindings
@@ -426,6 +446,14 @@ func (s *Store) workAction(tx *sql.Tx, c wire.Command, p security.Principal, j *
 		}
 		switch {
 		case s.verifierFailed() && o.State != "cancelled" && o.State != "complete" && o.State != "cancelling":
+			if o.State == "blocked" {
+				return o, nil // Preserve the original reason and saved phase.
+			}
+			if e = s.event(tx, "verifier-resume", struct {
+				State string `json:"state"`
+			}{o.State}, j.LogicalTime); e != nil {
+				return nil, e
+			}
 			_, e = tx.Exec("UPDATE objectives SET state='blocked',block_reason='verifier-unavailable-or-cleanup-debt',version=version+1 WHERE id=?", s.objective)
 		case o.State == "cancelled" || o.State == "complete":
 			return o, nil
@@ -433,6 +461,21 @@ func (s *Store) workAction(tx *sql.Tx, c wire.Command, p security.Principal, j *
 			_, e = tx.Exec("UPDATE objectives SET state='blocked',block_reason='objective-deadline',version=version+1 WHERE id=?", s.objective)
 		case o.BudgetSpent+o.BudgetReserved >= o.BudgetLimit && o.State != "proposed":
 			_, e = tx.Exec("UPDATE objectives SET state='blocked',block_reason='budget-exhausted',version=version+1 WHERE id=?", s.objective)
+		case o.State == "blocked" && o.BlockReason != nil && *o.BlockReason == "verifier-unavailable-or-cleanup-debt":
+			var body []byte
+			if e = tx.QueryRow("SELECT body FROM events WHERE kind='verifier-resume' ORDER BY sequence DESC LIMIT 1").Scan(&body); e != nil {
+				return nil, e
+			}
+			var prior struct {
+				State string `json:"state"`
+			}
+			if e = source.DecodeCanonical(body, &prior); e != nil {
+				return nil, e
+			}
+			if !slices.Contains([]string{"proposed", "ready", "running", "validating", "deploying", "observing", "reconciling"}, prior.State) {
+				return nil, errors.New("invalid verifier resume phase")
+			}
+			_, e = tx.Exec("UPDATE objectives SET state=?,block_reason=NULL,version=version+1 WHERE id=?", prior.State, s.objective)
 		case o.State == "ready":
 			_, e = tx.Exec("UPDATE objectives SET state='running',version=version+1 WHERE id=?", s.objective)
 		case o.State == "running":
@@ -466,6 +509,24 @@ func (s *Store) verifierFailed() bool {
 	if !s.validationConfigured() {
 		return false
 	}
-	_, e := os.Lstat(filepath.Join(s.securityDir(), "validation.failure"))
+	for _, name := range []string{"validation.failure", "validation.unavailable"} {
+		if _, e := os.Lstat(filepath.Join(s.securityDir(), name)); !os.IsNotExist(e) {
+			return true
+		}
+	}
+	return false
+}
+
+func (s *Store) verifierCleanupDebt() bool {
+	if !s.validationConfigured() {
+		return false
+	}
+	if _, e := os.Lstat(filepath.Join(s.securityDir(), "validation.failure")); !os.IsNotExist(e) {
+		return true
+	}
+	if _, e := os.Lstat(filepath.Join(s.securityDir(), "validation.replacing")); !os.IsNotExist(e) {
+		return true
+	}
+	_, e := os.Lstat(validation.SessionPath(s.root))
 	return !os.IsNotExist(e)
 }

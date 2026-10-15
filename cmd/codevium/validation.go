@@ -8,14 +8,14 @@ import (
 	"flag"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"sync"
+	"syscall"
 	"time"
 
 	"github.com/gonz0w/codevium/internal/fixture"
 	"github.com/gonz0w/codevium/internal/security"
 	"github.com/gonz0w/codevium/internal/transport"
+	"github.com/gonz0w/codevium/internal/validation"
 )
 
 // Rotation is owner administration recorded in the current journal. The original
@@ -54,15 +54,27 @@ func verifierRun(args []string, diagnostic io.Writer) error {
 	root := f.String("root", "", "private authority root")
 	endpoint := f.String("endpoint", "", "authority endpoint")
 	objective := f.String("objective", "", "objective ID")
+	worker := f.String("worker", "", "supervisor-owned session")
 	if e := f.Parse(args); e != nil {
 		return e
 	}
-	if f.NArg() != 0 || *root == "" || *objective == "" {
+	if f.NArg() != 0 || *root == "" || *objective == "" || *worker == "" {
 		return errors.New("invalid verifier invocation")
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	go func() { _, _ = io.Copy(io.Discard, os.Stdin); cancel() }()
+	session, e := validation.LoadSession(*root)
+	if e != nil || session.ID != *worker || session.Group != os.Getppid() || session.Group != syscall.Getpgrp() {
+		return errors.New("verifier ownership unavailable")
+	}
+	if e = validation.CheckSessionOwnership(*root, session); e != nil {
+		return e
+	}
+	ctx, e = validation.WithSupervisor(ctx, session.Group)
+	if e != nil {
+		return e
+	}
 	dir := filepath.Join(*root, "security")
 	credential, e := verifierCredential(dir)
 	if e != nil {
@@ -73,59 +85,9 @@ func verifierRun(args []string, diagnostic io.Writer) error {
 		return e
 	}
 	defer client.Close()
-	e = fixture.VerifyLoop(ctx, client, *objective, dir, filepath.Join(*root, "scratch"))
+	e = fixture.VerifyLoop(ctx, client, *objective, dir, session.Scratch(*root), session.Cache)
 	if e != nil { // Durable, bounded diagnostic; never retain raw compiler/service output.
 		_ = security.Atomic(filepath.Join(dir, "validation.failure"), []byte("trusted fixture execution unavailable; inspect worker and cleanup before retry"))
 	}
 	return e
-}
-func startVerifier(root, endpoint, objective string) (func() error, error) {
-	if _, e := os.Lstat(filepath.Join(root, "security", "validation.configured")); os.IsNotExist(e) {
-		return func() error { return nil }, nil
-	} else if e != nil {
-		return nil, e
-	}
-	if _, e := os.Lstat(filepath.Join(root, "security", "validation.failure")); !os.IsNotExist(e) {
-		return func() error { return nil }, nil
-	}
-	executable, e := os.Executable()
-	if e != nil {
-		return nil, e
-	}
-	cmd := exec.Command(executable, "verifier-fixture", "--root", root, "--endpoint", endpoint, "--objective", objective)
-	pipe, e := cmd.StdinPipe()
-	if e != nil {
-		return nil, e
-	}
-	// No private worker output shares the machine response channel.
-	cmd.Stdout = io.Discard
-	cmd.Stderr = io.Discard
-	if e = cmd.Start(); e != nil {
-		pipe.Close()
-		return nil, e
-	}
-	done := make(chan error, 1)
-	go func() {
-		err := cmd.Wait()
-		if err != nil {
-			_ = security.Atomic(filepath.Join(root, "security", "validation.failure"), []byte("verifier exited; owned cleanup must be inspected"))
-		}
-		done <- err
-	}()
-	var once sync.Once
-	var result error
-	return func() error {
-		once.Do(func() {
-			_ = pipe.Close()
-			select {
-			case result = <-done:
-			case <-time.After(5 * time.Second):
-				_ = cmd.Process.Kill()
-				<-done
-				result = errors.New("verifier cleanup debt")
-				_ = security.Atomic(filepath.Join(root, "security", "validation.failure"), []byte("verifier cleanup debt"))
-			}
-		})
-		return result
-	}, nil
 }

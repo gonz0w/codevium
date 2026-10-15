@@ -200,8 +200,13 @@ release/readiness/COMMIT/restore/drift/retirement cases to these gates. The comp
 CLI scenario also enforces selected restart, reconciliation, backup/restore and
 cleanup elapsed limits for its exact accepted artifact and retained provider state.
 That single capability run does not establish the complete 30-run matrix,
-independent verifier-loss/rotation/cleanup cases, workload distributions or native
-RSS/CPU/storage qualification. Keep those gates open until all required evidence
+workload distributions or native RSS/CPU/storage qualification. The separately
+[recorded interruption cases](../../implementation/verifier-recovery.md) cover
+signer loss, compilation cancellation, paused-build owner rotation, group/cache
+retirement, replacement races, foreign ownership refusal and persistent exhaustion.
+All launches must respect the additional four-session/three-replacement bound;
+missing counters cannot reset it, and current-security restore must preserve it.
+Keep the full integrated gates open until all required evidence
 exists at one candidate.
 
 Reports include exact candidate and executable input hashes, Go/compiler/SDK/OS,

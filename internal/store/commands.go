@@ -627,14 +627,19 @@ func (s *Store) inspect(tx *sql.Tx, c wire.Command, o Objective, a Authority, p 
 		if e = tx.QueryRow("SELECT count(*) FROM operations WHERE state NOT IN ('reconciled','blocked') OR reserved_units>0").Scan(&pending); e != nil {
 			return nil, e
 		}
+		verifier, e := s.verifierStatus()
+		if e != nil {
+			return nil, e
+		}
 		return struct {
-			Authority         Authority `json:"authority"`
-			EvidenceEligible  bool      `json:"evidence_eligible"`
-			NextAction        string    `json:"next_action"`
-			Objective         Objective `json:"objective"`
-			PendingOperations int       `json:"pending_operations"`
-			Tasks             []Task    `json:"tasks"`
-		}{a, o.State == "validating" && s.validationConfigured(), "inspect-task-or-run-controller-step", o, pending, tasks}, nil
+			Authority         Authority       `json:"authority"`
+			EvidenceEligible  bool            `json:"evidence_eligible"`
+			NextAction        string          `json:"next_action"`
+			Objective         Objective       `json:"objective"`
+			PendingOperations int             `json:"pending_operations"`
+			Tasks             []Task          `json:"tasks"`
+			Verifier          *VerifierStatus `json:"verifier"`
+		}{a, o.State == "validating" && s.validationConfigured() && !s.verifierFailed(), "inspect-task-or-run-controller-step", o, pending, tasks, verifier}, nil
 	case "task":
 		if payload.ID == nil || !source.ValidID(*payload.ID, 32) || payload.Offset != 0 {
 			return nil, wire.Fail(400, "invalid-envelope")

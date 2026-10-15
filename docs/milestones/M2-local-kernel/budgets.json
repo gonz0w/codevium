@@ -52,5 +52,6 @@
   "control_cpu_seconds_max": 30,
   "trusted_build_cpu_seconds_max": 180,
   "source_entries": 1000,
-  "tree_manifest_bytes": 1048576
+  "tree_manifest_bytes": 1048576,
+  "verifier_replacements": 3
 }

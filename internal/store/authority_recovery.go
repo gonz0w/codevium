@@ -108,6 +108,12 @@ func RestoreAuthority(root, backup, currentSecurity string) (result *Store, err 
 	if err = security.Private(currentSecurity, true); err != nil {
 		return nil, err
 	}
+	if _, e := os.Lstat(filepath.Join(currentSecurity, "validation.run")); !os.IsNotExist(e) {
+		return nil, errors.New("current verifier session must be retired before restore")
+	}
+	if _, e := os.Lstat(filepath.Join(currentSecurity, "validation.replacing")); !os.IsNotExist(e) {
+		return nil, errors.New("current verifier replacement must settle before restore")
+	}
 	current, err := security.Load(currentSecurity)
 	if err != nil {
 		return nil, err

@@ -94,24 +94,25 @@ remain subject to existing byte limits. Binary artifacts are limited to 16 MiB
 each and share the conservative 32-MiB retained blob/staging pool with source. Concurrent retirement of compiler scratch
 files is safe during state inspection; other filesystem errors still fail closed.
 
-The controller owns a lifetime pipe to the verifier. Controller loss closes it;
-the verifier cancels and reaps its compiler/service groups, removes temporary
-outputs/cache and exits. A fresh controller fences providers and resumes the
-persisted composition under a new incarnation. Validation polls current job/
-authority while building, so cancellation and changed authority stop stale work.
-Unexpected verifier exit or unproved cleanup leaves a private failure marker;
-controller step records a durable blocked reason, acceptance/new effects stop,
-and cancellation retains cleanup debt. Restart does not launch another verifier
-over that debt. An owner must independently inspect/retire the owned processes
-and temporary state before clearing it; this is exceptional recovery, not routine
-source approval. Independent verifier SIGKILL and all recovery/cleanup budgets
-remain explicit K05 qualification work.
+The controller owns a lifetime pipe to a fixed supervisor in its own session/group.
+The signer, compiler descendants and service inherit that group. Controller EOF
+or signer loss kills the group while its leader is alive. A durable ownership
+record precedes allocation/launch; replacement first proves group absence and
+validates ownership before retiring scratch/cache. A fresh controller fences
+providers and resumes the persisted composition under a new incarnation.
+Validation polls current job/authority while building, so cancellation and changed
+authority stop stale work. Unproved cleanup retains a private failure marker and
+denies replacement/acceptance/new effects; cancellation retains ownership debt.
+Qualified cleanup/replacement and saved-phase resumption require no approval.
+See [supervision and native interruption evidence](verifier-recovery.md) for the
+bounded persistent session quota, replacement barrier, API projection and limits.
 
 The launcher selects the current journal-registered verifier fingerprint from the
 bootstrap or rotated credential bundle. A missing/revoked current bundle cannot
 fall back to the historical key. The delivery lane rotates before validation and
 requires the actual old credential to fail and fresh proofs to bind issuer epoch 2;
-rotation during an in-flight build remains a separate K05 case.
+the supervised interruption lane additionally rotates at a paused native compiler
+boundary and requires fresh current-epoch evidence.
 
 This is trusted fixture process management under the invoking user. The service
 accepts injected logical time for reproducible tests; it is not a production

@@ -114,6 +114,9 @@ func (s *Store) ConfigureValidation(binary string) error {
 	if e = security.Atomic(filepath.Join(s.securityDir(), "validation.manifest"), b); e != nil {
 		return e
 	}
+	if e = security.Atomic(filepath.Join(s.securityDir(), "validation.starts"), []byte("0")); e != nil {
+		return e
+	}
 	if e = security.Atomic(filepath.Join(s.securityDir(), "validation.configured"), []byte(m.ID())); e != nil {
 		return e
 	}
