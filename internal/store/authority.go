@@ -86,6 +86,14 @@ func (s *Store) loadSecurity() (security.Journal, error) {
 		if string(digest) != source.ID("policy", body) || !slices.Contains(j.Governed, string(digest)) || m.Schema != "codevium.infrastructure-authority/v1" || m.Grant.Owner != s.objective {
 			return j, errors.New("governed infrastructure manifest mismatch")
 		}
+		initialized, e := security.ReadPrivate(filepath.Join(s.securityDir(), "infrastructure.initialized"), 128)
+		if e != nil {
+			return j, errors.New("provider initialization marker unavailable")
+		}
+		if string(initialized) != s.objective && string(initialized) != "new:"+s.objective {
+			return j, errors.New("invalid provider initialization marker")
+		}
+
 	} else if !os.IsNotExist(err) {
 		return j, err
 	}

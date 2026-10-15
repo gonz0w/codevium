@@ -81,6 +81,9 @@ func (s *Store) ConfigureSynthetic(adapters []string) error {
 	if e = security.Atomic(filepath.Join(s.securityDir(), "infrastructure.configured"), []byte(source.ID("policy", b))); e != nil {
 		return e
 	}
+	if e = security.Atomic(filepath.Join(s.securityDir(), "infrastructure.initialized"), []byte("new:"+s.objective)); e != nil {
+		return e
+	}
 	j.Governed = append(j.Governed, source.ID("policy", b))
 	slices.Sort(j.Governed)
 	j.Generation++
@@ -127,22 +130,22 @@ func (s *Store) ConnectSynthetic(executable, stateRoot string) error {
 		return e
 	}
 	marker := filepath.Join(s.securityDir(), "infrastructure.initialized")
-	if _, err := os.Lstat(marker); err == nil {
-		body, err := security.ReadPrivate(marker, 128)
-		if err != nil {
-			return err
-		}
-		if string(body) != s.objective {
-			return errors.New("invalid provider initialization marker")
-		}
+	body, e := security.ReadPrivate(marker, 128)
+	if e != nil {
+		return errors.New("provider initialization marker unavailable")
+	}
+	switch string(body) {
+	case "new:" + s.objective: // Initialization cannot dispatch before this flag is sealed.
+	case s.objective:
 		for _, id := range m.Grant.Adapters {
-			if err = security.Private(filepath.Join(stateRoot, id, "state.json"), false); err != nil {
+			if e = security.Private(filepath.Join(stateRoot, id, "state.json"), false); e != nil {
 				return errors.New("independent provider state required")
 			}
 		}
-	} else if !os.IsNotExist(err) {
-		return err
+	default:
+		return errors.New("invalid provider initialization marker")
 	}
+
 	providers := map[string]synthetic.Provider{}
 	for _, id := range m.Grant.Adapters {
 		p, e := synthetic.Start(executable, filepath.Join(stateRoot, id), id, s.objective)

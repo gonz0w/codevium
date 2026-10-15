@@ -755,3 +755,38 @@ func TestInfrastructureRepeatedNoEffectDoesNotResetPlanAttempts(t *testing.T) {
 		t.Fatal("no-effect attempts charged or leaked reservation", o)
 	}
 }
+
+func TestInfrastructureMissingInitializationMetadataFailsClosed(t *testing.T) {
+	for _, failure := range []string{"missing", "invalid", "permissive"} {
+		t.Run(failure, func(t *testing.T) {
+			l := authorityLab(t)
+			if e := l.s.ConfigureSynthetic([]string{"alpha", "beta"}); e != nil {
+				t.Fatal(e)
+			}
+			marker := filepath.Join(l.s.securityDir(), "infrastructure.initialized")
+			var e error
+			switch failure {
+			case "missing":
+				e = os.Remove(marker)
+			case "invalid":
+				e = os.WriteFile(marker, []byte("corrupt"), 0600)
+			case "permissive":
+				e = os.Chmod(marker, 0644)
+			}
+			if e != nil {
+				t.Fatal(e)
+			}
+			generation := scalar(t, l.s, "SELECT generation FROM store_meta")
+			if e = l.s.ConnectSynthetic("/not-a-provider-executable", filepath.Join(l.s.root, "providers")); e == nil {
+				t.Fatal("missing recovery metadata treated as first startup")
+			}
+			if _, e = l.s.Activate(); e == nil {
+				t.Fatal("unsafe provider metadata activated")
+			}
+			files, e := os.ReadDir(filepath.Join(l.s.root, "providers"))
+			if e != nil || len(files) != 0 || len(l.s.providers) != 0 || scalar(t, l.s, "SELECT generation FROM store_meta") != generation {
+				t.Fatal("rejected initialization created providers or mutated authority", e)
+			}
+		})
+	}
+}

@@ -128,7 +128,9 @@ the DB, start with the original live provider state:
   --provider-state /tmp/codevium-infra/providers --listen 127.0.0.1:0
 ```
 
-An initialized-provider marker refuses silently creating empty provider files for
+A required initialization marker distinguishes never-connected providers from
+previously initialized state. Missing, invalid or permissive metadata fails closed.
+The initialized marker refuses silently creating empty provider files for
 a restored configured authority. A provider directory must not overlap controller
 state/security/source directories. External provider files count toward managed
 state accounting. Both adapter locks must be available; stop the old controller
