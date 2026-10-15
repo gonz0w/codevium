@@ -31,10 +31,16 @@ network endpoint, Terraform/OpenTofu or lab dependency.
 
 Authenticated `discover` returns configured capability documents and their typed
 content identities. `inspect` with `{id:null,kind:"infrastructure",offset:0}` returns
-bounded operations, reservations, receipts and bindings. The existing controller
+bounded operations, reservations, receipts and bindings. Bindings describe cached
+observed generations; inspection is not a fresh provider health probe. K04 must
+use fresh observations for release acceptance. The existing controller
 `step` drives pending infrastructure after its command receipt commits; replaying
 that receipt does not dispatch again. Inspect state after stepping, because the
-step response records the pre-dispatch scheduling transaction.
+step response records the pre-dispatch scheduling transaction. Once K04 has
+committed the first governed intent, later controller steps carry its desired
+resource graph forward through fresh frontier plans. They recheck the accepted
+source base and current policy/trust; changed governance requires a fresh accepted
+intent. A converged graph does not declare release completion.
 
 **Source acceptance remains K04's gate.** No public K03 command accepts source,
 creates a plan from arbitrary agent input or starts a build. The internal
@@ -81,7 +87,8 @@ Plan, operation intent and reservation commit before dispatch. The broker record
 an attempt before a provider call, makes that call outside SQL transactions, and
 reconciles the exact durable receipt with its binding/accounting in one transaction.
 Current registered principals, policy/trust and ownership are rechecked at the
-dispatch boundary. Task effects also share their ancestors' delegated budget.
+dispatch boundary. Task effects also share their ancestors' delegated budget. Operation parameters
+bind the accepted source revision, which is rechecked before dispatch.
 
 Providers persist a stable operation token, exact effect digest, outcome and
 resource/deletion identity before replying. The same token with changed parameters
@@ -90,7 +97,10 @@ results retain reservations and only observe/retry that same identity. Observati
 attempts are capped at three and survive restart. Retries use persisted logical
 dispatch time with 1/2/4-second backoff and at most three dispatch attempts. A
 qualified no-effect receipt refunds the reservation; successful reconciliation
-charges once. Unresolved ambiguity retains debt rather than inferring absence.
+charges once. A definite no-effect outcome can produce a fresh intent after
+persisted backoff; total dispatches across an identical plan are also capped at
+three so new intent identities cannot reset that retry budget. Unresolved ambiguity
+retains debt rather than inferring absence.
 
 Activation first generates a fresh controller incarnation and clears/advances
 task owners. Configured providers register the new fence under their own locks;

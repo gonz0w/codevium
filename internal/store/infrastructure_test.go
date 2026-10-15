@@ -695,3 +695,63 @@ func TestInfrastructureRealCommitFailureBeforeIntentAndReceipt(t *testing.T) {
 		})
 	}
 }
+
+func TestInfrastructureControllerStepsComposeFreshFrontiers(t *testing.T) {
+	l, providers := infraLab(t)
+	a := infraResource(l, "alpha", "base")
+	b := infraResource(l, "beta", "api")
+	b.DependsOn = []string{"alpha/base"}
+	b.Inputs = []infra.Input{{Field: "endpoint", ResourceID: "alpha/base"}}
+	desired := infra.Desired{Resources: []infra.Resource{a, b}, Schema: "codevium.resources/v1"}
+	intent(t, l, planInfra(t, l, desired, map[string]string{}), nil)
+	step := func(advance int) {
+		l.must(t, "controller", l.command(t, "step", struct {
+			Advance int `json:"advance"`
+		}{advance}, nil))
+	}
+	step(0)
+	providerCall(t, providers["beta"], synthetic.Request{Action: "inject", Fault: "fail-next"})
+	step(0)
+	if len(providerCall(t, providers["alpha"], synthetic.Request{Action: "inventory"}).Snapshot.View.Resources) != 1 {
+		t.Fatal("downstream failure rolled back upstream")
+	}
+	step(0)
+	if len(providerCall(t, providers["beta"], synthetic.Request{Action: "inventory"}).Snapshot.View.Resources) != 0 {
+		t.Fatal("retry ignored persisted backoff")
+	}
+	step(1)
+	bindings, e := l.s.bindingList(l.s.db)
+	if e != nil || len(bindings) != 2 {
+		t.Fatal("controller did not stage/replan/retry", bindings, e)
+	}
+	if bindings[1].Resource.Parameters.Upstream != bindings[0].Resource.Endpoint {
+		t.Fatal("controller failed output binding")
+	}
+	o, _ := l.s.objectiveState(l.s.db)
+	if o.BudgetSpent != 2 || o.BudgetReserved != 0 || o.State == "complete" {
+		t.Fatal("delivery accounting/acceptance invented", o)
+	}
+	step(0)
+	if scalar(t, l.s, "SELECT count(*) FROM operations") != 3 {
+		t.Fatal("converged frontier produced another effect")
+	}
+}
+
+func TestInfrastructureRepeatedNoEffectDoesNotResetPlanAttempts(t *testing.T) {
+	l, providers := infraLab(t)
+	desired := infra.Desired{Resources: []infra.Resource{infraResource(l, "alpha", "api")}, Schema: "codevium.resources/v1"}
+	intent(t, l, planInfra(t, l, desired, map[string]string{}), nil)
+	for _, advance := range []int{0, 1, 2, 4, 4} {
+		providerCall(t, providers["alpha"], synthetic.Request{Action: "inject", Fault: "fail-next"})
+		l.must(t, "controller", l.command(t, "step", struct {
+			Advance int `json:"advance"`
+		}{advance}, nil))
+	}
+	if scalar(t, l.s, "SELECT SUM(attempts) FROM operations") != 3 || scalar(t, l.s, "SELECT count(*) FROM operations") != 3 {
+		t.Fatal("new intent identity reset attempts")
+	}
+	o, _ := l.s.objectiveState(l.s.db)
+	if o.BudgetSpent != 0 || o.BudgetReserved != 0 {
+		t.Fatal("no-effect attempts charged or leaked reservation", o)
+	}
+}

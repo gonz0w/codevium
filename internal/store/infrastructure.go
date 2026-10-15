@@ -224,10 +224,11 @@ func (s *Store) saveBinding(tx *sql.Tx, b infra.Binding) error {
 }
 
 type operationParameters struct {
-	Effect      infra.Effect `json:"effect"`
-	PrincipalID string       `json:"principal_id"`
-	TaskEpoch   int64        `json:"task_epoch"`
-	TaskVersion int64        `json:"task_version"`
+	BaseRevision string       `json:"base_revision"`
+	Effect       infra.Effect `json:"effect"`
+	PrincipalID  string       `json:"principal_id"`
+	TaskEpoch    int64        `json:"task_epoch"`
+	TaskVersion  int64        `json:"task_version"`
 }
 type infrastructureOperation struct {
 	Attempts   int64               `json:"attempts"`
@@ -257,8 +258,11 @@ func (s *Store) operation(q queryer, id string) (infrastructureOperation, error)
 		return op, e
 	}
 	f := op.Parameters.Effect
-	if objective != s.objective || !source.ValidID(id, 32) || source.ID("operation-parameters", params) != digest || adapter != f.AdapterID || logical != f.LogicalID || action != f.Action || max != 3 || op.Reserved < 0 || op.Reserved > 1 || op.Attempts < 0 || op.Attempts > 3 || !source.ValidID(op.Parameters.PrincipalID, 32) {
+	if objective != s.objective || !source.ValidID(id, 32) || source.ID("operation-parameters", params) != digest || adapter != f.AdapterID || logical != f.LogicalID || action != f.Action || max != 3 || op.Reserved < 0 || op.Reserved > 1 || op.Attempts < 0 || op.Attempts > 3 || !source.ValidID(op.Parameters.PrincipalID, 32) || !source.ValidID(op.Parameters.BaseRevision, 64) {
 		return op, errors.New("invalid operation")
+	}
+	if _, e = loadRevision(q, op.Parameters.BaseRevision, s.objective); e != nil {
+		return op, e
 	}
 	if receipt != nil {
 		var rr synthetic.Receipt
@@ -352,10 +356,13 @@ func (s *Store) prepareInfrastructure(tx *sql.Tx, p infra.Plan, principal string
 	if !ok || pp.Revoked || !slices.Contains(j.Charter.Principals, principal) || task == nil && pp.Class != "controller" {
 		return "", wire.Fail(403, "scope-rejected")
 	}
-	params := operationParameters{Effect: p.Effects[0], PrincipalID: principal}
+	if o.AcceptedRevision == nil {
+		return "", errors.New("missing accepted base")
+	}
+	params := operationParameters{BaseRevision: *o.AcceptedRevision, Effect: p.Effects[0], PrincipalID: principal}
 	var taskID any
 	if task != nil {
-		if task.Owner == nil || *task.Owner != principal || task.State != "owned" || task.Checkpoint.Grant.Budget < 1 || !slices.Contains(task.Checkpoint.Grant.Actions, "step") || s.lineage(tx, *task, j.LogicalTime) != nil {
+		if !sameID(task.SourceRevision, o.AcceptedRevision) || task.Owner == nil || *task.Owner != principal || task.State != "owned" || task.Checkpoint.Grant.Budget < 1 || !slices.Contains(task.Checkpoint.Grant.Actions, "step") || s.lineage(tx, *task, j.LogicalTime) != nil {
 			return "", wire.Fail(403, "scope-rejected")
 		}
 		if e = s.taskEffectBudget(tx, *task, 1); e != nil {
@@ -365,11 +372,18 @@ func (s *Store) prepareInfrastructure(tx *sql.Tx, p infra.Plan, principal string
 		params.TaskVersion = task.Version
 		taskID = task.ID
 	}
-	id, e := source.NewID()
+	planID, e := p.ID()
 	if e != nil {
 		return "", e
 	}
-	planID, e := p.ID()
+	var identical int
+	if e = tx.QueryRow("SELECT COALESCE(SUM(CASE WHEN attempts>0 THEN attempts ELSE 1 END),0) FROM operations WHERE plan_id=?", planID).Scan(&identical); e != nil {
+		return "", e
+	}
+	if identical >= 3 {
+		return "", wire.Fail(429, "budget-exhausted")
+	}
+	id, e := source.NewID()
 	if e != nil {
 		return "", e
 	}
@@ -418,6 +432,9 @@ func (s *Store) dispatchCheck(tx *sql.Tx, op infrastructureOperation, clock func
 	o, e := s.objectiveState(tx)
 	if e != nil {
 		return a, e
+	}
+	if o.AcceptedRevision == nil || *o.AcceptedRevision != op.Parameters.BaseRevision {
+		return a, wire.Fail(409, "stale-base")
 	}
 	if a.Mode != "active" || j.LogicalTime >= o.Deadline || o.BudgetSpent+o.BudgetReserved > o.BudgetLimit || op.Reserved != 1 || o.State != "deploying" && o.State != "observing" && !(o.State == "cancelling" && op.Parameters.Effect.Action == "delete") {
 		return a, wire.Fail(403, "scope-rejected")
@@ -639,6 +656,14 @@ func (s *Store) driveOperation(ctx context.Context, id string, clock func() time
 		if err != nil {
 			return err
 		}
+		var planAttempts int
+		if err = tx.QueryRow("SELECT COALESCE(SUM(attempts),0) FROM operations WHERE plan_id=?", op.PlanID).Scan(&planAttempts); err != nil {
+			return err
+		}
+		if planAttempts >= 3 {
+			return wire.Fail(429, "budget-exhausted")
+		}
+
 		_, err = tx.Exec("UPDATE operations SET state='dispatched',attempts=attempts+1,dispatch_incarnation=?,dispatch_epoch=? WHERE id=?", a.Incarnation, op.Parameters.TaskEpoch, id)
 		if err != nil {
 			return err
@@ -756,7 +781,7 @@ func (s *Store) advanceInfrastructure(ctx context.Context, clock func() time.Tim
 	if e != nil {
 		return e
 	}
-	if o.State != "cancelling" {
+	if o.State != "cancelling" && o.State != "deploying" && o.State != "observing" {
 		return nil
 	}
 	var uncertain int
@@ -764,13 +789,13 @@ func (s *Store) advanceInfrastructure(ctx context.Context, clock func() time.Tim
 		return e
 	}
 	if uncertain > 0 {
-		return errors.New("uncertain cleanup debt")
+		return errors.New("uncertain effect debt")
 	}
 	bindings, e := s.bindingList(s.db)
 	if e != nil {
 		return e
 	}
-	if len(bindings) == 0 {
+	if o.State == "cancelling" && len(bindings) == 0 {
 		return s.transaction(func(tx *sql.Tx) error {
 			_, e := tx.Exec("UPDATE objectives SET state='cancelled',block_reason=NULL,version=version+1 WHERE id=?", s.objective)
 			return e
@@ -788,13 +813,50 @@ func (s *Store) advanceInfrastructure(ctx context.Context, clock func() time.Tim
 	if e != nil {
 		return e
 	}
-	p, e := infra.Build(infra.Desired{Resources: []infra.Resource{}, Schema: "codevium.resources/v1"}, views, bindings, m.Grant, map[string]string{}, j.PolicyEpoch, j.TrustEpoch)
+	desired := infra.Desired{Resources: []infra.Resource{}, Schema: "codevium.resources/v1"}
+	imports := map[string]string{}
+	if o.State != "cancelling" {
+		var previousID string
+		var at int64
+		if e = s.db.QueryRow("SELECT json_extract(body,'$.operation_id'),created FROM events WHERE kind='infrastructure-intent' ORDER BY sequence DESC LIMIT 1").Scan(&previousID, &at); errors.Is(e, sql.ErrNoRows) {
+			return nil
+		} else if e != nil {
+			return e
+		}
+		previous, e := s.operation(s.db, previousID)
+		if e != nil {
+			return e
+		}
+		accepted, e := s.loadPlan(s.db, previous.PlanID)
+		if e != nil {
+			return e
+		}
+		if accepted.PolicyEpoch != j.PolicyEpoch || accepted.TrustEpoch != j.TrustEpoch || o.AcceptedRevision == nil || previous.Parameters.BaseRevision != *o.AcceptedRevision {
+			return errors.New("fresh-governance-required")
+		}
+		if previous.State == "blocked" && previous.Receipt != nil && previous.Receipt.Outcome == "no-effect" {
+			var attempts int
+			if e = s.db.QueryRow("SELECT count(*) FROM operations WHERE plan_id=?", previous.PlanID).Scan(&attempts); e != nil {
+				return e
+			}
+			if attempts >= 3 {
+				return errors.New("plan-attempt-budget")
+			}
+			if j.LogicalTime < at+[]int64{1, 2, 4}[attempts-1] {
+				return errors.New("retry-backoff")
+			}
+		}
+		desired = accepted.Desired
+		imports = accepted.Imports
+	}
+	p, e := infra.Build(desired, views, bindings, m.Grant, imports, j.PolicyEpoch, j.TrustEpoch)
 	if e != nil {
 		return e
 	}
-	if len(p.Effects) != 1 {
-		return errors.New("cleanup blocked")
+	if len(p.Effects) == 0 {
+		return nil
 	}
+
 	controller := ""
 	for _, principal := range j.Principals {
 		if principal.Class == "controller" && !principal.Revoked && clock().Unix() < principal.NotAfter {
