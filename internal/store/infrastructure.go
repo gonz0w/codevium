@@ -879,7 +879,7 @@ func (s *Store) advanceInfrastructure(ctx context.Context, clock func() time.Tim
 	}
 	if len(p.Effects) == 0 {
 		if o.State == "cancelling" && len(bindings) == 0 {
-			if s.verifierFailed() || closedInventory(p) != nil {
+			if s.verifierCleanupDebt() || closedInventory(p) != nil {
 				return errors.New("owned cleanup debt")
 			}
 			return s.transaction(func(tx *sql.Tx) error {

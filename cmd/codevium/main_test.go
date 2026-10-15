@@ -11,7 +11,38 @@ import (
 
 	"github.com/gonz0w/codevium/internal/security"
 	"github.com/gonz0w/codevium/internal/store"
+	"github.com/gonz0w/codevium/internal/validation"
 )
+
+func TestStartupOwnershipPrecedesEndpointAndRecoversUnstartedIntent(t *testing.T) {
+	root := t.TempDir()
+	for _, dir := range []string{"security", "scratch"} {
+		if e := os.Mkdir(filepath.Join(root, dir), 0700); e != nil {
+			t.Fatal(e)
+		}
+	}
+	if e := security.Atomic(filepath.Join(root, "security", "validation.configured"), []byte("fixture")); e != nil {
+		t.Fatal(e)
+	}
+	if e := prepareVerifier(root); e != nil {
+		t.Fatal(e)
+	}
+	barrier := filepath.Join(root, "security", "validation.replacing")
+	if _, e := os.Lstat(barrier); e != nil {
+		t.Fatal("startup was not fenced", e)
+	}
+	session, e := validation.NewSession(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(session.Cache) })
+	recoverVerifier(root) // Group zero was never authorized to start a child.
+	for _, path := range []string{barrier, validation.SessionPath(root), session.Cache, session.Scratch(root)} {
+		if _, e := os.Lstat(path); !os.IsNotExist(e) {
+			t.Fatal("unstarted ownership not retired", path, e)
+		}
+	}
+}
 
 func TestVerifierUsesCurrentFingerprintAndNeverFallsBackAfterRotation(t *testing.T) {
 	for _, mode := range []string{"missing", "revoked"} {

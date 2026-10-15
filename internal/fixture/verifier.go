@@ -20,7 +20,39 @@ import (
 	"github.com/gonz0w/codevium/internal/wire"
 )
 
-func VerifyLoop(ctx context.Context, client *transport.Client, objective, securityDir, scratch string) error {
+func VerifierNeeded(ctx context.Context, client *transport.Client, objective string) (bool, error) {
+	command, e := request("inspect", objective, struct {
+		ID     *string `json:"id"`
+		Kind   string  `json:"kind"`
+		Offset int     `json:"offset"`
+	}{nil, "objective", 0}, time.Now())
+	if e != nil {
+		return false, e
+	}
+	response, e := client.Do(ctx, command)
+	if e != nil {
+		return false, e
+	}
+	var state struct {
+		Objective struct {
+			State       string  `json:"state"`
+			BlockReason *string `json:"block_reason"`
+		} `json:"objective"`
+	}
+	if e = json.Unmarshal(response.Data, &state); e != nil {
+		return false, e
+	}
+	switch state.Objective.State {
+	case "proposed", "ready", "running", "validating":
+		return true, nil
+	case "blocked":
+		return state.Objective.BlockReason != nil && *state.Objective.BlockReason == "verifier-unavailable-or-cleanup-debt", nil
+	default:
+		return false, nil
+	}
+}
+
+func VerifyLoop(ctx context.Context, client *transport.Client, objective, securityDir, scratch, cache string) error {
 	keyBytes, e := security.ReadPrivate(filepath.Join(securityDir, "evidence.key"), 16384)
 	if e != nil {
 		return e
@@ -54,11 +86,6 @@ func VerifyLoop(ctx context.Context, client *transport.Client, objective, securi
 		err = json.Unmarshal(response.Data, &job)
 		return job, err
 	}
-	cache, e := os.MkdirTemp("", "codevium-validation-cache-")
-	if e != nil {
-		return e
-	}
-	defer os.RemoveAll(cache)
 workLoop:
 	for {
 		select {
@@ -77,7 +104,20 @@ workLoop:
 			return e
 		}
 
-		if job == nil || job.Authority.Mode != "active" {
+		if job == nil {
+			needed, err := VerifierNeeded(ctx, client, objective)
+			if err != nil {
+				if ctx.Err() != nil {
+					return nil
+				}
+				return err
+			}
+			if !needed {
+				return nil
+			}
+			continue
+		}
+		if job.Authority.Mode != "active" {
 			continue
 		}
 		if string(key.Public().(ed25519.PublicKey)) != string(job.Manifest.PublicKey) {

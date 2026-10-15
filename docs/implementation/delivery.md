@@ -68,9 +68,10 @@ No failed measurement may be relabeled as passing or silently waived.
 
 ## Remaining qualification
 
-The complete [K05](https://github.com/gonz0w/codevium/issues/19) gate still requires
-independent verifier loss, cancellation during compilation, retained cache/debt
-retirement and rotation during an active build; all 30 deterministic full scenarios;
+The [supervised interruption lane](verifier-recovery.md) adds actual signer loss,
+compilation cancellation, cache/debt retirement, paused-build issuer rotation and
+replacement exhaustion cases. The complete [K05](https://github.com/gonz0w/codevium/issues/19)
+gate still requires all 30 deterministic full scenarios;
 1,000 durable commands and the eight-builder 64-KiB composition workload; and
 complete control/build RSS, CPU, managed-state/cache and latency distributions.
 The existing component tests remain prerequisites rather than substitutes.

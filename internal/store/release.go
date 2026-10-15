@@ -141,7 +141,7 @@ func (s *Store) observeRelease(p infra.Plan, retiring bool) error {
 		state, kind := "observing", "release-observed"
 		switch {
 		case retiring && o.State == "observing":
-			if len(p.Desired.Resources) != 0 || len(p.Bindings) != 0 {
+			if len(p.Desired.Resources) != 0 || len(p.Bindings) != 0 || s.verifierCleanupDebt() {
 				return errors.New("release cleanup incomplete")
 			}
 			state, kind = "complete", "release-complete"

@@ -43,8 +43,15 @@ func (b *boundedOutput) Write(p []byte) (int, error) {
 func groupCommand(ctx context.Context, binary string, args ...string) *exec.Cmd {
 	cmd := exec.CommandContext(ctx, binary, args...)
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	if supervisedGroup(ctx) != 0 {
+		cmd.SysProcAttr = nil // All descendants inherit the live supervisor's group.
+	}
 	cmd.Cancel = func() error {
-		err := syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
+		group := cmd.Process.Pid
+		if supervisedGroup(ctx) != 0 {
+			group = supervisedGroup(ctx)
+		}
+		err := syscall.Kill(-group, syscall.SIGKILL)
 		if errors.Is(err, syscall.ESRCH) {
 			return os.ErrProcessDone
 		}
@@ -104,12 +111,12 @@ func Run(ctx context.Context, m Manifest, tree source.Tree, blobs map[string][]b
 	compiler.Stdout = output
 	compiler.Stderr = output
 	if err = compiler.Run(); err != nil {
-		if debt := absent(compiler); debt != nil {
+		if debt := commandAbsent(ctx, compiler); debt != nil {
 			err = debt
 		}
 		return
 	}
-	if err = absent(compiler); err != nil {
+	if err = commandAbsent(ctx, compiler); err != nil {
 		return
 	}
 	file := filepath.Join(scratch, "service")
@@ -145,9 +152,9 @@ func Run(ctx context.Context, m Manifest, tree source.Tree, blobs map[string][]b
 		return
 	}
 	defer func() {
-		_ = syscall.Kill(-child.Process.Pid, syscall.SIGKILL)
+		_ = killCommand(ctx, child)
 		_ = child.Wait()
-		if debt := absent(child); debt != nil {
+		if debt := commandAbsent(ctx, child); debt != nil {
 			err = debt
 		}
 	}()

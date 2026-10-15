@@ -36,6 +36,8 @@ func run(args []string, out, diagnostic io.Writer) error {
 	switch args[0] {
 	case "verifier-fixture":
 		return verifierRun(args[1:], diagnostic)
+	case "verifier-supervisor":
+		return supervisorRun(args[1:], diagnostic)
 	case "init-authority", "serve", "command", "revoke", "rotate", "backup-authority", "restore-authority", "agent-fixture":
 		return authorityRun(args, out, diagnostic)
 	}

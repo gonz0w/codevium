@@ -379,3 +379,14 @@ Backup/restore and activation verify their subject, phase, plan and cleanup
 integrity. Cancellation likewise requires fresh absence even with empty cached
 bindings. These changes require no new schema, dependency, provider or approval
 stage; the admitted numeric budgets and complete K05 qualification gates stand.
+
+K05's [supervision refinement](../../implementation/verifier-recovery.md) admits
+one fixed session/group supervisor, pre-allocation ownership, checked group
+absence/cache retirement and a replacement barrier. Current security retains a
+required monotonic session counter; the additional `verifier_replacements=3`
+gate bounds every launch to four sessions total. This adds a conservative limit
+without weakening existing gates or adding a service/dependency/schema/approval
+stage. Missing counters cannot reset attempts. Restore refuses unsettled current
+ownership. The objective API projects facility quota/cleanup/unavailability;
+current credentials and queued inputs remain authoritative. Actual native and
+negative regression evidence is required before claiming these paths qualified.

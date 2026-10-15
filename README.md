@@ -28,7 +28,9 @@ provider subprocesses. [K04](docs/implementation/validation.md) adds actual gove
 independent HTTP oracle, signed evidence and atomic source/infra-intent promotion.
 [K05 delivery](docs/implementation/delivery.md) adds observed synthetic release,
 drift repair, accepted-state restore and retirement to completion. Its full integrated
-failure/workload/resource qualification remains pending; no real provider support is implemented.
+workload/resource qualification remains pending. [Trusted verifier supervision](docs/implementation/verifier-recovery.md)
+adds bounded replacement, compiler-time cancellation/rotation and owned cleanup;
+no real provider support is implemented.
 
 The [first kernel research batch](docs/research/kernel-contracts/README.md)
 contains executable source/authority/recovery/infrastructure fixtures and bounded
