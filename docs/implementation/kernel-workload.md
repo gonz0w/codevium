@@ -105,3 +105,9 @@ budgets at their exact executable inventory. Their evidence does not turn this
 component's proposal rates into governing acceptance throughput; that gate and
 the complete M2 failure-matrix audit remain open. This component does not qualify
 arbitrary source execution, real providers, multiple hosts or production scale.
+
+[ADR 0010's governing timing and coverage audit](qualification.md) now records
+actual promotions in the separate native Go/HTTP lifecycle. It charges preparation,
+negative/positive validation and observed commit without build-time subtraction.
+That three-agent/five-file rate remains distinct from this eight-builder proposal
+workload and cannot qualify the admitted governed workload or its 10/second gate.

@@ -39,8 +39,14 @@
 14. Do not claim native platform support, provider compatibility, autonomous
     recovery, or scale from cross-builds, mock tests, or design documents alone.
 15. Batch related research and implementation around a coherent decision or
-    working capability. One PR may resolve several issues. Do not create a PR
-    per issue, experiment, or document; prioritize completed, tested outcomes.
+    working capability. Default to one active integration PR for the outcome,
+    spanning related issues, prerequisite research, admitted decisions,
+    implementation, regression tests, qualification and docs. Add related work
+    to that branch/PR; an experiment, passing CI run or completed issue is a
+    checkpoint, not a reason to stop for a merge. Continue through ready dependent
+    work within the batch. Split only for an independent outcome, an actual
+    dependency/access boundary or a material review/recovery risk; record why.
+    Keep issue traceability and focused commits without a PR per issue or phase.
 16. Keep the factory lean and coherent. Added dependencies and services must
     justify their operating cost. Define workload and latency, throughput,
     resource, conflict/repair and recovery budgets before performance or scale

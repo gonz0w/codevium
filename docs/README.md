@@ -35,6 +35,7 @@
 - [Native durable-command and concurrent-proposal workload](implementation/kernel-workload.md)
 - [Native full-lifecycle resource measurement and seeded qualification](implementation/native-resources.md)
 - [Interrupted trusted-build CPU bounds and native resource qualification](implementation/interrupted-resources.md)
+- [Executed M2 coverage audit, observed governing promotions and completion gate](implementation/qualification.md)
 - [Backlog](backlog/README.md)
 - [Research process](process/research.md)
 - [Document lifecycle](process/document-lifecycle.md)

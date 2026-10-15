@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: BSD-3-Clause
+"""Bounded private instrumentation of the existing native lifecycle fixture."""
+import hashlib
+import json
+from pathlib import Path
+import signal
+import subprocess
+import time
+
+ROOT = Path(__file__).resolve().parents[3]
+original = (ROOT / 'tools/product-check.py').read_text()
+patches = [
+    ("            for task in initial_tasks:\n", "            promotion_started_ns = time.monotonic_ns()\n            for task in initial_tasks:\n"),
+    ("            failed = wait_state('running')\n", "            failed = wait_state('running')\n            negative_observed_ns = time.monotonic_ns()\n"),
+    ("            accepted = wait_state('deploying')\n", "            repair_ready_ns = time.monotonic_ns()\n            accepted = wait_state('deploying')\n            promotion_observed_ns = time.monotonic_ns()\n"),
+    ("            return dict(resources=resources, resource_trace=trace, qualification_schedule=qualification,\n",
+     "            return dict(promotion_window=dict(started_ns=promotion_started_ns, negative_observed_ns=negative_observed_ns, repair_ready_ns=repair_ready_ns, promoted_observed_ns=promotion_observed_ns), resources=resources, resource_trace=trace, qualification_schedule=qualification,\n"),
+]
+instrumented = original
+for before, after in patches:
+    assert instrumented.count(before) == 1, before
+    instrumented = instrumented.replace(before, after)
+namespace = dict(__file__=str(ROOT / 'tools/product-check.py'), __name__='private_probe')
+exec(compile(instrumented, namespace['__file__'], 'exec'), namespace)
+report = dict(schema='codevium.governed-throughput-probe/v1', candidate=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
+              input_sha256=namespace['inputs'](), private_probe_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+              instrumented_harness_sha256=hashlib.sha256(instrumented.encode()).hexdigest(), wall_budget_seconds=300,
+              trials=[], all_lifecycles_passed=False, limits='Unqualified three-agent fixed Go/synthetic lifecycle probe, not eight-builder 50-file/64-KiB governed throughput. No numeric gate, runtime, oracle or evidence reuse change.')
+started = time.monotonic_ns()
+def timeout(*_):
+    raise TimeoutError('bounded probe wall deadline')
+signal.signal(signal.SIGALRM, timeout)
+signal.alarm(300)
+try:
+    env = namespace['environment']()
+    assert hashlib.sha256((ROOT / '.tools/codevium').read_bytes()).hexdigest() == json.loads((ROOT / 'docs/implementation/work-results.json').read_text())['binary_sha256']
+    with namespace['qualification_power']() as power:
+        report['host_power'] = power
+        report['native_probe'] = namespace['prepare_native_observer'](env)
+        for seed in (17, 29, 43):
+            row = dict(seed=seed, passed=False)
+            report['trials'].append(row)
+            try:
+                r = namespace['exercise_validation'](str(ROOT / '.tools/codevium'), env, delivery=True, qualification=namespace['qualification_schedule'](seed, 0))
+                w = r['promotion_window']
+                row.update(window=w, governed_promotions=1, promotion_elapsed_ns=w['promoted_observed_ns']-w['started_ns'],
+                           negative_observed_ns=w['negative_observed_ns']-w['started_ns'], repair_preparation_ns=w['repair_ready_ns']-w['negative_observed_ns'],
+                           positive_validation_to_observation_ns=w['promoted_observed_ns']-w['repair_ready_ns'],
+                           accepted_revision=r['accepted_revision'], failed_composition=r['failed_composition'], repaired_composition=r['repair_composition'],
+                           compiler_waits=r['resources']['build_waits'], scenario_ms=r['resources']['scenario_ms'],
+                           final_state=r['final_state'], owned_resources_after_cleanup=r['owned_resources_after_cleanup'],
+                           owned_processes_after_cleanup=r['owned_processes_after_cleanup'], owned_caches_after_cleanup=r['resources']['owned_build_caches_after_cleanup'], passed=True)
+                row['promotions_per_second'] = 1e9/row['promotion_elapsed_ns']
+                print(seed, 'promotion seconds', row['promotion_elapsed_ns']/1e9, 'promotions/s', row['promotions_per_second'], flush=True)
+            except BaseException as error:
+                row['error'] = str(error)[:4096]
+                raise
+            finally:
+                (Path(__file__).parent / 'results.json').write_text(json.dumps(report, indent=2)+'\n')
+        report['all_lifecycles_passed'] = True
+except BaseException as error:
+    report['error'] = str(error)[:4096]
+    raise
+finally:
+    signal.alarm(0)
+    report['elapsed_ns'] = time.monotonic_ns()-started
+    report['inputs_unchanged'] = namespace['inputs']() == report['input_sha256']
+    (Path(__file__).parent / 'results.json').write_text(json.dumps(report, indent=2)+'\n')

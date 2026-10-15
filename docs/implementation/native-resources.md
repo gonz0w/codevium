@@ -14,28 +14,28 @@ Normal-wait data does not itself establish that bound or exact aborted CPU.
 
 ## Recorded outcome
 
-Signed executable candidate `747793c7cb54881bd367eb466aada836bb4be19d`
+Signed executable candidate `4a98f7ded7a92421135c57dbaf88787c2f1bba49`
 passed all 30 schedules on the pinned native macOS ARM64 profile. The report's
 complete executable input inventory matches the linked work-results record.
 Observed maxima across those runs were:
 
 | Measurement | Maximum | Admitted bound |
 | --- | ---: | ---: |
-| Aggregate control RSS, sampled | 66.235 MiB | 512 MiB |
-| Aggregate trusted executor RSS, sampled | 465.625 MiB | 1,024 MiB |
-| Conservative control CPU | 9.627 s | 30 s |
-| Compiler wait CPU, user + system | 23.136 s | 180 s |
-| Managed state inventory | 106.126 MiB | 256 MiB |
-| Scenario time excluding actual compiler spans | 15.076 s | 30 s |
-| Sampling/active-reading gap | 22.030 ms | 50 ms |
-| Terminal visibility gap | 46.784 ms | 5,000 ms |
+| Aggregate control RSS, sampled | 61.641 MiB | 512 MiB |
+| Aggregate trusted executor RSS, sampled | 463.157 MiB | 1,024 MiB |
+| Conservative control CPU | 10.772 s | 30 s |
+| Compiler wait CPU, user + system | 24.656 s | 180 s |
+| Managed state inventory | 106.313 MiB | 256 MiB |
+| Scenario time excluding actual compiler spans | 18.269 s | 30 s |
+| Sampling/active-reading gap | 36.043 ms | 50 ms |
+| Terminal visibility gap | 47.861 ms | 5,000 ms |
 
-Observer work and wait maxima were 16.705 and 21.714 ms
+Observer work and wait maxima were 31.812 and 35.789 ms
 respectively; the actual-gap gate above covers their combined timing.
 Values are rounded upward; full samples and p50/p95/max distributions remain in
 the reports. Every completed run established zero remaining owned provider
 resources, processes and build caches. Retained final authority/state bytes are
-reported separately from disposable resources. Between 0 and 2 discovered
+reported separately from disposable resources. Between 0 and 1 discovered
 short processes per run lacked an RSS sample; the wait receipts still account for
 compiler descendant CPU. These results establish this bounded synthetic workload,
 with the sampling limitations below, rather than a hard peak-memory guarantee.

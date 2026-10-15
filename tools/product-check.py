@@ -69,7 +69,7 @@ def qualification_directory(prefix):
 
 
 def inputs():
-    paths = [ROOT / 'go.mod', ROOT / 'go.sum', ROOT / '.go-version', Path(__file__).resolve(), ROOT / 'tools/scan-product.py', ROOT / 'tools/tests/test_native_resource.py', PINS,
+    paths = [ROOT / 'go.mod', ROOT / 'go.sum', ROOT / '.go-version', Path(__file__).resolve(), ROOT / 'tools/scan-product.py', ROOT / 'tools/tests/test_native_resource.py', ROOT / 'tools/governed-throughput.py', ROOT / 'tools/qualification-audit.py', ROOT / 'tools/tests/test_qualification.py', ROOT / 'docs/milestones/M2-local-kernel/qualification-matrix.json', PINS,
              ROOT / 'docs/milestones/M2-local-kernel/schema.sql', ROOT / 'docs/milestones/M2-local-kernel/budgets.json']
     for name in ('cmd', 'internal', 'tools/kernel-workload', 'tools/native-resource'):
         paths.extend(p for p in (ROOT / name).rglob('*') if p.is_file() and '__pycache__' not in p.parts)
@@ -553,6 +553,7 @@ def exercise_validation(binary, env, delivery=False, failure="controller", quali
             initial_tasks = sorted(inspect()['tasks'], key=lambda task: task['checkpoint']['role'])
             if qualification:
                 initial_tasks = [initial_tasks[index] for index in qualification['agent_order']]
+            promotion_started_ns = time.monotonic_ns()
             for task in initial_tasks:
                 agent(task)
             call('step', dict(advance=0), True)
@@ -747,6 +748,7 @@ def exercise_validation(binary, env, delivery=False, failure="controller", quali
                     time.sleep(0.1)
                 raise SystemExit('Independent fixture validation timeout.')
             failed = wait_state('running')
+            negative_observed_ns = time.monotonic_ns()
             repairs = [task for task in failed['tasks'] if task['checkpoint']['role'] == 'repair']
             if len(repairs) != 1 or repairs[0]['checkpoint']['context']['composition_id'] != failed_composition:
                 raise SystemExit('Failed composition did not create bound repair.')
@@ -765,7 +767,9 @@ def exercise_validation(binary, env, delivery=False, failure="controller", quali
                 raise SystemExit('Authoritative repair binding lost failed composition.')
             call('step', dict(advance=0), True)
             repair_job = call('inspect', dict(id=None, kind='validation', offset=0))
+            repair_ready_ns = time.monotonic_ns()
             accepted = wait_state('deploying')
+            promotion_observed_ns = time.monotonic_ns()
             if accepted['objective']['accepted_revision'] == initial or accepted['pending_operations'] != 1 or accepted['objective']['budget_reserved'] != 1:
                 raise SystemExit('Independent proof did not atomically promote/reserve/create intent.')
             infrastructure = call('inspect', dict(id=None, kind='infrastructure', offset=0))
@@ -825,6 +829,18 @@ def exercise_validation(binary, env, delivery=False, failure="controller", quali
             if len(passes) != 1 or len(failures) != 1 or passes[0]['composition_id'] != repair_job['composition_id'] or failures[0]['composition_id'] != failed_composition:
                 raise SystemExit('Stored evidence does not bind the failed/repaired compositions.')
             predicate = passes[0]
+            accepted_source = call('inspect', dict(id=accepted['objective']['accepted_revision'], kind='revision', offset=0))
+            if (accepted_source['revision']['parent_id'] != initial or
+                    accepted_source['revision']['tree_id'] != repair_job['composition']['tree_id'] or
+                    accepted_source['revision']['dependencies']['revisions'] != repair_job['composition']['members']):
+                raise SystemExit('Observed promotion lost its exact accepted parent/tree/causal members.')
+            promotion = runpy.run_path(str(ROOT / 'tools/governed-throughput.py'))['promotion_measurement'](
+                dict(started_ns=promotion_started_ns, negative_observed_ns=negative_observed_ns,
+                     repair_ready_ns=repair_ready_ns, promoted_observed_ns=promotion_observed_ns),
+                initial, accepted['objective']['accepted_revision'], repair_job['composition_id'], predicates,
+                dict(builders=len(initial_tasks), source_files=len(repair_job['tree']),
+                     max_source_file_bytes=max(len(base64.b64decode(repair_job['blobs'][entry['blob']])) for entry in repair_job['tree'])),
+                budgets['accepted_changes_per_second_min'])
             if failure == 'rotation' and (predicate['issuer_epoch'] != 2 or predicate['trust_epoch'] <= failed_job['trust_epoch']):
                 raise SystemExit('In-flight rotation reused the old issuer/trust inputs.')
             if delivery and (predicate['issuer_epoch'] != 2 or failures[0]['issuer_epoch'] != 2):
@@ -926,7 +942,7 @@ def exercise_validation(binary, env, delivery=False, failure="controller", quali
                                                   'artifact/configuration drift injection', 'fresh plan repair and health observation',
                                                   'reverse retirement, fresh owned absence, terminal completion'])
             resources, trace = finish_measurement()
-            return dict(resources=resources, resource_trace=trace, qualification_schedule=qualification,
+            return dict(resources=resources, resource_trace=trace, promotion=promotion, qualification_schedule=qualification,
                         compiler_pid=compiler_pid, compiler_observed_ns=compiler_observed_ns,
                         actual_tls=True, actual_go_http_build=True, independent_composition_failure=True,
                         killed_during_actual_compiler=qualification is None, interruption=failure, interruption_cleanup_ms=interruption_cleanup_ms,
@@ -1210,11 +1226,16 @@ def main(host_power):
         admitted = json.loads(REPORT.read_text())
         if admitted['input_sha256'] != before:
             raise SystemExit('Product evidence differs; record the exact clean candidate.')
+        admitted_matrices = []
         for name in ('compiled_qualification', 'compiled_interrupted_qualification'):
             native_path = ROOT / admitted[name]['report_path']
             native = json.loads(native_path.read_text())
             if not native['all_runs_passed'] or native['input_sha256'] != before or hashlib.sha256(native_path.read_bytes()).hexdigest() != admitted[name]['report_sha256']:
                 raise SystemExit('Native scenario evidence is missing, failed or differs from its bound report.')
+            admitted_matrices.append(native)
+        recorded_audit = runpy.run_path(str(ROOT / 'tools/qualification-audit.py'))['audit'](admitted, *admitted_matrices)
+        if recorded_audit != admitted.get('m2_qualification'):
+            raise SystemExit('Recorded M2 audit differs from its executable catalog/evidence.')
     env = environment()
     go = str(ROOT / '.tools/go/bin/go')
     pins = json.loads(PINS.read_text())
@@ -1278,8 +1299,16 @@ def main(host_power):
                            'compiled trusted supervisor interruptions: actual compiler-time signer loss, cancellation, paused owner issuer rotation, persistent session exhaustion and exact process/cache/scratch cleanup',
                            'compiled delivery CLI: actual accepted artifact, dropped effect reply, controller replacement, stale incarnation rejection, observed release, accepted-state restore, drift repair, reverse retirement and completion'],
               'limits': 'Native source/work/identity, governed trusted Go build/oracle/evidence/promotion and synthetic delivery capability evidence. Five-second fuzz smoke runs are not exhaustive. Delivery checks four elapsed-time budgets for one fixed capability scenario. Trusted supervisor interruptions cover signer loss, compilation cancellation, retained-cache cleanup, in-flight issuer rotation under offline owner administration and persistent replacement exhaustion. The native workload records 1000 durable TLS checkpoints and 18 seeded 50-file/64-KiB proposal rounds with exact byte checks. Proposal throughput does not qualify governed acceptance. The 30 normal-wait full lifecycle schedules record CPU/RSS/state/timing and recovery gates. Six interrupted schedules additionally enforce native resource gates and a conservative full-host CPU capacity bound plus available compiler waits through proved retirement. Exact aborted CPU remains unattributed; governed acceptance throughput and the complete failure-matrix audit remain unqualified. Synthetic observations establish fixture readiness and artifact/configuration identity, not actual deployed HTTP health or FWS support. Fixed allowlisted source only; no arbitrary source execution, real provider support, performance SLO or completed M2 qualification.'}
+    normal = json.loads((ROOT / qualification['report_path']).read_text())
+    interrupted = json.loads((ROOT / interrupted_qualification['report_path']).read_text())
+    report['m2_qualification'] = runpy.run_path(str(ROOT / 'tools/qualification-audit.py'))['audit'](report, normal, interrupted)
     target = REPORT if args.record else ROOT / '.tools/product-results.json'
     target.write_text(json.dumps(report, indent=2) + '\n')
+    if not report['m2_qualification']['failure_matrix_covered']:
+        raise SystemExit('Reviewed M2 failure coverage is incomplete; full results and missing cases retained at ' + str(target))
+    audited = report['m2_qualification']
+    rates = audited['governed_throughput']['rate']
+    print(f"M2 audit: {audited['covered_cases']}/{audited['reviewed_cases']} reviewed cases covered; observed fixed-fixture promotion rate {rates['min']:.5f}–{rates['max']:.5f}/s; admitted governing workload/throughput and complete M2 remain unqualified.")
     print(f'Product: {len(packages)} race-tested packages, {len(passed)} passing cases; build, vet, Staticcheck and three bounded fuzz targets passed; compiled TLS agent/restart, synthetic provider/crash, governed validation/repair and delivery/restore/drift/retirement plus supervised interruptions and the native command/proposal workload passed; six interrupted resource/capacity scenarios and 30 seeded normal-wait resource/lifecycle scenarios passed; governed throughput and complete M2 qualification remain open.')
 
 
