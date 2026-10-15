@@ -56,6 +56,28 @@ independently executes both the six interrupted and 30 normal-wait schedules.
 
 ## Evidence, execution and limits
 
+Signed executable candidate `747793c7cb54881bd367eb466aada836bb4be19d`
+passed all six schedules on the pinned native macOS ARM64 profile. The
+[recorded interrupted report](interrupted-scenarios.json) retains every result,
+capacity endpoint, retirement inventory, wait receipt and resource sample;
+[work-results.json](work-results.json) binds its input inventory and digest.
+The conservative trusted-build CPU bounds were:
+
+| Schedule | CPU upper bound | Admitted bound |
+| --- | ---: | ---: |
+| Controller loss | 49.509 s | 180 s |
+| Delivery controller loss | 51.427 s | 180 s |
+| Signer loss | 51.951 s | 180 s |
+| Cancellation | 28.609 s | 180 s |
+| Issuer rotation | 53.549 s | 180 s |
+| Four-session exhaustion | 60.367 s | 180 s |
+
+Values are rounded upward. Every schedule passed the unchanged resource,
+timing, composition, persistent-accounting and cleanup gates. Cancellation and
+exhaustion retained no completed compiler waits; their full capacity windows
+remain charged, and neither advanced accepted source or governing evidence.
+Exact aborted compiler CPU remains unqualified.
+
 The [bounded five-case spike](../research/qualification/interrupted-resource-probe.json)
 used the unchanged merged native binary and privately patched test harness. It
 supports feasibility, not qualification. A subsequent exploratory integration run

@@ -98,7 +98,10 @@ explicit evidence-backed design decision; a proposal benchmark cannot weaken the
 current proof boundary. The existing compiled lifecycle still requires independent
 Go build/oracle evidence for promotion.
 
-The complete 30-scenario matrix, governed acceptance throughput, native process
-RSS/CPU, build/control time separation and full scenario storage/recovery budgets
-remain required at one exact candidate. This component does not qualify arbitrary
-source execution, real providers, multiple hosts or production scale.
+The [30-scenario native lifecycle lane](native-resources.md) and
+[interrupted resource lane](interrupted-resources.md) separately record native
+process RSS/CPU, build/control time separation and scenario storage/recovery
+budgets at their exact executable inventory. Their evidence does not turn this
+component's proposal rates into governing acceptance throughput; that gate and
+the complete M2 failure-matrix audit remain open. This component does not qualify
+arbitrary source execution, real providers, multiple hosts or production scale.
