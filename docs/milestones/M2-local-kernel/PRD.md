@@ -124,3 +124,10 @@ refactor private package boundaries while preserving these contracts and tests.
 [ADR 0011](../../adr/0011-bounded-validation-source-transfer.md) admits metadata-only validation inspection and authenticated bounded
 source fetch, preserving source limits, current authority, exact proof bindings
 and the unchanged governed workload/rate gate.
+
+[ADR 0012](../../adr/0012-eight-builder-governed-fixture.md) adds an explicitly initialized fixed eight-builder/fifty-file governed
+profile beside the unchanged three-agent profile. All files are 64 KiB with
+synthetic comment padding; eight observable behaviors require independent proof.
+This admits workload execution, not the unchanged 10 accepted revisions/s result.
+
+[ADR 0013](../../adr/0013-current-verification-and-qualification-history.md) separates current verification from retained qualification history. Every current correctness/resource/cadence gate still applies; known unresolved observations remain input-bound full-M2 blockers across clean caches and source changes. Passing current CI does not resolve them.

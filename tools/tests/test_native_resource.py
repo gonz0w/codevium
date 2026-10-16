@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: BSD-3-Clause
 import json
+import hashlib
 import os
 from pathlib import Path
 import runpy
@@ -13,6 +14,61 @@ PRODUCT = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'product-chec
 
 
 class NativeResourceTests(unittest.TestCase):
+    def test_current_matrix_pass_is_independent_of_retained_history(self):
+        budgets = json.loads((Path(__file__).resolve().parents[2] / 'docs/milestones/M2-local-kernel/budgets.json').read_text())
+        metric_names = ('control_rss_bytes', 'trusted_executor_rss_bytes', 'control_cpu_seconds_upper_bound',
+                        'trusted_build_cpu_seconds_upper_bound', 'trusted_build_user_seconds', 'trusted_build_system_seconds',
+                        'managed_peak_bytes', 'scenario_ms_excluding_build', 'max_sample_gap_ms',
+                        'trusted_build_ms', 'max_terminal_visibility_gap_ms')
+        for kind, count in (('interrupted', 6), ('native', 30)):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                (root / '.tools').mkdir()
+                policy = root / 'docs/milestones/M2-local-kernel'
+                policy.mkdir(parents=True)
+                (policy / 'budgets.json').write_text(json.dumps(budgets))
+                inputs = {'test-source': 'fixed'}
+                path = root / ('.tools/' + kind + '-scenarios.json')
+                previous = json.dumps(dict(input_sha256=inputs, all_runs_passed=False,
+                                           runs=[dict(failures=['original sampling failure'])])) + '\n'
+                path.write_text(previous)
+                metrics = {key: 1 for key in metric_names}
+                metrics['build_waits'] = []
+                result = dict(resources=metrics, resource_trace=[])
+                function = PRODUCT['exercise_interrupted_qualification' if kind == 'interrupted' else 'exercise_qualification']
+                with mock.patch.dict(function.__globals__, ROOT=root, inputs=lambda: inputs,
+                                     run=lambda *args: 'test-candidate',
+                                     exercise_validation=mock.Mock(return_value=result),
+                                     interrupted_failures=lambda result, _: PRODUCT['metric_failures'](result['resources'], budgets),
+                                     resource_failures=lambda result, _: PRODUCT['metric_failures'](result['resources'], budgets)):
+                    for _ in range(2):
+                        function('binary', {}, inputs, False, {}, 'native-probe')
+                        current = json.loads(path.read_text())
+                        self.assertTrue(current['all_runs_passed'])
+                        self.assertTrue(current['unresolved_prior_same_input_failure'])
+                        self.assertEqual(len(current['runs']), count)
+                    # A fresh numerical violation still fails, with every outcome retained.
+                    metrics['max_sample_gap_ms'] = 50.001
+                    with self.assertRaises(SystemExit):
+                        function('binary', {}, inputs, False, {}, 'native-probe')
+                current = json.loads(path.read_text())
+                self.assertFalse(current['all_runs_passed'])
+                self.assertTrue(all('sampling outside budget' in row['failures'][0] for row in current['runs']))
+                prefix = 'failed-interrupted-' if kind == 'interrupted' else 'failed-qualification-'
+                archive = root / ('.tools/' + prefix + hashlib.sha256(previous.encode()).hexdigest()[:16] + '.json')
+                self.assertEqual(archive.read_text(), previous)
+
+    def test_control_waits_cannot_substitute_foreign_or_duplicate_processes(self):
+        measurement = MODULE['Measurement'].__new__(MODULE['Measurement'])
+        measurement.control_pids = [11, 12]
+        measurement.wait_usage = [dict(pid=11), dict(pid=12)]
+        measurement._verify_waits()
+        for receipts in ([dict(pid=11)], [dict(pid=11), dict(pid=11)], [dict(pid=11), dict(pid=13)]):
+            with self.subTest(receipts=receipts):
+                measurement.wait_usage = receipts
+                with self.assertRaisesRegex(ValueError, 'control-root wait'):
+                    measurement._verify_waits()
+
     def interrupted(self):
         return dict(started_ns=100, retired_ns=2000000100, cpu_count=4, cpu_count_end=4,
                     retired_sessions=[dict(id='owned-session', group=123, absent=True)])
@@ -179,7 +235,8 @@ class NativeResourceTests(unittest.TestCase):
         self.assertEqual({row['lost_reply_fault'] for row in schedules}, {'drop-next', 'exit-after-effect'})
         self.assertEqual({row['drift_adapter'] for row in schedules}, {'alpha', 'beta'})
         for row in schedules:
-            self.assertEqual(sorted(row['agent_order']), [0, 1, 2])
+            self.assertEqual(sorted(row['agent_order']), list(range(8)))
+        self.assertEqual(sorted(PRODUCT['qualification_schedule'](17, 0, builders=3)['agent_order']), [0, 1, 2])
 
     def test_interrupted_checkpoint_preserves_prior_completed_results(self):
         with tempfile.TemporaryDirectory() as directory:

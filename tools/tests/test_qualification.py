@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: BSD-3-Clause
 import copy
+import hashlib
 import json
 from pathlib import Path
 import runpy
@@ -13,6 +14,47 @@ AUDIT = runpy.run_path(str(ROOT / 'tools/qualification-audit.py'))
 
 
 class QualificationTests(unittest.TestCase):
+    def wide_specimen(self):
+        # Actual exploratory specimen for audit regression only. Its native run
+        # is not substituted for the required candidate-bound thirty-run matrix.
+        return json.loads((ROOT / 'docs/research/qualification/wide-integration-probe.json').read_text())['attempts'][1]['result']
+
+    def test_wide_execution_requires_barrier_source_causality_and_owned_accounting(self):
+        budgets = json.loads(AUDIT['BUDGETS'].read_text())
+        specimen = self.wide_specimen()
+        self.assertTrue(AUDIT['workload_evidence'](specimen, budgets))
+        for mode in ('profile', 'barrier', 'state', 'root', 'wait', 'member', 'write', 'bytes', 'requirements', 'compiler'):
+            with self.subTest(mode=mode):
+                result = copy.deepcopy(specimen)
+                if mode == 'profile':
+                    result['fixture_profile'] = 'legacy/v1'
+                elif mode == 'barrier':
+                    result['builder_barrier']['pids'][0] = result['builder_barrier']['pids'][1]
+                elif mode == 'state':
+                    result['builder_barrier']['states'][str(result['builder_barrier']['pids'][0])] = 'R'
+                elif mode == 'root':
+                    result['resources']['registered_control_pids'].remove(result['agent_clients'][0]['pid'])
+                elif mode == 'wait':
+                    result['resources']['controller_child_wait_usage'][0]['pid'] = 1
+                elif mode == 'member':
+                    result['builder_candidates'][0]['revision_id'] = 'a' * 64
+                elif mode == 'write':
+                    result['builder_candidates'][0]['revision']['dependencies']['writes'].append('extra.go')
+                elif mode == 'bytes':
+                    result['source_transfer']['total_bytes'] -= 1
+                elif mode == 'requirements':
+                    result['fixture_manifest']['required'].pop()
+                elif mode == 'compiler':
+                    result['promotion']['positive_validation_observed_ns'] = 1
+                self.assertFalse(AUDIT['workload_evidence'](result, budgets))
+
+    def test_executed_wide_dimensions_do_not_waive_numeric_target(self):
+        specimen = self.wide_specimen()
+        summary = AUDIT['promotion_summary'](dict(runs=[dict(result=specimen)]), json.loads(AUDIT['BUDGETS'].read_text()))
+        self.assertTrue(summary['executed_governed_workload'])
+        self.assertFalse(summary['all_numeric_targets_met'])
+        self.assertFalse(summary['qualified'])
+
     def measurement(self, **changes):
         args = dict(window=dict(started_ns=100, negative_observed_ns=6000000100,
                                repair_ready_ns=7000000100, promoted_observed_ns=10000000100),
@@ -28,11 +70,45 @@ class QualificationTests(unittest.TestCase):
         report = json.loads((ROOT / 'docs/implementation/work-results.json').read_text())
         normal = json.loads((ROOT / report['compiled_qualification']['report_path']).read_text())
         interrupted = json.loads((ROOT / report['compiled_interrupted_qualification']['report_path']).read_text())
+        for name in ('docs/milestones/M2-local-kernel/qualification-blockers.json',
+                     'docs/research/qualification/eight-builder-ci-failure.json'):
+            report['input_sha256'][name] = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+        normal['input_sha256'] = dict(report['input_sha256'])
+        interrupted['input_sha256'] = dict(report['input_sha256'])
         for row in normal['runs']:
             result = row['result']
             if 'promotion' not in result:
                 result['promotion'] = self.measurement(accepted=result['accepted_revision'])
         return report, normal, interrupted
+
+    def test_unresolved_history_blocks_completion_even_with_sufficient_throughput(self):
+        report, normal, interrupted = self.fixture()
+        with mock.patch.dict(AUDIT['audit'].__globals__, promotion_summary=lambda *_: dict(qualified=True)):
+            result = AUDIT['audit'](report, normal, interrupted)
+        self.assertTrue(result['failure_matrix_covered'])
+        self.assertTrue(result['governed_throughput']['qualified'])
+        self.assertFalse(result['qualification_history']['eligible'])
+        self.assertIn('ci-38832086321-native-sampling', [row['id'] for row in result['qualification_history']['blockers']])
+        self.assertFalse(result['m2_qualified'])
+
+    def test_blocker_evidence_must_be_present_and_input_bound(self):
+        report, normal, interrupted = self.fixture()
+        key = 'docs/research/qualification/eight-builder-ci-failure.json'
+        report['input_sha256'][key] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'blocker evidence digest'):
+            AUDIT['qualification_history'](report, normal, interrupted)
+        report['input_sha256'].pop('docs/milestones/M2-local-kernel/qualification-blockers.json')
+        with self.assertRaisesRegex(ValueError, 'blocker inventory'):
+            AUDIT['qualification_history'](report, normal, interrupted)
+
+    def test_private_history_is_reported_separately_from_current_coverage(self):
+        report, normal, interrupted = self.fixture()
+        interrupted['unresolved_prior_same_input_failure'] = True
+        result = AUDIT['audit'](report, normal, interrupted)
+        self.assertTrue(result['failure_matrix_covered'])
+        self.assertFalse(result['m2_qualified'])
+        self.assertIn('interrupted-private-same-input-failure',
+                      [row['id'] for row in result['qualification_history']['blockers']])
 
     def test_complete_promotion_interval_counts_one_commit_and_all_phases(self):
         result = self.measurement()

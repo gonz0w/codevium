@@ -14,31 +14,32 @@ Normal-wait data does not itself establish that bound or exact aborted CPU.
 
 ## Recorded outcome
 
-Signed executable candidate `d277353d668980541af1f2fcd930adc71007180f`
-passed all 30 schedules on the pinned native macOS ARM64 profile. The report's
-complete executable input inventory matches the linked work-results record.
-Observed maxima across those runs were:
+Signed executable candidate `684812bf71ab42cc98812904760e1dc61323556d`
+passed all 30 schedules on the pinned native macOS ARM64 profile using the explicit
+[eight-builder/fifty-file governed profile](governed-workload.md). The complete
+executable inventory matches work-results. Observed maxima were:
 
 | Measurement | Maximum | Admitted bound |
 | --- | ---: | ---: |
-| Aggregate control RSS, sampled | 65.313 MiB | 512 MiB |
-| Aggregate trusted executor RSS, sampled | 457.860 MiB | 1,024 MiB |
-| Conservative control CPU | 10.516 s | 30 s |
-| Compiler wait CPU, user + system | 24.736 s | 180 s |
-| Managed state inventory | 106.583 MiB | 256 MiB |
-| Scenario time excluding actual compiler spans | 16.903 s | 30 s |
-| Sampling/active-reading gap | 24.479 ms | 50 ms |
-| Terminal visibility gap | 47.632 ms | 5,000 ms |
+| Aggregate control RSS, sampled, including agent clients | 203.329 MiB | 512 MiB |
+| Aggregate trusted executor RSS, sampled | 490.297 MiB | 1,024 MiB |
+| Conservative control CPU | 19.006 s | 30 s |
+| Compiler wait CPU, user + system | 25.945 s | 180 s |
+| Managed state inventory | 114.511 MiB | 256 MiB |
+| Scenario time excluding actual compiler spans | 27.176 s | 30 s |
+| Sampling/active-reading gap | 44.623 ms | 50 ms |
+| Terminal visibility gap | 56.094 ms | 5,000 ms |
 
-Observer work and wait maxima were 24.476 and 14.687 ms
-respectively; the actual-gap gate above covers their combined timing.
-Values are rounded upward; full samples and p50/p95/max distributions remain in
-the reports. Every completed run established zero remaining owned provider
-resources, processes and build caches. Retained final authority/state bytes are
-reported separately from disposable resources. Between 0 and 1 discovered
-short processes per run lacked an RSS sample; the wait receipts still account for
-compiler descendant CPU. These results establish this bounded synthetic workload,
-with the sampling limitations below, rather than a hard peak-memory guarantee.
+Observer work and wait maxima were 28.242 and 44.181 ms.
+Values are rounded upward; full samples and distributions remain in the reports.
+Every run proved zero remaining owned provider resources, processes and build
+caches. All registered control roots, including proposal/repair clients, had exact
+PID-bound wait receipts; 2 discovered short processes lacked an RSS sample in
+this matrix. Compiler wait accounting still includes reaped compiler descendants;
+hard peak RSS is unclaimed. Owner initialization/inspection drivers and the observer retain the
+existing external harness scope; scenario wall time still includes initialization.
+These are sampled bounded-fixture observations, not hard peak-memory guarantees,
+a steady-state SLO, general source complexity or production-scale qualification.
 
 ## Scope and schedule
 
@@ -46,7 +47,7 @@ Seeds 17/29/43 each run ten times. Each repetition deterministically selects age
 proposal order, a dropped reply or provider exit after a durable mutation, the
 adapter receiving drift, and drift size. Random credentials and immutable change
 IDs remain independent of schedule seeds. Every run executes the actual TLS API,
-three isolated source proposals, negative Go/HTTP oracle result, bound repair,
+eight isolated source proposals with a proved owned-client launch barrier, negative Go/HTTP oracle result, bound repair,
 positive independent evidence and atomic source/artifact/intent acceptance. It
 then injects the provider failure through offline fixture administration, restarts
 the authority, reconciles the same mutation identity, rejects an old incarnation,
@@ -174,6 +175,12 @@ snapshots under the existing birth binding. The 50-ms coverage gate is unchanged
 Numeric-only raw observer samples are also retained privately under ignored
 `.tools/native-resource-raw/` for diagnosis after disposable fixture cleanup.
 
+The larger eight-builder candidate's independent CI retained a 73.438-ms active
+sampling failure in controller interruption after its local thirty/six matrices
+passed. The [bounded investigation](../research/qualification/observer-delay.md)
+records that unresolved failure and diagnostic-only follow-up. Passing local
+evidence does not override independent CI. The initial diagnostic follow-up changed neither the threshold nor the latch; ADR 0013 below subsequently corrects current-result bookkeeping while retaining the full-qualification blocker.
+
 The [112e0fb attempt](native-scenario-failures/112e0fb.json) retained another 30
 completed lifecycles and one 55.931-ms terminal-visibility failure, with a maximum
 actual tick gap of 14.011 ms. ADR 0008 separates those quantities while preserving
@@ -220,3 +227,5 @@ Trace rows use microseconds relative to the first sample. Process columns are
 columns are `[elapsed_us, managed_bytes, excluded_owned_cache_bytes]`. The final
 inventory follows observer flush, and every successful run verifies absence of
 owned processes/resources/caches before discarding its private credentials/state.
+
+Under [ADR 0013](../adr/0013-current-verification-and-qualification-history.md), current complete observations and historical qualification are reported separately. Current numeric failures still fail capability CI. Earlier failed reports remain failed and archived; same-input history emits an explicit warning and blocks full qualification. Known unresolved evidence is additionally tracked and input-bound so a clean cache or a changed verification script cannot clear it.

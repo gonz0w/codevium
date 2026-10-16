@@ -301,3 +301,16 @@ limit rejection, malformed tree rejection, cancellation and authorization errors
 Use authenticated published-source inspection and retain upload privacy/current
 revocation tests; run normal/interrupted compiled lifecycles with fetched bytes.
 These cases refine CV-T01/CV-T08/CV-T14/CV-T16 and do not qualify throughput.
+
+[ADR 0012](../../adr/0012-eight-builder-governed-fixture.md) requires exact legacy compatibility, strict profile/manifest/oracle/
+allowlist/requirement rejection, fifty complete 64-KiB files, distinct one-path
+role edits, independent HTTP feature falsification and actual negative/repair
+builds. Run eight authenticated owned clients with a proved launch barrier and
+charge their native resources; verify all eight candidate writes/causal members
+and full source bytes before counting dimensions. Execute thirty normal and six
+interruption schedules on this profile plus an authenticated legacy lifecycle.
+The unchanged rate gate counts one accepted revision per cohort; never infer a
+qualified workload from dimensions or fast mock timing. Refines CV-T01/CV-T02/
+CV-T03/CV-T04/CV-T08/CV-T10/CV-T14/CV-T16 without changing numeric budgets.
+
+[ADR 0013](../../adr/0013-current-verification-and-qualification-history.md) separates current verification from retained qualification history. Every current correctness/resource/cadence gate still applies; known unresolved observations remain input-bound full-M2 blockers across clean caches and source changes. Passing current CI does not resolve them.

@@ -60,3 +60,10 @@ are enforceable future gates, not observed runtime SLOs.
 [ADR 0011](../../adr/0011-bounded-validation-source-transfer.md) records the evidence-based authorized-agent admission for bounded
 validation source transfer on October 15, 2026. The comparative WAL prototype is
 not adopted. Source-size/workload/throughput gates and execution scope stand.
+
+[ADR 0012](../../adr/0012-eight-builder-governed-fixture.md) records authorized-agent admission of the explicit eight-builder fixed
+profile on October 15, 2026 from the bounded executable-shape probe. Legacy
+authorities retain their manifest; no automatic trust expansion or numeric-gate
+change is authorized. Runtime qualification remains evidence, not this decision.
+
+[ADR 0013](../../adr/0013-current-verification-and-qualification-history.md) separates current verification from retained qualification history. Every current correctness/resource/cadence gate still applies; known unresolved observations remain input-bound full-M2 blockers across clean caches and source changes. Passing current CI does not resolve them.

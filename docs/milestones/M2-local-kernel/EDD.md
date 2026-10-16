@@ -441,3 +441,13 @@ chunk/file bounds and complete digests/tree membership, then rechecks job
 freshness before execution. Internal store integrity still verifies all bytes.
 Current cancellation and evidence/promotion checks remain mandatory. No WAL
 policy, wire cap, allowlist, source budget or schema change is admitted.
+
+[ADR 0012](../../adr/0012-eight-builder-governed-fixture.md) admits a format-2 controller-owned validation manifest with required
+`eight-builders/v1` profile, eleven exact trees and eight independent requirement
+IDs. Legacy format-1 encoding/oracle and default behavior remain unchanged.
+Owner-local initialization selects the profile; ordinary agents cannot change it.
+Eight ready tasks use the same three identities and public API; unchanged source
+blobs are reused by identity, while every executed byte is validated. Native
+launch barriers/accounting and exact negative/repair lineage follow the ADR.
+
+[ADR 0013](../../adr/0013-current-verification-and-qualification-history.md) separates current verification from retained qualification history. Every current correctness/resource/cadence gate still applies; known unresolved observations remain input-bound full-M2 blockers across clean caches and source changes. Passing current CI does not resolve them.

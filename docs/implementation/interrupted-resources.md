@@ -56,8 +56,9 @@ independently executes both the six interrupted and 30 normal-wait schedules.
 
 ## Evidence, execution and limits
 
-Signed executable candidate `d277353d668980541af1f2fcd930adc71007180f`
-passed all six schedules on the pinned native macOS ARM64 profile. The
+Signed executable candidate `684812bf71ab42cc98812904760e1dc61323556d`
+passed all six schedules on the explicit eight-builder/fifty-file profile on
+the pinned native macOS ARM64 host. The
 [recorded interrupted report](interrupted-scenarios.json) retains every result,
 capacity endpoint, retirement inventory, wait receipt and resource sample;
 [work-results.json](work-results.json) binds its input inventory and digest.
@@ -65,12 +66,12 @@ The conservative trusted-build CPU bounds were:
 
 | Schedule | CPU upper bound | Admitted bound |
 | --- | ---: | ---: |
-| Controller loss | 54.754 s | 180 s |
-| Delivery controller loss | 62.600 s | 180 s |
-| Signer loss | 60.474 s | 180 s |
-| Cancellation | 38.931 s | 180 s |
-| Issuer rotation | 61.511 s | 180 s |
-| Four-session exhaustion | 67.723 s | 180 s |
+| Controller loss | 98.908 s | 180 s |
+| Delivery controller loss | 103.948 s | 180 s |
+| Signer loss | 103.687 s | 180 s |
+| Cancellation | 88.871 s | 180 s |
+| Issuer rotation | 107.470 s | 180 s |
+| Four-session exhaustion | 129.415 s | 180 s |
 
 Values are rounded upward. Every schedule passed the unchanged resource,
 timing, composition, persistent-accounting and cleanup gates. Cancellation and
@@ -95,6 +96,8 @@ make verify
 
 The fixture remains fixed Go/HTTP with synthetic providers; no runtime/API,
 dependency, provider or human approval stage is added. Governed acceptance
-throughput and the complete M2 failure-matrix audit remain open. Exact aborted
+throughput and unresolved qualification history remain open; current reviewed failure coverage is recorded separately. Exact aborted
 CPU, hard memory confinement, arbitrary execution, other platforms, real providers
 and production scale remain unclaimed.
+
+[ADR 0013](../adr/0013-current-verification-and-qualification-history.md) fixes the historical-cache deadlock: `all_runs_passed` describes the current six schedules, while earlier same-input failures remain separately reported and block full M2 qualification. Every current budget still applies. The original failed report is archived, and known unresolved observations also live in the portable qualification blocker inventory.

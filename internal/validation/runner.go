@@ -191,7 +191,11 @@ func RunMeasured(ctx context.Context, m Manifest, tree source.Tree, blobs map[st
 		err = errors.New("invalid service endpoint")
 		return
 	}
-	failures, err = Oracle(ctx, "http://"+address, tree)
+	if m.Profile == WorkloadProfile {
+		failures, err = WorkloadOracle(ctx, "http://"+address, tree)
+	} else {
+		failures, err = Oracle(ctx, "http://"+address, tree)
+	}
 	return
 }
 func slicesContains(values []string, s string) bool {

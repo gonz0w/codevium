@@ -12,6 +12,12 @@ patterns, backlog contracts, workflow/shell lint, foundation regressions, and
 Gitleaks. PRs also require `pr-title` and `dco`. There are no path-filtered
 required jobs or passing skipped validation gates.
 
+An explicit manual dispatch with `observer_diagnostics=true` instead runs
+[bounded observer research](../research/qualification/observer-delay.md). That
+dispatch uses the distinct `observer-diagnostics` check name and emits no required
+`repo-hygiene` result. It cannot clear a retained qualification failure. Ordinary
+PRs, main pushes and default dispatches always run the full verification lane.
+
 The same local entry point is `make verify`. Its research lane installs the
 suite-pinned Go archive, checks formatting/vet, verifies recorded fixture input
 digests, and runs the isolated standard-library fixtures with the race detector
@@ -139,12 +145,19 @@ See [the resource method](../implementation/native-resources.md) and
 [ADR 0008](../adr/0008-native-sampling-and-terminal-accounting.md) for native
 sampling cadence, terminal visibility, conservative CPU bounds, complete traces
 and preserved failures. Interrupted-compiler CPU and governed throughput remain
-separate gates. The 20-minute native job limit includes this serial matrix; avoid
+separate gates. The 30-minute CI job watchdog includes this serial matrix; avoid
 running another Codevium qualification matrix concurrently on the same host.
 The product harness verifies temporary native idle/system sleep assertions owned
 by its guard PID. The native host must use AC power. Assertions end with the
 qualification process, including failure, without changing persistent power
 settings. Forced sleep still fails the sampling gate; preserve that failed run.
+
+The signed `684812b` product recording passed in approximately 20m44s measured
+from recording-log creation to final write, before the other foundation/research
+steps. It cannot fit the earlier 20-minute job watchdog. The 30-minute overall
+job timeout accommodates the complete serial suite; it does not change any
+individual scenario, compiler, resource, cadence or throughput budget. Manual
+observer research retains its separate five-minute step timeout.
 The test observer requests verified native user-interactive thread QoS and records
 sampling work/wait durations. This is an explicit measurement profile, not a
 real-time scheduling guarantee; actual 50-ms coverage remains required.
@@ -166,3 +179,7 @@ first-proposal-to-observed-governing-promotion timing and actual dimensions.
 The resulting work-results separates failure coverage from `m2_qualified`.
 `make qualify` additionally requires complete M2; it must fail while the admitted
 governed workload/rate remains unqualified. Required CI stays fully enabled.
+
+## Current checks and qualification history
+
+Under [ADR 0013](../adr/0013-current-verification-and-qualification-history.md), required CI evaluates every current check against the unchanged bounds. Historical same-input failures are retained and reported separately instead of making `all_runs_passed=false` when every current schedule passed. Known unresolved evidence is tracked in the input-bound M2 blocker inventory and prevents `make qualify` from succeeding, including on a clean runner cache. Clearing that history requires evidence-backed disposition, never a cache reset or an override flag.

@@ -34,6 +34,7 @@
 - [Trusted verifier supervision, cleanup and interruption qualification](implementation/verifier-recovery.md)
 - [Native durable-command and concurrent-proposal workload](implementation/kernel-workload.md)
 - [Native full-lifecycle resource measurement and seeded qualification](implementation/native-resources.md)
+- [Retained eight-builder CI sampling failure and bounded observer diagnostics](research/qualification/observer-delay.md)
 - [Interrupted trusted-build CPU bounds and native resource qualification](implementation/interrupted-resources.md)
 - [Executed M2 coverage audit, observed governing promotions and completion gate](implementation/qualification.md)
 - [Backlog](backlog/README.md)

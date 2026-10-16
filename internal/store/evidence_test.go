@@ -16,6 +16,9 @@ import (
 )
 
 func evidenceLab(t *testing.T) *authLab {
+	return evidenceLabProfile(t, "")
+}
+func evidenceLabProfile(t *testing.T, profile string) *authLab {
 	t.Helper()
 	l := authorityLab(t)
 	if e := l.s.ConfigureSynthetic([]string{"alpha", "beta"}); e != nil {
@@ -25,7 +28,7 @@ func evidenceLab(t *testing.T) *authLab {
 	if e != nil {
 		t.Fatal(e)
 	}
-	if e = l.s.ConfigureValidation(goBinary); e != nil {
+	if e = l.s.ConfigureValidationProfile(goBinary, profile); e != nil {
 		t.Fatal(e)
 	}
 	l.s.providers = map[string]synthetic.Provider{}

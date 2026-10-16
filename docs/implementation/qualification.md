@@ -3,7 +3,7 @@
 K05 uses [ADR 0010](../adr/0010-governed-throughput-and-qualification-audit.md) and
 the [reviewed coverage catalog](../milestones/M2-local-kernel/qualification-matrix.json)
 to distinguish executed failure coverage from completed M2 qualification. The
-catalog maps 37 source, protocol, authority, infrastructure, evidence, restore,
+catalog maps 38 source, protocol, authority, infrastructure, evidence, restore,
 delivery and workload cases to exact passed product tests/native reports. Private
 transaction artifacts establish their stated mechanisms; compiled Go/HTTP and
 complete synthetic lifecycle evidence remain separate requirements.
@@ -18,21 +18,28 @@ coverage is complete.
 
 ## Recorded outcome
 
-Signed executable candidate `d277353d668980541af1f2fcd930adc71007180f`
-recorded all six interrupted and all 30 normal full lifecycles, 330 passing Go
-cases across 11 race-tested packages, vet, Staticcheck and three bounded fuzz
-targets. Its advisory scan reported zero source/binary findings. The embedded
-audit reports **37/37 reviewed cases covered** and **M2 unqualified**; both native
-report digests, complete input inventories and the catalog digest were checked.
-The standalone audit returned zero, while `--require-complete` returned one as
-required for the unmet throughput gate.
+Signed executable candidate `684812bf71ab42cc98812904760e1dc61323556d`
+recorded all six interrupted and all 30 normal full lifecycles on the explicit
+[eight-builder profile](governed-workload.md), plus an authenticated legacy
+lifecycle. It passed 357 Go cases across 11 race-tested packages, vet,
+Staticcheck and three bounded fuzz targets. The advisory scan reported zero
+source/binary findings. The audit covers **38/38 reviewed cases** and reports
+**executed governed workload: true**, **M2 qualified: false**. Report/catalog
+digests and complete inventories were checked. The standalone audit returns zero;
+`--require-complete` returns one for the unchanged unmet throughput gate and unresolved historical sampling observation.
 
-The 30 distinct governing promotions charged 375.162 seconds in total across
-serial runs, for approximately 0.07997 promotions/second. Their observed rate
-min/p50/p95/max was 0.06876/0.08015/0.08618/0.08841 per second. Every run used three
-builders and five files, with the largest file 1,267 bytes. These measured
-dimensions and rates do not qualify the eight-builder 50-file/64-KiB workload or
-10/second target. Full windows, phases and identities remain in the native report.
+Earlier [CI retained a sampling failure](../research/qualification/observer-delay.md)
+which diagnostic-only observations did not explain. ADR 0013 now retains that
+exact evidence in the input-bound qualification blocker inventory. The current
+passing audit and matrices cannot resolve it or qualify M2.
+
+Thirty distinct governing promotions charged 523.093 seconds across serial runs,
+or approximately 0.05735 promotions/second. Rate min/p50/p95/max was
+0.04559/0.05827/0.06187/0.06268 per second. Each run used eight separate authenticated
+builder clients, fifty complete 65,536-byte source files and eight independent
+HTTP requirements. Source padding is synthetic pressure, not real project
+complexity. One cohort is one accepted revision. The workload now executes, but
+its rate misses the admitted 10 accepted revisions/second target. K05 remains open.
 
 ## Governing throughput
 
@@ -51,8 +58,11 @@ Reports retain every promotion window, phase durations, accepted identity, actua
 dimensions and rate. The audit independently recomputes integer durations,
 distinct revision counts and rates, then reports min/p50/p95/max and the serial
 aggregate. These are fixed-fixture observations, not a steady-state or parallel
-throughput claim. The three-agent/five-file Go workload does not qualify the
-admitted eight-builder 50-file/64-KiB workload, regardless of a fast timing sample.
+throughput claim. A dimension label or fast mechanism timing cannot qualify the larger workload.
+The audit requires native paused-client/release evidence, exact registered/waited
+processes, independent edits and causal composition, complete source transfer,
+profile/requirement/proof bindings and phase intervals covering actual compiler
+waits. It also retains the authenticated legacy compatibility result.
 The target remains 10 accepted changes/second and remains unqualified.
 
 The [three-seed feasibility probe](../research/qualification/governed-throughput-probe.json)
@@ -95,7 +105,12 @@ and the forge-replacement milestone remain outside this qualification claim.
 
 [ADR 0011](../adr/0011-bounded-validation-source-transfer.md) adds bounded
 validation source transfer to the reviewed catalog. The maximum-size source
-tests establish transfer and canonical response bounds; actual compiled
-lifecycles still execute the fixed five-file allowlist. All thirty normal runs
+tests establish transfer and canonical response bounds; ADR 0011 retained the original five-file execution allowlist.
+[ADR 0012](../adr/0012-eight-builder-governed-fixture.md) separately admits the
+explicit larger profile and preserves legacy initialization. All thirty normal runs
 independently fetched and checked complete source bytes through the authenticated
 API, with metadata-only inspection, exact chunk bounds and full digests recorded.
+
+## Current verification and historical qualification
+
+[ADR 0013](../adr/0013-current-verification-and-qualification-history.md) defines `all_runs_passed` as the complete current attempt. Private same-input history is separately visible. The audit validates the [committed blocker inventory](../milestones/M2-local-kernel/qualification-blockers.json) and exact evidence bytes against the executable input map; it reports `qualification_history` independently of current coverage. `m2_qualified` requires complete coverage, admitted throughput and no unresolved historical blocker. `make verify` still fails any new correctness/resource/cadence failure; `make qualify` additionally refuses unresolved history. A green PR cannot clear the original 73.438-ms failure or claim completed M2.

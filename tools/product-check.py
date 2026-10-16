@@ -69,8 +69,8 @@ def qualification_directory(prefix):
 
 
 def inputs():
-    paths = [ROOT / 'go.mod', ROOT / 'go.sum', ROOT / '.go-version', Path(__file__).resolve(), ROOT / 'tools/scan-product.py', ROOT / 'tools/tests/test_native_resource.py', ROOT / 'tools/governed-throughput.py', ROOT / 'tools/qualification-audit.py', ROOT / 'tools/tests/test_qualification.py', ROOT / 'docs/milestones/M2-local-kernel/qualification-matrix.json', PINS,
-             ROOT / 'docs/milestones/M2-local-kernel/schema.sql', ROOT / 'docs/milestones/M2-local-kernel/budgets.json']
+    paths = [ROOT / 'go.mod', ROOT / 'go.sum', ROOT / '.go-version', Path(__file__).resolve(), ROOT / 'tools/scan-product.py', ROOT / 'tools/tests/test_native_resource.py', ROOT / 'tools/governed-throughput.py', ROOT / 'tools/qualification-audit.py', ROOT / 'tools/tests/test_qualification.py', ROOT / 'docs/milestones/M2-local-kernel/qualification-matrix.json', ROOT / 'docs/milestones/M2-local-kernel/qualification-blockers.json', ROOT / 'docs/research/qualification/eight-builder-ci-failure.json', PINS,
+             ROOT / 'docs/research/qualification/wide-integration-probe.json', ROOT / 'docs/milestones/M2-local-kernel/schema.sql', ROOT / 'docs/milestones/M2-local-kernel/budgets.json']
     for name in ('cmd', 'internal', 'tools/kernel-workload', 'tools/native-resource'):
         paths.extend(p for p in (ROOT / name).rglob('*') if p.is_file() and '__pycache__' not in p.parts)
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(paths)}
@@ -390,20 +390,24 @@ def exercise_infrastructure(binary, env):
             'evidence_class': 'synthetic-provider-component; no accepted release'}
 
 
-def exercise_validation(binary, env, delivery=False, failure="controller", qualification=None):
+def exercise_validation(binary, env, delivery=False, failure="controller", qualification=None, workload=False):
     """Actual authenticated proposal -> build/oracle -> repair -> promotion/intent."""
     import select
     import time
     import uuid
     import resource
+    import signal
     with qualification_directory('validation-cli-') as directory:
         scenario_started_ns = time.monotonic_ns()
         cpu_count = os.cpu_count()
         interrupted_window = None
         compiler_pid, compiler_observed_ns = None, None
         root = Path(directory) / 'authority'
-        setup = json.loads(run([binary, 'init-authority', '--root', str(root),
-                                '--synthetic-adapters', 'alpha,beta', '--fixture-go', str(ROOT / '.tools/go/bin/go')], env))
+        initialization = [binary, 'init-authority', '--root', str(root),
+                          '--synthetic-adapters', 'alpha,beta', '--fixture-go', str(ROOT / '.tools/go/bin/go')]
+        if workload:
+            initialization += ['--fixture-profile', 'eight-builders/v1']
+        setup = json.loads(run(initialization, env))
         providers = root / 'providers'
         budgets = json.loads((ROOT / 'docs/milestones/M2-local-kernel/budgets.json').read_text())
         delivery_results = {}
@@ -448,6 +452,8 @@ def exercise_validation(binary, env, delivery=False, failure="controller", quali
                 measurement.waited(process, before, resource.getrusage(resource.RUSAGE_CHILDREN))
         server = spawn_server(['serve', '--root', str(root)])
         child_pids = set()
+        agent_processes, agent_receipts = [], []
+        builder_barrier = None
         frozen_supervisor = None
         def owned_children():
             records = run(['ps', '-axo', 'pid=,ppid='], env)
@@ -532,10 +538,34 @@ def exercise_validation(binary, env, delivery=False, failure="controller", quali
                     raise SystemExit('Validation action ' + action + ' payload ' + str(payload) + ': ' + str(error)) from error
             def inspect():
                 return call('inspect', dict(id=None, kind='objective', offset=0))
+            def launch_agent(task, paused=False):
+                role = task['checkpoint']['role']
+                label = {'expiration': 'agent-a', 'cache': 'agent-b', 'status': 'agent-c', 'repair': 'agent-a'}.get(role)
+                if label is None:
+                    label = ['agent-a', 'agent-b', 'agent-c'][int(role.removeprefix('feature-')) % 3]
+                process = spawn_server(['agent-fixture', '--endpoint', readiness['endpoint'],
+                                        '--credential', setup['credentials'][label], '--objective', setup['objective_id'],
+                                        '--task', task['id']])
+                record = dict(pid=process.pid, task_id=task['id'], role=role, started_ns=time.monotonic_ns())
+                agent_processes.append(process)
+                agent_receipts.append(record)
+                if paused:
+                    os.kill(process.pid, signal.SIGSTOP)
+                return process, record
+            def finish_agent(owned):
+                process, record = owned
+                before = resource.getrusage(resource.RUSAGE_CHILDREN)
+                output, diagnostic = process.communicate(timeout=60)
+                measurement.waited(process, before, resource.getrusage(resource.RUSAGE_CHILDREN))
+                record.update(completed_ns=time.monotonic_ns(), exit_code=process.returncode)
+                if process.returncode:
+                    raise SystemExit('Owned proposal client failed: ' + diagnostic[:4096])
+                result = json.loads(output)
+                if result['id'] != record['task_id'] or result['state'] != 'complete':
+                    raise SystemExit('Owned proposal client did not complete its exact task.')
+                return result
             def agent(task):
-                return json.loads(run([binary, 'agent-fixture', '--endpoint', readiness['endpoint'],
-                                       '--credential', setup['credentials'][{'expiration': 'agent-a', 'cache': 'agent-b', 'status': 'agent-c', 'repair': 'agent-a'}[task['checkpoint']['role']]], '--objective', setup['objective_id'],
-                                       '--task', task['id']], env))
+                return finish_agent(launch_agent(task))
             initial = inspect()['objective']['accepted_revision']
             if delivery:
                 old_issuer_request = dict(schema='codevium.commands/v1', request_id=uuid.uuid4().hex,
@@ -554,12 +584,49 @@ def exercise_validation(binary, env, delivery=False, failure="controller", quali
             if qualification:
                 initial_tasks = [initial_tasks[index] for index in qualification['agent_order']]
             promotion_started_ns = time.monotonic_ns()
-            for task in initial_tasks:
-                agent(task)
+            if workload:
+                if len(initial_tasks) != 8:
+                    raise SystemExit('Governed workload requires eight distinct builder tasks.')
+                owned = [launch_agent(task, paused=True) for task in initial_tasks]
+                rows = run(['ps', '-p', ','.join(str(p.pid) for p, _ in owned), '-o', 'pid=,state='], env)
+                states = {int(row.split()[0]): row.split()[1] for row in rows.splitlines() if row.strip()}
+                if set(states) != {p.pid for p, _ in owned} or any('T' not in state for state in states.values()):
+                    raise SystemExit('Eight owned clients did not reach the paused launch barrier.')
+                ready = inspect()['tasks']
+                if {task['id'] for task in ready if task['state'] == 'ready'} != {task['id'] for task in initial_tasks}:
+                    raise SystemExit('Builder work started before the launch barrier.')
+                builder_barrier = dict(observed_ns=time.monotonic_ns(), pids=sorted(states), states={str(k): v for k, v in states.items()})
+                for process, record in owned:
+                    record['released_ns'] = time.monotonic_ns()
+                    os.kill(process.pid, signal.SIGCONT)
+                builder_barrier['released_ns'] = time.monotonic_ns()
+                for item in owned:
+                    finish_agent(item)
+            else:
+                for task in initial_tasks:
+                    agent(task)
+            candidates = []
+            for task in inspect()['tasks']:
+                if task['id'] not in {item['id'] for item in initial_tasks}:
+                    continue
+                revision_id = task['checkpoint']['candidate']
+                candidate = call('inspect', dict(id=revision_id, kind='revision', offset=0))
+                if candidate['revision']['parent_id'] != initial:
+                    raise SystemExit('Builder candidate lost the shared immutable baseline.')
+                candidates.append(dict(task_id=task['id'], role=task['checkpoint']['role'], revision_id=revision_id,
+                                       revision=candidate['revision']))
             call('step', dict(advance=0), True)
             call('step', dict(advance=0), True)
             failed_job = call('inspect', dict(id=None, kind='validation', offset=0))
             failed_composition = failed_job['composition_id']
+            if sorted(item['revision_id'] for item in candidates) != failed_job['composition']['members']:
+                raise SystemExit('Negative governing composition lost a builder candidate.')
+            if workload:
+                expected_paths = {'expiration': 'expiration.go', 'cache': 'cache.go', 'status': 'status.go'}
+                expected_paths.update({f'feature-{i}': f'feature-{i}.go' for i in range(3, 8)})
+                if (failed_job['manifest'].get('profile') != 'eight-builders/v1' or
+                        any(item['revision']['dependencies']['writes'] != [expected_paths[item['role']]] for item in candidates)):
+                    raise SystemExit('Governed profile or independently specified builder writes differ.')
             interruption_cleanup_ms = 0
             session_retirement_ms = []
             if qualification is None:
@@ -577,7 +644,6 @@ def exercise_validation(binary, env, delivery=False, failure="controller", quali
                     time.sleep(0.02)
                 else:
                     raise SystemExit('Did not observe an owned fixture compiler before crash injection.')
-                import signal
                 interrupted_pids = set(child_pids)
                 old_incarnation = readiness['authority']['incarnation']
                 session_path = root / 'security/validation.run'
@@ -720,6 +786,9 @@ def exercise_validation(binary, env, delivery=False, failure="controller", quali
                     stop_server()
                     resources, trace = finish_measurement()
                     return dict(resources=resources, resource_trace=trace, failure=failure, failed_composition=failed_composition,
+                                fixture_profile='eight-builders/v1' if workload else 'legacy/v1',
+                                builder_barrier=builder_barrier, agent_clients=agent_receipts, builder_candidates=candidates,
+                                fixture_manifest=failed_job['manifest'], failed_composition_details=failed_job['composition'],
                                 compiler_pid=compiler_pid, compiler_observed_ns=compiler_observed_ns,
                                 actual_compiler_observed=True, cleanup_ms=cleanup_ms, final_state='cancelled',
                                 starts=final_facility['sessions_started'], session_retirement_ms=session_retirement_ms,
@@ -863,6 +932,9 @@ def exercise_validation(binary, env, delivery=False, failure="controller", quali
                 dict(builders=len(initial_tasks), source_files=len(repair_job['tree']),
                      max_source_file_bytes=max(map(len, source_bytes.values()))),
                 budgets['accepted_changes_per_second_min'])
+            if workload and (len(source_bytes) != 50 or any(len(data) != 65536 for data in source_bytes.values()) or
+                             len(repair_job['tree']) != 50 or len(repair_job['manifest']['required']) != 8):
+                raise SystemExit('Governed profile did not transfer fifty complete maximum-size files and eight requirements.')
             if failure == 'rotation' and (predicate['issuer_epoch'] != 2 or predicate['trust_epoch'] <= failed_job['trust_epoch']):
                 raise SystemExit('In-flight rotation reused the old issuer/trust inputs.')
             if delivery and (predicate['issuer_epoch'] != 2 or failures[0]['issuer_epoch'] != 2):
@@ -965,6 +1037,8 @@ def exercise_validation(binary, env, delivery=False, failure="controller", quali
                                                   'reverse retirement, fresh owned absence, terminal completion'])
             resources, trace = finish_measurement()
             return dict(resources=resources, resource_trace=trace, promotion=promotion, qualification_schedule=qualification,
+                        fixture_profile='eight-builders/v1' if workload else 'legacy/v1',
+                        builder_barrier=builder_barrier, agent_clients=agent_receipts, builder_candidates=candidates,
                         source_transfer=dict(metadata_only=True, unique_blobs=len(source_bytes), chunks=source_chunks,
                                              total_bytes=sum(map(len, source_bytes.values())), full_digests_verified=True),
                         compiler_pid=compiler_pid, compiler_observed_ns=compiler_observed_ns,
@@ -984,6 +1058,10 @@ def exercise_validation(binary, env, delivery=False, failure="controller", quali
                         delivery=delivery_results, human_approval_events=0,
                         qualification='single native lifecycle capability result; complete M2 qualification reported separately')
         finally:
+            for process in agent_processes:
+                if process.poll() is None:
+                    process.kill()
+                    process.communicate(timeout=5)
             if frozen_supervisor is not None:
                 # Release only the exact stopped fixture we created. The leader
                 # handles EOF; never kill a persisted/reused group from recovery.
@@ -1002,10 +1080,10 @@ def exercise_validation(binary, env, delivery=False, failure="controller", quali
                 measurement.abort()
 
 
-def qualification_schedule(seed, repetition):
+def qualification_schedule(seed, repetition, builders=8):
     import random
     rng = random.Random(seed * 1000 + repetition)
-    return dict(seed=seed, repetition=repetition, agent_order=rng.sample(range(3), 3),
+    return dict(seed=seed, repetition=repetition, agent_order=rng.sample(range(builders), builders),
                 lost_reply_fault=rng.choice(['drop-next', 'exit-after-effect']),
                 drift_adapter=rng.choice(['alpha', 'beta']), drift_size=rng.choice([2, 3, 4]))
 
@@ -1110,9 +1188,9 @@ def exercise_interrupted_qualification(binary, env, before, record, host_power, 
                   input_sha256=before, platform=platform.platform(), native_probe=native_probe,
                   measurement_decision='docs/adr/0009-interrupted-build-resource-accounting.md', host_power=host_power,
                   runs=[], all_runs_passed=False,
-                  limits='Fixed trusted Go/synthetic interruption schedules. CPU is a conservative full-host capacity bound plus wait receipts, not exact aborted CPU. RSS is sampled aggregate. Governed throughput and the complete M2 failure-matrix audit remain open.')
+                  limits='Fixed trusted Go/synthetic interruption schedules. CPU is a conservative full-host capacity bound plus wait receipts, not exact aborted CPU. RSS is sampled aggregate. Governed throughput remains open; failure coverage is independently audited.')
     report['unresolved_prior_same_input_failure'] = any(
-        prior['input_sha256'] == before and any(row['failures'] for row in prior['runs'])
+        prior['input_sha256'] == before and (prior.get('unresolved_prior_same_input_failure', False) or any(row['failures'] for row in prior['runs']))
         for prior in (json.loads(p.read_text()) for p in (ROOT / '.tools').glob('interrupted-progress-*.json')))
     progress = ROOT / ('.tools/interrupted-progress-' + uuid.uuid4().hex + '.json')
     write_qualification(progress, report)
@@ -1123,7 +1201,7 @@ def exercise_interrupted_qualification(binary, env, before, record, host_power, 
         write_qualification(progress, report)
         row = dict(schedule=name, result=None, failures=[])
         try:
-            row['result'] = exercise_validation(binary, env, **options)
+            row['result'] = exercise_validation(binary, env, workload=True, **options)
             row['failures'] = interrupted_failures(row['result'], budgets)
         except (Exception, SystemExit) as error:
             row['failures'] = [str(error)[:4096]]
@@ -1131,7 +1209,7 @@ def exercise_interrupted_qualification(binary, env, before, record, host_power, 
         del report['active_schedule']
         write_qualification(progress, report)
         print('Interrupted qualification ' + name + ': ' + ('PASS' if not row['failures'] else 'FAIL ' + '; '.join(row['failures'])), flush=True)
-    report['all_runs_passed'] = all(not row['failures'] for row in report['runs']) and not report['unresolved_prior_same_input_failure'] and inputs() == before
+    report['all_runs_passed'] = all(not row['failures'] for row in report['runs']) and inputs() == before
     path = ROOT / ('docs/implementation/interrupted-scenarios.json' if record else '.tools/interrupted-scenarios.json')
     if path.exists():
         prior = json.loads(path.read_text())
@@ -1141,18 +1219,19 @@ def exercise_interrupted_qualification(binary, env, before, record, host_power, 
             archive = directory / ('failed-interrupted-' + hashlib.sha256(path.read_bytes()).hexdigest()[:16] + '.json')
             if not archive.exists():
                 archive.write_bytes(path.read_bytes())
-            if prior['input_sha256'] == before:
-                report['all_runs_passed'] = False
-                report['unresolved_prior_same_input_failure'] = True
+        if prior['input_sha256'] == before and (not prior['all_runs_passed'] or prior.get('unresolved_prior_same_input_failure', False)):
+            report['unresolved_prior_same_input_failure'] = True
     write_qualification(path, report)
     write_qualification(progress, report)
+    if report['unresolved_prior_same_input_failure']:
+        print('Qualification history remains unresolved; current attempt is reported independently: ' + str(path), flush=True)
     if not report['all_runs_passed']:
         raise SystemExit('Interrupted qualification failed; all six results retained at ' + str(path))
     def distribution(key):
         values = sorted(row['result']['resources'][key] for row in report['runs'])
         return dict(count=len(values), p50=values[math.ceil(len(values)*.5)-1],
                     p95=values[math.ceil(len(values)*.95)-1], max=values[-1])
-    summary = dict(runs=len(cases), all_runs_passed=True, report_path=str(path.relative_to(ROOT)),
+    summary = dict(runs=len(cases), all_runs_passed=True, unresolved_prior_same_input_failure=report['unresolved_prior_same_input_failure'], report_path=str(path.relative_to(ROOT)),
                    report_sha256=hashlib.sha256(path.read_bytes()).hexdigest(), exact_aborted_cpu_qualified=False,
                    metrics={key: distribution(key) for key in
                             ('trusted_build_cpu_seconds_upper_bound', 'control_cpu_seconds_upper_bound', 'control_rss_bytes',
@@ -1178,7 +1257,7 @@ def exercise_qualification(binary, env, before, record=False, host_power=None, n
     import uuid
     progress = ROOT / ('.tools/native-progress-' + uuid.uuid4().hex + '.json')
     report['unresolved_prior_same_input_failure'] = any(
-        prior['input_sha256'] == before and any(row['failures'] for row in prior['runs'])
+        prior['input_sha256'] == before and (prior.get('unresolved_prior_same_input_failure', False) or any(row['failures'] for row in prior['runs']))
         for prior in (json.loads(p.read_text()) for p in (ROOT / '.tools').glob('native-progress-*.json')))
     write_qualification(progress, report)
     for seed in budgets['seeds']:
@@ -1188,7 +1267,7 @@ def exercise_qualification(binary, env, before, record=False, host_power=None, n
             write_qualification(progress, report)
             row = dict(schedule=schedule, result=None, failures=[])
             try:
-                row['result'] = exercise_validation(binary, env, delivery=True, qualification=schedule)
+                row['result'] = exercise_validation(binary, env, delivery=True, qualification=schedule, workload=True)
                 row['failures'] = resource_failures(row['result'], budgets)
             except (Exception, SystemExit) as error:
                 row['failures'] = [str(error)[:4096]]
@@ -1197,7 +1276,7 @@ def exercise_qualification(binary, env, before, record=False, host_power=None, n
             write_qualification(progress, report)
             print('Native qualification seed=' + str(seed) + ' repetition=' + str(repetition) +
                   ': ' + ('PASS' if not row['failures'] else 'FAIL ' + '; '.join(row['failures'])), flush=True)
-    report['all_runs_passed'] = len(report['runs']) == 30 and all(not row['failures'] for row in report['runs']) and not report['unresolved_prior_same_input_failure']
+    report['all_runs_passed'] = len(report['runs']) == 30 and all(not row['failures'] for row in report['runs'])
     if inputs() != before:
         report['all_runs_passed'] = False
         report['input_change_failure'] = True
@@ -1210,11 +1289,12 @@ def exercise_qualification(binary, env, before, record=False, host_power=None, n
             archive = archive_dir / ('failed-qualification-' + hashlib.sha256(path.read_bytes()).hexdigest()[:16] + '.json')
             if not archive.exists():
                 archive.write_bytes(path.read_bytes())
-            if prior['input_sha256'] == before:
-                report['all_runs_passed'] = False
-                report['unresolved_prior_same_input_failure'] = True
+        if prior['input_sha256'] == before and (not prior['all_runs_passed'] or prior.get('unresolved_prior_same_input_failure', False)):
+            report['unresolved_prior_same_input_failure'] = True
     write_qualification(path, report)
     write_qualification(progress, report)
+    if report['unresolved_prior_same_input_failure']:
+        print('Qualification history remains unresolved; current attempt is reported independently: ' + str(path), flush=True)
     if not report['all_runs_passed']:
         raise SystemExit('Native qualification failed; all 30 results retained at ' + str(path))
     def distribution(key):
@@ -1222,7 +1302,7 @@ def exercise_qualification(binary, env, before, record=False, host_power=None, n
         return dict(count=len(values), p50=values[math.ceil(len(values)*.5)-1],
                     p95=values[math.ceil(len(values)*.95)-1], max=values[-1])
     return dict(runs=30, seeds=budgets['seeds'], repetitions_per_seed=budgets['repetitions_per_seed'],
-                all_runs_passed=True, report_path=str(path.relative_to(ROOT)),
+                all_runs_passed=True, unresolved_prior_same_input_failure=report['unresolved_prior_same_input_failure'], report_path=str(path.relative_to(ROOT)),
                 report_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                 metrics={key: distribution(key) for key in ('control_rss_bytes', 'trusted_executor_rss_bytes',
                     'control_cpu_seconds_upper_bound', 'trusted_build_user_seconds', 'trusted_build_system_seconds',
@@ -1295,6 +1375,7 @@ def main(host_power):
     workload = exercise_workload(binary, env)
     infrastructure = exercise_infrastructure(binary, env)
     native_probe = prepare_native_observer(env)
+    legacy_validation = exercise_validation(binary, env)
     interrupted_results, interrupted_qualification = exercise_interrupted_qualification(binary, env, before, args.record, host_power, native_probe)
     validation, delivery = interrupted_results['controller'], interrupted_results['delivery-controller']
     interruptions = [interrupted_results[name] for name in ('verifier', 'cancel', 'rotation', 'budget')]
@@ -1309,7 +1390,7 @@ def main(host_power):
               'os': platform.platform(), 'umask': run(['/bin/sh', '-c', 'umask'], env).strip(), 'compiler': run([profile['cc'], '--version'], env).splitlines()[0],
               'sdk': run(['xcrun', '--show-sdk-version'], env).strip(),
               'driver': 'github.com/mattn/go-sqlite3 v1.14.52; bundled SQLite 3.53.4',
-              'tags': profile['tags'], 'compiled_cli_commands': cli_commands, 'compiled_authority': authority, 'compiled_workload': workload, 'compiled_infrastructure': infrastructure, 'compiled_validation': validation, 'compiled_delivery': delivery, 'compiled_interruptions': interruptions, 'compiled_interrupted_qualification': interrupted_qualification, 'compiled_qualification': qualification,
+              'tags': profile['tags'], 'compiled_cli_commands': cli_commands, 'compiled_authority': authority, 'compiled_workload': workload, 'compiled_infrastructure': infrastructure, 'compiled_validation': validation, 'compiled_legacy_validation': legacy_validation, 'compiled_delivery': delivery, 'compiled_interruptions': interruptions, 'compiled_interrupted_qualification': interrupted_qualification, 'compiled_qualification': qualification,
               'binary_sha256': hashlib.sha256(Path(binary).read_bytes()).hexdigest(), 'race_packages': packages, 'passed_tests_including_subtests_and_fuzz_seeds': passed,
               'commands': ['gofmt -l', 'go mod verify', 'go vet ./...', 'staticcheck ./...',
                            'go test -count=1 -race -json ./...', 'go build -trimpath -buildvcs=false ./cmd/codevium',
@@ -1319,10 +1400,10 @@ def main(host_power):
                            'compiled CLI: private authority, real mutual TLS, three agents, killed server/restart, structural composition, blocked acceptance, cleanup',
                            'compiled workload: 1000 durable checkpoints on eight concurrent tasks/three profiles, receipt replay/collision, SIGKILL recovery, 18 seeded 50-file/64-KiB proposal rounds with independent byte oracle and explicit shared-file repairs',
                            'compiled synthetic CLI: two provider processes, killed controller/pipe cleanup, durable provider exit/restart/token replay/fencing, orphan activation block and owned cleanup',
-                           'compiled governed validation CLI: actual Go HTTP artifacts, independent failure/repair, signed evidence, atomic source/reservation/intent, two provider frontiers and cancellation cleanup',
+                           'compiled governed validation CLI: explicit eight-builder/fifty-file profile, native launch barrier and client accounting, actual Go HTTP artifacts, independent failure/repair, signed evidence, atomic source/reservation/intent, plus authenticated legacy profile compatibility',
                            'compiled trusted supervisor interruptions: actual compiler-time signer loss, cancellation, paused owner issuer rotation, persistent session exhaustion and exact process/cache/scratch cleanup',
                            'compiled delivery CLI: actual accepted artifact, dropped effect reply, controller replacement, stale incarnation rejection, observed release, accepted-state restore, drift repair, reverse retirement and completion'],
-              'limits': 'Native source/work/identity, governed trusted Go build/oracle/evidence/promotion and synthetic delivery capability evidence. Five-second fuzz smoke runs are not exhaustive. Delivery checks four elapsed-time budgets for one fixed capability scenario. Trusted supervisor interruptions cover signer loss, compilation cancellation, retained-cache cleanup, in-flight issuer rotation under offline owner administration and persistent replacement exhaustion. The native workload records 1000 durable TLS checkpoints and 18 seeded 50-file/64-KiB proposal rounds with exact byte checks. Proposal throughput does not qualify governed acceptance. The 30 normal-wait full lifecycle schedules record CPU/RSS/state/timing and recovery gates. Six interrupted schedules additionally enforce native resource gates and a conservative full-host CPU capacity bound plus available compiler waits through proved retirement. Exact aborted CPU remains unattributed; governed acceptance throughput and the complete failure-matrix audit remain unqualified. Synthetic observations establish fixture readiness and artifact/configuration identity, not actual deployed HTTP health or FWS support. Fixed allowlisted source only; no arbitrary source execution, real provider support, performance SLO or completed M2 qualification.'}
+              'limits': 'Native source/work/identity, governed trusted Go build/oracle/evidence/promotion and synthetic delivery capability evidence. Five-second fuzz smoke runs are not exhaustive. Delivery checks four elapsed-time budgets for one fixed capability scenario. Trusted supervisor interruptions cover signer loss, compilation cancellation, retained-cache cleanup, in-flight issuer rotation under offline owner administration and persistent replacement exhaustion. The native workload records 1000 durable TLS checkpoints and 18 seeded 50-file/64-KiB proposal rounds with exact byte checks. Proposal throughput does not qualify governed acceptance. The 30 normal-wait full lifecycle schedules record CPU/RSS/state/timing and recovery gates. Six interrupted schedules additionally enforce native resource gates and a conservative full-host CPU capacity bound plus available compiler waits through proved retirement. Exact aborted CPU remains unattributed; the reviewed audit reports executed workload/failure coverage separately from the unmet numeric governing-throughput gate. Synthetic observations establish fixture readiness and artifact/configuration identity, not actual deployed HTTP health or FWS support. Fixed allowlisted source only; no arbitrary source execution, real provider support, performance SLO or completed M2 qualification.'}
     normal = json.loads((ROOT / qualification['report_path']).read_text())
     interrupted = json.loads((ROOT / interrupted_qualification['report_path']).read_text())
     report['m2_qualification'] = runpy.run_path(str(ROOT / 'tools/qualification-audit.py'))['audit'](report, normal, interrupted)
@@ -1332,7 +1413,10 @@ def main(host_power):
         raise SystemExit('Reviewed M2 failure coverage is incomplete; full results and missing cases retained at ' + str(target))
     audited = report['m2_qualification']
     rates = audited['governed_throughput']['rate']
-    print(f"M2 audit: {audited['covered_cases']}/{audited['reviewed_cases']} reviewed cases covered; observed fixed-fixture promotion rate {rates['min']:.5f}–{rates['max']:.5f}/s; admitted governing workload/throughput and complete M2 remain unqualified.")
+    history = audited['qualification_history']
+    print('Qualification history: ' + str(len(history['blockers'])) +
+          ' unresolved blocker(s); complete M2 qualification eligible=' + str(history['eligible']), flush=True)
+    print(f"M2 audit: {audited['covered_cases']}/{audited['reviewed_cases']} reviewed cases covered; observed fixed-fixture promotion rate {rates['min']:.5f}–{rates['max']:.5f}/s; governing throughput and complete M2 remain unqualified; executed workload dimensions are reported separately.")
     print(f'Product: {len(packages)} race-tested packages, {len(passed)} passing cases; build, vet, Staticcheck and three bounded fuzz targets passed; compiled TLS agent/restart, synthetic provider/crash, governed validation/repair and delivery/restore/drift/retirement plus supervised interruptions and the native command/proposal workload passed; six interrupted resource/capacity scenarios and 30 seeded normal-wait resource/lifecycle scenarios passed; governed throughput and complete M2 qualification remain open.')
 
 

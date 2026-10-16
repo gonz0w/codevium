@@ -1,0 +1,1556 @@
+{
+  "schema": "codevium.observer-investigation/v1",
+  "qualified": false,
+  "diagnostic_only": true,
+  "unresolved_failure": "eight-builder-ci-failure.json",
+  "conclusion": "The 73.438-ms CI failure was not reproduced or explained; no observer fix adopted. Diagnostic successes cannot clear qualification failures.",
+  "prototype": {
+    "qualified": false,
+    "diagnostic_only": true,
+    "observer_source_sha256": "e653abaab78876ecf05551422f2043830555386f56f91b0cf75adcd259428d8c",
+    "elapsed_seconds": 54.39438529172912,
+    "limits": "Early temporary instrumentation did not explicitly preserve errno; no qualification or adopted fix follows.",
+    "attempts": [
+      {
+        "seed": 17,
+        "failures": [],
+        "raw_trace": {
+          "raw_sample_sha256": "726957b14a503a5cd2c1508f952349b936e1b08ee325a53f5dc4f46244a0f563",
+          "tick_count": 4306,
+          "max_tick_gap_ns": 12776000,
+          "phase_maxima_ns": {
+            "previous_work_ns": 2645000,
+            "previous_wait_ns": 12425000,
+            "phase_bsd_ns": 199000,
+            "phase_usage_ns": 549000,
+            "phase_children_ns": 2604000,
+            "phase_output_ns": 960000,
+            "phase_cpu_ns": 973959
+          },
+          "slow_ticks": []
+        }
+      },
+      {
+        "seed": 29,
+        "failures": [],
+        "raw_trace": {
+          "raw_sample_sha256": "8aacd9f4cd8b6ccbf31be2ed7b05995222e4d568a230bb7c2129c01f395f9d14",
+          "tick_count": 4353,
+          "max_tick_gap_ns": 14812000,
+          "phase_maxima_ns": {
+            "previous_work_ns": 5009000,
+            "previous_wait_ns": 14693000,
+            "phase_bsd_ns": 1121000,
+            "phase_usage_ns": 3060000,
+            "phase_children_ns": 4495000,
+            "phase_output_ns": 2892000,
+            "phase_cpu_ns": 1154334
+          },
+          "slow_ticks": []
+        }
+      }
+    ]
+  },
+  "tool_authoring_attempt": {
+    "schema": "codevium.observer-diagnostic/v1",
+    "qualified": false,
+    "diagnostic_only": true,
+    "all_observations_passed": false,
+    "timebox_seconds": 280,
+    "attempts": [],
+    "limits": "Instrumented observer; exploratory results cannot clear qualification failures or qualify this candidate.",
+    "error": "Observer diagnostic anchor changed; review instrumentation",
+    "elapsed_seconds": 0.0008422909304499626
+  },
+  "local_tool": {
+    "schema": "codevium.observer-diagnostic/v1",
+    "qualified": false,
+    "diagnostic_only": true,
+    "all_observations_passed": true,
+    "timebox_seconds": 280,
+    "attempts": [
+      {
+        "attempt": 1,
+        "schedule": "controller",
+        "failures": [],
+        "resources": {
+          "configured_period_ms": 5,
+          "max_sample_gap_ms": 12.538,
+          "observer_qos": "QOS_CLASS_USER_INTERACTIVE",
+          "max_observer_work_ms": 3.873,
+          "max_observer_wait_ms": 12.369,
+          "max_terminal_visibility_gap_ms": 47.008,
+          "sample_count": 3911,
+          "control_rss_bytes": 224051200,
+          "trusted_executor_rss_bytes": 425230336,
+          "auxiliary_rss_bytes": 25706496,
+          "control_user_seconds_sampled": 7.288233537,
+          "control_system_seconds_sampled": 4.804551747,
+          "control_exit_tail_cpu_bound_seconds": 1.193166,
+          "control_transition_cpu_bound_seconds": 0.0,
+          "control_cpu_seconds_upper_bound": 13.285951284,
+          "control_incarnations": 11,
+          "registered_control_pids": [
+            47012,
+            47021,
+            47022,
+            47023,
+            47024,
+            47025,
+            47026,
+            47027,
+            47028,
+            47075,
+            47487
+          ],
+          "tracked_process_births": 312,
+          "control_cpu_counter_segments": 11,
+          "control_cpu_readings": [
+            {
+              "user_ns": 1445824666,
+              "system_ns": 703368625,
+              "exit_tail_ns": 5612000,
+              "samples": 484,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 14265208,
+              "system_ns": 7224708,
+              "exit_tail_ns": 6151000,
+              "samples": 131,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 15106791,
+              "system_ns": 7757250,
+              "exit_tail_ns": 6172000,
+              "samples": 146,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 14736416,
+              "system_ns": 7525458,
+              "exit_tail_ns": 5735000,
+              "samples": 148,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 14121500,
+              "system_ns": 7288833,
+              "exit_tail_ns": 5735000,
+              "samples": 148,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 13849833,
+              "system_ns": 6977291,
+              "exit_tail_ns": 5735000,
+              "samples": 147,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 14993208,
+              "system_ns": 7797375,
+              "exit_tail_ns": 6235000,
+              "samples": 150,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 14875583,
+              "system_ns": 8016375,
+              "exit_tail_ns": 6235000,
+              "samples": 149,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 15482208,
+              "system_ns": 7485708,
+              "exit_tail_ns": 6235000,
+              "samples": 149,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 5698760708,
+              "system_ns": 4031239708,
+              "exit_tail_ns": 6258000,
+              "samples": 3406,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 26217416,
+              "system_ns": 9870416,
+              "exit_tail_ns": 6184000,
+              "samples": 45,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            }
+          ],
+          "exit_transition_unreadable_samples": 6,
+          "kernel_exit_resource_snapshots": 112,
+          "unsampled_short_processes": 0,
+          "owned_processes_after_cleanup": 0,
+          "raw_sample_sha256": "ceb75df33925726194715aae4a149d83b432567e80eee15631b47e0cdb19bcde",
+          "build_waits": [
+            {
+              "composition": "337d0256dbe5d97125d9be151139e9e7c5f51398ff0405d05652c2224799ccee",
+              "elapsed_ns": 6058807708,
+              "exit_code": 0,
+              "id": "2cf4e0ae292fac13b3203caa32010674",
+              "max_rss_bytes": 298827776,
+              "pid": 47099,
+              "schema": "codevium.build-usage/v1",
+              "system_us": 3672555,
+              "user_us": 17811176,
+              "waited": true
+            },
+            {
+              "composition": "3a0645a663757e7d9a881a4d4e125ce9c650199b27524f207d3f2b95e2a34398",
+              "elapsed_ns": 368996167,
+              "exit_code": 0,
+              "id": "6b07a2f40f8cdac90c4147bfe037d860",
+              "max_rss_bytes": 133120000,
+              "pid": 47506,
+              "schema": "codevium.build-usage/v1",
+              "system_us": 228428,
+              "user_us": 322708,
+              "waited": true
+            }
+          ],
+          "interrupted_window": {
+            "started_ns": 2505494567836541,
+            "retired_ns": 2505498653711500,
+            "cpu_count": 18,
+            "cpu_count_end": 18,
+            "retired_sessions": [
+              {
+                "id": "b6d6c632720ce570863bc32886deb24a",
+                "group": 47015,
+                "absent": true
+              }
+            ]
+          },
+          "wait_cpu_complete": false,
+          "interrupted_capacity_cpu_ns": 73545749262,
+          "waited_build_cpu_ns": 22034867000,
+          "trusted_build_cpu_ns_upper_bound": 95580616262,
+          "trusted_build_cpu_seconds_upper_bound": 95.580616262,
+          "waited_build_user_seconds": 18.133884,
+          "waited_build_system_seconds": 3.900983,
+          "trusted_build_ms": 6427.803875,
+          "controller_child_wait_usage": [
+            {
+              "pid": 47021,
+              "user_seconds": 0.014264999999999972,
+              "system_seconds": 0.007280999999999982,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 47022,
+              "user_seconds": 0.015105999999999842,
+              "system_seconds": 0.009008000000000016,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 47023,
+              "user_seconds": 0.014888000000000012,
+              "system_seconds": 0.007678000000000074,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 47024,
+              "user_seconds": 0.014121000000000272,
+              "system_seconds": 0.00731499999999996,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 47025,
+              "user_seconds": 0.013849,
+              "system_seconds": 0.0070069999999999855,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 47026,
+              "user_seconds": 0.015104999999999702,
+              "system_seconds": 0.008735999999999966,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 47027,
+              "user_seconds": 0.014874999999999972,
+              "system_seconds": 0.00804500000000008,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 47028,
+              "user_seconds": 0.015481999999999996,
+              "system_seconds": 0.007510999999999934,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 47012,
+              "user_seconds": 1.445929,
+              "system_seconds": 0.7056919999999998,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": -9
+            },
+            {
+              "pid": 47487,
+              "user_seconds": 0.026362000000000663,
+              "system_seconds": 0.01006700000000027,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 47075,
+              "user_seconds": 24.384099000000003,
+              "system_seconds": 8.280307,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            }
+          ],
+          "managed_peak_bytes": 119377207,
+          "managed_final_bytes": 27089461,
+          "excluded_owned_build_cache_peak_bytes": 103289990,
+          "disk_sample_count": 636,
+          "owned_build_caches_after_cleanup": 0,
+          "scenario_ms": 24716.698167,
+          "scenario_ms_excluding_build": 18288.894291999997
+        },
+        "raw_traces": [
+          {
+            "raw_sample_sha256": "ceb75df33925726194715aae4a149d83b432567e80eee15631b47e0cdb19bcde",
+            "tick_count": 3911,
+            "max_tick_gap_ns": 12538000,
+            "phase_maxima_ns": {
+              "previous_work_ns": 3873000,
+              "previous_wait_ns": 12369000,
+              "phase_bsd_ns": 624000,
+              "phase_usage_ns": 638000,
+              "phase_children_ns": 3663000,
+              "phase_output_ns": 2134000,
+              "phase_cpu_ns": 1008833
+            },
+            "slow_ticks": []
+          }
+        ]
+      },
+      {
+        "attempt": 2,
+        "schedule": "controller",
+        "failures": [],
+        "resources": {
+          "configured_period_ms": 5,
+          "max_sample_gap_ms": 12.177,
+          "observer_qos": "QOS_CLASS_USER_INTERACTIVE",
+          "max_observer_work_ms": 7.087,
+          "max_observer_wait_ms": 11.299,
+          "max_terminal_visibility_gap_ms": 37.652,
+          "sample_count": 3841,
+          "control_rss_bytes": 211763200,
+          "trusted_executor_rss_bytes": 427606016,
+          "auxiliary_rss_bytes": 25346048,
+          "control_user_seconds_sampled": 7.162784996,
+          "control_system_seconds_sampled": 4.681981953,
+          "control_exit_tail_cpu_bound_seconds": 1.087344,
+          "control_transition_cpu_bound_seconds": 0.0,
+          "control_cpu_seconds_upper_bound": 12.932110949,
+          "control_incarnations": 11,
+          "registered_control_pids": [
+            47857,
+            47866,
+            47867,
+            47868,
+            47869,
+            47870,
+            47871,
+            47872,
+            47873,
+            47917,
+            48309
+          ],
+          "tracked_process_births": 309,
+          "control_cpu_counter_segments": 11,
+          "control_cpu_readings": [
+            {
+              "user_ns": 1438256750,
+              "system_ns": 694679791,
+              "exit_tail_ns": 5546000,
+              "samples": 487,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 14372458,
+              "system_ns": 7264041,
+              "exit_tail_ns": 5153000,
+              "samples": 139,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 14463208,
+              "system_ns": 7387208,
+              "exit_tail_ns": 5270000,
+              "samples": 141,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 14758583,
+              "system_ns": 7747541,
+              "exit_tail_ns": 5270000,
+              "samples": 140,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 14558666,
+              "system_ns": 6964541,
+              "exit_tail_ns": 5270000,
+              "samples": 140,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 14024291,
+              "system_ns": 6944166,
+              "exit_tail_ns": 6040000,
+              "samples": 143,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 14810750,
+              "system_ns": 7445083,
+              "exit_tail_ns": 5630000,
+              "samples": 146,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 13808041,
+              "system_ns": 6891458,
+              "exit_tail_ns": 5431000,
+              "samples": 151,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 14726375,
+              "system_ns": 7232500,
+              "exit_tail_ns": 5431000,
+              "samples": 150,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 5583906458,
+              "system_ns": 3919804833,
+              "exit_tail_ns": 6240000,
+              "samples": 3333,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 25099416,
+              "system_ns": 9620791,
+              "exit_tail_ns": 5127000,
+              "samples": 43,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            }
+          ],
+          "exit_transition_unreadable_samples": 6,
+          "kernel_exit_resource_snapshots": 93,
+          "unsampled_short_processes": 1,
+          "owned_processes_after_cleanup": 0,
+          "raw_sample_sha256": "5384f6b05fffe72234246d839e1f9d99437389467c3d596abef79ee55015eb94",
+          "build_waits": [
+            {
+              "composition": "01b10e113c48de2f13c34180387b76ff2808f137397a86607d0d23858de5f49a",
+              "elapsed_ns": 5878924708,
+              "exit_code": 0,
+              "id": "03825f1098dbc480fa5d0eeb270a51e5",
+              "max_rss_bytes": 294567936,
+              "pid": 47940,
+              "schema": "codevium.build-usage/v1",
+              "system_us": 3482366,
+              "user_us": 17394441,
+              "waited": true
+            },
+            {
+              "composition": "e009fe9f29af015551585a95e2cfec1b67841f64c48462bcbb444a594a6f23ca",
+              "elapsed_ns": 429481125,
+              "exit_code": 0,
+              "id": "ff606411accedcc3e276ed830ccc7c7b",
+              "max_rss_bytes": 138379264,
+              "pid": 48327,
+              "schema": "codevium.build-usage/v1",
+              "system_us": 230149,
+              "user_us": 326140,
+              "waited": true
+            }
+          ],
+          "interrupted_window": {
+            "started_ns": 2505519377184708,
+            "retired_ns": 2505523264306750,
+            "cpu_count": 18,
+            "cpu_count_end": 18,
+            "retired_sessions": [
+              {
+                "id": "0dcca2352832b20f227b685a465a55a4",
+                "group": 47860,
+                "absent": true
+              }
+            ]
+          },
+          "wait_cpu_complete": false,
+          "interrupted_capacity_cpu_ns": 69968196756,
+          "waited_build_cpu_ns": 21433096000,
+          "trusted_build_cpu_ns_upper_bound": 91401292756,
+          "trusted_build_cpu_seconds_upper_bound": 91.401292756,
+          "waited_build_user_seconds": 17.720581,
+          "waited_build_system_seconds": 3.712515,
+          "trusted_build_ms": 6308.405833,
+          "controller_child_wait_usage": [
+            {
+              "pid": 47866,
+              "user_seconds": 0.014493999999999119,
+              "system_seconds": 0.007403000000000048,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 47867,
+              "user_seconds": 0.014580999999999733,
+              "system_seconds": 0.007524999999999338,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 47868,
+              "user_seconds": 0.014758000000000493,
+              "system_seconds": 0.007790999999999215,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 47869,
+              "user_seconds": 0.014558000000000959,
+              "system_seconds": 0.008563999999999794,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 47870,
+              "user_seconds": 0.014155999999999835,
+              "system_seconds": 0.008363000000001009,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 47871,
+              "user_seconds": 0.014939999999999287,
+              "system_seconds": 0.008070999999999273,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 47872,
+              "user_seconds": 0.01391399999999976,
+              "system_seconds": 0.007082000000000477,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 47873,
+              "user_seconds": 0.014725999999999573,
+              "system_seconds": 0.007683999999999358,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 47857,
+              "user_seconds": 1.4382560000000026,
+              "system_seconds": 0.6970130000000019,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": -9
+            },
+            {
+              "pid": 48309,
+              "user_seconds": 0.02522899999999595,
+              "system_seconds": 0.009792999999998386,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 47917,
+              "user_seconds": 23.839149,
+              "system_seconds": 7.963666,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            }
+          ],
+          "managed_peak_bytes": 119564635,
+          "managed_final_bytes": 26989233,
+          "excluded_owned_build_cache_peak_bytes": 103289990,
+          "disk_sample_count": 621,
+          "owned_build_caches_after_cleanup": 0,
+          "scenario_ms": 23953.69925,
+          "scenario_ms_excluding_build": 17645.293417
+        },
+        "raw_traces": [
+          {
+            "raw_sample_sha256": "5384f6b05fffe72234246d839e1f9d99437389467c3d596abef79ee55015eb94",
+            "tick_count": 3841,
+            "max_tick_gap_ns": 12177000,
+            "phase_maxima_ns": {
+              "previous_work_ns": 7087000,
+              "previous_wait_ns": 11299000,
+              "phase_bsd_ns": 5004000,
+              "phase_usage_ns": 862000,
+              "phase_children_ns": 7001000,
+              "phase_output_ns": 2898000,
+              "phase_cpu_ns": 909917
+            },
+            "slow_ticks": []
+          }
+        ]
+      }
+    ],
+    "limits": "Instrumented observer; exploratory results cannot clear qualification failures or qualify this candidate.",
+    "candidate": "dc2cdcccb1a2e0f1c17263b8ab85989248414652",
+    "input_sha256": {
+      ".go-version": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
+      "cmd/codevium/authority.go": "08e9142f23457ca12f516e8686d634d86cd754a3e549a30bcc37cbc3331164eb",
+      "cmd/codevium/main.go": "416197a00b17a1f0dd6e6ef178b4a3b3f72de5330133765954a36b1ab9c067a6",
+      "cmd/codevium/main_test.go": "470ac01f2cdaa7695b0ce28b4891a6f470812746b954d27101b05021e0c92a60",
+      "cmd/codevium/supervisor.go": "c5735542b00e3e0e478ee2182ad7292429545fed44852c0ca1b2306dfe8df9ee",
+      "cmd/codevium/validation.go": "c46115e31f1b84f0ca410e9678dbf31d71888e18ac8083fed34c639ecc0fe84b",
+      "cmd/codevium/workload_test.go": "b36f8155fa2df2ee6a41ce2a2be76033d9f7296af1abc1438ca663edeecf2b52",
+      "docs/milestones/M2-local-kernel/budgets.json": "0a61817593d839ebdafe5395cb0111779c480ffe04203594797e4510d71cf39c",
+      "docs/milestones/M2-local-kernel/qualification-matrix.json": "52a223a872f7b9d3c5a8df29b992f24b6c0540b45efe4cd49c9a78bdfce2d627",
+      "docs/milestones/M2-local-kernel/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
+      "docs/research/admission/experiments/pins.json": "024af2a96e4da30e2359827c7c4046a16008617e24ab887057acbf747b1c8437",
+      "docs/research/qualification/wide-integration-probe.json": "f73346efbb8d8c9620ef1d7208daabc18fc76e72cd9f4a0b298fd6d946fa353a",
+      "go.mod": "6e134084edc4e8a133ee72eec4b6d5d4114baeba466af1530b55934dd5fab097",
+      "go.sum": "9eb975c181ebee792e06f732fc13ef81acad0779d94731f75133ad2bba52c5ca",
+      "internal/fixture/agent.go": "1c369057a4d7a29aef095d1688f7ecb22cb565286597167487d24e95316a47a7",
+      "internal/fixture/source.go": "dae4af9e2306dfc27fea8e1c179482a661dc7e1589c95a679effaa9f909df368",
+      "internal/fixture/source_test.go": "60a17ac079665712de7a2ea68fddd2dff22206c0127884546fa4f0647058f175",
+      "internal/fixture/verifier.go": "382366930d17c5de6894a16e213d43a701f98968123cab89a7c5da4aa5167b72",
+      "internal/infra/model.go": "cd32bbde8d2e1cc905554522788189694c735496da428af4fc4a0bd0f66e3adf",
+      "internal/infra/model_test.go": "4721c603c44cb35708a48989d18816faacb98e2329349e62ac0e1b9cf899cc71",
+      "internal/security/security.go": "12ac55c20bca7a18c9f9dd0dcb512c4f0aff198573a01c01dde6458edfeb8933",
+      "internal/security/security_test.go": "895a821d25f77492587bd7cf306f94bd8d157ca7df1fbd20f740ac7b0d390529",
+      "internal/source/filesystem.go": "bc3cc9b5c24379b9652ccfbb76e821e7928ec1dbce29bc5fde0ca73ad22deb72",
+      "internal/source/model.go": "adea3209b0a857aeccc7f04fe767c1b4415ab7ddd55eb14d384ae49918d0f3a6",
+      "internal/source/model_test.go": "e07431b700d1b8de68fec5e91b64f635240922e8ef8b1337a0195f66a8f5e8f7",
+      "internal/store/authority.go": "a1758a73d43787884d9a953e66fab721c694fe988ade4daadb199c20bade7a52",
+      "internal/store/authority_recovery.go": "a5f19b321722596a4343af8a05eec9159dc03559b44a7a6eca145712e40715fc",
+      "internal/store/authority_test.go": "86579d9518095dd5d7860311486b49bfcdd3223bb7d751bbaf2d4c2f7bd8c689",
+      "internal/store/commands.go": "30c319a0b3afe770ba65b3bb5a9f84236b3c2153e883e1648b4136436dcdf196",
+      "internal/store/evidence.go": "2934aa2376d042252988a39494014f8471488f3b7a214694c3be521adea3e31c",
+      "internal/store/evidence_test.go": "1d0907d104e90d57420741bc9552c95a7fa307a9adc23dc433519cb8827e6b21",
+      "internal/store/head.go": "9ff3b3686c5fdc18d4b73751eb1862f15f8ce9950f2e41e8b22381a2edbe822a",
+      "internal/store/infrastructure.go": "8a628d3a48ee660e413eb29489789b5c905bf89d9949ab92a9593c35dee1d86f",
+      "internal/store/infrastructure_recovery.go": "0a2102c2735481d1c9dd07f242ed5c6a7a45b41c736a1d7c1eb9da29f46721cd",
+      "internal/store/infrastructure_test.go": "b31231a21b6a28cf6a89278696a7d343f8cd5caa170245e83dae6ea25801935c",
+      "internal/store/promotion_recovery_test.go": "ce78040acec8fbf7074960401a9518ef5ea8b4181884c69cc65fc46ff188c6a9",
+      "internal/store/recovery.go": "dbc9e985fff33d1577b806c759a9a7ba66e52265b85753aa49dbd07059714a17",
+      "internal/store/recovery_test.go": "bfd4ac5a04eb94f03d5a3c98e4bce54a194dbf6fa7df7ef3b06eb6eff44ed763",
+      "internal/store/release.go": "2286e03a3dbc162558e9f97c5f7837a1c31f6062d4d498d6f0960041c469e110",
+      "internal/store/release_test.go": "eab1c3aac1c553f6b649451960310bd8ba3a140fdef729efd00f17b41ec98e6f",
+      "internal/store/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
+      "internal/store/source.go": "031541be1e4fac8c834e44700c2d72fec7ab5cf842ca0def08edb9d029cbaeb7",
+      "internal/store/source_test.go": "a120cabc04a3fc7c8f945f6cbda93456d408875db29057abfdeccba5bfef7563",
+      "internal/store/store.go": "2460b60e1cf16ba17ced4223117c9ef638492756f3ec8f4ec8669248f57f2213",
+      "internal/store/upload.go": "eb07796be0c9fdc81f98b3f31becee7c17fa0aa9b28ec5ee07dbd03872db3307",
+      "internal/store/validation_transfer_test.go": "2e75e706d06bc29471c110bf7e2cfd43fa34a6b79fb945f67829d1d7b4d4c11f",
+      "internal/store/verifier_test.go": "29f5b9036631282d0725a2db5612316de036e7c1d45023b88483c2bb17d81166",
+      "internal/store/visibility_test.go": "d71761086fe46ab2ffe67edb68df2e1562acbe1a59d664aacb586bd046bbd28c",
+      "internal/store/work.go": "a431fb92a8800511c28a47c3936ab7ae91823c18e254f289f7320f24eb88b275",
+      "internal/store/work_integrity.go": "281fc7711cd34eaf9b6c72c8c08639328b21c16e88d6d18c8f975acd2371d183",
+      "internal/store/workload_test.go": "78b61f92ede4f9de05d06800b890a89aac4b65bcad0e5ed64d46599b28dd7b6d",
+      "internal/synthetic/client.go": "6c43f8fd70b45c16a6d5196d06527e8e46cb8e248ebb70a608ea08dba8ad631a",
+      "internal/synthetic/provider.go": "95f7091b8804fea4e866303404358688ef6627de1f640692a36127a8f26958b7",
+      "internal/synthetic/provider_test.go": "a62db07772f3d90dc4ac333ef7a4e1682553a46d6945ff71dfca20c61dcc4a26",
+      "internal/transport/http.go": "121c8d42265f28e230dc87c148eda42c2416b7163a34ff4d210a58de2c01c4e1",
+      "internal/transport/http_test.go": "4de6802d8ace7b666efd9e435f973e24c966252ad2d3bc185573ab88960ddb9b",
+      "internal/validation/fixture/service.txt": "19233972453f17edad835647a103fc163a84a5c5fe34467adb295812d987706e",
+      "internal/validation/model.go": "deb577c5c71bbc7360c579d572a090c7105e0806c596ee231dc15088303103bb",
+      "internal/validation/model_test.go": "935704c6b6915a7c3724a5c2c0d0b04180efd5fe3cb9d3a726b10de68b477728",
+      "internal/validation/oracle.go": "1d093e40afa963ad52888c0a42a70ef9297424020823b7cfccf9802a8903e47e",
+      "internal/validation/retirement.go": "94cab76e93cc5e5d09a6be4b8a07b34728eede25f6302380e30c5a2bd646352f",
+      "internal/validation/runner.go": "1944692bbda12f08b7715fd8faa6f16155b2643c409644b43918587cfb0542e3",
+      "internal/validation/session.go": "e8fbf74b60c90da990910c1348e8081bc5291d732938c4b7d6403ea9b50ccf8d",
+      "internal/validation/session_test.go": "0a5ea389f46ba4b70effa7e412443642eddee8bec4aae8f826e351c3ca19815a",
+      "internal/validation/supervised.go": "873e046b8bc790a7a60e1593a793658f282a6f8fbf4ea71f32471e6b735e1845",
+      "internal/validation/usage.go": "b639b421ffae5bebff52c541b601f1568c7d906a4acb624866ed398569583027",
+      "internal/validation/usage_test.go": "4de9088ccd454e1abe08d44c844d8d2e6eb912f76a1422feb9ac745e501af68d",
+      "internal/validation/workload.go": "9c98d92c34fe980e32b0c8d84a63bdcd5bf82bedddde62a6cb4ab0151e26d606",
+      "internal/validation/workload_oracle.go": "6f754561440f7529850e5c64148607add0aa16a2c099f97a926c78cb1b228e10",
+      "internal/validation/workload_test.go": "1bad712a116a5ad17822bc2f934768671c85bce2e961e68f597868bfb396559f",
+      "internal/wire/wire.go": "e3263cfde60a319913e3441c58bc9cb5ade3f75752bbb950fe0f79dc35107d87",
+      "internal/wire/wire_test.go": "ffb17d415145decb395022b0926d07b667f45e836b8c0c5a46d9952c9f5914cf",
+      "tools/governed-throughput.py": "92f88b26e604219936fee64d339baaf37b4a7737a77ca9fdfba9b471a91696be",
+      "tools/kernel-workload/main.go": "1ddeaa7dc27ada066f9e57a8f1bc21de401687af05b5f0551b710e0385a65517",
+      "tools/kernel-workload/workload.go": "220d5057adbd9e9968a70adb89a5c339add9248758b50cd4dafe4b7b9cff3f70",
+      "tools/kernel-workload/workload_test.go": "8c45aac1f8e6a679125ea152722ba1a06649a2411376e3e37d4104d691ff2ac3",
+      "tools/native-resource/measure.py": "a3757e02aa4293e2c382eced29df87e2afd4f2ad42d96b3799516c24a85ba303",
+      "tools/native-resource/sampler.c": "ba7bbd82ac7dd857007371bfeb10b7b28bcb4be70ea474a56637f0051e6738e8",
+      "tools/product-check.py": "d3831316442444e6d63cdb0b9074f0bf5f808bbb8b13d70711ecd6cc380a6e2b",
+      "tools/qualification-audit.py": "256fb0e48def7b062dce8f125fbfd6ed3757b9b3d33a933f92816bff216ff4a1",
+      "tools/scan-product.py": "21ecc75baa48b93e038bdac67368faf9ba5f01ff14cfae0f4a41240cab619d58",
+      "tools/tests/test_native_resource.py": "46774b37b9ac6db6a32bc2571ef8ac7547d671a9186603484d056da529220d3b",
+      "tools/tests/test_qualification.py": "6d784f51658404ec4a9137b4ded1d13a3b0d39ba0a7f61fe57a98663a27e13a1"
+    },
+    "tool_sha256": "da70070c3d77f169d39ef1def5deead940c5ffa6fef7ec0ec93e136bd00ca6fb",
+    "baseline_observer_sha256": "ba7bbd82ac7dd857007371bfeb10b7b28bcb4be70ea474a56637f0051e6738e8",
+    "instrumented_observer_sha256": "bc0eb41c445f02fa5709d96faf43f093708b6032c8b0cd3bc5f64a916af03b11",
+    "instrumented_harness_sha256": "5a40d03372f9fec8fd23263c27c8437a7671c914e5df591fd424cdccdbbaae3f",
+    "workflow_run_id": null,
+    "native_profile": {
+      "goos": "darwin",
+      "goarch": "arm64",
+      "cgo": true,
+      "cc": "/usr/bin/clang",
+      "compiler_first_line": "Apple clang version 21.0.0 (clang-2100.3.20.102)",
+      "sdk": "27.0",
+      "tags": "sqlite_omit_load_extension",
+      "os_version": "27.0",
+      "kernel": "27.0.0"
+    },
+    "binary_sha256": "d3fe5ebf91e457daac9743c5acb3671bf60bb4da1a54a40d12180dbce6191e2c",
+    "observer_binary_sha256": "68ad3eb298619fe359f355b04bb531ddfe8987a4003b2e83a22dcd7092660d14",
+    "native_self_test": "native deadline cadence/interactive observer QoS, Mach-time/RSS/waited-descendant CPU and birth-bound zombie snapshots verified",
+    "elapsed_seconds": 51.371824958361685,
+    "host_power": {
+      "tool": "/usr/bin/caffeinate",
+      "pid": 47007,
+      "assertions": [
+        "PreventSystemSleep",
+        "PreventUserIdleSystemSleep"
+      ],
+      "scope": "qualification-process-lifetime; AC power; forced sleep still fails sampling"
+    }
+  },
+  "ci_tool": {
+    "schema": "codevium.observer-diagnostic/v1",
+    "qualified": false,
+    "diagnostic_only": true,
+    "all_observations_passed": true,
+    "timebox_seconds": 280,
+    "attempts": [
+      {
+        "attempt": 1,
+        "schedule": "controller",
+        "failures": [],
+        "resources": {
+          "configured_period_ms": 5,
+          "max_sample_gap_ms": 17.806,
+          "observer_qos": "QOS_CLASS_USER_INTERACTIVE",
+          "max_observer_work_ms": 7.061,
+          "max_observer_wait_ms": 17.595,
+          "max_terminal_visibility_gap_ms": 43.349,
+          "sample_count": 3596,
+          "control_rss_bytes": 225001472,
+          "trusted_executor_rss_bytes": 419676160,
+          "auxiliary_rss_bytes": 25657344,
+          "control_user_seconds_sampled": 7.28928062,
+          "control_system_seconds_sampled": 5.410099122,
+          "control_exit_tail_cpu_bound_seconds": 1.423746,
+          "control_transition_cpu_bound_seconds": 0.0,
+          "control_cpu_seconds_upper_bound": 14.123125742000001,
+          "control_incarnations": 11,
+          "registered_control_pids": [
+            49192,
+            49201,
+            49202,
+            49203,
+            49204,
+            49205,
+            49206,
+            49207,
+            49208,
+            49247,
+            49656
+          ],
+          "tracked_process_births": 305,
+          "control_cpu_counter_segments": 11,
+          "control_cpu_readings": [
+            {
+              "user_ns": 1411430041,
+              "system_ns": 797265833,
+              "exit_tail_ns": 7385000,
+              "samples": 452,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 13562083,
+              "system_ns": 7419458,
+              "exit_tail_ns": 7361000,
+              "samples": 140,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 14401916,
+              "system_ns": 7245916,
+              "exit_tail_ns": 7361000,
+              "samples": 140,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 14669833,
+              "system_ns": 7146041,
+              "exit_tail_ns": 7381000,
+              "samples": 148,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 14487250,
+              "system_ns": 6936750,
+              "exit_tail_ns": 7381000,
+              "samples": 147,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 14649166,
+              "system_ns": 7707875,
+              "exit_tail_ns": 7381000,
+              "samples": 147,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 14245750,
+              "system_ns": 7760000,
+              "exit_tail_ns": 7381000,
+              "samples": 146,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 15206416,
+              "system_ns": 7704625,
+              "exit_tail_ns": 7381000,
+              "samples": 146,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 14134083,
+              "system_ns": 7777125,
+              "exit_tail_ns": 7381000,
+              "samples": 146,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 5736373041,
+              "system_ns": 4543847416,
+              "exit_tail_ns": 6485000,
+              "samples": 3123,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 26121041,
+              "system_ns": 9288083,
+              "exit_tail_ns": 6219000,
+              "samples": 40,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            }
+          ],
+          "exit_transition_unreadable_samples": 9,
+          "kernel_exit_resource_snapshots": 136,
+          "unsampled_short_processes": 1,
+          "owned_processes_after_cleanup": 0,
+          "raw_sample_sha256": "d9b43264d002b605e9f09650c5df1663eb13562a064cca91f84a89fb408cb34a",
+          "build_waits": [
+            {
+              "composition": "a2924e5f18a942fe44d1bc82c68d2c6ff7f9a21b2c493131ae3e2b96f6c006a3",
+              "elapsed_ns": 5857563000,
+              "exit_code": 0,
+              "id": "4966fc903637448a017485172f617bd3",
+              "max_rss_bytes": 282001408,
+              "pid": 49270,
+              "schema": "codevium.build-usage/v1",
+              "system_us": 3641838,
+              "user_us": 17339377,
+              "waited": true
+            },
+            {
+              "composition": "07e44c1042e41604dd2f599ae9daa14b28f168766cbc78c9fe57d8778e719fb4",
+              "elapsed_ns": 461380750,
+              "exit_code": 0,
+              "id": "93c05b13a90c0631b5827495bc6e4807",
+              "max_rss_bytes": 133136384,
+              "pid": 49675,
+              "schema": "codevium.build-usage/v1",
+              "system_us": 252738,
+              "user_us": 327946,
+              "waited": true
+            }
+          ],
+          "interrupted_window": {
+            "started_ns": 2505617375357875,
+            "retired_ns": 2505621551960541,
+            "cpu_count": 18,
+            "cpu_count_end": 18,
+            "retired_sessions": [
+              {
+                "id": "8d10352471389e35b001d9e4fecd1b89",
+                "group": 49195,
+                "absent": true
+              }
+            ]
+          },
+          "wait_cpu_complete": false,
+          "interrupted_capacity_cpu_ns": 75178847988,
+          "waited_build_cpu_ns": 21561899000,
+          "trusted_build_cpu_ns_upper_bound": 96740746988,
+          "trusted_build_cpu_seconds_upper_bound": 96.740746988,
+          "waited_build_user_seconds": 17.667323,
+          "waited_build_system_seconds": 3.894576,
+          "trusted_build_ms": 6318.94375,
+          "controller_child_wait_usage": [
+            {
+              "pid": 49201,
+              "user_seconds": 0.013656000000000112,
+              "system_seconds": 0.007530999999999954,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 49202,
+              "user_seconds": 0.014400999999999886,
+              "system_seconds": 0.00727600000000006,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 49203,
+              "user_seconds": 0.014669000000000043,
+              "system_seconds": 0.007166000000000006,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 49204,
+              "user_seconds": 0.014486999999999917,
+              "system_seconds": 0.006969999999999921,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 49205,
+              "user_seconds": 0.014648999999999912,
+              "system_seconds": 0.00861500000000004,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 49206,
+              "user_seconds": 0.014245000000000285,
+              "system_seconds": 0.007975000000000065,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 49207,
+              "user_seconds": 0.015206000000000053,
+              "system_seconds": 0.007737999999999912,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 49208,
+              "user_seconds": 0.014133999999999869,
+              "system_seconds": 0.009077000000000002,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 49192,
+              "user_seconds": 1.4114299999999997,
+              "system_seconds": 0.7973969999999999,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": -9
+            },
+            {
+              "pid": 49656,
+              "user_seconds": 0.026228999999999836,
+              "system_seconds": 0.009390000000000231,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 49247,
+              "user_seconds": 23.943773,
+              "system_seconds": 8.771297,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            }
+          ],
+          "managed_peak_bytes": 113780388,
+          "managed_final_bytes": 26653548,
+          "excluded_owned_build_cache_peak_bytes": 103426420,
+          "disk_sample_count": 593,
+          "owned_build_caches_after_cleanup": 0,
+          "scenario_ms": 25019.063333,
+          "scenario_ms_excluding_build": 18700.119583
+        },
+        "raw_traces": [
+          {
+            "raw_sample_sha256": "d9b43264d002b605e9f09650c5df1663eb13562a064cca91f84a89fb408cb34a",
+            "tick_count": 3596,
+            "max_tick_gap_ns": 17806000,
+            "phase_maxima_ns": {
+              "previous_work_ns": 7061000,
+              "previous_wait_ns": 17595000,
+              "phase_bsd_ns": 6493000,
+              "phase_usage_ns": 1583000,
+              "phase_children_ns": 2647000,
+              "phase_output_ns": 2433000,
+              "phase_cpu_ns": 1078000
+            },
+            "slow_ticks": []
+          }
+        ]
+      },
+      {
+        "attempt": 2,
+        "schedule": "controller",
+        "failures": [],
+        "resources": {
+          "configured_period_ms": 5,
+          "max_sample_gap_ms": 14.96,
+          "observer_qos": "QOS_CLASS_USER_INTERACTIVE",
+          "max_observer_work_ms": 4.707,
+          "max_observer_wait_ms": 14.683,
+          "max_terminal_visibility_gap_ms": 44.74,
+          "sample_count": 3525,
+          "control_rss_bytes": 216842240,
+          "trusted_executor_rss_bytes": 441073664,
+          "auxiliary_rss_bytes": 25755648,
+          "control_user_seconds_sampled": 7.273248871,
+          "control_system_seconds_sampled": 5.417711579,
+          "control_exit_tail_cpu_bound_seconds": 1.199592,
+          "control_transition_cpu_bound_seconds": 0.0,
+          "control_cpu_seconds_upper_bound": 13.890552449999998,
+          "control_incarnations": 11,
+          "registered_control_pids": [
+            50027,
+            50037,
+            50038,
+            50039,
+            50040,
+            50041,
+            50042,
+            50043,
+            50044,
+            50080,
+            50484
+          ],
+          "tracked_process_births": 305,
+          "control_cpu_counter_segments": 11,
+          "control_cpu_readings": [
+            {
+              "user_ns": 1409591125,
+              "system_ns": 778875958,
+              "exit_tail_ns": 6460000,
+              "samples": 424,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 14069625,
+              "system_ns": 8558750,
+              "exit_tail_ns": 6003000,
+              "samples": 130,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 14100083,
+              "system_ns": 8748958,
+              "exit_tail_ns": 6525000,
+              "samples": 132,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 14488666,
+              "system_ns": 8144500,
+              "exit_tail_ns": 5886000,
+              "samples": 143,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 14602666,
+              "system_ns": 8836416,
+              "exit_tail_ns": 5886000,
+              "samples": 143,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 14568250,
+              "system_ns": 8782958,
+              "exit_tail_ns": 5886000,
+              "samples": 142,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 14982541,
+              "system_ns": 9157041,
+              "exit_tail_ns": 5886000,
+              "samples": 142,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 15056000,
+              "system_ns": 9233291,
+              "exit_tail_ns": 5886000,
+              "samples": 141,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 14500166,
+              "system_ns": 7573333,
+              "exit_tail_ns": 5886000,
+              "samples": 141,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 5721187916,
+              "system_ns": 4560420291,
+              "exit_tail_ns": 5757000,
+              "samples": 3083,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 26101833,
+              "system_ns": 9380083,
+              "exit_tail_ns": 6583000,
+              "samples": 41,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            }
+          ],
+          "exit_transition_unreadable_samples": 12,
+          "kernel_exit_resource_snapshots": 126,
+          "unsampled_short_processes": 1,
+          "owned_processes_after_cleanup": 0,
+          "raw_sample_sha256": "bf175f5a9487c873a66ee76f229d762b18e6421bc8f0b01c6fca60ecf3347f92",
+          "build_waits": [
+            {
+              "composition": "998a3b839d3627e5851ba168ad2a2835194d381e893cce72af669da3a87ae7bf",
+              "elapsed_ns": 6046008583,
+              "exit_code": 0,
+              "id": "7646d0fdf1482831ec23bd9914fe979c",
+              "max_rss_bytes": 284131328,
+              "pid": 50103,
+              "schema": "codevium.build-usage/v1",
+              "system_us": 3659356,
+              "user_us": 17408784,
+              "waited": true
+            },
+            {
+              "composition": "2d5c90f5977919d8b6624acedeeb9081fda8f4c2743c2ae469b2782c1e5497a6",
+              "elapsed_ns": 437655042,
+              "exit_code": 0,
+              "id": "07425040c75f6fb07af8f9aa45335b40",
+              "max_rss_bytes": 141426688,
+              "pid": 50503,
+              "schema": "codevium.build-usage/v1",
+              "system_us": 236575,
+              "user_us": 323631,
+              "waited": true
+            }
+          ],
+          "interrupted_window": {
+            "started_ns": 2505642473401500,
+            "retired_ns": 2505646247780000,
+            "cpu_count": 18,
+            "cpu_count_end": 18,
+            "retired_sessions": [
+              {
+                "id": "e840406b153da22aee3ed27f8f90fbef",
+                "group": 50030,
+                "absent": true
+              }
+            ]
+          },
+          "wait_cpu_complete": false,
+          "interrupted_capacity_cpu_ns": 67938813000,
+          "waited_build_cpu_ns": 21628346000,
+          "trusted_build_cpu_ns_upper_bound": 89567159000,
+          "trusted_build_cpu_seconds_upper_bound": 89.567159,
+          "waited_build_user_seconds": 17.732415,
+          "waited_build_system_seconds": 3.895931,
+          "trusted_build_ms": 6483.663625,
+          "controller_child_wait_usage": [
+            {
+              "pid": 50037,
+              "user_seconds": 0.014209999999998502,
+              "system_seconds": 0.008707999999998606,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 50038,
+              "user_seconds": 0.014240000000000919,
+              "system_seconds": 0.008890000000000953,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 50039,
+              "user_seconds": 0.014488000000000056,
+              "system_seconds": 0.00820700000000052,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 50040,
+              "user_seconds": 0.014602000000000004,
+              "system_seconds": 0.010281999999998348,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 50041,
+              "user_seconds": 0.01456800000000058,
+              "system_seconds": 0.008809000000001177,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 50042,
+              "user_seconds": 0.014981999999999829,
+              "system_seconds": 0.009731000000000378,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 50043,
+              "user_seconds": 0.015055999999997738,
+              "system_seconds": 0.009497999999998896,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 50044,
+              "user_seconds": 0.014500000000001734,
+              "system_seconds": 0.007597999999999772,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 50027,
+              "user_seconds": 1.4095910000000025,
+              "system_seconds": 0.779678999999998,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": -9
+            },
+            {
+              "pid": 50484,
+              "user_seconds": 0.02619699999999625,
+              "system_seconds": 0.009495999999998617,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 50080,
+              "user_seconds": 23.99333,
+              "system_seconds": 8.793688999999997,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            }
+          ],
+          "managed_peak_bytes": 119169892,
+          "managed_final_bytes": 26582037,
+          "excluded_owned_build_cache_peak_bytes": 103426420,
+          "disk_sample_count": 592,
+          "owned_build_caches_after_cleanup": 0,
+          "scenario_ms": 24576.784541,
+          "scenario_ms_excluding_build": 18093.120916
+        },
+        "raw_traces": [
+          {
+            "raw_sample_sha256": "bf175f5a9487c873a66ee76f229d762b18e6421bc8f0b01c6fca60ecf3347f92",
+            "tick_count": 3525,
+            "max_tick_gap_ns": 14960000,
+            "phase_maxima_ns": {
+              "previous_work_ns": 4707000,
+              "previous_wait_ns": 14683000,
+              "phase_bsd_ns": 719000,
+              "phase_usage_ns": 2019000,
+              "phase_children_ns": 4577000,
+              "phase_output_ns": 2754000,
+              "phase_cpu_ns": 1218666
+            },
+            "slow_ticks": []
+          }
+        ]
+      }
+    ],
+    "limits": "Instrumented observer; exploratory results cannot clear qualification failures or qualify this candidate.",
+    "candidate": "9225f242036c1198a1af6397c7fdc24b26330d03",
+    "input_sha256": {
+      ".go-version": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
+      "cmd/codevium/authority.go": "08e9142f23457ca12f516e8686d634d86cd754a3e549a30bcc37cbc3331164eb",
+      "cmd/codevium/main.go": "416197a00b17a1f0dd6e6ef178b4a3b3f72de5330133765954a36b1ab9c067a6",
+      "cmd/codevium/main_test.go": "470ac01f2cdaa7695b0ce28b4891a6f470812746b954d27101b05021e0c92a60",
+      "cmd/codevium/supervisor.go": "c5735542b00e3e0e478ee2182ad7292429545fed44852c0ca1b2306dfe8df9ee",
+      "cmd/codevium/validation.go": "c46115e31f1b84f0ca410e9678dbf31d71888e18ac8083fed34c639ecc0fe84b",
+      "cmd/codevium/workload_test.go": "b36f8155fa2df2ee6a41ce2a2be76033d9f7296af1abc1438ca663edeecf2b52",
+      "docs/milestones/M2-local-kernel/budgets.json": "0a61817593d839ebdafe5395cb0111779c480ffe04203594797e4510d71cf39c",
+      "docs/milestones/M2-local-kernel/qualification-matrix.json": "52a223a872f7b9d3c5a8df29b992f24b6c0540b45efe4cd49c9a78bdfce2d627",
+      "docs/milestones/M2-local-kernel/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
+      "docs/research/admission/experiments/pins.json": "024af2a96e4da30e2359827c7c4046a16008617e24ab887057acbf747b1c8437",
+      "docs/research/qualification/wide-integration-probe.json": "f73346efbb8d8c9620ef1d7208daabc18fc76e72cd9f4a0b298fd6d946fa353a",
+      "go.mod": "6e134084edc4e8a133ee72eec4b6d5d4114baeba466af1530b55934dd5fab097",
+      "go.sum": "9eb975c181ebee792e06f732fc13ef81acad0779d94731f75133ad2bba52c5ca",
+      "internal/fixture/agent.go": "1c369057a4d7a29aef095d1688f7ecb22cb565286597167487d24e95316a47a7",
+      "internal/fixture/source.go": "dae4af9e2306dfc27fea8e1c179482a661dc7e1589c95a679effaa9f909df368",
+      "internal/fixture/source_test.go": "60a17ac079665712de7a2ea68fddd2dff22206c0127884546fa4f0647058f175",
+      "internal/fixture/verifier.go": "382366930d17c5de6894a16e213d43a701f98968123cab89a7c5da4aa5167b72",
+      "internal/infra/model.go": "cd32bbde8d2e1cc905554522788189694c735496da428af4fc4a0bd0f66e3adf",
+      "internal/infra/model_test.go": "4721c603c44cb35708a48989d18816faacb98e2329349e62ac0e1b9cf899cc71",
+      "internal/security/security.go": "12ac55c20bca7a18c9f9dd0dcb512c4f0aff198573a01c01dde6458edfeb8933",
+      "internal/security/security_test.go": "895a821d25f77492587bd7cf306f94bd8d157ca7df1fbd20f740ac7b0d390529",
+      "internal/source/filesystem.go": "bc3cc9b5c24379b9652ccfbb76e821e7928ec1dbce29bc5fde0ca73ad22deb72",
+      "internal/source/model.go": "adea3209b0a857aeccc7f04fe767c1b4415ab7ddd55eb14d384ae49918d0f3a6",
+      "internal/source/model_test.go": "e07431b700d1b8de68fec5e91b64f635240922e8ef8b1337a0195f66a8f5e8f7",
+      "internal/store/authority.go": "a1758a73d43787884d9a953e66fab721c694fe988ade4daadb199c20bade7a52",
+      "internal/store/authority_recovery.go": "a5f19b321722596a4343af8a05eec9159dc03559b44a7a6eca145712e40715fc",
+      "internal/store/authority_test.go": "86579d9518095dd5d7860311486b49bfcdd3223bb7d751bbaf2d4c2f7bd8c689",
+      "internal/store/commands.go": "30c319a0b3afe770ba65b3bb5a9f84236b3c2153e883e1648b4136436dcdf196",
+      "internal/store/evidence.go": "2934aa2376d042252988a39494014f8471488f3b7a214694c3be521adea3e31c",
+      "internal/store/evidence_test.go": "1d0907d104e90d57420741bc9552c95a7fa307a9adc23dc433519cb8827e6b21",
+      "internal/store/head.go": "9ff3b3686c5fdc18d4b73751eb1862f15f8ce9950f2e41e8b22381a2edbe822a",
+      "internal/store/infrastructure.go": "8a628d3a48ee660e413eb29489789b5c905bf89d9949ab92a9593c35dee1d86f",
+      "internal/store/infrastructure_recovery.go": "0a2102c2735481d1c9dd07f242ed5c6a7a45b41c736a1d7c1eb9da29f46721cd",
+      "internal/store/infrastructure_test.go": "b31231a21b6a28cf6a89278696a7d343f8cd5caa170245e83dae6ea25801935c",
+      "internal/store/promotion_recovery_test.go": "ce78040acec8fbf7074960401a9518ef5ea8b4181884c69cc65fc46ff188c6a9",
+      "internal/store/recovery.go": "dbc9e985fff33d1577b806c759a9a7ba66e52265b85753aa49dbd07059714a17",
+      "internal/store/recovery_test.go": "bfd4ac5a04eb94f03d5a3c98e4bce54a194dbf6fa7df7ef3b06eb6eff44ed763",
+      "internal/store/release.go": "2286e03a3dbc162558e9f97c5f7837a1c31f6062d4d498d6f0960041c469e110",
+      "internal/store/release_test.go": "eab1c3aac1c553f6b649451960310bd8ba3a140fdef729efd00f17b41ec98e6f",
+      "internal/store/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
+      "internal/store/source.go": "031541be1e4fac8c834e44700c2d72fec7ab5cf842ca0def08edb9d029cbaeb7",
+      "internal/store/source_test.go": "a120cabc04a3fc7c8f945f6cbda93456d408875db29057abfdeccba5bfef7563",
+      "internal/store/store.go": "2460b60e1cf16ba17ced4223117c9ef638492756f3ec8f4ec8669248f57f2213",
+      "internal/store/upload.go": "eb07796be0c9fdc81f98b3f31becee7c17fa0aa9b28ec5ee07dbd03872db3307",
+      "internal/store/validation_transfer_test.go": "2e75e706d06bc29471c110bf7e2cfd43fa34a6b79fb945f67829d1d7b4d4c11f",
+      "internal/store/verifier_test.go": "29f5b9036631282d0725a2db5612316de036e7c1d45023b88483c2bb17d81166",
+      "internal/store/visibility_test.go": "d71761086fe46ab2ffe67edb68df2e1562acbe1a59d664aacb586bd046bbd28c",
+      "internal/store/work.go": "a431fb92a8800511c28a47c3936ab7ae91823c18e254f289f7320f24eb88b275",
+      "internal/store/work_integrity.go": "281fc7711cd34eaf9b6c72c8c08639328b21c16e88d6d18c8f975acd2371d183",
+      "internal/store/workload_test.go": "78b61f92ede4f9de05d06800b890a89aac4b65bcad0e5ed64d46599b28dd7b6d",
+      "internal/synthetic/client.go": "6c43f8fd70b45c16a6d5196d06527e8e46cb8e248ebb70a608ea08dba8ad631a",
+      "internal/synthetic/provider.go": "95f7091b8804fea4e866303404358688ef6627de1f640692a36127a8f26958b7",
+      "internal/synthetic/provider_test.go": "a62db07772f3d90dc4ac333ef7a4e1682553a46d6945ff71dfca20c61dcc4a26",
+      "internal/transport/http.go": "121c8d42265f28e230dc87c148eda42c2416b7163a34ff4d210a58de2c01c4e1",
+      "internal/transport/http_test.go": "4de6802d8ace7b666efd9e435f973e24c966252ad2d3bc185573ab88960ddb9b",
+      "internal/validation/fixture/service.txt": "19233972453f17edad835647a103fc163a84a5c5fe34467adb295812d987706e",
+      "internal/validation/model.go": "deb577c5c71bbc7360c579d572a090c7105e0806c596ee231dc15088303103bb",
+      "internal/validation/model_test.go": "935704c6b6915a7c3724a5c2c0d0b04180efd5fe3cb9d3a726b10de68b477728",
+      "internal/validation/oracle.go": "1d093e40afa963ad52888c0a42a70ef9297424020823b7cfccf9802a8903e47e",
+      "internal/validation/retirement.go": "94cab76e93cc5e5d09a6be4b8a07b34728eede25f6302380e30c5a2bd646352f",
+      "internal/validation/runner.go": "1944692bbda12f08b7715fd8faa6f16155b2643c409644b43918587cfb0542e3",
+      "internal/validation/session.go": "e8fbf74b60c90da990910c1348e8081bc5291d732938c4b7d6403ea9b50ccf8d",
+      "internal/validation/session_test.go": "0a5ea389f46ba4b70effa7e412443642eddee8bec4aae8f826e351c3ca19815a",
+      "internal/validation/supervised.go": "873e046b8bc790a7a60e1593a793658f282a6f8fbf4ea71f32471e6b735e1845",
+      "internal/validation/usage.go": "b639b421ffae5bebff52c541b601f1568c7d906a4acb624866ed398569583027",
+      "internal/validation/usage_test.go": "4de9088ccd454e1abe08d44c844d8d2e6eb912f76a1422feb9ac745e501af68d",
+      "internal/validation/workload.go": "9c98d92c34fe980e32b0c8d84a63bdcd5bf82bedddde62a6cb4ab0151e26d606",
+      "internal/validation/workload_oracle.go": "6f754561440f7529850e5c64148607add0aa16a2c099f97a926c78cb1b228e10",
+      "internal/validation/workload_test.go": "1bad712a116a5ad17822bc2f934768671c85bce2e961e68f597868bfb396559f",
+      "internal/wire/wire.go": "e3263cfde60a319913e3441c58bc9cb5ade3f75752bbb950fe0f79dc35107d87",
+      "internal/wire/wire_test.go": "ffb17d415145decb395022b0926d07b667f45e836b8c0c5a46d9952c9f5914cf",
+      "tools/governed-throughput.py": "92f88b26e604219936fee64d339baaf37b4a7737a77ca9fdfba9b471a91696be",
+      "tools/kernel-workload/main.go": "1ddeaa7dc27ada066f9e57a8f1bc21de401687af05b5f0551b710e0385a65517",
+      "tools/kernel-workload/workload.go": "220d5057adbd9e9968a70adb89a5c339add9248758b50cd4dafe4b7b9cff3f70",
+      "tools/kernel-workload/workload_test.go": "8c45aac1f8e6a679125ea152722ba1a06649a2411376e3e37d4104d691ff2ac3",
+      "tools/native-resource/measure.py": "a3757e02aa4293e2c382eced29df87e2afd4f2ad42d96b3799516c24a85ba303",
+      "tools/native-resource/sampler.c": "ba7bbd82ac7dd857007371bfeb10b7b28bcb4be70ea474a56637f0051e6738e8",
+      "tools/product-check.py": "d3831316442444e6d63cdb0b9074f0bf5f808bbb8b13d70711ecd6cc380a6e2b",
+      "tools/qualification-audit.py": "256fb0e48def7b062dce8f125fbfd6ed3757b9b3d33a933f92816bff216ff4a1",
+      "tools/scan-product.py": "21ecc75baa48b93e038bdac67368faf9ba5f01ff14cfae0f4a41240cab619d58",
+      "tools/tests/test_native_resource.py": "46774b37b9ac6db6a32bc2571ef8ac7547d671a9186603484d056da529220d3b",
+      "tools/tests/test_qualification.py": "6d784f51658404ec4a9137b4ded1d13a3b0d39ba0a7f61fe57a98663a27e13a1"
+    },
+    "tool_sha256": "da70070c3d77f169d39ef1def5deead940c5ffa6fef7ec0ec93e136bd00ca6fb",
+    "baseline_observer_sha256": "ba7bbd82ac7dd857007371bfeb10b7b28bcb4be70ea474a56637f0051e6738e8",
+    "instrumented_observer_sha256": "bc0eb41c445f02fa5709d96faf43f093708b6032c8b0cd3bc5f64a916af03b11",
+    "instrumented_harness_sha256": "547bc660ab98afc35a9f7248e259346176771a68e3fb23473db80993c18833e9",
+    "workflow_run_id": "38834421599",
+    "native_profile": {
+      "goos": "darwin",
+      "goarch": "arm64",
+      "cgo": true,
+      "cc": "/usr/bin/clang",
+      "compiler_first_line": "Apple clang version 21.0.0 (clang-2100.3.20.102)",
+      "sdk": "27.0",
+      "tags": "sqlite_omit_load_extension",
+      "os_version": "27.0",
+      "kernel": "27.0.0"
+    },
+    "binary_sha256": "d3fe5ebf91e457daac9743c5acb3671bf60bb4da1a54a40d12180dbce6191e2c",
+    "observer_binary_sha256": "68ad3eb298619fe359f355b04bb531ddfe8987a4003b2e83a22dcd7092660d14",
+    "native_self_test": "native deadline cadence/interactive observer QoS, Mach-time/RSS/waited-descendant CPU and birth-bound zombie snapshots verified",
+    "elapsed_seconds": 52.252630666829646,
+    "host_power": {
+      "tool": "/usr/bin/caffeinate",
+      "pid": 49188,
+      "assertions": [
+        "PreventSystemSleep",
+        "PreventUserIdleSystemSleep"
+      ],
+      "scope": "qualification-process-lifetime; AC power; forced sleep still fails sampling"
+    }
+  },
+  "native_observation_seconds": 158.01884091692045,
+  "ci_dispatch_receipt": {
+    "conclusion": "success",
+    "databaseId": 38834421599,
+    "event": "workflow_dispatch",
+    "headSha": "9225f242036c1198a1af6397c7fdc24b26330d03",
+    "jobs": [
+      {
+        "name": "observer-diagnostics",
+        "conclusion": "success",
+        "url": "https://github.com/gonz0w/codevium/actions/runs/38834421599/job/116760217839"
+      },
+      {
+        "name": "pr-title",
+        "conclusion": "skipped",
+        "url": "https://github.com/gonz0w/codevium/actions/runs/38834421599/job/116760219108"
+      },
+      {
+        "name": "dco",
+        "conclusion": "skipped",
+        "url": "https://github.com/gonz0w/codevium/actions/runs/38834421599/job/116760219139"
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/gonz0w/codevium/actions/runs/38834421599"
+  },
+  "required_ci_reverification": {
+    "ci_run": "https://github.com/gonz0w/codevium/actions/runs/38834425933",
+    "candidate": "09ba1a5d21606aca02ee78827349e92ce0d7785a",
+    "input_inventory_matches_original": true,
+    "all_runs_passed": false,
+    "unresolved_prior_same_input_failure": true,
+    "normal_matrix_executed": false,
+    "private_report_sha256": "bcb50b73c5185e19aa269bccf7cefef942a24a42c0d274628107e8cadc7cb8a6",
+    "runs": [
+      {
+        "schedule": "controller",
+        "failures": [],
+        "metrics": {
+          "max_sample_gap_ms": 13.644,
+          "control_rss_bytes": 214548480,
+          "trusted_executor_rss_bytes": 466272256,
+          "control_cpu_seconds_upper_bound": 14.306710245000001,
+          "trusted_build_cpu_seconds_upper_bound": 93.053713488,
+          "managed_peak_bytes": 113653412
+        }
+      },
+      {
+        "schedule": "delivery-controller",
+        "failures": [],
+        "metrics": {
+          "max_sample_gap_ms": 16.725,
+          "control_rss_bytes": 211730432,
+          "trusted_executor_rss_bytes": 447184896,
+          "control_cpu_seconds_upper_bound": 15.979496321999997,
+          "trusted_build_cpu_seconds_upper_bound": 101.5634525,
+          "managed_peak_bytes": 113726517
+        }
+      },
+      {
+        "schedule": "verifier",
+        "failures": [],
+        "metrics": {
+          "max_sample_gap_ms": 14.301,
+          "control_rss_bytes": 211632128,
+          "trusted_executor_rss_bytes": 417447936,
+          "control_cpu_seconds_upper_bound": 13.698284743,
+          "trusted_build_cpu_seconds_upper_bound": 90.428708006,
+          "managed_peak_bytes": 119088686
+        }
+      },
+      {
+        "schedule": "cancel",
+        "failures": [],
+        "metrics": {
+          "max_sample_gap_ms": 11.938,
+          "control_rss_bytes": 217694208,
+          "trusted_executor_rss_bytes": 248479744,
+          "control_cpu_seconds_upper_bound": 3.7202189939999997,
+          "trusted_build_cpu_seconds_upper_bound": 74.978541,
+          "managed_peak_bytes": 11195269
+        }
+      },
+      {
+        "schedule": "rotation",
+        "failures": [],
+        "metrics": {
+          "max_sample_gap_ms": 19.092,
+          "control_rss_bytes": 221872128,
+          "trusted_executor_rss_bytes": 437829632,
+          "control_cpu_seconds_upper_bound": 14.307276494,
+          "trusted_build_cpu_seconds_upper_bound": 107.475723256,
+          "managed_peak_bytes": 119114352
+        }
+      },
+      {
+        "schedule": "budget",
+        "failures": [],
+        "metrics": {
+          "max_sample_gap_ms": 11.503,
+          "control_rss_bytes": 227557376,
+          "trusted_executor_rss_bytes": 218120192,
+          "control_cpu_seconds_upper_bound": 4.142929493,
+          "trusted_build_cpu_seconds_upper_bound": 105.534365256,
+          "managed_peak_bytes": 8946655
+        }
+      }
+    ]
+  }
+}

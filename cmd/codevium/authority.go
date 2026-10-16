@@ -34,11 +34,15 @@ func authorityRun(args []string, out, diagnostic io.Writer) error {
 	principal := f.String("principal", "", "principal ID for owner administration")
 	backup := f.String("backup", "", "authority backup directory")
 	fixtureGo := f.String("fixture-go", "", "absolute pinned Go executable; enables governed validation at initialization")
+	profile := f.String("fixture-profile", "", "fixed owner-local validation profile (initialization only)")
 	adapters := f.String("synthetic-adapters", "", "two comma-separated fixture adapter IDs (initialization only)")
 	providerState := f.String("provider-state", "", "independently retained provider directory (serve only)")
 	current := f.String("current-security", "", "independent current security directory")
 	if e := f.Parse(args[1:]); e != nil {
 		return e
+	}
+	if *profile != "" && (args[0] != "init-authority" || *fixtureGo == "") {
+		return errors.New("--fixture-profile requires init-authority and --fixture-go")
 	}
 	if f.NArg() != 0 {
 		return errors.New("unexpected positional arguments")
@@ -106,7 +110,7 @@ func authorityRun(args []string, out, diagnostic io.Writer) error {
 			}
 		}
 		if *fixtureGo != "" {
-			if e = s.ConfigureValidation(*fixtureGo); e != nil {
+			if e = s.ConfigureValidationProfile(*fixtureGo, *profile); e != nil {
 				return e
 			}
 		}

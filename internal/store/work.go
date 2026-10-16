@@ -275,7 +275,17 @@ func (s *Store) workAction(tx *sql.Tx, c wire.Command, p security.Principal, j *
 		if _, e = tx.Exec("UPDATE objectives SET state='ready',version=version+1,budget_limit=?,deadline=?,block_reason=NULL WHERE id=?", payload.Budget, payload.Deadline, s.objective); e != nil {
 			return nil, e
 		}
-		for _, role := range []string{"expiration", "cache", "status"} {
+		roles := []string{"expiration", "cache", "status"}
+		if s.validationConfigured() {
+			m, err := s.validationManifest(*j)
+			if err != nil {
+				return nil, err
+			}
+			if m.Profile == validation.WorkloadProfile {
+				roles = validation.WorkloadRoles()
+			}
+		}
+		for _, role := range roles {
 			cp := Checkpoint{Context: json.RawMessage(`{}`), Grant: Grant{Actions: slices.Clone(j.Charter.Actions), Paths: slices.Clone(j.Charter.Paths), Budget: payload.Budget, Deadline: payload.Deadline}, Reads: []source.Read{}, Role: role, Schema: "codevium.checkpoint/v1"}
 			if _, e = s.createTask(tx, nil, o.AcceptedRevision, cp); e != nil {
 				return nil, e
