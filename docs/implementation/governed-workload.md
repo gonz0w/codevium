@@ -58,3 +58,21 @@ throughput target are reported separately. K05 and M2 remain unqualified while
 the 10 distinct accepted revisions/second gate is unmet. No arbitrary execution,
 real provider, native BSD/cloud hosting, steady-state SLO or production-scale
 claim follows from this fixture.
+
+## Recorded execution
+
+Signed source `56cd11752866f70e2902e05a903ccbfa1fe1aef0` passed all thirty normal and six
+interruption schedules, 357 Go cases across 11 race-tested packages and the
+38-case coverage audit. The independent audit reports executed workload true;
+all 30 runs fetched fifty full source blobs in 100 authenticated chunks and
+validated eight candidate edits at the launch barrier. An actual legacy profile
+lifecycle also passed; its recorded resource measurements satisfy the same caps.
+Source/binary advisory scanning reported zero findings. Detailed bounds and
+sampling limits are in [native resources](native-resources.md) and
+[interrupted resources](interrupted-resources.md).
+
+Observed governing promotion rates were 0.05917–0.06846 per second, below the
+unchanged 10/second target. This records the complete executed workload and its
+limits; it does not mark K05 or M2 qualified. The two exploratory integration
+attempts, including the failed client-wait check, remain in the linked research
+record and are never relabeled as passing qualification.

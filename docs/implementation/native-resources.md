@@ -14,31 +14,31 @@ Normal-wait data does not itself establish that bound or exact aborted CPU.
 
 ## Recorded outcome
 
-Signed executable candidate `d277353d668980541af1f2fcd930adc71007180f`
-passed all 30 schedules on the pinned native macOS ARM64 profile. The report's
-complete executable input inventory matches the linked work-results record.
-Observed maxima across those runs were:
+Signed executable candidate `56cd11752866f70e2902e05a903ccbfa1fe1aef0`
+passed all 30 schedules on the pinned native macOS ARM64 profile using the explicit
+[eight-builder/fifty-file governed profile](governed-workload.md). The complete
+executable inventory matches work-results. Observed maxima were:
 
 | Measurement | Maximum | Admitted bound |
 | --- | ---: | ---: |
-| Aggregate control RSS, sampled | 65.313 MiB | 512 MiB |
-| Aggregate trusted executor RSS, sampled | 457.860 MiB | 1,024 MiB |
-| Conservative control CPU | 10.516 s | 30 s |
-| Compiler wait CPU, user + system | 24.736 s | 180 s |
-| Managed state inventory | 106.583 MiB | 256 MiB |
-| Scenario time excluding actual compiler spans | 16.903 s | 30 s |
-| Sampling/active-reading gap | 24.479 ms | 50 ms |
-| Terminal visibility gap | 47.632 ms | 5,000 ms |
+| Aggregate control RSS, sampled, including agent clients | 205.329 MiB | 512 MiB |
+| Aggregate trusted executor RSS, sampled | 465.329 MiB | 1,024 MiB |
+| Conservative control CPU | 17.292 s | 30 s |
+| Compiler wait CPU, user + system | 25.194 s | 180 s |
+| Managed state inventory | 114.308 MiB | 256 MiB |
+| Scenario time excluding actual compiler spans | 23.319 s | 30 s |
+| Sampling/active-reading gap | 27.720 ms | 50 ms |
+| Terminal visibility gap | 47.492 ms | 5,000 ms |
 
-Observer work and wait maxima were 24.476 and 14.687 ms
-respectively; the actual-gap gate above covers their combined timing.
-Values are rounded upward; full samples and p50/p95/max distributions remain in
-the reports. Every completed run established zero remaining owned provider
-resources, processes and build caches. Retained final authority/state bytes are
-reported separately from disposable resources. Between 0 and 1 discovered
-short processes per run lacked an RSS sample; the wait receipts still account for
-compiler descendant CPU. These results establish this bounded synthetic workload,
-with the sampling limitations below, rather than a hard peak-memory guarantee.
+Observer work and wait maxima were 10.150 and 27.084 ms.
+Values are rounded upward; full samples and distributions remain in the reports.
+Every run proved zero remaining owned provider resources, processes and build
+caches. All registered control roots, including proposal/repair clients, had exact
+PID-bound wait receipts; no discovered short process lacked an RSS sample in
+this matrix. Owner initialization/inspection drivers and the observer retain the
+existing external harness scope; scenario wall time still includes initialization.
+These are sampled bounded-fixture observations, not hard peak-memory guarantees,
+a steady-state SLO, general source complexity or production-scale qualification.
 
 ## Scope and schedule
 
@@ -46,7 +46,7 @@ Seeds 17/29/43 each run ten times. Each repetition deterministically selects age
 proposal order, a dropped reply or provider exit after a durable mutation, the
 adapter receiving drift, and drift size. Random credentials and immutable change
 IDs remain independent of schedule seeds. Every run executes the actual TLS API,
-three isolated source proposals, negative Go/HTTP oracle result, bound repair,
+eight isolated source proposals with a proved owned-client launch barrier, negative Go/HTTP oracle result, bound repair,
 positive independent evidence and atomic source/artifact/intent acceptance. It
 then injects the provider failure through offline fixture administration, restarts
 the authority, reconciles the same mutation identity, rejects an old incarnation,

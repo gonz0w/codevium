@@ -56,8 +56,9 @@ independently executes both the six interrupted and 30 normal-wait schedules.
 
 ## Evidence, execution and limits
 
-Signed executable candidate `d277353d668980541af1f2fcd930adc71007180f`
-passed all six schedules on the pinned native macOS ARM64 profile. The
+Signed executable candidate `56cd11752866f70e2902e05a903ccbfa1fe1aef0`
+passed all six schedules on the explicit eight-builder/fifty-file profile on
+the pinned native macOS ARM64 host. The
 [recorded interrupted report](interrupted-scenarios.json) retains every result,
 capacity endpoint, retirement inventory, wait receipt and resource sample;
 [work-results.json](work-results.json) binds its input inventory and digest.
@@ -65,12 +66,12 @@ The conservative trusted-build CPU bounds were:
 
 | Schedule | CPU upper bound | Admitted bound |
 | --- | ---: | ---: |
-| Controller loss | 54.754 s | 180 s |
-| Delivery controller loss | 62.600 s | 180 s |
-| Signer loss | 60.474 s | 180 s |
-| Cancellation | 38.931 s | 180 s |
-| Issuer rotation | 61.511 s | 180 s |
-| Four-session exhaustion | 67.723 s | 180 s |
+| Controller loss | 97.247 s | 180 s |
+| Delivery controller loss | 96.491 s | 180 s |
+| Signer loss | 100.337 s | 180 s |
+| Cancellation | 71.556 s | 180 s |
+| Issuer rotation | 108.365 s | 180 s |
+| Four-session exhaustion | 106.306 s | 180 s |
 
 Values are rounded upward. Every schedule passed the unchanged resource,
 timing, composition, persistent-accounting and cleanup gates. Cancellation and
