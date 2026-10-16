@@ -71,7 +71,8 @@ class QualificationTests(unittest.TestCase):
         normal = json.loads((ROOT / report['compiled_qualification']['report_path']).read_text())
         interrupted = json.loads((ROOT / report['compiled_interrupted_qualification']['report_path']).read_text())
         for name in ('docs/milestones/M2-local-kernel/qualification-blockers.json',
-                     'docs/research/qualification/eight-builder-ci-failure.json'):
+                     'docs/research/qualification/eight-builder-ci-failure.json',
+                     'docs/research/qualification/publication-sampling-failure.json'):
             report['input_sha256'][name] = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
         normal['input_sha256'] = dict(report['input_sha256'])
         interrupted['input_sha256'] = dict(report['input_sha256'])
@@ -89,17 +90,37 @@ class QualificationTests(unittest.TestCase):
         self.assertTrue(result['governed_throughput']['qualified'])
         self.assertFalse(result['qualification_history']['eligible'])
         self.assertIn('ci-38832086321-native-sampling', [row['id'] for row in result['qualification_history']['blockers']])
+        self.assertIn('local-dec1db4-native-sampling', [row['id'] for row in result['qualification_history']['blockers']])
         self.assertFalse(result['m2_qualified'])
 
     def test_blocker_evidence_must_be_present_and_input_bound(self):
         report, normal, interrupted = self.fixture()
-        key = 'docs/research/qualification/eight-builder-ci-failure.json'
-        report['input_sha256'][key] = '0' * 64
-        with self.assertRaisesRegex(ValueError, 'blocker evidence digest'):
-            AUDIT['qualification_history'](report, normal, interrupted)
+        for key in ('docs/research/qualification/eight-builder-ci-failure.json',
+                    'docs/research/qualification/publication-sampling-failure.json'):
+            original = report['input_sha256'][key]
+            report['input_sha256'][key] = '0' * 64
+            with self.assertRaisesRegex(ValueError, 'blocker evidence digest'):
+                AUDIT['qualification_history'](report, normal, interrupted)
+            report['input_sha256'][key] = original
         report['input_sha256'].pop('docs/milestones/M2-local-kernel/qualification-blockers.json')
         with self.assertRaisesRegex(ValueError, 'blocker inventory'):
             AUDIT['qualification_history'](report, normal, interrupted)
+
+    def test_retained_normal_sampling_failure_matches_complete_matrix(self):
+        witness = json.loads((ROOT / 'docs/research/qualification/publication-sampling-failure.json').read_text())
+        raw = (ROOT / witness['source_report_path']).read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), witness['source_report_sha256'])
+        matrix = json.loads(raw)
+        self.assertFalse(matrix['all_runs_passed'])
+        self.assertEqual(matrix['input_sha256'], witness['input_sha256'])
+        self.assertEqual(matrix['candidate'], witness['candidate'])
+        self.assertEqual(len(matrix['runs']), 30)
+        failed = [row for row in matrix['runs'] if row['failures']]
+        self.assertEqual(len(failed), 1)
+        self.assertEqual(failed[0]['schedule'], witness['failed_schedule'])
+        self.assertEqual(failed[0]['failures'], witness['failures'])
+        self.assertEqual(failed[0]['result']['resources']['raw_sample_sha256'], witness['raw_sample_sha256'])
+        self.assertGreater(failed[0]['result']['resources']['max_sample_gap_ms'], 50)
 
     def test_private_history_is_reported_separately_from_current_coverage(self):
         report, normal, interrupted = self.fixture()

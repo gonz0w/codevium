@@ -193,3 +193,11 @@ The product lane builds the actual binary, starts real TLS processes, drives thr
 agent clients, kills/restarts the authority, verifies structural composition and
 blocked acceptance, and proves owned process cleanup. K05's full scenario, service
 build/oracle, synthetic infrastructure and numerical performance gates are pending.
+
+[ADR 0015](../adr/0015-fresh-byte-credential-derivations.md) permits at most 32
+exact-full-byte credential fingerprint derivations per Store. Every access still
+reads and hashes current owner-private bytes; journal/registry/epoch/grant/time
+and transaction COMMIT checks remain fresh. The map retains only digests and
+public fingerprints and starts empty on restart. Warm-tamper and COMMIT rollback
+contracts, bounded/concurrent derivations and existing rotation/revocation tests
+are included in K05's reviewed matrix. Canonical profile bytes stay unchanged.

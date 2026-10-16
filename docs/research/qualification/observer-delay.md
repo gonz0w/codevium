@@ -79,3 +79,17 @@ repeating identical inputs cannot erase the retained CI failure.
 ## Stuck-PR bookkeeping correction
 
 The owner reported PR #47 stuck after those checks completed. The runner was online, the PR conflict-free and every current interruption schedule passing; cached historical evidence alone forced `all_runs_passed=false` and prevented the normal matrix. [ADR 0013](../../adr/0013-current-verification-and-qualification-history.md) corrects this current-result/history conflation. The original sampling failure moves into the portable full-qualification blocker inventory with its exact digest, remaining unresolved across cache or source changes. Fresh current failures still fail CI at the unchanged gates. This is a verification-bookkeeping fix, not a fix or waiver of the underlying sampling observation.
+
+## Local normal-schedule recurrence
+
+The later `dec1db45c28fe8067b836e85a1b6c5e7cdb9525f` recording failed normal
+seed 43/repetition 2 at 114.844 ms, with 114.842 ms of observer work and thirteen
+live readings at that tick. The other 29 normal runs and six interrupted runs
+passed. The [complete failure witness](publication-sampling-failure.json) binds
+the archived failed matrix, original executable inventory and raw trace digest.
+Two [bounded exact-schedule diagnostics](publication-cost/observer-recurrence/results.json)
+passed reference gates in 26.578 seconds, but did not reproduce or explain the
+observation. The [method and limitations](publication-cost/README.md) retain the
+predeclared scope and exact instrumented source. No observer correction is
+adopted. Both this local observation and the earlier CI observation remain in
+the portable full-M2 blocker inventory, regardless of fresh current results.

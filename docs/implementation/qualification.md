@@ -133,7 +133,7 @@ API, with metadata-only inspection, exact chunk bounds and full digests recorded
 
 ## Current verification and historical qualification
 
-[ADR 0013](../adr/0013-current-verification-and-qualification-history.md) defines `all_runs_passed` as the complete current attempt. Private same-input history is separately visible. The audit validates the [committed blocker inventory](../milestones/M2-local-kernel/qualification-blockers.json) and exact evidence bytes against the executable input map; it reports `qualification_history` independently of current coverage. `m2_qualified` requires complete coverage, admitted throughput and no unresolved historical blocker. `make verify` still fails any new correctness/resource/cadence failure; `make qualify` additionally refuses unresolved history. A green PR cannot clear the original 73.438-ms failure or claim completed M2.
+[ADR 0013](../adr/0013-current-verification-and-qualification-history.md) defines `all_runs_passed` as the complete current attempt. Private same-input history is separately visible. The audit validates the [committed blocker inventory](../milestones/M2-local-kernel/qualification-blockers.json) and exact evidence bytes against the executable input map; it reports `qualification_history` independently of current coverage. `m2_qualified` requires complete coverage, admitted throughput and no unresolved historical blocker. `make verify` still fails any new correctness/resource/cadence failure; `make qualify` additionally refuses unresolved history. A green PR cannot clear the original 73.438-ms CI failure or the retained 114.844-ms local recurrence, or claim completed M2.
 
 ## Current security and manifest work reduction
 

@@ -85,3 +85,46 @@ memory peak is claimed. ADR 0015 admits only selected-profile construction and
 bounded exact-byte certificate derivation reuse. All current checks and thirty
 normal/six interrupted plus legacy native lifecycles remain required. The
 10 accepted-revisions/s target and historical 73.438-ms observation remain open.
+
+## Subsequent qualification failure and bounded observer follow-up
+
+The full uninstrumented `dec1db4` recording ran all thirty normal schedules: 29
+passed and seed 43/repetition 2 failed sampling, 114.844 ms against 50 ms.
+All six interrupted schedules passed. The complete failed normal matrix is
+retained under `docs/implementation/native-scenario-failures/`, and the
+[input-bound failure witness](../publication-sampling-failure.json) binds its
+exact digest, original inventory, failed schedule and raw trace. Observer work
+was 114.842 ms, with thirteen live readings at the slow start; this alone cannot
+identify syscall or scheduler cause. Builds, promotion, delivery and cleanup
+passed; neither that success nor earlier records can hide the sampling failure.
+
+The [predeclared follow-up](https://github.com/gonz0w/codevium/issues/19#issuecomment-6218329615)
+allowed at most 300 seconds and two private instrumented executions of that exact
+normal schedule. The existing errno-preserving wrappers from
+`tools/observer-diagnostics.py` timed process/rusage/child/output calls and observer
+thread CPU. Only the private observer path and the schedule changed. The
+[exact method](observer-recurrence/probe.py.txt) checks native pins and self-tests,
+uses a 280-second alarm, and records complete input/binary/method hashes in the
+[diagnostic results](observer-recurrence/results.json). Both observations passed
+reference gates in 26.578 seconds total, with tick gaps 7.526/7.528 ms. They did
+not reproduce or explain the 114.844-ms delay. Output-phase maxima of
+3.035/2.603 ms do not establish a cause for the original failure. No observer or
+runtime correction is adopted. Diagnostic success does not clear either failure.
+
+The portable qualification-history inventory now retains both the original
+73.438-ms CI observation and this 114.844-ms local observation. Product input
+binding includes the new witness, and foundation regressions verify its full
+failed-matrix digest and independently reject either missing/changed witness.
+Under unchanged ADR 0013, a fresh complete current recording and independent CI
+are still required; even if those pass, both historical observations and the
+10 accepted-revisions/s target continue to block completed M2. No retry is a
+supported historical disposition, and no gate or budget changed.
+
+The secret scanner flagged the public SHA-256 inventory entry for
+`internal/store/credential_derivation_test.go` as a generic API key in six
+reports. The digest was independently recomputed from the test source.
+`.gitleaks.toml` excludes only that exact filename/checksum line, with no report
+or credential-path exclusion. A private three-file boundary check with pinned
+Gitleaks 8.30.1 confirmed the known checksum is excluded while an altered digest
+under the same filename and a synthetic API-key assignment are both detected.
+No actual credential material was found or added to tracked evidence.

@@ -2,7 +2,7 @@
 
 Status: Accepted for bounded M2 implementation, October 16, 2026.
 Actor: authorized project agent under the continuing owner instruction.
-Issue: K05. Refines CV-002/CV-006/CV-007/CV-016 and CV-T04/CV-T08/CV-T11/CV-T16.
+Issue: K05. Refines CV-002/CV-006/CV-011/CV-016 and CV-T04/CV-T08/CV-T11/CV-T16.
 
 ## Evidence and alternatives
 
@@ -59,3 +59,11 @@ No current passing run clears historical qualification failures. Preserve the
 unresolved 73.438-ms observer evidence and 10 distinct accepted revisions/s
 requirement. K05/M2, production scale, hard RSS peaks and real provider/platform
 support remain unqualified.
+
+The subsequent uninstrumented recording retained a 114.844-ms sampling failure
+at normal seed 43/repetition 2 (29/30 normal runs and all six interrupted runs
+passed). Two bounded exact-schedule diagnostics did not reproduce or explain it;
+no observer correction is admitted. The new portable blocker and exact failed
+matrix remain retained alongside the older CI observation. A fresh complete
+current recording is required under unchanged ADR 0013; it cannot resolve either
+historical failure or the governing-rate target.
