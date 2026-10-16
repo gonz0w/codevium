@@ -105,7 +105,7 @@ func TestWorkloadOracleRejectsEachFalseFeatureAndUngovernedTree(t *testing.T) {
 				case "/session":
 					now, _ := strconv.Atoi(r.URL.Query().Get("now"))
 					if now >= 5 {
-						http.Error(w, "expired", 401)
+						http.Error(w, "expired", http.StatusUnauthorized)
 					} else {
 						fmt.Fprint(w, "valid")
 					}
