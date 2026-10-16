@@ -12,6 +12,12 @@ patterns, backlog contracts, workflow/shell lint, foundation regressions, and
 Gitleaks. PRs also require `pr-title` and `dco`. There are no path-filtered
 required jobs or passing skipped validation gates.
 
+An explicit manual dispatch with `observer_diagnostics=true` instead runs
+[bounded observer research](../research/qualification/observer-delay.md). That
+dispatch uses the distinct `observer-diagnostics` check name and emits no required
+`repo-hygiene` result. It cannot clear a retained qualification failure. Ordinary
+PRs, main pushes and default dispatches always run the full verification lane.
+
 The same local entry point is `make verify`. Its research lane installs the
 suite-pinned Go archive, checks formatting/vet, verifies recorded fixture input
 digests, and runs the isolated standard-library fixtures with the race detector

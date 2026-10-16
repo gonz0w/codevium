@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      observer_diagnostics:
+        description: Run bounded observer research instead of qualification
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -15,7 +20,7 @@ concurrency:
 
 jobs:
   hygiene:
-    name: repo-hygiene
+    name: ${{ github.event_name == 'workflow_dispatch' && inputs.observer_diagnostics && 'observer-diagnostics' || 'repo-hygiene' }}
     runs-on: [self-hosted, macOS, ARM64, codevium-local]
     timeout-minutes: 20
     steps:
@@ -37,7 +42,11 @@ jobs:
       - name: Install pinned development tools
         run: make tools
       - name: Verify repository
+        if: github.event_name != 'workflow_dispatch' || !inputs.observer_diagnostics
         run: make verify
+      - name: Diagnose native observer (unqualified research)
+        if: github.event_name == 'workflow_dispatch' && inputs.observer_diagnostics
+        run: python3 tools/observer-diagnostics.py
 
   pr-title:
     name: pr-title

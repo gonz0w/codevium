@@ -174,6 +174,12 @@ snapshots under the existing birth binding. The 50-ms coverage gate is unchanged
 Numeric-only raw observer samples are also retained privately under ignored
 `.tools/native-resource-raw/` for diagnosis after disposable fixture cleanup.
 
+The larger eight-builder candidate's independent CI retained a 73.438-ms active
+sampling failure in controller interruption after its local thirty/six matrices
+passed. The [bounded investigation](../research/qualification/observer-delay.md)
+records that unresolved failure and diagnostic-only follow-up. Passing local
+evidence does not override independent CI; no threshold or failure latch changed.
+
 The [112e0fb attempt](native-scenario-failures/112e0fb.json) retained another 30
 completed lifecycles and one 55.931-ms terminal-visibility failure, with a maximum
 actual tick gap of 14.011 ms. ADR 0008 separates those quantities while preserving
