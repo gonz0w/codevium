@@ -75,3 +75,7 @@ Every diagnostic report is permanently marked `qualified=false` and
 `diagnostic_only=true`, including successful observations. Further implementation
 requires a supported cause/decision and fresh candidate-bound qualification;
 repeating identical inputs cannot erase the retained CI failure.
+
+## Stuck-PR bookkeeping correction
+
+The owner reported PR #47 stuck after those checks completed. The runner was online, the PR conflict-free and every current interruption schedule passing; cached historical evidence alone forced `all_runs_passed=false` and prevented the normal matrix. [ADR 0013](../../adr/0013-current-verification-and-qualification-history.md) corrects this current-result/history conflation. The original sampling failure moves into the portable full-qualification blocker inventory with its exact digest, remaining unresolved across cache or source changes. Fresh current failures still fail CI at the unchanged gates. This is a verification-bookkeeping fix, not a fix or waiver of the underlying sampling observation.

@@ -1,0 +1,11 @@
+{
+  "schema": "codevium.m2.qualification-blockers/v1",
+  "blockers": [
+    {
+      "id": "ci-38832086321-native-sampling",
+      "evidence_path": "docs/research/qualification/eight-builder-ci-failure.json",
+      "evidence_sha256": "15f2d0d95275f7e72c4c6e4664dc302235f0b3204201703f1909a2dc7e45979d",
+      "reason": "Unexplained 73.438-ms native sampling delay exceeds the unchanged 50-ms gate; later passing observations do not resolve it."
+    }
+  ]
+}

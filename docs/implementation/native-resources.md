@@ -226,3 +226,5 @@ Trace rows use microseconds relative to the first sample. Process columns are
 columns are `[elapsed_us, managed_bytes, excluded_owned_cache_bytes]`. The final
 inventory follows observer flush, and every successful run verifies absence of
 owned processes/resources/caches before discarding its private credentials/state.
+
+Under [ADR 0013](../adr/0013-current-verification-and-qualification-history.md), current complete observations and historical qualification are reported separately. Current numeric failures still fail capability CI. Earlier failed reports remain failed and archived; same-input history emits an explicit warning and blocks full qualification. Known unresolved evidence is additionally tracked and input-bound so a clean cache or a changed verification script cannot clear it.

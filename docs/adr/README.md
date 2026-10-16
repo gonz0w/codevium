@@ -15,6 +15,8 @@
 | [0011](0011-bounded-validation-source-transfer.md) | Accepted for bounded M2 implementation | Authenticated bounded source transfer with unchanged execution allowlist and budgets. |
 | [0012](0012-eight-builder-governed-fixture.md) | Accepted for bounded M2 implementation | Explicit eight-builder/fifty-file fixed profile, independent HTTP acceptance and native client accounting. |
 
+| [0013](0013-current-verification-and-qualification-history.md) | Accepted for bounded M2 verification | Current-attempt CI outcomes and portable unresolved qualification history without numeric changes. |
+
 Research findings become decisions through an ADR with evidence, consequences,
 and a revisit trigger. ADR 0005 selects bounded SQLite storage semantics with
 Go binding/native admission still required. Event buses, declaration syntax,

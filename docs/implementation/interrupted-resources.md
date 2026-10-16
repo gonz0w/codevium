@@ -99,3 +99,5 @@ dependency, provider or human approval stage is added. Governed acceptance
 throughput and the complete M2 failure-matrix audit remain open. Exact aborted
 CPU, hard memory confinement, arbitrary execution, other platforms, real providers
 and production scale remain unclaimed.
+
+[ADR 0013](../adr/0013-current-verification-and-qualification-history.md) fixes the historical-cache deadlock: `all_runs_passed` describes the current six schedules, while earlier same-input failures remain separately reported and block full M2 qualification. Every current budget still applies. The original failed report is archived, and known unresolved observations also live in the portable qualification blocker inventory.

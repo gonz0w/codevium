@@ -129,3 +129,5 @@ and the unchanged governed workload/rate gate.
 profile beside the unchanged three-agent profile. All files are 64 KiB with
 synthetic comment padding; eight observable behaviors require independent proof.
 This admits workload execution, not the unchanged 10 accepted revisions/s result.
+
+[ADR 0013](../../adr/0013-current-verification-and-qualification-history.md) separates current verification from retained qualification history. Every current correctness/resource/cadence gate still applies; known unresolved observations remain input-bound full-M2 blockers across clean caches and source changes. Passing current CI does not resolve them.

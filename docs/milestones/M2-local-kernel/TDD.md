@@ -312,3 +312,5 @@ interruption schedules on this profile plus an authenticated legacy lifecycle.
 The unchanged rate gate counts one accepted revision per cohort; never infer a
 qualified workload from dimensions or fast mock timing. Refines CV-T01/CV-T02/
 CV-T03/CV-T04/CV-T08/CV-T10/CV-T14/CV-T16 without changing numeric budgets.
+
+[ADR 0013](../../adr/0013-current-verification-and-qualification-history.md) separates current verification from retained qualification history. Every current correctness/resource/cadence gate still applies; known unresolved observations remain input-bound full-M2 blockers across clean caches and source changes. Passing current CI does not resolve them.

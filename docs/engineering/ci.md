@@ -172,3 +172,7 @@ first-proposal-to-observed-governing-promotion timing and actual dimensions.
 The resulting work-results separates failure coverage from `m2_qualified`.
 `make qualify` additionally requires complete M2; it must fail while the admitted
 governed workload/rate remains unqualified. Required CI stays fully enabled.
+
+## Current checks and qualification history
+
+Under [ADR 0013](../adr/0013-current-verification-and-qualification-history.md), required CI evaluates every current check against the unchanged bounds. Historical same-input failures are retained and reported separately instead of making `all_runs_passed=false` when every current schedule passed. Known unresolved evidence is tracked in the input-bound M2 blocker inventory and prevents `make qualify` from succeeding, including on a clean runner cache. Clearing that history requires evidence-backed disposition, never a cache reset or an override flag.

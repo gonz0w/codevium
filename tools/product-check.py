@@ -69,7 +69,7 @@ def qualification_directory(prefix):
 
 
 def inputs():
-    paths = [ROOT / 'go.mod', ROOT / 'go.sum', ROOT / '.go-version', Path(__file__).resolve(), ROOT / 'tools/scan-product.py', ROOT / 'tools/tests/test_native_resource.py', ROOT / 'tools/governed-throughput.py', ROOT / 'tools/qualification-audit.py', ROOT / 'tools/tests/test_qualification.py', ROOT / 'docs/milestones/M2-local-kernel/qualification-matrix.json', PINS,
+    paths = [ROOT / 'go.mod', ROOT / 'go.sum', ROOT / '.go-version', Path(__file__).resolve(), ROOT / 'tools/scan-product.py', ROOT / 'tools/tests/test_native_resource.py', ROOT / 'tools/governed-throughput.py', ROOT / 'tools/qualification-audit.py', ROOT / 'tools/tests/test_qualification.py', ROOT / 'docs/milestones/M2-local-kernel/qualification-matrix.json', ROOT / 'docs/milestones/M2-local-kernel/qualification-blockers.json', ROOT / 'docs/research/qualification/eight-builder-ci-failure.json', PINS,
              ROOT / 'docs/research/qualification/wide-integration-probe.json', ROOT / 'docs/milestones/M2-local-kernel/schema.sql', ROOT / 'docs/milestones/M2-local-kernel/budgets.json']
     for name in ('cmd', 'internal', 'tools/kernel-workload', 'tools/native-resource'):
         paths.extend(p for p in (ROOT / name).rglob('*') if p.is_file() and '__pycache__' not in p.parts)
@@ -1190,7 +1190,7 @@ def exercise_interrupted_qualification(binary, env, before, record, host_power, 
                   runs=[], all_runs_passed=False,
                   limits='Fixed trusted Go/synthetic interruption schedules. CPU is a conservative full-host capacity bound plus wait receipts, not exact aborted CPU. RSS is sampled aggregate. Governed throughput remains open; failure coverage is independently audited.')
     report['unresolved_prior_same_input_failure'] = any(
-        prior['input_sha256'] == before and any(row['failures'] for row in prior['runs'])
+        prior['input_sha256'] == before and (prior.get('unresolved_prior_same_input_failure', False) or any(row['failures'] for row in prior['runs']))
         for prior in (json.loads(p.read_text()) for p in (ROOT / '.tools').glob('interrupted-progress-*.json')))
     progress = ROOT / ('.tools/interrupted-progress-' + uuid.uuid4().hex + '.json')
     write_qualification(progress, report)
@@ -1209,7 +1209,7 @@ def exercise_interrupted_qualification(binary, env, before, record, host_power, 
         del report['active_schedule']
         write_qualification(progress, report)
         print('Interrupted qualification ' + name + ': ' + ('PASS' if not row['failures'] else 'FAIL ' + '; '.join(row['failures'])), flush=True)
-    report['all_runs_passed'] = all(not row['failures'] for row in report['runs']) and not report['unresolved_prior_same_input_failure'] and inputs() == before
+    report['all_runs_passed'] = all(not row['failures'] for row in report['runs']) and inputs() == before
     path = ROOT / ('docs/implementation/interrupted-scenarios.json' if record else '.tools/interrupted-scenarios.json')
     if path.exists():
         prior = json.loads(path.read_text())
@@ -1219,18 +1219,19 @@ def exercise_interrupted_qualification(binary, env, before, record, host_power, 
             archive = directory / ('failed-interrupted-' + hashlib.sha256(path.read_bytes()).hexdigest()[:16] + '.json')
             if not archive.exists():
                 archive.write_bytes(path.read_bytes())
-            if prior['input_sha256'] == before:
-                report['all_runs_passed'] = False
-                report['unresolved_prior_same_input_failure'] = True
+        if prior['input_sha256'] == before and (not prior['all_runs_passed'] or prior.get('unresolved_prior_same_input_failure', False)):
+            report['unresolved_prior_same_input_failure'] = True
     write_qualification(path, report)
     write_qualification(progress, report)
+    if report['unresolved_prior_same_input_failure']:
+        print('Qualification history remains unresolved; current attempt is reported independently: ' + str(path), flush=True)
     if not report['all_runs_passed']:
         raise SystemExit('Interrupted qualification failed; all six results retained at ' + str(path))
     def distribution(key):
         values = sorted(row['result']['resources'][key] for row in report['runs'])
         return dict(count=len(values), p50=values[math.ceil(len(values)*.5)-1],
                     p95=values[math.ceil(len(values)*.95)-1], max=values[-1])
-    summary = dict(runs=len(cases), all_runs_passed=True, report_path=str(path.relative_to(ROOT)),
+    summary = dict(runs=len(cases), all_runs_passed=True, unresolved_prior_same_input_failure=report['unresolved_prior_same_input_failure'], report_path=str(path.relative_to(ROOT)),
                    report_sha256=hashlib.sha256(path.read_bytes()).hexdigest(), exact_aborted_cpu_qualified=False,
                    metrics={key: distribution(key) for key in
                             ('trusted_build_cpu_seconds_upper_bound', 'control_cpu_seconds_upper_bound', 'control_rss_bytes',
@@ -1256,7 +1257,7 @@ def exercise_qualification(binary, env, before, record=False, host_power=None, n
     import uuid
     progress = ROOT / ('.tools/native-progress-' + uuid.uuid4().hex + '.json')
     report['unresolved_prior_same_input_failure'] = any(
-        prior['input_sha256'] == before and any(row['failures'] for row in prior['runs'])
+        prior['input_sha256'] == before and (prior.get('unresolved_prior_same_input_failure', False) or any(row['failures'] for row in prior['runs']))
         for prior in (json.loads(p.read_text()) for p in (ROOT / '.tools').glob('native-progress-*.json')))
     write_qualification(progress, report)
     for seed in budgets['seeds']:
@@ -1275,7 +1276,7 @@ def exercise_qualification(binary, env, before, record=False, host_power=None, n
             write_qualification(progress, report)
             print('Native qualification seed=' + str(seed) + ' repetition=' + str(repetition) +
                   ': ' + ('PASS' if not row['failures'] else 'FAIL ' + '; '.join(row['failures'])), flush=True)
-    report['all_runs_passed'] = len(report['runs']) == 30 and all(not row['failures'] for row in report['runs']) and not report['unresolved_prior_same_input_failure']
+    report['all_runs_passed'] = len(report['runs']) == 30 and all(not row['failures'] for row in report['runs'])
     if inputs() != before:
         report['all_runs_passed'] = False
         report['input_change_failure'] = True
@@ -1288,11 +1289,12 @@ def exercise_qualification(binary, env, before, record=False, host_power=None, n
             archive = archive_dir / ('failed-qualification-' + hashlib.sha256(path.read_bytes()).hexdigest()[:16] + '.json')
             if not archive.exists():
                 archive.write_bytes(path.read_bytes())
-            if prior['input_sha256'] == before:
-                report['all_runs_passed'] = False
-                report['unresolved_prior_same_input_failure'] = True
+        if prior['input_sha256'] == before and (not prior['all_runs_passed'] or prior.get('unresolved_prior_same_input_failure', False)):
+            report['unresolved_prior_same_input_failure'] = True
     write_qualification(path, report)
     write_qualification(progress, report)
+    if report['unresolved_prior_same_input_failure']:
+        print('Qualification history remains unresolved; current attempt is reported independently: ' + str(path), flush=True)
     if not report['all_runs_passed']:
         raise SystemExit('Native qualification failed; all 30 results retained at ' + str(path))
     def distribution(key):
@@ -1300,7 +1302,7 @@ def exercise_qualification(binary, env, before, record=False, host_power=None, n
         return dict(count=len(values), p50=values[math.ceil(len(values)*.5)-1],
                     p95=values[math.ceil(len(values)*.95)-1], max=values[-1])
     return dict(runs=30, seeds=budgets['seeds'], repetitions_per_seed=budgets['repetitions_per_seed'],
-                all_runs_passed=True, report_path=str(path.relative_to(ROOT)),
+                all_runs_passed=True, unresolved_prior_same_input_failure=report['unresolved_prior_same_input_failure'], report_path=str(path.relative_to(ROOT)),
                 report_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                 metrics={key: distribution(key) for key in ('control_rss_bytes', 'trusted_executor_rss_bytes',
                     'control_cpu_seconds_upper_bound', 'trusted_build_user_seconds', 'trusted_build_system_seconds',
@@ -1411,6 +1413,9 @@ def main(host_power):
         raise SystemExit('Reviewed M2 failure coverage is incomplete; full results and missing cases retained at ' + str(target))
     audited = report['m2_qualification']
     rates = audited['governed_throughput']['rate']
+    history = audited['qualification_history']
+    print('Qualification history: ' + str(len(history['blockers'])) +
+          ' unresolved blocker(s); complete M2 qualification eligible=' + str(history['eligible']), flush=True)
     print(f"M2 audit: {audited['covered_cases']}/{audited['reviewed_cases']} reviewed cases covered; observed fixed-fixture promotion rate {rates['min']:.5f}–{rates['max']:.5f}/s; governing throughput and complete M2 remain unqualified; executed workload dimensions are reported separately.")
     print(f'Product: {len(packages)} race-tested packages, {len(passed)} passing cases; build, vet, Staticcheck and three bounded fuzz targets passed; compiled TLS agent/restart, synthetic provider/crash, governed validation/repair and delivery/restore/drift/retirement plus supervised interruptions and the native command/proposal workload passed; six interrupted resource/capacity scenarios and 30 seeded normal-wait resource/lifecycle scenarios passed; governed throughput and complete M2 qualification remain open.')
 

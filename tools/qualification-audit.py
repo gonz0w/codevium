@@ -136,6 +136,44 @@ def promotion_summary(normal, budgets):
                 reasons=reasons, qualified=qualified)
 
 
+def qualification_history(report, normal, interrupted):
+    """Portable unresolved evidence blocks qualification, never a current pass."""
+    path = ROOT / 'docs/milestones/M2-local-kernel/qualification-blockers.json'
+    inventory = report['input_sha256']
+    if inventory.get(str(path.relative_to(ROOT))) != hashlib.sha256(path.read_bytes()).hexdigest():
+        raise ValueError('qualification blocker inventory is not input-bound')
+    body = json.loads(path.read_text())
+    if (set(body) != {'schema', 'blockers'} or
+            body['schema'] != 'codevium.m2.qualification-blockers/v1' or
+            not isinstance(body['blockers'], list)):
+        raise ValueError('invalid qualification blocker inventory')
+    blockers, ids = [], set()
+    for row in body['blockers']:
+        if (set(row) != {'id', 'evidence_path', 'evidence_sha256', 'reason'} or
+                not all(isinstance(value, str) and value for value in row.values()) or row['id'] in ids):
+            raise ValueError('invalid/duplicate qualification blocker')
+        evidence = Path(row['evidence_path'])
+        if (evidence.is_absolute() or '..' in evidence.parts or
+                evidence.as_posix() != row['evidence_path'] or evidence.parts[:1] != ('docs',)):
+            raise ValueError('qualification blocker evidence must be a repository document')
+        content = (ROOT / evidence).read_bytes()
+        if (hashlib.sha256(content).hexdigest() != row['evidence_sha256'] or
+                inventory.get(str(evidence)) != row['evidence_sha256']):
+            raise ValueError('qualification blocker evidence digest differs')
+        failed = json.loads(content)
+        observations = failed.get('runs', failed.get('interrupted_runs', []))
+        if failed.get('all_runs_passed') is not False or not any(item.get('failures') for item in observations):
+            raise ValueError('qualification blocker must bind actual failed evidence')
+        ids.add(row['id'])
+        blockers.append(dict(row))
+    for name, matrix in (('normal', normal), ('interrupted', interrupted)):
+        if matrix.get('unresolved_prior_same_input_failure', False):
+            blockers.append(dict(id=name + '-private-same-input-failure',
+                                 reason='This matrix retains an unresolved earlier failure at identical inputs.'))
+    return dict(eligible=not blockers, blockers=blockers,
+                inventory_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+
+
 def audit(report, normal, interrupted, catalog=None, budgets=None):
     catalog = catalog if catalog is not None else json.loads(CATALOG.read_text())
     budgets = budgets if budgets is not None else json.loads(BUDGETS.read_text())
@@ -219,11 +257,13 @@ def audit(report, normal, interrupted, catalog=None, budgets=None):
                             covered=covered, missing_tests=missing, observation_passed=observations[row['evidence']]))
     throughput = promotion_summary(normal, budgets)
     covered = all(row['covered'] for row in results)
+    history = qualification_history(report, normal, interrupted)
     return dict(schema='codevium.m2.qualification-audit/v1', candidate=report['candidate'],
                 catalog_sha256=hashlib.sha256(CATALOG.read_bytes()).hexdigest(),
                 reviewed_cases=len(results), covered_cases=sum(row['covered'] for row in results), cases=results,
                 failure_matrix_covered=covered, governed_throughput=throughput,
-                m2_qualified=covered and throughput['qualified'], deferred=catalog['deferred'],
+                qualification_history=history,
+                m2_qualified=covered and throughput['qualified'] and history['eligible'], deferred=catalog['deferred'],
                 limits='Coverage is the reviewed catalog of executed native M2 mechanisms and compiled synthetic lifecycles at one exact input inventory. Private transaction artifacts establish atomicity only. Throughput remains unqualified; no full M2, console, arbitrary execution, hostile isolation, BSD, real provider, power-loss, cloud-hosting or production-scale claim follows.')
 
 

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: BSD-3-Clause
 import copy
+import hashlib
 import json
 from pathlib import Path
 import runpy
@@ -69,11 +70,45 @@ class QualificationTests(unittest.TestCase):
         report = json.loads((ROOT / 'docs/implementation/work-results.json').read_text())
         normal = json.loads((ROOT / report['compiled_qualification']['report_path']).read_text())
         interrupted = json.loads((ROOT / report['compiled_interrupted_qualification']['report_path']).read_text())
+        for name in ('docs/milestones/M2-local-kernel/qualification-blockers.json',
+                     'docs/research/qualification/eight-builder-ci-failure.json'):
+            report['input_sha256'][name] = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+        normal['input_sha256'] = dict(report['input_sha256'])
+        interrupted['input_sha256'] = dict(report['input_sha256'])
         for row in normal['runs']:
             result = row['result']
             if 'promotion' not in result:
                 result['promotion'] = self.measurement(accepted=result['accepted_revision'])
         return report, normal, interrupted
+
+    def test_unresolved_history_blocks_completion_even_with_sufficient_throughput(self):
+        report, normal, interrupted = self.fixture()
+        with mock.patch.dict(AUDIT['audit'].__globals__, promotion_summary=lambda *_: dict(qualified=True)):
+            result = AUDIT['audit'](report, normal, interrupted)
+        self.assertTrue(result['failure_matrix_covered'])
+        self.assertTrue(result['governed_throughput']['qualified'])
+        self.assertFalse(result['qualification_history']['eligible'])
+        self.assertIn('ci-38832086321-native-sampling', [row['id'] for row in result['qualification_history']['blockers']])
+        self.assertFalse(result['m2_qualified'])
+
+    def test_blocker_evidence_must_be_present_and_input_bound(self):
+        report, normal, interrupted = self.fixture()
+        key = 'docs/research/qualification/eight-builder-ci-failure.json'
+        report['input_sha256'][key] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'blocker evidence digest'):
+            AUDIT['qualification_history'](report, normal, interrupted)
+        report['input_sha256'].pop('docs/milestones/M2-local-kernel/qualification-blockers.json')
+        with self.assertRaisesRegex(ValueError, 'blocker inventory'):
+            AUDIT['qualification_history'](report, normal, interrupted)
+
+    def test_private_history_is_reported_separately_from_current_coverage(self):
+        report, normal, interrupted = self.fixture()
+        interrupted['unresolved_prior_same_input_failure'] = True
+        result = AUDIT['audit'](report, normal, interrupted)
+        self.assertTrue(result['failure_matrix_covered'])
+        self.assertFalse(result['m2_qualified'])
+        self.assertIn('interrupted-private-same-input-failure',
+                      [row['id'] for row in result['qualification_history']['blockers']])
 
     def test_complete_promotion_interval_counts_one_commit_and_all_phases(self):
         result = self.measurement()
