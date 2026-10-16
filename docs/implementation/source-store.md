@@ -93,7 +93,7 @@ History is paged by immutable-ID cursor, at most 100 records.
 bounded referenced-blob reads in one query. Every read still verifies the exact
 canonical manifest/typed identity, all source bytes and semantic tree rules,
 and the separately loaded entry-table mirror before returning content. SQL
-withholds oversized blob bytes; missing/oversized content rejects the read.
+withholds oversized and non-BLOB values; missing/oversized content rejects the read.
 Empty/deduplicated files, executable modes, directories and links retain their
 semantics. No verified-tree cache survives a read. The
 [comparison](../research/qualification/source-read-cost/README.md) establishes

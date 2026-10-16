@@ -80,7 +80,8 @@
         "internal/store:TestSourceAndManagedStateExhaustionRollback",
         "internal/store:TestChunkReceiptsContiguityAndIncompleteSource",
         "internal/store:TestBlobVisibilityRequiresPublicationOrOwnCompletedUpload",
-        "internal/store:TestManagedBytesCountLinksWithoutFollowing"
+        "internal/store:TestManagedBytesCountLinksWithoutFollowing",
+        "internal/store:TestTreeReadRejectsNonBlobStorage"
       ]
     },
     {

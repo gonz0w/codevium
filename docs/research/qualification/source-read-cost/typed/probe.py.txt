@@ -1,0 +1,211 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: BSD-3-Clause
+"""Private K05 comparative spike, never product qualification."""
+import hashlib
+import io
+import tarfile
+import json
+import os
+from pathlib import Path
+import runpy
+import shutil
+import signal
+import subprocess
+import time
+
+ROOT = Path(__file__).resolve().parents[3]
+HERE = Path(__file__).resolve().parent
+P = runpy.run_path(str(ROOT / 'tools/product-check.py'))
+ENV = P['environment']()
+GO = str(ROOT / '.tools/go/bin/go')
+BASE = '807e6586a2890f01f2b186eb772c1a0bf16f61ab'
+
+HELPER = '''// Read at most the referenced bounded files in one query. Tree.Validate
+// below remains the authoritative check of every source digest and tree rule.
+func loadTreeBlobs(q queryer, tree source.Tree) (map[string][]byte, error) {
+    if tree == nil || len(tree) > source.MaxEntries {
+        return nil, errors.New("invalid tree entry count")
+    }
+    refs := map[string]bool{}
+    files := 0
+    for _, entry := range tree {
+        if entry.Blob != nil {
+            files++
+            if files > source.MaxFiles || !source.ValidID(*entry.Blob, 64) {
+                return nil, errors.New("invalid tree blob references")
+            }
+            refs[*entry.Blob] = true
+        }
+    }
+    blobs := map[string][]byte{}
+    if len(refs) == 0 { return blobs, nil }
+    args := []any{source.MaxFileBytes}
+    for id := range refs { args = append(args, id) }
+    marks := strings.TrimSuffix(strings.Repeat("?,", len(refs)), ",")
+    rows, e := q.Query("SELECT digest,CASE WHEN typeof(bytes)='blob' THEN length(bytes) ELSE -1 END,CASE WHEN typeof(bytes)='blob' AND length(bytes)<=? THEN bytes ELSE NULL END FROM blobs WHERE digest IN ("+marks+")", args...)
+    if e != nil { return nil, e }
+    defer rows.Close()
+    for rows.Next() {
+        var id string
+        var length int
+        var data []byte
+        if e = rows.Scan(&id, &length, &data); e != nil { return nil, e }
+        if length > source.MaxFileBytes || length != len(data) {
+            return nil, errors.New("referenced file byte limit or length mismatch")
+        }
+        blobs[id] = data
+    }
+    return blobs, rows.Err()
+}
+'''
+
+BENCH = '''// SPDX-License-Identifier: BSD-3-Clause
+package store
+import (
+    "database/sql"
+    "encoding/json"
+    "path/filepath"
+    "testing"
+    "github.com/gonz0w/codevium/internal/source"
+    "github.com/gonz0w/codevium/internal/validation"
+)
+type spikeQueryer struct { queryer; calls int }
+func (q *spikeQueryer) QueryRow(sql string, args ...any) *sql.Row { q.calls++; return q.queryer.QueryRow(sql, args...) }
+func (q *spikeQueryer) Query(sql string, args ...any) (*sql.Rows, error) { q.calls++; return q.queryer.Query(sql, args...) }
+func TestSpikeReadCost(t *testing.T) {
+    s := newStore(t)
+    tree, blobs := validation.WorkloadVariant(255, true)
+    var id string
+    if e := s.transaction(func(tx *sql.Tx) error { var err error; id, err = insertTree(tx, tree, blobs); return err }); e != nil { t.Fatal(e) }
+    q := &spikeQueryer{queryer:s.db}
+    got, data, e := loadTree(q,id)
+    if e != nil || len(got) != 50 || len(data) != 50 { t.Fatal(e) }
+    count := 0
+    for _, b := range data { count += len(b) }
+    report, _ := json.Marshal(map[string]int{"query_calls":q.calls,"source_bytes":count,"files":len(got)})
+    t.Log(string(report))
+}
+func BenchmarkSpikeLoadTree(b *testing.B) {
+    s, e := Init(filepath.Join(b.TempDir(), "authority"))
+    if e != nil { b.Fatal(e) }
+    defer s.Close()
+    tree, blobs := validation.WorkloadVariant(255, true)
+    var id string
+    e = s.transaction(func(tx *sql.Tx) error { var err error; id, err = insertTree(tx, tree, blobs); return err })
+    if e != nil { b.Fatal(e) }
+    b.ReportAllocs()
+    b.SetBytes(50*65536)
+    b.ResetTimer()
+    for range b.N {
+        got, data, err := loadTree(s.db, id)
+        if err != nil || len(got) != 50 || len(data) != 50 { b.Fatal(err) }
+        actual, err := source.ObjectID("tree", got)
+        if err != nil || actual != id { b.Fatal("identity changed", err) }
+    }
+}
+'''
+
+def prepare():
+    if (HERE / 'baseline').exists():
+        raise SystemExit('Refuse to overwrite a prior spike.')
+    for variant in ('baseline', 'batched'):
+        dest = HERE / variant
+        dest.mkdir(parents=True)
+        archive = subprocess.check_output(['git', 'archive', BASE, 'go.mod', 'go.sum', 'cmd', 'internal'], cwd=ROOT)
+        with tarfile.open(fileobj=io.BytesIO(archive)) as source:
+            source.extractall(dest, filter='data')
+        # Existing evidence fixtures resolve the fixed Go binary from this path.
+        (dest / '.tools').mkdir()
+        (dest / '.tools/go').symlink_to(ROOT / '.tools/go', target_is_directory=True)
+        (dest / 'internal/store/cost_spike_test.go').write_text(BENCH)
+        (dest / 'internal/store/read_contract_test.go').write_bytes((HERE / ('baseline_read_contract_test.go.txt' if variant == 'baseline' else 'read_contract_test.go.txt')).read_bytes())
+        if variant == 'batched':
+            path = dest / 'internal/store/source.go'
+            text = path.read_text().replace('"slices"', '"slices"\n"strings"')
+            start = text.index('\tblobs := map[string][]byte{}', text.index('func loadTree('))
+            end = text.index('\tif e := tree.Validate(blobs)', start)
+            text = text[:start] + '\tblobs, e := loadTreeBlobs(q, tree)\n\tif e != nil { return nil, nil, e }\n' + text[end:]
+            text = text.replace('func loadRevision(', HELPER + '\nfunc loadRevision(', 1)
+            path.write_text(text)
+    print('Prepared isolated baseline and batched sources.', flush=True)
+
+def run():
+    started = time.monotonic()
+    result = dict(source_revision=BASE, candidate=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
+                  inputs=P['inputs'](), script_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                  limits='Exploratory bounded store cost comparison; private transaction proofs do not execute Go/HTTP acceptance; no M2 qualification or steady-state claim.',
+                  trials=[])
+    def timeout(signum, frame):
+        raise TimeoutError('300-second spike watchdog')
+    signal.signal(signal.SIGALRM, timeout)
+    signal.alarm(300)
+    def command(args, cwd, output):
+        run = subprocess.run(args, cwd=cwd, env=ENV, text=True, capture_output=True,
+                             timeout=max(1, min(180, 300-(time.monotonic()-started))))
+        output.write_text(run.stdout + run.stderr)
+        if run.returncode:
+            raise RuntimeError(str(args) + ': exit ' + str(run.returncode))
+        return run.stdout
+    try:
+        with P['qualification_power']() as power:
+            result['host_power'] = power
+            for variant in ('baseline', 'batched'):
+                dest = HERE / variant
+                trial = dict(variant=variant, source_sha256=hashlib.sha256((dest / 'internal/store/source.go').read_bytes()).hexdigest())
+                result['trials'].append(trial)
+                begin = time.monotonic()
+                try:
+                    command([GO, 'test', '-run', '^$', '-bench', '^BenchmarkSpikeLoadTree$', '-benchtime=2s', '-count=3', '-cpuprofile='+str(dest / 'tree.cpu'), '-memprofile='+str(dest / 'tree.mem'), '-o', str(dest / 'store.test'), './internal/store'], dest, dest / 'tree.txt')
+                    command([str(dest / 'store.test'), '-test.run=^TestWorkloadEightTasksCompositionRepairAndAtomicAcceptance$', '-test.count=3', '-test.cpuprofile='+str(dest / 'lifecycle.cpu')], dest / 'internal/store', dest / 'lifecycle.txt')
+                    command([str(dest / 'store.test'), '-test.run=^TestTreeRead', '-test.v'], dest / 'internal/store', dest / 'read-contract.txt')
+                    for profile in ('tree.cpu', 'tree.mem', 'lifecycle.cpu'):
+                        command([GO, 'tool', 'pprof', '-top', str(dest / 'store.test'), str(dest / profile)], dest, dest / (profile+'.txt'))
+                    trial['passed'] = True
+                except BaseException as error:
+                    trial.update(passed=False, error=str(error))
+                    raise
+                finally:
+                    trial['elapsed_seconds'] = time.monotonic()-begin
+                    trial['artifacts'] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in dest.iterdir() if p.is_file() and p.name not in ('go.mod', 'go.sum')}
+                    (HERE / 'results.json').write_text(json.dumps(result, indent=2)+'\n')
+    except BaseException as error:
+        result['error'] = str(error)
+        raise
+    finally:
+        signal.alarm(0)
+        result['elapsed_seconds'] = time.monotonic()-started
+        result['inputs_unchanged'] = P['inputs']() == result['inputs']
+        (HERE / 'results.json').write_text(json.dumps(result, indent=2)+'\n')
+    print(json.dumps(result), flush=True)
+
+def contracts():
+    result = dict(source_revision=BASE, candidate=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
+                  inputs=P['inputs'](), script_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                  concurrent_ci=None, limits='Correctness and deterministic SQL call counts only; elapsed test times are not performance evidence.', trials=[])
+    for variant in ('baseline', 'batched'):
+        dest = HERE / variant
+        # Preparation intentionally refuses replacement; refresh only the private
+        # probe instrumentation after adding the deterministic query counter.
+        (dest / 'internal/store/cost_spike_test.go').write_text(BENCH)
+        args = [GO, 'test', '-run', '^Test(TreeRead|SpikeReadCost)', '-count=1', '-v', './internal/store']
+        execution = subprocess.run(args, cwd=dest, env=ENV, text=True, capture_output=True, timeout=120)
+        output = dest / 'contracts.txt'
+        output.write_text(execution.stdout + execution.stderr)
+        result['trials'].append(dict(variant=variant, command=args, passed=execution.returncode == 0,
+                                    output_sha256=hashlib.sha256(output.read_bytes()).hexdigest(),
+                                    source_sha256=hashlib.sha256((dest / 'internal/store/source.go').read_bytes()).hexdigest()))
+        (HERE / 'contracts.json').write_text(json.dumps(result, indent=2)+'\n')
+        print(variant + ': ' + output.read_text(), flush=True)
+        if execution.returncode:
+            raise SystemExit('Contract spike failed; retained original output.')
+
+if __name__ == '__main__':
+    import sys
+    if sys.argv[1:] == ['--prepare']:
+        prepare()
+    elif sys.argv[1:] == ['--run']:
+        run()
+    elif sys.argv[1:] == ['--contracts']:
+        contracts()
+    else:
+        raise SystemExit('Use --prepare or --run.')

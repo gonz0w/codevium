@@ -125,7 +125,7 @@ func loadTreeBlobs(q queryer, tree source.Tree) (map[string][]byte, error) {
 		args = append(args, id)
 	}
 	marks := strings.TrimSuffix(strings.Repeat("?,", len(refs)), ",")
-	rows, e := q.Query("SELECT digest,length(bytes),CASE WHEN length(bytes)<=? THEN bytes ELSE NULL END FROM blobs WHERE digest IN ("+marks+")", args...)
+	rows, e := q.Query("SELECT digest,CASE WHEN typeof(bytes)='blob' THEN length(bytes) ELSE -1 END,CASE WHEN typeof(bytes)='blob' AND length(bytes)<=? THEN bytes ELSE NULL END FROM blobs WHERE digest IN ("+marks+")", args...)
 	if e != nil {
 		return nil, e
 	}

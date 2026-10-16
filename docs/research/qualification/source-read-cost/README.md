@@ -72,3 +72,16 @@ proofs to isolate source/work/promotion mechanics. It does not run the actual
 compiler or independent HTTP oracle and cannot count as governing acceptance.
 No optional full native lifecycle was needed inside this spike; final candidate
 qualification must execute those real builds and every required failure case.
+
+## Final storage-type refinement
+
+[The typed follow-up](typed/README.md) repeats the comparison with SQL storage-type
+guards and additional post-read corruption regressions. Its measurements, rather
+than the first prototype alone, cover the final query shape. The preliminary
+`ce28c37` product recording was [intentionally interrupted](interrupted-attempt.json)
+during rotation after four passing interruption schedules to add that guard.
+Its private progress, failed-run metadata and log remain retained; it is never
+substituted for a completed final-candidate matrix. Initial foundation tests also
+correctly rejected the old qualification specimen's missing new test IDs; the
+sandboxed admission TLS probe could not bind a loopback socket and passed when
+rerun with native loopback access. Final verification must use refreshed evidence.

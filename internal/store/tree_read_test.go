@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"fmt"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/gonz0w/codevium/internal/source"
@@ -79,6 +80,38 @@ func TestTreeReadMaximumBytesAndFreshIntegrity(t *testing.T) {
 			// A memoized success must never substitute for checking current bytes.
 			if _, _, err = loadTree(s.db, id); err == nil {
 				t.Fatal("changed source passed a fresh read")
+			}
+		})
+	}
+}
+
+func TestTreeReadRejectsNonBlobStorage(t *testing.T) {
+	for _, test := range []struct {
+		name, storage, expression, original, replacement string
+	}{
+		{"text", "text", "CAST(? AS TEXT)", "123", "123"},
+		{"integer", "integer", "CAST(? AS INTEGER)", "123", "123"},
+		{"real", "real", "CAST(? AS REAL)", "1.5", "1.5"},
+		{"oversized-text", "text", "CAST(? AS TEXT)", "small", strings.Repeat("\u00e9", source.MaxFileBytes)},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			s := newStore(t)
+			published := publish(t, s, nil, "", map[string]string{"source": test.original})
+			if _, _, err := loadTree(s.db, published.TreeID); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := s.db.Exec("DROP TRIGGER immutable_blob"); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := s.db.Exec("UPDATE blobs SET bytes="+test.expression, test.replacement); err != nil {
+				t.Fatal(err)
+			}
+			var storage string
+			if err := s.db.QueryRow("SELECT typeof(bytes) FROM blobs").Scan(&storage); err != nil || storage != test.storage {
+				t.Fatal("storage corruption was not injected", storage, err)
+			}
+			if _, _, err := loadTree(s.db, published.TreeID); err == nil {
+				t.Fatal("non-BLOB storage passed a fresh source read")
 			}
 		})
 	}

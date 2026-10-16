@@ -21,6 +21,19 @@ bounded refinement; fixed-order microbenchmarks and private mechanism proofs do
 not establish end-to-end governing throughput. Full source bytes still dominate
 allocated byte volume, as recorded in the linked evidence.
 
+The [typed follow-up](../research/qualification/source-read-cost/typed/README.md)
+then repeated the comparison at the final SQL guard shape, adding four corruption
+cases. It passed in 25.080 seconds with median 3.770 versus 2.141 ms/read and
+3,243 versus 1,626 allocations. Both stages together stayed within the original
+300-second timebox. The intermediate native recording was intentionally stopped
+before completion to include this guard; it cannot establish final qualification.
+
+Primary SQLite references, consulted October 16, 2026:
+[storage classes and affinity](https://sqlite.org/datatype3.html),
+[length](https://sqlite.org/lang_corefunc.html#length) and
+[typeof](https://sqlite.org/lang_corefunc.html#typeof). The native guard tests
+independently inject actual text, integer and real storage on the admitted driver.
+
 Keeping the existing loop is correct but repeats statement work and hashes
 each loaded file once in `loadBlob` and again in complete tree validation.
 Cross-request verified-object caches could hide later corruption and add retention
@@ -33,7 +46,10 @@ The earlier WAL experiment remains inconclusive; checkpoint policy is unchanged.
 After canonical manifest decoding and typed tree-identity verification, bound
 the entry/reference counts and validate reference IDs before preparing a single
 parameterized query for at most fifty distinct referenced blobs. Check lengths
-in SQL and do not return oversized bytes to Go. Missing rows, invalid lengths or
+in SQL, require actual BLOB storage, and do not return oversized or coerced
+non-BLOB values to Go. SQLite's declared column affinity alone cannot establish
+the stored type; text length counts are unsuitable for a byte-allocation bound.
+Missing rows, invalid lengths or
 driver failures reject the read. Preserve empty blobs and deduplicate repeated
 references without fetching unrelated content.
 
@@ -53,7 +69,8 @@ commit guard, storage checkpoint policy or numerical budget.
 
 Require maximum-size full-byte round trips, fresh rejection after successful
 reads followed by byte/blob/manifest/mirror corruption, and empty/deduplicated/
-directory/executable/link coverage. Keep existing malformed-tree, materialization,
+directory/executable/link coverage. Reject text/integer/real storage injected
+after a successful read, including oversized multibyte text. Keep existing malformed-tree, materialization,
 visibility, current-revocation and source/COMMIT rollback cases. Add exact test
 traceability and rerun security checks, all thirty normal and six interruption
 lifecycles, authenticated legacy compatibility and independent CI at the final
