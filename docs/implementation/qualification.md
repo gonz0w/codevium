@@ -18,10 +18,10 @@ coverage is complete.
 
 ## Recorded outcome
 
-Signed executable candidate `684812bf71ab42cc98812904760e1dc61323556d`
+Signed executable candidate `970498c54ad1387e10b8aab310fa50ea15b55847`
 recorded all six interrupted and all 30 normal full lifecycles on the explicit
 [eight-builder profile](governed-workload.md), plus an authenticated legacy
-lifecycle. It passed 357 Go cases across 11 race-tested packages, vet,
+lifecycle. It passed 372 Go cases across 11 race-tested packages, vet,
 Staticcheck and three bounded fuzz targets. The advisory scan reported zero
 source/binary findings. The audit covers **38/38 reviewed cases** and reports
 **executed governed workload: true**, **M2 qualified: false**. Report/catalog
@@ -33,13 +33,33 @@ which diagnostic-only observations did not explain. ADR 0013 now retains that
 exact evidence in the input-bound qualification blocker inventory. The current
 passing audit and matrices cannot resolve it or qualify M2.
 
-Thirty distinct governing promotions charged 523.093 seconds across serial runs,
-or approximately 0.05735 promotions/second. Rate min/p50/p95/max was
-0.04559/0.05827/0.06187/0.06268 per second. Each run used eight separate authenticated
+Thirty distinct governing promotions charged 283.384 seconds across serial runs,
+or approximately 0.10586 promotions/second. Rate min/p50/p95/max was
+0.06895/0.10436/0.13540/0.13648 per second. Each run used eight separate authenticated
 builder clients, fifty complete 65,536-byte source files and eight independent
 HTTP requirements. Source padding is synthetic pressure, not real project
 complexity. One cohort is one accepted revision. The workload now executes, but
 its rate misses the admitted 10 accepted revisions/second target. K05 remains open.
+
+[ADR 0014](../adr/0014-bounded-batched-source-reads.md) reduces complete verified
+tree reads from 102 database calls to 3 while preserving fresh byte/tree/mirror
+checks and rejecting non-BLOB storage before SQL returns source bytes. The
+[typed private comparison](../research/qualification/source-read-cost/typed/README.md)
+observed median 2.141 versus 3.770 ms/read and roughly half as many allocations.
+The final full recording also passes the new corruption contracts. Its overall
+promotion-rate observations are not a controlled baseline/prototype comparison;
+host/cache/load differences remain possible and no causal end-to-end speedup is
+claimed from them.
+
+Across this recording, median first-proposal-to-observed-promotion time was
+9.265 seconds: negative observation 6.955 seconds, repair preparation 0.254 seconds
+and positive observation 2.049 seconds (medians need not add). The sum of actual
+compiler spans per lifecycle had median 4.451 seconds. The remaining charged
+interval includes source preparation/transfer, oracle, artifact publication,
+commit and external harness observation; it is not pure server CPU or latency.
+The next cost investigation must profile those phases directly before choosing
+artifact reuse, publication or scheduling changes, retaining exact proof/current
+authority boundaries and all existing budgets.
 
 ## Governing throughput
 

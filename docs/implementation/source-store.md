@@ -100,6 +100,15 @@ semantics. No verified-tree cache survives a read. The
 102 versus 3 database calls for the complete fifty-file tree; this is not an
 application throughput claim. Final-candidate verification is recorded separately.
 
+The refinement's signed `970498c54ad1387e10b8aab310fa50ea15b55847` recording
+passed 372 Go cases across 11 race-tested packages, all thirty normal and six
+interruption native lifecycles, authenticated legacy compatibility and the
+38-case audit. Source/binary advisory scans reported zero findings. The
+[active product record](work-results.json) binds exact executable inputs and
+binary/report digests; [qualification](qualification.md) retains the unmet rate
+and historical cadence gates. These full runs establish current fixture coverage,
+not a controlled end-to-end speedup from the source-read change.
+
 The internal chunk primitive implements contiguous <=32-KiB writes, full-size
 staging reservations, final typed-hash validation, atomic chunk/receipt persistence,
 empty blobs and changed-payload retry rejection. Incomplete content cannot be a
