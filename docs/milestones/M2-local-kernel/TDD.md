@@ -321,3 +321,14 @@ Inject text, integer and real values into the non-STRICT SQLite BLOB column afte
 a valid read. Verify the fixture's actual storage class and require fresh tree
 reads to reject it, including multibyte text whose character count under-reports
 its bytes. SQL must withhold these values before Go receives a source payload.
+
+[ADR 0015](../../adr/0015-fresh-byte-credential-derivations.md) requires pinned
+baseline canonical bytes and policy IDs for both manifest profiles; fresh
+credential tamper after warm success (same-size/mtime mismatched key, valid other
+identity, missing, permissive, symlink and noncanonical files); success after
+restoration; tamper exactly at COMMIT with checkpoint/version/receipt rollback;
+32-entry retention across 96 distinct byte inputs and concurrent race coverage.
+Preserve immediate rotation/revocation, wall expiry and cancellation guards.
+These refine CV-T04/CV-T08/CV-T11/CV-T16 and add no numeric gate change. Run the
+full normal/interrupted/legacy native qualification and independent CI at the
+signed executable inventory. Nested private spans cannot establish M2 throughput.

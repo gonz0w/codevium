@@ -134,3 +134,15 @@ API, with metadata-only inspection, exact chunk bounds and full digests recorded
 ## Current verification and historical qualification
 
 [ADR 0013](../adr/0013-current-verification-and-qualification-history.md) defines `all_runs_passed` as the complete current attempt. Private same-input history is separately visible. The audit validates the [committed blocker inventory](../milestones/M2-local-kernel/qualification-blockers.json) and exact evidence bytes against the executable input map; it reports `qualification_history` independently of current coverage. `m2_qualified` requires complete coverage, admitted throughput and no unresolved historical blocker. `make verify` still fails any new correctness/resource/cadence failure; `make qualify` additionally refuses unresolved history. A green PR cannot clear the original 73.438-ms failure or claim completed M2.
+
+## Current security and manifest work reduction
+
+[ADR 0015](../adr/0015-fresh-byte-credential-derivations.md) admits only bounded
+exact-byte credential derivations and selected-profile construction. The
+[private full-path investigation](../research/qualification/publication-cost/README.md)
+retains original method/input hashes, partial CPU windows, baseline canonical
+bytes and independent security contracts. It measured reduced nested server
+work but no meaningful full-lifecycle improvement. Current-byte reads/hashes and
+all current authority/COMMIT checks remain required. The next signed executable
+record must independently cover the new reviewed cases and all native schedules;
+no diagnostic trial qualifies M2 or clears historical failures.

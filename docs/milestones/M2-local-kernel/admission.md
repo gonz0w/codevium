@@ -69,3 +69,11 @@ change is authorized. Runtime qualification remains evidence, not this decision.
 [ADR 0013](../../adr/0013-current-verification-and-qualification-history.md) separates current verification from retained qualification history. Every current correctness/resource/cadence gate still applies; known unresolved observations remain input-bound full-M2 blockers across clean caches and source changes. Passing current CI does not resolve them.
 
 [ADR 0014](../../adr/0014-bounded-batched-source-reads.md) admits bounded batched source reads with complete per-read byte/identity/tree/mirror verification, preserving current authority, stored identities and every numeric gate. Maximum-size and post-read corruption contracts remain required; query counts and exploratory profiles do not establish governing throughput.
+
+[ADR 0015](../../adr/0015-fresh-byte-credential-derivations.md) records the
+October 16 authorized-agent admission of selected-profile construction and
+bounded exact-byte credential fingerprint derivations. The two private full
+lifecycles and independent canonical/tamper/COMMIT/bound/race contracts support
+that implementation refinement. Fresh private reads/hashes and all current
+security checks remain required. It changes no requirement, schema, public API,
+or numeric gate; full native and independent CI evidence remain separate.

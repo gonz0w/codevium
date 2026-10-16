@@ -453,3 +453,13 @@ launch barriers/accounting and exact negative/repair lineage follow the ADR.
 [ADR 0013](../../adr/0013-current-verification-and-qualification-history.md) separates current verification from retained qualification history. Every current correctness/resource/cadence gate still applies; known unresolved observations remain input-bound full-M2 blockers across clean caches and source changes. Passing current CI does not resolve them.
 
 [ADR 0014](../../adr/0014-bounded-batched-source-reads.md) admits bounded batched source reads with complete per-read byte/identity/tree/mirror verification, preserving current authority, stored identities and every numeric gate. Maximum-size and post-read corruption contracts remain required; query counts and exploratory profiles do not establish governing throughput.
+
+[ADR 0015](../../adr/0015-fresh-byte-credential-derivations.md) admits constructing
+only the selected validation profile and per-Store bounded reuse of successful
+credential fingerprint derivations keyed by SHA-256 of all freshly read private
+bytes. Retain at most 32 digest/fingerprint entries, no keys, paths, metadata,
+negative results or authentication decisions; clear on overflow/restart. Every
+call still checks file safety/availability and reads/hashes the complete bytes.
+Journal, registry, epoch, grant, time, charter, manifest and COMMIT authority checks
+remain current. Canonical legacy/wide manifest bytes, policies and oracles are
+unchanged. The private profile establishes work reduction, no overall speedup.

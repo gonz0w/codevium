@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: BSD-3-Clause
+"""Bounded, private full-path CPU/API profile; never qualification."""
+from pathlib import Path
+import hashlib, io, json, os, runpy, signal, subprocess, tarfile, time
+
+ROOT = Path(__file__).resolve().parents[3]
+HERE = Path(__file__).resolve().parent
+BASE = '1d33a1e52cc66928173a3e9bca0cb71bb5ce9d68'
+P = runpy.run_path(str(ROOT / 'tools/product-check.py'))
+ENV = P['environment']()
+GO = str(ROOT / '.tools/go/bin/go')
+
+HELPER = r'''// SPDX-License-Identifier: BSD-3-Clause
+package costspike
+import (
+ "encoding/json"
+ "fmt"
+ "os"
+ "path/filepath"
+ "runtime/pprof"
+ "sync"
+ "syscall"
+ "time"
+)
+type Metric struct { Calls int64; NS int64; MaxNS int64; Bytes int64 }
+var mu sync.Mutex
+var metrics = map[string]Metric{}
+var directory, role string
+func Command(action string, payload []byte) string {
+ if action == "inspect" { var v struct { Kind string `json:"kind"` }; _=json.Unmarshal(payload,&v); switch v.Kind {case "objective","validation","blob","revision","tasks","infrastructure","evidence": return action+":"+v.Kind; default:return action+":other"} }
+ return action
+}
+func Span(name string) func() {
+ start:=time.Now()
+ return func(){ elapsed:=time.Since(start).Nanoseconds();mu.Lock();v:=metrics[name];v.Calls++;v.NS+=elapsed;if elapsed>v.MaxNS{v.MaxNS=elapsed};metrics[name]=v;mu.Unlock() }
+}
+func Bytes(name string,n int){mu.Lock();v:=metrics[name];v.Calls++;v.Bytes+=int64(n);metrics[name]=v;mu.Unlock()}
+func Event(name string) func() {
+ start:=time.Now()
+ return func(){
+  end:=time.Now(); b,_:=json.Marshal(struct{Name string; StartUnixNS int64; EndUnixNS int64; NS int64}{name,start.UnixNano(),end.UnixNano(),end.Sub(start).Nanoseconds()})
+  f,e:=os.OpenFile(filepath.Join(directory,fmt.Sprintf("events-%d.ndjson",os.Getpid())),os.O_CREATE|os.O_APPEND|os.O_WRONLY,0600);if e!=nil{panic(e)};_,e=f.Write(append(b,'\n'));if e!=nil{panic(e)};if e=f.Close();e!=nil{panic(e)}
+ }
+}
+func snapshot(complete bool){
+ mu.Lock();defer mu.Unlock();var usage syscall.Rusage;_ = syscall.Getrusage(syscall.RUSAGE_SELF,&usage)
+ b,e:=json.Marshal(struct{Role string; PID int; Complete bool; Metrics map[string]Metric; CPU syscall.Rusage}{role,os.Getpid(),complete,metrics,usage});if e!=nil{panic(e)}
+ path:=filepath.Join(directory,fmt.Sprintf("metrics-%d.json",os.Getpid()));if e=os.WriteFile(path+".tmp",b,0600);e!=nil{panic(e)};if e=os.Rename(path+".tmp",path);e!=nil{panic(e)}
+}
+func Start(name string) func(){
+ directory=os.Getenv("CODEVIUM_COST_SPIKE");role=name
+ if directory=="" { panic("private profiler directory missing") }
+ stop:=make(chan struct{});done:=make(chan struct{});var once sync.Once
+ go func(){defer close(done);ticker:=time.NewTicker(500*time.Millisecond);defer ticker.Stop();for{select{case<-ticker.C:snapshot(false);case<-stop:return}}}()
+ cpuDone:=make(chan struct{})
+ if name=="serve" || name=="verifier-fixture" {
+  go func(){defer close(cpuDone);for i:=0;;i++{
+   f,e:=os.OpenFile(filepath.Join(directory,fmt.Sprintf("cpu-%s-%d-%d.pprof",name,os.Getpid(),i)),os.O_CREATE|os.O_EXCL|os.O_WRONLY,0600);if e!=nil{panic(e)}
+   if e=pprof.StartCPUProfile(f);e!=nil{panic(e)};timer:=time.NewTimer(3*time.Second)
+   ending:=false;select{case<-timer.C:case<-stop:ending=true};timer.Stop();pprof.StopCPUProfile();if e=f.Close();e!=nil{panic(e)};if ending{return}
+  }}()
+ }else{close(cpuDone)}
+ return func(){once.Do(func(){close(stop);<-done;<-cpuDone;snapshot(true)})}
+}
+'''
+
+def prepare():
+    dest = HERE / 'source'
+    dest.mkdir()
+    archive = subprocess.check_output(['git','archive',BASE,'go.mod','go.sum','cmd','internal'],cwd=ROOT)
+    with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+        tar.extractall(dest,filter='data')
+    d=dest/'internal/costspike';d.mkdir();(d/'profile.go').write_text(HELPER)
+    touched=set()
+    def patch(name,old,new):
+        path=dest/name;text=path.read_text();assert text.count(old)==1,(name,old,text.count(old));text=text.replace(old,new)
+        if name not in touched:
+            text=text.replace('import (','import (\n spike "github.com/gonz0w/codevium/internal/costspike"',1);touched.add(name)
+        path.write_text(text)
+    def span(name,header,label):
+        text=(dest/name).read_text();begin=text.index(header);brace=text.index('{',begin)
+        anchor=text[begin:brace+1];patch(name,anchor,anchor+'\n defer spike.Span('+json.dumps(label)+')()')
+    span('internal/store/authority.go','func (s *Store) loadSecurity(', 'store.loadSecurity')
+    span('internal/store/evidence.go','func (s *Store) validationManifest(', 'store.validationManifest')
+    span('internal/store/commands.go','func (s *Store) authenticate(', 'store.authenticate')
+    span('internal/store/commands.go','func (s *Store) Authenticate(', 'store.Authenticate')
+    span('internal/store/source.go','func loadBlob(', 'store.loadBlob')
+    span('internal/store/source.go','func loadTree(', 'store.loadTree')
+    span('internal/store/store.go','func (s *Store) managedBytes(', 'store.managedBytes')
+    span('internal/store/store.go','func (s *Store) transaction(', 'store.transaction')
+    span('internal/validation/model.go','func (m Manifest) Check(', 'validation.Manifest.Check')
+    span('internal/validation/model.go','func NewManifest(', 'validation.NewManifest')
+    span('internal/validation/model.go','func Allowlist(', 'validation.Allowlist')
+    span('internal/validation/model.go','func PinTool(', 'validation.PinTool')
+    span('internal/validation/workload.go','func NewWorkloadManifest(', 'validation.NewWorkloadManifest')
+    patch('internal/store/source.go','if len(b) > source.MaxSourceBytes || source.ID("blob", b) != id {','spike.Bytes("store.loadedBlobBytes",len(b))\n if len(b) > source.MaxSourceBytes || source.ID("blob", b) != id {')
+    span('internal/fixture/source.go','func validationSources(', 'verifier.sourceTransfer')
+    span('internal/validation/runner.go','func RunMeasured(', 'verifier.RunMeasured')
+    name='internal/store/commands.go';header='func (s *Store) Execute(';text=(dest/name).read_text();pos=text.index('{',text.index(header))+1
+    anchor=text[text.index(header):pos];patch(name,anchor,anchor+'\n defer spike.Event("execute:"+spike.Command(c.Action,c.Payload))()\n defer spike.Span("execute:"+spike.Command(c.Action,c.Payload))()')
+    name='internal/transport/http.go';header='func (c *Client) Do(';text=(dest/name).read_text();pos=text.index('{',text.index(header))+1;anchor=text[text.index(header):pos]
+    patch(name,anchor,anchor+'\n defer spike.Event("client:"+spike.Command(command.Action,command.Payload))()\n defer spike.Span("client:"+spike.Command(command.Action,command.Payload))()')
+    patch('internal/store/store.go','if e = tx.Commit(); e != nil {\n\t\treturn e\n\t}\n\t// Bounded WAL','finishCommit := spike.Span("store.commit")\n e = tx.Commit()\n finishCommit()\n if e != nil {\n\t\treturn e\n\t}\n\t// Bounded WAL')
+    patch('internal/store/store.go','_, _ = s.db.Exec("PRAGMA wal_checkpoint(TRUNCATE)")','finishCheckpoint:=spike.Span("store.checkpoint")\n _, _ = s.db.Exec("PRAGMA wal_checkpoint(TRUNCATE)")\n finishCheckpoint()')
+    patch('internal/validation/runner.go','err = compiler.Run()','finishCompile:=spike.Event("verifier.compiler")\n err = compiler.Run()\n finishCompile()')
+    patch('internal/validation/runner.go','if m.Profile == WorkloadProfile {','finishOracle:=spike.Event("verifier.oracle")\n if m.Profile == WorkloadProfile {')
+    patch('internal/validation/runner.go','failures, err = Oracle(ctx, "http://"+address, tree)\n\t}\n\treturn','failures, err = Oracle(ctx, "http://"+address, tree)\n\t}\n finishOracle()\n\treturn')
+    patch('cmd/codevium/main.go','func main() {','func main() {\n finishProfile:=spike.Start(os.Args[1]); defer finishProfile()')
+    patch('cmd/codevium/main.go','os.Exit(1)','finishProfile()\n os.Exit(1)')
+    (HERE/'prepared.json').write_text(json.dumps(dict(source=BASE,files={str(p.relative_to(dest)):hashlib.sha256(p.read_bytes()).hexdigest() for p in dest.rglob('*.go')}),indent=2)+'\n')
+    print('Prepared private profiling source.',flush=True)
+
+def run():
+    started=time.monotonic();result=dict(source=BASE,script_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),prepared_sha256=hashlib.sha256((HERE/'prepared.json').read_bytes()).hexdigest(),trials=[],limits='Private instrumentation; nested spans overlap, killed snapshots/windows are incomplete, wall anchors are attribution only. No qualification or causal baseline comparison.')
+    def watchdog(signum,frame):raise TimeoutError('300-second private spike watchdog')
+    signal.signal(signal.SIGALRM,watchdog);signal.alarm(300)
+    def save(): (HERE/'results.json').write_text(json.dumps(result,indent=2)+'\n')
+    try:
+        with P['qualification_power']() as power:
+            result['host_power']=power
+            binary=str(HERE/'profiled-codevium')
+            p=subprocess.run([GO,'build','-trimpath','-buildvcs=false','-o',binary,'./cmd/codevium'],cwd=HERE/'source',env=ENV,text=True,capture_output=True,timeout=90)
+            (HERE/'build.log').write_text(p.stdout+p.stderr);p.check_returncode()
+            result['binary_sha256']=hashlib.sha256(Path(binary).read_bytes()).hexdigest()
+            result['observer']=P['prepare_native_observer'](ENV)
+            trace=HERE/'trace';trace.mkdir(mode=0o700)
+            env=dict(ENV,CODEVIUM_COST_SPIKE=str(trace))
+            original_run=P['run']
+            def observed_run(args,env,timeout=180):
+                begin=time.monotonic_ns()
+                try:return original_run(args,env,timeout)
+                finally:
+                    name=str(args[1]) if str(args[0])==binary and len(args)>1 else Path(str(args[0])).name
+                    with (trace/'harness.ndjson').open('a') as f:f.write(json.dumps(dict(command=name,start_ns=begin,end_ns=time.monotonic_ns()))+'\n')
+            P['exercise_validation'].__globals__['run']=observed_run
+            row=dict(kind='instrumented-baseline',wall_anchor_ns=time.time_ns(),monotonic_anchor_ns=time.monotonic_ns());result['trials'].append(row);save()
+            try:
+                row['result']=P['exercise_validation'](binary,env,delivery=True,workload=True,qualification=P['qualification_schedule'](17,0))
+                row['passed']=True
+            except BaseException as error:
+                row.update(passed=False,error=repr(error));raise
+            finally:
+                row['elapsed_seconds']=time.monotonic()-started;save()
+            profiles=[]
+            for path in sorted(trace.glob('*.pprof')):
+                p=subprocess.run([GO,'tool','pprof','-top',binary,str(path)],env=ENV,text=True,capture_output=True,timeout=15)
+                (path.with_suffix('.txt')).write_text(p.stdout+p.stderr)
+                profiles.append(dict(file=path.name,complete=p.returncode==0,sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
+            result['cpu_profiles']=profiles
+            result['trace_artifacts']={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in trace.iterdir() if p.is_file()}
+    except BaseException as error:
+        result['error']=repr(error);raise
+    finally:
+        signal.alarm(0);result['elapsed_seconds']=time.monotonic()-started;save()
+    print('Private profiling lifecycle passed; evidence retained.',flush=True)
+
+if __name__=='__main__':
+    import sys
+    if sys.argv[1:]==['--prepare']:prepare()
+    elif sys.argv[1:]==['--run']:run()
+    else:raise SystemExit('Use --prepare or --run')
