@@ -14,27 +14,27 @@ Normal-wait data does not itself establish that bound or exact aborted CPU.
 
 ## Recorded outcome
 
-Signed executable candidate `970498c54ad1387e10b8aab310fa50ea15b55847`
+Signed executable candidate `9b3c45219aa44bbed885bfc7afe1f6c33dafc164`
 passed all 30 schedules on the pinned native macOS ARM64 profile using the explicit
 [eight-builder/fifty-file governed profile](governed-workload.md). The complete
 executable inventory matches work-results. Observed maxima were:
 
 | Measurement | Maximum | Admitted bound |
 | --- | ---: | ---: |
-| Aggregate control RSS, sampled, including agent clients | 204.875 MiB | 512 MiB |
-| Aggregate trusted executor RSS, sampled | 420.157 MiB | 1,024 MiB |
-| Conservative control CPU | 13.935 s | 30 s |
-| Compiler wait CPU, user + system | 20.562 s | 180 s |
-| Managed state inventory | 113.333 MiB | 256 MiB |
-| Scenario time excluding actual compiler spans | 19.188 s | 30 s |
-| Sampling/active-reading gap | 17.256 ms | 50 ms |
-| Terminal visibility gap | 34.944 ms | 5,000 ms |
+| Aggregate control RSS, sampled, including agent clients | 203.844 MiB | 512 MiB |
+| Aggregate trusted executor RSS, sampled | 431.516 MiB | 1,024 MiB |
+| Conservative control CPU | 9.064 s | 30 s |
+| Compiler wait CPU, user + system | 17.825 s | 180 s |
+| Managed state inventory | 112.875 MiB | 256 MiB |
+| Scenario time excluding actual compiler spans | 11.738 s | 30 s |
+| Sampling/active-reading gap | 10.278 ms | 50 ms |
+| Terminal visibility gap | 31.260 ms | 5,000 ms |
 
-Observer work and wait maxima were 14.747 and 16.840 ms.
+Observer work and wait maxima were 3.359 and 9.814 ms.
 Values are rounded upward; full samples and distributions remain in the reports.
 Every run proved zero remaining owned provider resources, processes and build
 caches. All registered control roots, including proposal/repair clients, had exact
-PID-bound wait receipts; 16 discovered short processes lacked an RSS sample in
+PID-bound wait receipts; 14 discovered short processes lacked an RSS sample in
 this matrix. Compiler wait accounting still includes reaped compiler descendants;
 hard peak RSS is unclaimed. Owner initialization/inspection drivers and the observer retain the
 existing external harness scope; scenario wall time still includes initialization.

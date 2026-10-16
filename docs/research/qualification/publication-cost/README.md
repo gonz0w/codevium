@@ -128,3 +128,14 @@ or credential-path exclusion. A private three-file boundary check with pinned
 Gitleaks 8.30.1 confirmed the known checksum is excluded while an altered digest
 under the same filename and a synthetic API-key assignment are both detected.
 No actual credential material was found or added to tracked evidence.
+
+## Next discriminating measurement
+
+The retained full-blob byte counts suggest repeated artifact inspection deserves
+separate measurement. First separate post-promotion harness verification from
+the fully charged governing window, and count actual artifact chunks, complete
+blob reads, copied/hashed bytes and current-security checks at each boundary.
+Compare only independently verified complete artifacts with unchanged current
+permissions and response/resource bounds. This evidence does not yet justify
+artifact/proof reuse, skipping integrity checks or a new streaming interface;
+those would require a separately scoped experiment and admission.
