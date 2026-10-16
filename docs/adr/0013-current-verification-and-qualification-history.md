@@ -52,6 +52,14 @@ missing/altered blocker evidence and history independently preventing completion
 Record fresh source-bound thirty/six matrices and independent CI at the revised
 verification inputs. Preserve the earlier local pass and failed CI reports.
 
+The fresh signed `684812b` recording passed all thirty/six scenarios but spanned
+approximately 1,243.502 seconds from recording-log creation to final write. The
+previous twenty-minute CI job watchdog could not accommodate even that product
+run plus foundation/research. Set the orchestration watchdog to thirty minutes;
+retain every individual M2 scenario/compiler/resource/cadence/throughput budget
+and the separate five-minute diagnostic-step timeout. This is a finite batch
+watchdog adjustment supported by actual execution, not a product budget change.
+
 This fixes CI result bookkeeping and portability. It does not fix the underlying
 sampling delay, lower 50 ms, change the observer, qualify throughput or establish
 a provider/platform/SLO. Revisit the blocker only with evidence explaining or

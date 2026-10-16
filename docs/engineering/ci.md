@@ -145,12 +145,19 @@ See [the resource method](../implementation/native-resources.md) and
 [ADR 0008](../adr/0008-native-sampling-and-terminal-accounting.md) for native
 sampling cadence, terminal visibility, conservative CPU bounds, complete traces
 and preserved failures. Interrupted-compiler CPU and governed throughput remain
-separate gates. The 20-minute native job limit includes this serial matrix; avoid
+separate gates. The 30-minute CI job watchdog includes this serial matrix; avoid
 running another Codevium qualification matrix concurrently on the same host.
 The product harness verifies temporary native idle/system sleep assertions owned
 by its guard PID. The native host must use AC power. Assertions end with the
 qualification process, including failure, without changing persistent power
 settings. Forced sleep still fails the sampling gate; preserve that failed run.
+
+The signed `684812b` product recording passed in approximately 20m44s measured
+from recording-log creation to final write, before the other foundation/research
+steps. It cannot fit the earlier 20-minute job watchdog. The 30-minute overall
+job timeout accommodates the complete serial suite; it does not change any
+individual scenario, compiler, resource, cadence or throughput budget. Manual
+observer research retains its separate five-minute step timeout.
 The test observer requests verified native user-interactive thread QoS and records
 sampling work/wait durations. This is an explicit measurement profile, not a
 real-time scheduling guarantee; actual 50-ms coverage remains required.

@@ -18,7 +18,7 @@ coverage is complete.
 
 ## Recorded outcome
 
-Signed executable candidate `56cd11752866f70e2902e05a903ccbfa1fe1aef0`
+Signed executable candidate `684812bf71ab42cc98812904760e1dc61323556d`
 recorded all six interrupted and all 30 normal full lifecycles on the explicit
 [eight-builder profile](governed-workload.md), plus an authenticated legacy
 lifecycle. It passed 357 Go cases across 11 race-tested packages, vet,
@@ -26,16 +26,16 @@ Staticcheck and three bounded fuzz targets. The advisory scan reported zero
 source/binary findings. The audit covers **38/38 reviewed cases** and reports
 **executed governed workload: true**, **M2 qualified: false**. Report/catalog
 digests and complete inventories were checked. The standalone audit returns zero;
-`--require-complete` returns one for the unchanged unmet numeric throughput gate.
+`--require-complete` returns one for the unchanged unmet throughput gate and unresolved historical sampling observation.
 
-Independent [CI retained a sampling failure](../research/qualification/observer-delay.md)
-at the same product executable inventory. Diagnostic-only observations on the
-actual worker did not reproduce or explain it. The passing recorded audit and
-local matrices cannot override that unresolved CI result.
+Earlier [CI retained a sampling failure](../research/qualification/observer-delay.md)
+which diagnostic-only observations did not explain. ADR 0013 now retains that
+exact evidence in the input-bound qualification blocker inventory. The current
+passing audit and matrices cannot resolve it or qualify M2.
 
-Thirty distinct governing promotions charged 478.516 seconds across serial runs,
-or approximately 0.06269 promotions/second. Rate min/p50/p95/max was
-0.05917/0.06163/0.06780/0.06846 per second. Each run used eight separate authenticated
+Thirty distinct governing promotions charged 523.093 seconds across serial runs,
+or approximately 0.05735 promotions/second. Rate min/p50/p95/max was
+0.04559/0.05827/0.06187/0.06268 per second. Each run used eight separate authenticated
 builder clients, fifty complete 65,536-byte source files and eight independent
 HTTP requirements. Source padding is synthetic pressure, not real project
 complexity. One cohort is one accepted revision. The workload now executes, but

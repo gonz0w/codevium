@@ -61,7 +61,7 @@ claim follows from this fixture.
 
 ## Recorded execution
 
-Signed source `56cd11752866f70e2902e05a903ccbfa1fe1aef0` passed all thirty normal and six
+Signed source `684812bf71ab42cc98812904760e1dc61323556d` passed all thirty normal and six
 interruption schedules, 357 Go cases across 11 race-tested packages and the
 38-case coverage audit. The independent audit reports executed workload true;
 all 30 runs fetched fifty full source blobs in 100 authenticated chunks and
@@ -71,8 +71,10 @@ Source/binary advisory scanning reported zero findings. Detailed bounds and
 sampling limits are in [native resources](native-resources.md) and
 [interrupted resources](interrupted-resources.md).
 
-Observed governing promotion rates were 0.05917–0.06846 per second, below the
+Observed governing promotion rates were 0.04559–0.06268 per second, below the
 unchanged 10/second target. This records the complete executed workload and its
 limits; it does not mark K05 or M2 qualified. The two exploratory integration
 attempts, including the failed client-wait check, remain in the linked research
 record and are never relabeled as passing qualification.
+
+Current verification follows [ADR 0013](../adr/0013-current-verification-and-qualification-history.md): all current gates passed at the recorded source, but the retained sampling failure and unmet throughput remain explicit full-M2 blockers. No historical result was relabeled and no numeric limit changed.

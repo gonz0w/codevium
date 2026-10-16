@@ -9,9 +9,11 @@
     "cmd/codevium/validation.go": "c46115e31f1b84f0ca410e9678dbf31d71888e18ac8083fed34c639ecc0fe84b",
     "cmd/codevium/workload_test.go": "b36f8155fa2df2ee6a41ce2a2be76033d9f7296af1abc1438ca663edeecf2b52",
     "docs/milestones/M2-local-kernel/budgets.json": "0a61817593d839ebdafe5395cb0111779c480ffe04203594797e4510d71cf39c",
+    "docs/milestones/M2-local-kernel/qualification-blockers.json": "63045a9fcbe29c05e36accbc4bea107024c6e4ec2ac90e42746b8c9cf530e198",
     "docs/milestones/M2-local-kernel/qualification-matrix.json": "52a223a872f7b9d3c5a8df29b992f24b6c0540b45efe4cd49c9a78bdfce2d627",
     "docs/milestones/M2-local-kernel/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
     "docs/research/admission/experiments/pins.json": "024af2a96e4da30e2359827c7c4046a16008617e24ab887057acbf747b1c8437",
+    "docs/research/qualification/eight-builder-ci-failure.json": "15f2d0d95275f7e72c4c6e4664dc302235f0b3204201703f1909a2dc7e45979d",
     "docs/research/qualification/wide-integration-probe.json": "f73346efbb8d8c9620ef1d7208daabc18fc76e72cd9f4a0b298fd6d946fa353a",
     "go.mod": "6e134084edc4e8a133ee72eec4b6d5d4114baeba466af1530b55934dd5fab097",
     "go.sum": "9eb975c181ebee792e06f732fc13ef81acad0779d94731f75133ad2bba52c5ca",
@@ -79,11 +81,11 @@
     "tools/kernel-workload/workload_test.go": "8c45aac1f8e6a679125ea152722ba1a06649a2411376e3e37d4104d691ff2ac3",
     "tools/native-resource/measure.py": "a3757e02aa4293e2c382eced29df87e2afd4f2ad42d96b3799516c24a85ba303",
     "tools/native-resource/sampler.c": "ba7bbd82ac7dd857007371bfeb10b7b28bcb4be70ea474a56637f0051e6738e8",
-    "tools/product-check.py": "d3831316442444e6d63cdb0b9074f0bf5f808bbb8b13d70711ecd6cc380a6e2b",
-    "tools/qualification-audit.py": "256fb0e48def7b062dce8f125fbfd6ed3757b9b3d33a933f92816bff216ff4a1",
+    "tools/product-check.py": "58ba9fb432f32dbbcd9711a36cd3d3195c4c8c0339e518b5eb59e49204f22d88",
+    "tools/qualification-audit.py": "009279913c41211ab7e71011572dc2639f0caf115a8a90fb87accd757f6fef8c",
     "tools/scan-product.py": "21ecc75baa48b93e038bdac67368faf9ba5f01ff14cfae0f4a41240cab619d58",
-    "tools/tests/test_native_resource.py": "46774b37b9ac6db6a32bc2571ef8ac7547d671a9186603484d056da529220d3b",
-    "tools/tests/test_qualification.py": "6d784f51658404ec4a9137b4ded1d13a3b0d39ba0a7f61fe57a98663a27e13a1"
+    "tools/tests/test_native_resource.py": "4a611bd2cba103f1a95a8c4c492b52805c7545f631e0b3a30a20e0253424bc1e",
+    "tools/tests/test_qualification.py": "da72ce984e2d1c07aa0db45092d053ab06d7909fcb9d830f86219eef07d22454"
   },
   "scanner_build": [
     "\tpath\tgolang.org/x/vuln/cmd/govulncheck",
