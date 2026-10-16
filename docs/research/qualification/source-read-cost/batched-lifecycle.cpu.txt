@@ -1,0 +1,257 @@
+File: store.test
+Type: cpu
+Time: 2026-10-16 07:03:50 MDT
+Duration: 2.12s, Total samples = 1.57s (74.11%)
+Showing nodes accounting for 1.57s, 100% of 1.57s total
+      flat  flat%   sum%        cum   cum%
+     0.39s 24.84% 24.84%      0.39s 24.84%  runtime.pthread_cond_signal
+     0.34s 21.66% 46.50%      0.35s 22.29%  runtime.cgocall
+     0.31s 19.75% 66.24%      0.31s 19.75%  syscall.rawsyscalln
+     0.16s 10.19% 76.43%      0.16s 10.19%  crypto/internal/fips140/sha256.blockSHA2
+     0.11s  7.01% 83.44%      0.11s  7.01%  runtime.pthread_cond_wait
+     0.08s  5.10% 88.54%      0.08s  5.10%  runtime.madvise
+     0.04s  2.55% 91.08%      0.04s  2.55%  runtime.pthread_kill
+     0.04s  2.55% 93.63%      0.04s  2.55%  runtime.usleep
+     0.03s  1.91% 95.54%      0.03s  1.91%  runtime.kevent
+     0.02s  1.27% 96.82%      0.02s  1.27%  runtime.tryDeferToSpanScan
+     0.01s  0.64% 97.45%      0.01s  0.64%  runtime.memmove
+     0.01s  0.64% 98.09%      0.01s  0.64%  runtime.nanotime1
+     0.01s  0.64% 98.73%      0.01s  0.64%  runtime.pthread_cond_timedwait_relative_np
+     0.01s  0.64% 99.36%      0.02s  1.27%  runtime.scanSpan
+     0.01s  0.64%   100%      0.01s  0.64%  runtime.scanblock
+         0     0%   100%      0.02s  1.27%  _.goready.func1
+         0     0%   100%      0.16s 10.19%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0%   100%      0.16s 10.19%  crypto/internal/fips140/sha256.block
+         0     0%   100%      0.03s  1.91%  crypto/sha256.Sum256
+         0     0%   100%      0.07s  4.46%  database/sql.(*DB).Exec (inline)
+         0     0%   100%      0.07s  4.46%  database/sql.(*DB).ExecContext
+         0     0%   100%      0.07s  4.46%  database/sql.(*DB).ExecContext.func1
+         0     0%   100%      0.07s  4.46%  database/sql.(*DB).exec
+         0     0%   100%      0.10s  6.37%  database/sql.(*DB).execDC
+         0     0%   100%      0.10s  6.37%  database/sql.(*DB).execDC.func2
+         0     0%   100%      0.07s  4.46%  database/sql.(*DB).retry
+         0     0%   100%      0.05s  3.18%  database/sql.(*Row).Scan
+         0     0%   100%      0.22s 14.01%  database/sql.(*Rows).Next
+         0     0%   100%      0.22s 14.01%  database/sql.(*Rows).Next.func1
+         0     0%   100%      0.22s 14.01%  database/sql.(*Rows).nextLocked
+         0     0%   100%      0.03s  1.91%  database/sql.(*Tx).Commit
+         0     0%   100%      0.03s  1.91%  database/sql.(*Tx).Commit.func1
+         0     0%   100%      0.03s  1.91%  database/sql.(*Tx).Exec (inline)
+         0     0%   100%      0.03s  1.91%  database/sql.(*Tx).ExecContext
+         0     0%   100%      0.10s  6.37%  database/sql.ctxDriverExec
+         0     0%   100%      0.13s  8.28%  database/sql.withLock
+         0     0%   100%      0.04s  2.55%  github.com/gonz0w/codevium/internal/security.Atomic
+         0     0%   100%      0.01s  0.64%  github.com/gonz0w/codevium/internal/security.Load
+         0     0%   100%      0.03s  1.91%  github.com/gonz0w/codevium/internal/security.LoadCredential
+         0     0%   100%      0.10s  6.37%  github.com/gonz0w/codevium/internal/security.Private
+         0     0%   100%      0.12s  7.64%  github.com/gonz0w/codevium/internal/security.ReadPrivate
+         0     0%   100%      0.01s  0.64%  github.com/gonz0w/codevium/internal/security.Save
+         0     0%   100%      0.01s  0.64%  github.com/gonz0w/codevium/internal/security.Setup
+         0     0%   100%      0.13s  8.28%  github.com/gonz0w/codevium/internal/source.ID
+         0     0%   100%      0.10s  6.37%  github.com/gonz0w/codevium/internal/source.Tree.Validate
+         0     0%   100%      0.02s  1.27%  github.com/gonz0w/codevium/internal/store.(*Store).Activate
+         0     0%   100%      0.01s  0.64%  github.com/gonz0w/codevium/internal/store.(*Store).ConfigureSynthetic
+         0     0%   100%      0.11s  7.01%  github.com/gonz0w/codevium/internal/store.(*Store).ConfigureValidationProfile
+         0     0%   100%      0.02s  1.27%  github.com/gonz0w/codevium/internal/store.(*Store).ConfigureValidationProfile.func1
+         0     0%   100%      0.01s  0.64%  github.com/gonz0w/codevium/internal/store.(*Store).Current
+         0     0%   100%      0.36s 22.93%  github.com/gonz0w/codevium/internal/store.(*Store).Execute
+         0     0%   100%      0.17s 10.83%  github.com/gonz0w/codevium/internal/store.(*Store).Execute.func2
+         0     0%   100%      0.05s  3.18%  github.com/gonz0w/codevium/internal/store.(*Store).Execute.func2.1
+         0     0%   100%      0.03s  1.91%  github.com/gonz0w/codevium/internal/store.(*Store).NewChange
+         0     0%   100%      0.02s  1.27%  github.com/gonz0w/codevium/internal/store.(*Store).Protect
+         0     0%   100%      0.14s  8.92%  github.com/gonz0w/codevium/internal/store.(*Store).Publish
+         0     0%   100%      0.08s  5.10%  github.com/gonz0w/codevium/internal/store.(*Store).Publish.func1
+         0     0%   100%      0.07s  4.46%  github.com/gonz0w/codevium/internal/store.(*Store).Revision
+         0     0%   100%      0.01s  0.64%  github.com/gonz0w/codevium/internal/store.(*Store).authenticate
+         0     0%   100%      0.10s  6.37%  github.com/gonz0w/codevium/internal/store.(*Store).capacity
+         0     0%   100%      0.01s  0.64%  github.com/gonz0w/codevium/internal/store.(*Store).check
+         0     0%   100%      0.06s  3.82%  github.com/gonz0w/codevium/internal/store.(*Store).compose
+         0     0%   100%      0.06s  3.82%  github.com/gonz0w/codevium/internal/store.(*Store).compose.func1
+         0     0%   100%      0.01s  0.64%  github.com/gonz0w/codevium/internal/store.(*Store).current
+         0     0%   100%      0.02s  1.27%  github.com/gonz0w/codevium/internal/store.(*Store).evidenceAction
+         0     0%   100%      0.01s  0.64%  github.com/gonz0w/codevium/internal/store.(*Store).infrastructureManifest
+         0     0%   100%      0.12s  7.64%  github.com/gonz0w/codevium/internal/store.(*Store).loadSecurity
+         0     0%   100%      0.10s  6.37%  github.com/gonz0w/codevium/internal/store.(*Store).managedBytes
+         0     0%   100%      0.04s  2.55%  github.com/gonz0w/codevium/internal/store.(*Store).managedBytes.func1
+         0     0%   100%      0.01s  0.64%  github.com/gonz0w/codevium/internal/store.(*Store).mirrorSecurity
+         0     0%   100%      0.01s  0.64%  github.com/gonz0w/codevium/internal/store.(*Store).objectiveState
+         0     0%   100%      0.06s  3.82%  github.com/gonz0w/codevium/internal/store.(*Store).prepareValidation
+         0     0%   100%      0.01s  0.64%  github.com/gonz0w/codevium/internal/store.(*Store).providerViews
+         0     0%   100%      0.11s  7.01%  github.com/gonz0w/codevium/internal/store.(*Store).publish
+         0     0%   100%      0.11s  7.01%  github.com/gonz0w/codevium/internal/store.(*Store).publish.func1 (inline)
+         0     0%   100%      0.01s  0.64%  github.com/gonz0w/codevium/internal/store.(*Store).putChunk
+         0     0%   100%      0.01s  0.64%  github.com/gonz0w/codevium/internal/store.(*Store).recoverInfrastructure
+         0     0%   100%      0.05s  3.18%  github.com/gonz0w/codevium/internal/store.(*Store).stateSize (inline)
+         0     0%   100%      0.52s 33.12%  github.com/gonz0w/codevium/internal/store.(*Store).transaction
+         0     0%   100%      0.01s  0.64%  github.com/gonz0w/codevium/internal/store.(*Store).validationJob
+         0     0%   100%      0.01s  0.64%  github.com/gonz0w/codevium/internal/store.(*Store).validationManifest
+         0     0%   100%      0.01s  0.64%  github.com/gonz0w/codevium/internal/store.(*Store).verifySource
+         0     0%   100%      0.13s  8.28%  github.com/gonz0w/codevium/internal/store.(*Store).workAction
+         0     0%   100%      0.06s  3.82%  github.com/gonz0w/codevium/internal/store.(*authLab).claim
+         0     0%   100%      0.02s  1.27%  github.com/gonz0w/codevium/internal/store.(*authLab).command
+         0     0%   100%      0.36s 22.93%  github.com/gonz0w/codevium/internal/store.(*authLab).do
+         0     0%   100%      0.36s 22.93%  github.com/gonz0w/codevium/internal/store.(*authLab).must
+         0     0%   100%      0.01s  0.64%  github.com/gonz0w/codevium/internal/store.Init
+         0     0%   100%      0.83s 52.87%  github.com/gonz0w/codevium/internal/store.TestWorkloadEightTasksCompositionRepairAndAtomicAcceptance
+         0     0%   100%      0.03s  1.91%  github.com/gonz0w/codevium/internal/store.authorityLab
+         0     0%   100%      0.43s 27.39%  github.com/gonz0w/codevium/internal/store.completeWorkload
+         0     0%   100%      0.03s  1.91%  github.com/gonz0w/codevium/internal/store.evidenceKey
+         0     0%   100%      0.17s 10.83%  github.com/gonz0w/codevium/internal/store.evidenceLabProfile
+         0     0%   100%      0.07s  4.46%  github.com/gonz0w/codevium/internal/store.insertTree
+         0     0%   100%      0.15s  9.55%  github.com/gonz0w/codevium/internal/store.jobFor
+         0     0%   100%      0.02s  1.27%  github.com/gonz0w/codevium/internal/store.loadBlob
+         0     0%   100%      0.26s 16.56%  github.com/gonz0w/codevium/internal/store.loadTree
+         0     0%   100%      0.13s  8.28%  github.com/gonz0w/codevium/internal/store.loadTreeBlobs
+         0     0%   100%      0.01s  0.64%  github.com/gonz0w/codevium/internal/store.newStore
+         0     0%   100%      0.03s  1.91%  github.com/gonz0w/codevium/internal/store.proof
+         0     0%   100%      0.25s 15.92%  github.com/gonz0w/codevium/internal/store.publish
+         0     0%   100%      0.12s  7.64%  github.com/gonz0w/codevium/internal/store.validateRevision
+         0     0%   100%      0.01s  0.64%  github.com/gonz0w/codevium/internal/synthetic.(*Engine).Call
+         0     0%   100%      0.01s  0.64%  github.com/gonz0w/codevium/internal/synthetic.(*Engine).save
+         0     0%   100%      0.01s  0.64%  github.com/gonz0w/codevium/internal/validation.NewWorkloadManifest
+         0     0%   100%      0.06s  3.82%  github.com/gonz0w/codevium/internal/validation.PinTool
+         0     0%   100%      0.03s  1.91%  github.com/gonz0w/codevium/internal/validation.Raw
+         0     0%   100%      0.01s  0.64%  github.com/gonz0w/codevium/internal/validation.SessionStarts
+         0     0%   100%      0.03s  1.91%  github.com/gonz0w/codevium/internal/validation.WorkloadVariant
+         0     0%   100%      0.01s  0.64%  github.com/gonz0w/codevium/internal/validation.init.func1
+         0     0%   100%      0.01s  0.64%  github.com/gonz0w/codevium/internal/validation.init.func1.1 (inline)
+         0     0%   100%      0.10s  6.37%  github.com/mattn/go-sqlite3.(*SQLiteConn).ExecContext
+         0     0%   100%      0.13s  8.28%  github.com/mattn/go-sqlite3.(*SQLiteConn).exec
+         0     0%   100%      0.11s  7.01%  github.com/mattn/go-sqlite3.(*SQLiteConn).execNoArgs
+         0     0%   100%      0.11s  7.01%  github.com/mattn/go-sqlite3.(*SQLiteConn).execNoArgs.func1 (inline)
+         0     0%   100%      0.22s 14.01%  github.com/mattn/go-sqlite3.(*SQLiteRows).Next
+         0     0%   100%      0.22s 14.01%  github.com/mattn/go-sqlite3.(*SQLiteRows).Next.func1 (inline)
+         0     0%   100%      0.02s  1.27%  github.com/mattn/go-sqlite3.(*SQLiteStmt).exec
+         0     0%   100%      0.02s  1.27%  github.com/mattn/go-sqlite3.(*SQLiteStmt).execSync
+         0     0%   100%      0.02s  1.27%  github.com/mattn/go-sqlite3.(*SQLiteStmt).execSync.func2 (inline)
+         0     0%   100%      0.03s  1.91%  github.com/mattn/go-sqlite3.(*SQLiteTx).Commit
+         0     0%   100%      0.11s  7.01%  github.com/mattn/go-sqlite3._Cfunc__sqlite3_exec_no_args
+         0     0%   100%      0.22s 14.01%  github.com/mattn/go-sqlite3._Cfunc__sqlite3_step_internal
+         0     0%   100%      0.02s  1.27%  github.com/mattn/go-sqlite3._Cfunc__sqlite3_step_row_internal
+         0     0%   100%      0.01s  0.64%  internal/poll.(*FD).Close
+         0     0%   100%      0.01s  0.64%  internal/poll.(*FD).Fchmod
+         0     0%   100%      0.01s  0.64%  internal/poll.(*FD).Fchmod.func1 (inline)
+         0     0%   100%      0.04s  2.55%  internal/poll.(*FD).OpenDir
+         0     0%   100%      0.02s  1.27%  internal/poll.(*FD).Read
+         0     0%   100%      0.01s  0.64%  internal/poll.(*FD).Write
+         0     0%   100%      0.01s  0.64%  internal/poll.(*FD).decref
+         0     0%   100%      0.01s  0.64%  internal/poll.(*FD).destroy
+         0     0%   100%      0.01s  0.64%  internal/poll.(*SysFile).destroy (inline)
+         0     0%   100%      0.01s  0.64%  internal/poll.ignoringEINTR (inline)
+         0     0%   100%      0.03s  1.91%  internal/poll.ignoringEINTRIO (inline)
+         0     0%   100%      0.01s  0.64%  os.(*File).Chmod (inline)
+         0     0%   100%      0.01s  0.64%  os.(*File).Close
+         0     0%   100%      0.02s  1.27%  os.(*File).Read
+         0     0%   100%      0.04s  2.55%  os.(*File).ReadDir
+         0     0%   100%      0.01s  0.64%  os.(*File).Write
+         0     0%   100%      0.01s  0.64%  os.(*File).chmod
+         0     0%   100%      0.02s  1.27%  os.(*File).read (inline)
+         0     0%   100%      0.04s  2.55%  os.(*File).readdir
+         0     0%   100%      0.01s  0.64%  os.(*File).write (inline)
+         0     0%   100%      0.01s  0.64%  os.(*file).close
+         0     0%   100%      0.04s  2.55%  os.(*unixDirent).Info
+         0     0%   100%      0.01s  0.64%  os.CreateTemp
+         0     0%   100%      0.16s 10.19%  os.Lstat
+         0     0%   100%      0.02s  1.27%  os.Open (inline)
+         0     0%   100%      0.03s  1.91%  os.OpenFile
+         0     0%   100%      0.05s  3.18%  os.ReadDir
+         0     0%   100%      0.05s  3.18%  os.ReadFile
+         0     0%   100%      0.02s  1.27%  os.Stat
+         0     0%   100%      0.22s 14.01%  os.ignoringEINTR (inline)
+         0     0%   100%      0.16s 10.19%  os.lstatNolog
+         0     0%   100%      0.16s 10.19%  os.lstatNolog.func1 (inline)
+         0     0%   100%      0.04s  2.55%  os.open (inline)
+         0     0%   100%      0.01s  0.64%  os.openDir
+         0     0%   100%      0.01s  0.64%  os.openDirNolog
+         0     0%   100%      0.01s  0.64%  os.openDirNolog.func1 (inline)
+         0     0%   100%      0.03s  1.91%  os.openFileNolog
+         0     0%   100%      0.03s  1.91%  os.openFileNolog.func1 (inline)
+         0     0%   100%      0.02s  1.27%  os.readFileContents
+         0     0%   100%      0.02s  1.27%  os.statNolog
+         0     0%   100%      0.02s  1.27%  os.statNolog.func1 (inline)
+         0     0%   100%      0.10s  6.37%  path/filepath.WalkDir
+         0     0%   100%      0.08s  5.10%  path/filepath.walkDir
+         0     0%   100%      0.04s  2.55%  runtime.(*gcControllerState).enlistWorker
+         0     0%   100%      0.06s  3.82%  runtime.(*mheap).alloc.func1
+         0     0%   100%      0.06s  3.82%  runtime.(*mheap).allocSpan
+         0     0%   100%      0.02s  1.27%  runtime.(*pageAlloc).scavenge.func1
+         0     0%   100%      0.02s  1.27%  runtime.(*pageAlloc).scavengeOne
+         0     0%   100%      0.01s  0.64%  runtime.(*timers).check
+         0     0%   100%      0.01s  0.64%  runtime.casgstatus
+         0     0%   100%      0.01s  0.64%  runtime.entersyscallHandleGCWait
+         0     0%   100%      0.01s  0.64%  runtime.exitsyscall
+         0     0%   100%      0.16s 10.19%  runtime.findRunnable
+         0     0%   100%      0.02s  1.27%  runtime.forEachP.func1
+         0     0%   100%      0.02s  1.27%  runtime.forEachPInternal
+         0     0%   100%      0.04s  2.55%  runtime.gcBgMarkWorker
+         0     0%   100%      0.10s  6.37%  runtime.gcBgMarkWorker.func2
+         0     0%   100%      0.10s  6.37%  runtime.gcDrain
+         0     0%   100%      0.04s  2.55%  runtime.gcDrainMarkWorkerDedicated (inline)
+         0     0%   100%      0.06s  3.82%  runtime.gcDrainMarkWorkerIdle (inline)
+         0     0%   100%      0.01s  0.64%  runtime.gcMarkTermination.func3
+         0     0%   100%      0.03s  1.91%  runtime.gcStart.func4
+         0     0%   100%      0.02s  1.27%  runtime.goexit0
+         0     0%   100%      0.02s  1.27%  runtime.gopreempt_m (inline)
+         0     0%   100%      0.02s  1.27%  runtime.goschedImpl
+         0     0%   100%      0.11s  7.01%  runtime.mPark (inline)
+         0     0%   100%      0.03s  1.91%  runtime.markroot
+         0     0%   100%      0.02s  1.27%  runtime.markroot.func1
+         0     0%   100%      0.01s  0.64%  runtime.markrootBlock
+         0     0%   100%      0.15s  9.55%  runtime.mcall
+         0     0%   100%      0.02s  1.27%  runtime.morestack
+         0     0%   100%      0.01s  0.64%  runtime.nanotime (inline)
+         0     0%   100%      0.03s  1.91%  runtime.netpoll
+         0     0%   100%      0.30s 19.11%  runtime.newproc.func1
+         0     0%   100%      0.02s  1.27%  runtime.newstack
+         0     0%   100%      0.11s  7.01%  runtime.notesleep
+         0     0%   100%      0.01s  0.64%  runtime.notetsleep
+         0     0%   100%      0.01s  0.64%  runtime.notetsleep_internal
+         0     0%   100%      0.39s 24.84%  runtime.notewakeup
+         0     0%   100%      0.01s  0.64%  runtime.osyield (inline)
+         0     0%   100%      0.13s  8.28%  runtime.park_m
+         0     0%   100%      0.04s  2.55%  runtime.preemptM
+         0     0%   100%      0.01s  0.64%  runtime.preemptall
+         0     0%   100%      0.02s  1.27%  runtime.preemptone
+         0     0%   100%      0.02s  1.27%  runtime.ready
+         0     0%   100%      0.01s  0.64%  runtime.reentersyscall.func4
+         0     0%   100%      0.01s  0.64%  runtime.resetspinning
+         0     0%   100%      0.01s  0.64%  runtime.runSafePointFn
+         0     0%   100%      0.03s  1.91%  runtime.runqgrab
+         0     0%   100%      0.03s  1.91%  runtime.runqsteal
+         0     0%   100%      0.01s  0.64%  runtime.scanObject
+         0     0%   100%      0.01s  0.64%  runtime.scanObjectsSmall
+         0     0%   100%      0.17s 10.83%  runtime.schedule
+         0     0%   100%      0.12s  7.64%  runtime.semasleep
+         0     0%   100%      0.39s 24.84%  runtime.semawakeup
+         0     0%   100%      0.04s  2.55%  runtime.signalM (inline)
+         0     0%   100%      0.04s  2.55%  runtime.startTheWorldWithSema
+         0     0%   100%      0.36s 22.93%  runtime.startm
+         0     0%   100%      0.03s  1.91%  runtime.stealWork
+         0     0%   100%      0.11s  7.01%  runtime.stopm
+         0     0%   100%      0.02s  1.27%  runtime.suspendG
+         0     0%   100%      0.02s  1.27%  runtime.sysUnused (inline)
+         0     0%   100%      0.02s  1.27%  runtime.sysUnusedOS (inline)
+         0     0%   100%      0.06s  3.82%  runtime.sysUsed (inline)
+         0     0%   100%      0.06s  3.82%  runtime.sysUsedOS (inline)
+         0     0%   100%      0.57s 36.31%  runtime.systemstack
+         0     0%   100%      0.36s 22.93%  runtime.wakep
+         0     0%   100%      0.01s  0.64%  strings.(*Builder).WriteString (inline)
+         0     0%   100%      0.01s  0.64%  strings.Repeat
+         0     0%   100%      0.01s  0.64%  sync.(*Once).Do
+         0     0%   100%      0.01s  0.64%  sync.(*Once).doSlow
+         0     0%   100%      0.01s  0.64%  sync.OnceValue[go.shape.[]github.com/gonz0w/codevium/internal/validation.workloadInput].func1
+         0     0%   100%      0.01s  0.64%  sync.OnceValue[go.shape.[]github.com/gonz0w/codevium/internal/validation.workloadInput].func1.1
+         0     0%   100%      0.01s  0.64%  syscall.Close
+         0     0%   100%      0.01s  0.64%  syscall.Fchmod
+         0     0%   100%      0.16s 10.19%  syscall.Lstat
+         0     0%   100%      0.04s  2.55%  syscall.Open
+         0     0%   100%      0.02s  1.27%  syscall.Read (inline)
+         0     0%   100%      0.02s  1.27%  syscall.Stat
+         0     0%   100%      0.01s  0.64%  syscall.Write (inline)
+         0     0%   100%      0.04s  2.55%  syscall.fdopendir
+         0     0%   100%      0.02s  1.27%  syscall.read
+         0     0%   100%      0.27s 17.20%  syscall.syscall
+         0     0%   100%      0.04s  2.55%  syscall.syscallPtr
+         0     0%   100%      0.31s 19.75%  syscall.syscalln
+         0     0%   100%      0.01s  0.64%  syscall.write
+         0     0%   100%      0.83s 52.87%  testing.tRunner
