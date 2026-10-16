@@ -59,6 +59,14 @@ func evidenceKey(dir string) (ed25519.PrivateKey, error) {
 // ConfigureValidation is initialization, not a work approval. Only these exact
 // fixture trees/tool/oracle and this independent issuer become executable trust.
 func (s *Store) ConfigureValidation(binary string) error {
+	return s.ConfigureValidationProfile(binary, "")
+}
+
+// ConfigureValidationProfile selects only an admitted, fixed owner-local profile.
+func (s *Store) ConfigureValidationProfile(binary, profile string) error {
+	if profile != "" && profile != validation.WorkloadProfile {
+		return errors.New("unknown governed validation profile")
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	j, e := s.loadSecurity()
@@ -104,6 +112,9 @@ func (s *Store) ConfigureValidation(binary string) error {
 	}
 	slices.Sort(caps)
 	m := validation.NewManifest(tool, issuer, s.objective, key.Public().(ed25519.PublicKey), caps)
+	if profile == validation.WorkloadProfile {
+		m = validation.NewWorkloadManifest(tool, issuer, s.objective, key.Public().(ed25519.PublicKey), caps)
+	}
 	if e = m.Check(); e != nil {
 		return e
 	}
@@ -136,6 +147,9 @@ func (s *Store) ConfigureValidation(binary string) error {
 			return e
 		}
 		tree, blobs := validation.Variant(false, false, false, false)
+		if profile == validation.WorkloadProfile {
+			tree, blobs = validation.WorkloadVariant(0, false)
+		}
 		base, e := loadRevision(tx, *o.AcceptedRevision, s.objective)
 		if e != nil {
 			return e
@@ -514,7 +528,7 @@ func (s *Store) facility() string {
 // markers. The journal still supplies current authority; neither alone grants it.
 func (s *Store) validationMetadata(q queryer) error {
 	var count int
-	if e := q.QueryRow("SELECT count(*) FROM policies WHERE json_extract(body,'$.schema')='codevium.validation-fixture/v1'").Scan(&count); e != nil {
+	if e := q.QueryRow("SELECT count(*) FROM policies WHERE json_extract(body,'$.schema') IN ('codevium.validation-fixture/v1','codevium.validation-fixture/v2')").Scan(&count); e != nil {
 		return e
 	}
 	if count > 0 && !s.validationConfigured() {

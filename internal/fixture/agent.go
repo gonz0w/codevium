@@ -104,12 +104,18 @@ func RunWithClock(ctx context.Context, client *transport.Client, objective, task
 		return task, e
 	}
 	governed := len(baseline.Tree) != 0
+	workload := false
 	if governed {
 		expected, _ := validation.Variant(false, false, false, false)
 		a, _ := source.ObjectID("tree", expected)
 		b, _ := source.ObjectID("tree", baseline.Tree)
 		if a != b {
-			return task, errors.New("unknown governed fixture baseline")
+			expected, _ = validation.WorkloadVariant(0, false)
+			a, _ = source.ObjectID("tree", expected)
+			if a != b {
+				return task, errors.New("unknown governed fixture baseline")
+			}
+			workload = true
 		}
 	}
 	upload := func(b []byte) (string, error) {
@@ -137,20 +143,42 @@ func RunWithClock(ctx context.Context, client *transport.Client, objective, task
 	}
 	tree := source.Tree{{Blob: &blob, Kind: "file", Mode: 0644, Path: task.Checkpoint.Role + ".txt"}}
 	if governed {
-		switch task.Checkpoint.Role {
-		case "expiration":
-			tree, _ = validation.Variant(true, false, false, false)
-		case "cache":
-			tree, _ = validation.Variant(false, true, false, false)
-		case "status":
-			tree, _ = validation.Variant(false, false, true, false)
-		case "repair":
-			tree, _ = validation.Variant(true, true, true, true)
-		default:
-			return task, errors.New("unknown fixture role")
+		var all map[string][]byte
+		if workload {
+			mask := uint8(0)
+			if task.Checkpoint.Role == "repair" {
+				mask = 255
+			} else {
+				for i, role := range validation.WorkloadRoles() {
+					if role == task.Checkpoint.Role {
+						mask = 1 << i
+					}
+				}
+				if mask == 0 {
+					return task, errors.New("unknown workload fixture role")
+				}
+			}
+			tree, all = validation.WorkloadVariant(mask, task.Checkpoint.Role == "repair")
+		} else {
+			switch task.Checkpoint.Role {
+			case "expiration":
+				tree, _ = validation.Variant(true, false, false, false)
+			case "cache":
+				tree, _ = validation.Variant(false, true, false, false)
+			case "status":
+				tree, _ = validation.Variant(false, false, true, false)
+			case "repair":
+				tree, _ = validation.Variant(true, true, true, true)
+			default:
+				return task, errors.New("unknown fixture role")
+			}
+			_, all = validation.Variant(task.Checkpoint.Role == "expiration" || task.Checkpoint.Role == "repair", task.Checkpoint.Role == "cache" || task.Checkpoint.Role == "repair", task.Checkpoint.Role == "status" || task.Checkpoint.Role == "repair", task.Checkpoint.Role == "repair")
 		}
-		_, all := validation.Variant(task.Checkpoint.Role == "expiration" || task.Checkpoint.Role == "repair", task.Checkpoint.Role == "cache" || task.Checkpoint.Role == "repair", task.Checkpoint.Role == "status" || task.Checkpoint.Role == "repair", task.Checkpoint.Role == "repair")
+		before := baseline.Tree.Index()
 		for _, entry := range tree {
+			if prior, ok := before[entry.Path]; ok && source.Equal(prior, entry) {
+				continue
+			}
 			if _, e = upload(all[*entry.Blob]); e != nil {
 				return task, e
 			}

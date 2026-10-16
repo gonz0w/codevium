@@ -45,6 +45,9 @@ failure cases to executed evidence and measures actual governing promotions.
 throughput workload/rate remains unqualified; green capability CI is separate.
 Validation jobs now use [bounded authenticated source transfer](docs/adr/0011-bounded-validation-source-transfer.md)
 within the existing wire cap; the governed execution allowlist remains fixed.
+An explicitly initialized [eight-builder governed profile](docs/implementation/governed-workload.md)
+adds fifty fixed 64-KiB files and eight independent HTTP behaviors; executed
+workload evidence and its unmet numeric throughput target remain separate.
 
 The [first kernel research batch](docs/research/kernel-contracts/README.md)
 contains executable source/authority/recovery/infrastructure fixtures and bounded

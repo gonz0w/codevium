@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Audit bound native M2 evidence; --require-complete refuses incomplete M2."""
 import argparse
+import base64
 from collections import Counter
 import hashlib
 import json
@@ -11,6 +12,82 @@ import runpy
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / 'docs/milestones/M2-local-kernel/qualification-matrix.json'
 BUDGETS = ROOT / 'docs/milestones/M2-local-kernel/budgets.json'
+
+
+def typed_id(kind, value):
+    data = json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()
+    return hashlib.sha256(('codevium/' + kind + '/v1\0').encode() + data).hexdigest()
+
+
+def workload_evidence(result, budgets):
+    """Declared dimensions cannot replace native clients, source and causal proof."""
+    try:
+        roles = {'expiration': 'expiration.go', 'cache': 'cache.go', 'status': 'status.go'}
+        roles.update({f'feature-{i}': f'feature-{i}.go' for i in range(3, 8)})
+        m = result['fixture_manifest']
+        if (result['fixture_profile'] != 'eight-builders/v1' or m['profile'] != 'eight-builders/v1' or
+                m['schema'] != 'codevium.validation-fixture/v2' or len(m['trees']) != 11 or len(m['target_trees']) != 2 or
+                m['required'] != ['SESSION-BOUNDARY', 'SESSION-EXPIRED-CACHE-HIT', 'STATUS-ESCAPED-FACTUAL'] +
+                    [f'WORKLOAD-FEATURE-{i}' for i in range(3, 8)]):
+            return False
+        clients = [c for c in result['agent_clients'] if c['role'] != 'repair']
+        barrier = result['builder_barrier']
+        registered = result['resources']['registered_control_pids']
+        waits = result['resources']['controller_child_wait_usage']
+        if (len(clients) != 8 or {c['role'] for c in clients} != set(roles) or
+                len({c['task_id'] for c in clients}) != 8 or len({c['pid'] for c in clients}) != 8 or
+                set(barrier['pids']) != {c['pid'] for c in clients} or
+                set(barrier['states']) != {str(c['pid']) for c in clients} or
+                any('T' not in state for state in barrier['states'].values()) or
+                Counter(registered) != Counter(row['pid'] for row in waits) or
+                result['resources']['control_incarnations'] != len(set(registered)) or
+                any(c['pid'] not in registered or c['exit_code'] != 0 for c in result['agent_clients'])):
+            return False
+        p = result['promotion']
+        for c in clients:
+            if (type(c['pid']) is not int or c['pid'] <= 0 or
+                    not p['window']['started_ns'] <= c['started_ns'] <= barrier['observed_ns'] <
+                        c['released_ns'] <= barrier['released_ns'] < c['completed_ns'] <= p['window']['negative_observed_ns']):
+                return False
+        candidates = result['builder_candidates']
+        negative, positive = result['failed_composition_details'], result['accepted_composition']
+        if (len(candidates) != 8 or {c['role'] for c in candidates} != set(roles) or
+                {c['task_id'] for c in candidates} != {c['task_id'] for c in clients} or
+                len(set(negative['members'])) != 8 or
+                sorted(c['revision_id'] for c in candidates) != negative['members'] or
+                negative['base_revision'] != positive['base_revision'] or
+                typed_id('composition', negative) != result['failed_composition'] or
+                typed_id('composition', positive) != result['repair_composition']):
+            return False
+        for c in candidates:
+            revision = c['revision']
+            if (typed_id('revision', revision) != c['revision_id'] or revision['parent_id'] != negative['base_revision'] or
+                    revision['dependencies']['writes'] != [roles[c['role']]]):
+                return False
+        transfer = result['source_transfer']
+        if (transfer['metadata_only'] is not True or transfer['full_digests_verified'] is not True or
+                transfer['unique_blobs'] != budgets['source_files'] or transfer['chunks'] != budgets['source_files'] * 2 or
+                transfer['total_bytes'] != budgets['source_files'] * budgets['composition_file_bytes'] or
+                p['dimensions'] != dict(builders=8, source_files=50, max_source_file_bytes=65536)):
+            return False
+        predicates = [json.loads(base64.b64decode(row['envelope']['payload'], validate=True)) for row in result['exported_evidence']]
+        if len(predicates) != 2 or sum(row['passed'] is True for row in predicates) != 1:
+            return False
+        for predicate in predicates:
+            composition = positive if predicate['passed'] else negative
+            if (predicate['required'] != m['required'] or predicate['oracle_id'] != m['oracle'] or
+                    predicate['manifest_id'] != typed_id('policy', m) or predicate['members'] != composition['members'] or
+                    predicate['tree_id'] != composition['tree_id'] or predicate['composition_id'] != typed_id('composition', composition) or
+                    composition['tree_id'] not in m['target_trees'] or predicate['purpose'] != 'governing-acceptance'):
+                return False
+        build_waits = {row['composition']: row for row in result['resources']['build_waits'] if row['exit_code'] == 0 and row['waited']}
+        if (set(build_waits) != {result['failed_composition'], result['repair_composition']} or
+                p['negative_validation_observed_ns'] < build_waits[result['failed_composition']]['elapsed_ns'] or
+                p['positive_validation_observed_ns'] < build_waits[result['repair_composition']]['elapsed_ns']):
+            return False
+        return True
+    except (KeyError, ValueError, TypeError, AttributeError):
+        return False
 
 
 def promotion_summary(normal, budgets):
@@ -39,18 +116,24 @@ def promotion_summary(normal, budgets):
     values.sort()
     import math
     dimensions = [row['result']['promotion']['dimensions'] for row in normal['runs']]
-    return dict(status='unqualified', target_promotions_per_second=budgets['accepted_changes_per_second_min'],
+    executed = all(workload_evidence(row['result'], budgets) for row in normal['runs'])
+    numeric = all(v >= budgets['accepted_changes_per_second_min'] for v in values)
+    qualified = executed and numeric
+    reasons = []
+    if not executed:
+        reasons.append('The reported dimensions lack complete eight-client profile/barrier/source/causal-proof and compiler-time evidence.')
+    if not numeric:
+        reasons.append('Observed full-interval governing promotions miss the admitted 10 distinct accepted revisions/second target.')
+    return dict(status='qualified' if qualified else 'unqualified', target_promotions_per_second=budgets['accepted_changes_per_second_min'],
                 measured_governing_promotions=len(revisions), total_charged_ns=total_ns,
                 serial_observed_promotions_per_second=len(revisions)*1e9/total_ns,
                 rate=dict(count=len(values), min=values[0], p50=values[math.ceil(len(values)*.5)-1],
                           p95=values[math.ceil(len(values)*.95)-1], max=values[-1]),
-                all_numeric_targets_met=all(v >= budgets['accepted_changes_per_second_min'] for v in values),
+                all_numeric_targets_met=numeric, executed_governed_workload=executed,
                 executed_dimensions=dimensions,
                 admitted_dimensions=dict(builders=budgets['composition_agents'], source_files=budgets['source_files'],
                                          max_source_file_bytes=budgets['composition_file_bytes']),
-                reasons=['The native lifecycle lane executes a three-agent/five-file fixed Go fixture; it does not implement the admitted eight-builder 50-file/64-KiB governed workload.',
-                         'Proposal composition, request replay, repair assignments and artifact reuse are not additional governing promotions. No cross-composition proof reuse or revised throughput gate is admitted.'],
-                qualified=False)
+                reasons=reasons, qualified=qualified)
 
 
 def audit(report, normal, interrupted, catalog=None, budgets=None):
@@ -87,6 +170,7 @@ def audit(report, normal, interrupted, catalog=None, budgets=None):
     schedules = {(seed, repetition) for seed in budgets['seeds'] for repetition in range(budgets['repetitions_per_seed'])}
     normal_ok = (normal['all_runs_passed'] is True and set(schedule_counts) == schedules and
                  all(n == 1 for n in schedule_counts.values()) and
+                 all(row['schedule'] == product['qualification_schedule'](row['schedule']['seed'], row['schedule']['repetition']) for row in native_rows) and
                  all(not row['failures'] and row['result'] is not None and
                      row['result']['actual_go_http_build'] is True and row['result']['independent_composition_failure'] is True and
                      resource_ok(row) for row in native_rows))
@@ -108,11 +192,26 @@ def audit(report, normal, interrupted, catalog=None, budgets=None):
                     all(len(row['queue_ms']) == budgets['composition_agents'] and
                         max(row['queue_ms']) <= budgets['composition_p95_ms'] and
                         max(row['repairs_per_proposal']) <= budgets['disjoint_repairs_per_stale_proposal_max'] for row in workload['rounds']))
-    observations = {'native-component': True, 'native-go-http': normal_ok,
+    legacy = report.get('compiled_legacy_validation', {})
+    legacy_ok = (legacy.get('fixture_profile') == 'legacy/v1' and legacy.get('actual_tls') is True and
+                 legacy.get('actual_go_http_build') is True and legacy.get('independent_composition_failure') is True and
+                 legacy.get('fixture_manifest', {}).get('schema') == 'codevium.validation-fixture/v1' and
+                 legacy.get('human_approval_events') == 0 and legacy.get('owned_processes_after_cleanup') == 0 and
+                 legacy.get('owned_resources_after_cleanup') == 0 and legacy.get('final_state') == 'cancelled')
+    wide_ok = (normal_ok and legacy_ok and all(workload_evidence(row['result'], budgets) for row in native_rows) and
+               interrupted_ok and all(row['result'].get('fixture_profile') == 'eight-builders/v1' and
+                   row['result'].get('fixture_manifest', {}).get('profile') == 'eight-builders/v1' and
+                   len(row['result'].get('builder_candidates', [])) == 8 and
+                   len(row['result'].get('builder_barrier', {}).get('pids', [])) == 8 and
+                   {c['pid'] for c in row['result']['agent_clients']}.issubset(row['result']['resources']['registered_control_pids']) and
+                   Counter(row['result']['resources']['registered_control_pids']) == Counter(c['pid'] for c in row['result']['resources']['controller_child_wait_usage']) and
+                   ('repair_composition' not in row['result'] or workload_evidence(row['result'], budgets))
+                   for row in interrupted['runs']))
+    observations = {'native-component': True, 'native-go-http': normal_ok, 'wide': wide_ok,
                     'commands': commands_ok, 'proposals': proposals_ok, 'normal': normal_ok, 'interrupted': interrupted_ok}
     results = []
     for row in cases:
-        if row['evidence'] not in observations or (not row['tests'] and row['evidence'] in ('native-component', 'native-go-http')):
+        if row['evidence'] not in observations or (not row['tests'] and row['evidence'] in ('native-component', 'native-go-http', 'wide')):
             raise ValueError('missing/unknown evidence class in coverage catalog')
         missing = sorted(set(row['tests']) - passed)
         covered = not missing and observations[row['evidence']]

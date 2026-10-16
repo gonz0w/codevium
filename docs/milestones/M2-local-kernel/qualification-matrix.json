@@ -534,6 +534,31 @@
         "internal/store:TestMaximumValidationMetadataFitsResponseCap",
         "internal/store:TestBlobVisibilityRequiresPublicationOrOwnCompletedUpload"
       ]
+    },
+    {
+      "id": "eight-builder-governed-execution",
+      "test_ids": [
+        "CV-T01",
+        "CV-T02",
+        "CV-T03",
+        "CV-T04",
+        "CV-T08",
+        "CV-T10",
+        "CV-T14",
+        "CV-T16"
+      ],
+      "evidence": "wide",
+      "contract": "Explicit fixed profile, eight owned authenticated client processes at a proved launch barrier, exact independent edits/causal composition, fifty complete maximum-size source files, independent negative/repair Go/HTTP proof and client-inclusive native accounting. Executed dimensions do not waive the governing throughput gate.",
+      "tests": [
+        "internal/validation:TestWorkloadManifestPreservesLegacyAndRejectsTrustExpansion",
+        "internal/validation:TestWorkloadSourceHasEightDistinctEditsAndExactBounds",
+        "internal/validation:TestWorkloadOracleRejectsEachFalseFeatureAndUngovernedTree",
+        "internal/validation:TestWorkloadUnlistedOrCorruptSourceCannotExecute",
+        "internal/store:TestWorkloadEightTasksCompositionRepairAndAtomicAcceptance",
+        "internal/store:TestWorkloadConfigurationCannotExpandOrLoseItsGoverningMarkers",
+        "cmd/codevium:TestWorkloadProfileSelectionRequiresOwnerInitializationAndTool",
+        "internal/validation:TestRealGoHTTPOracleFindsCompositionAndAcceptsFreshRepair"
+      ]
     }
   ]
 }

@@ -13,6 +13,17 @@ PRODUCT = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'product-chec
 
 
 class NativeResourceTests(unittest.TestCase):
+    def test_control_waits_cannot_substitute_foreign_or_duplicate_processes(self):
+        measurement = MODULE['Measurement'].__new__(MODULE['Measurement'])
+        measurement.control_pids = [11, 12]
+        measurement.wait_usage = [dict(pid=11), dict(pid=12)]
+        measurement._verify_waits()
+        for receipts in ([dict(pid=11)], [dict(pid=11), dict(pid=11)], [dict(pid=11), dict(pid=13)]):
+            with self.subTest(receipts=receipts):
+                measurement.wait_usage = receipts
+                with self.assertRaisesRegex(ValueError, 'control-root wait'):
+                    measurement._verify_waits()
+
     def interrupted(self):
         return dict(started_ns=100, retired_ns=2000000100, cpu_count=4, cpu_count_end=4,
                     retired_sessions=[dict(id='owned-session', group=123, absent=True)])
@@ -179,7 +190,8 @@ class NativeResourceTests(unittest.TestCase):
         self.assertEqual({row['lost_reply_fault'] for row in schedules}, {'drop-next', 'exit-after-effect'})
         self.assertEqual({row['drift_adapter'] for row in schedules}, {'alpha', 'beta'})
         for row in schedules:
-            self.assertEqual(sorted(row['agent_order']), [0, 1, 2])
+            self.assertEqual(sorted(row['agent_order']), list(range(8)))
+        self.assertEqual(sorted(PRODUCT['qualification_schedule'](17, 0, builders=3)['agent_order']), [0, 1, 2])
 
     def test_interrupted_checkpoint_preserves_prior_completed_results(self):
         with tempfile.TemporaryDirectory() as directory:

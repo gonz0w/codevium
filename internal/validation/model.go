@@ -115,6 +115,7 @@ type Manifest struct {
 	Environment   []string `json:"environment"`
 	Issuer        string   `json:"issuer"`
 	Oracle        string   `json:"oracle"`
+	Profile       string   `json:"profile,omitempty"`
 	PublicKey     []byte   `json:"public_key"`
 	Required      []string `json:"required"`
 	Schema        string   `json:"schema"`
@@ -132,11 +133,14 @@ func NewManifest(tool Tool, issuer, scope string, key ed25519.PublicKey, caps []
 		targets = append(targets, id)
 	}
 	slices.Sort(targets)
-	return Manifest{caps, Environment(), issuer, source.ID("oracle", oracle), key, slices.Clone(Required), "codevium.validation-fixture/v1", scope, targets, tool, Allowlist()}
+	return Manifest{CapabilityIDs: caps, Environment: Environment(), Issuer: issuer, Oracle: source.ID("oracle", oracle), PublicKey: key, Required: slices.Clone(Required), Schema: "codevium.validation-fixture/v1", Scope: scope, TargetTrees: targets, Tool: tool, Trees: Allowlist()}
 }
 func (m Manifest) ID() string { id, _ := source.ObjectID("policy", m); return id }
 func (m Manifest) Check() error {
 	expected := NewManifest(m.Tool, m.Issuer, m.Scope, m.PublicKey, m.CapabilityIDs)
+	if m.Profile == WorkloadProfile {
+		expected = NewWorkloadManifest(m.Tool, m.Issuer, m.Scope, m.PublicKey, m.CapabilityIDs)
+	}
 	if !reflect.DeepEqual(m, expected) || len(m.PublicKey) != ed25519.PublicKeySize || !source.ValidID(m.Issuer, 32) || !source.ValidID(m.Scope, 32) || len(m.CapabilityIDs) != 2 || !slices.IsSorted(m.CapabilityIDs) || m.CapabilityIDs[0] == m.CapabilityIDs[1] || !filepath.IsAbs(m.Tool.Binary) || m.Tool.Version != "go1.27.2" || m.Tool.Platform != runtime.GOOS+"/"+runtime.GOARCH {
 		return errors.New("invalid governed fixture manifest")
 	}
@@ -219,14 +223,14 @@ func Verify(e Envelope, m Manifest, c source.Composition, id string, artifact []
 	want.Expires = p.Expires
 	want.Passed = p.Passed
 	want.Failures = p.Failures
-	if !reflect.DeepEqual(p, want) || p.Issued < 0 || p.Issued > now || p.Expires <= now || p.Expires <= p.Issued || p.Expires > p.Issued+60 || !slices.Contains(m.TargetTrees, c.TreeID) || c.ObjectiveID != m.Scope || !slices.IsSorted(p.Failures) || p.Failures == nil || len(p.Failures) > len(Required) || p.Passed != (len(p.Failures) == 0) {
+	if !reflect.DeepEqual(p, want) || p.Issued < 0 || p.Issued > now || p.Expires <= now || p.Expires <= p.Issued || p.Expires > p.Issued+60 || !slices.Contains(m.TargetTrees, c.TreeID) || c.ObjectiveID != m.Scope || !slices.IsSorted(p.Failures) || p.Failures == nil || len(p.Failures) > len(m.Required) || p.Passed != (len(p.Failures) == 0) {
 		return p, errors.New("evidence bindings rejected")
 	}
 	if executionFailure {
 		return p, nil
 	}
 	for i, f := range p.Failures {
-		if !slices.Contains(Required, f) || i > 0 && p.Failures[i-1] == f {
+		if !slices.Contains(m.Required, f) || i > 0 && p.Failures[i-1] == f {
 			return p, errors.New("invalid failed requirements")
 		}
 	}

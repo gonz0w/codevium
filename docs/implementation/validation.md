@@ -75,6 +75,11 @@ not prove current release health. Fresh provider inventory feeds native planning
 
 ## Governed inputs and execution boundary
 
+This section describes default format-1 initialization. The separately admitted
+[eight-builder profile](governed-workload.md) uses an explicit format-2 manifest,
+eleven fixed fifty-file trees and eight independent requirements. It preserves
+the default profile and adds no per-build source/command override.
+
 Initialization stores a private canonical `validation.manifest`, its required
 configuration marker, the manifest body in immutable policies, and its identity
 in the independently retained security journal. Removing both external files

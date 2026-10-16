@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Bounded, owner-local macOS process and project-state qualification."""
 import hashlib
+from collections import Counter
 import json
 import os
 from pathlib import Path
@@ -123,7 +124,7 @@ def summarize_processes(path, control_pids, cpu_count):
                 auxiliary_rss_bytes=peaks[2], control_user_seconds_sampled=user, control_system_seconds_sampled=system,
                 control_exit_tail_cpu_bound_seconds=tail, control_transition_cpu_bound_seconds=transitions,
                 control_cpu_seconds_upper_bound=user+system+tail+transitions,
-                control_incarnations=len(controls), tracked_process_births=len(processes),
+                control_incarnations=len(controls), registered_control_pids=list(control_pids), tracked_process_births=len(processes),
                 control_cpu_counter_segments=sum(row['counter_segments'] for row in processes.values() if row['role'] == 0),
                 control_cpu_readings=[dict(user_ns=row['user_ns']+row['carry_user_ns'],
                     system_ns=row['system_ns']+row['carry_system_ns'],
@@ -196,10 +197,14 @@ class Measurement:
             raise ValueError('native observer exited: ' + str(self.observer.returncode) + ' ' + self.observer.stderr.read()[:1024]) from error
 
     def waited(self, process, before, after):
-        self.wait_usage.append(dict(user_seconds=after.ru_utime-before.ru_utime,
+        self.wait_usage.append(dict(pid=process.pid, user_seconds=after.ru_utime-before.ru_utime,
                                     system_seconds=after.ru_stime-before.ru_stime,
-                                    scope='RUSAGE_CHILDREN delta at controller wait; includes waited descendants; not added to control self CPU',
+                                    scope='RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU',
                                     exited=process.returncode))
+
+    def _verify_waits(self):
+        if Counter(row['pid'] for row in self.wait_usage) != Counter(self.control_pids):
+            raise ValueError('missing or foreign control-root wait accounting')
 
     def _disk(self):
         try:
@@ -251,8 +256,7 @@ class Measurement:
             target.chmod(0o600)
         if self.errors:
             raise ValueError('; '.join(self.errors))
-        if len(self.wait_usage) != len(self.control_pids):
-            raise ValueError('missing controller wait accounting')
+        self._verify_waits()
         usage = {}
         for root in ('authority', 'restored'):
             path = self.directory / root / 'security/validation.usage'

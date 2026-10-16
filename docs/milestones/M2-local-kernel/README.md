@@ -26,3 +26,7 @@ command refuses completed M2 while the admitted governed workload is unqualified
 
 [ADR 0011](../../adr/0011-bounded-validation-source-transfer.md) admits bounded authenticated validation source transfer without
 changing the execution allowlist, storage policy or qualification targets.
+
+[ADR 0012](../../adr/0012-eight-builder-governed-fixture.md) admits a separate fixed eight-builder/fifty-file profile, preserving
+legacy initialization and every existing budget. Execution and rate evidence
+remain separate from design admission.

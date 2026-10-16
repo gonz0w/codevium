@@ -1,0 +1,2549 @@
+{
+  "schema": "codevium.exploratory-wide-integration/v1",
+  "qualified": false,
+  "base_candidate": "f549114",
+  "attempts": [
+    {
+      "exploratory": true,
+      "qualified": false,
+      "input_sha256": {
+        ".go-version": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
+        "cmd/codevium/authority.go": "08e9142f23457ca12f516e8686d634d86cd754a3e549a30bcc37cbc3331164eb",
+        "cmd/codevium/main.go": "416197a00b17a1f0dd6e6ef178b4a3b3f72de5330133765954a36b1ab9c067a6",
+        "cmd/codevium/main_test.go": "470ac01f2cdaa7695b0ce28b4891a6f470812746b954d27101b05021e0c92a60",
+        "cmd/codevium/supervisor.go": "c5735542b00e3e0e478ee2182ad7292429545fed44852c0ca1b2306dfe8df9ee",
+        "cmd/codevium/validation.go": "c46115e31f1b84f0ca410e9678dbf31d71888e18ac8083fed34c639ecc0fe84b",
+        "docs/milestones/M2-local-kernel/budgets.json": "0a61817593d839ebdafe5395cb0111779c480ffe04203594797e4510d71cf39c",
+        "docs/milestones/M2-local-kernel/qualification-matrix.json": "6c971e4502a7f7418925a467c1c861269bf12d1dfeb1aecaf827d8acceb7cd69",
+        "docs/milestones/M2-local-kernel/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
+        "docs/research/admission/experiments/pins.json": "024af2a96e4da30e2359827c7c4046a16008617e24ab887057acbf747b1c8437",
+        "go.mod": "6e134084edc4e8a133ee72eec4b6d5d4114baeba466af1530b55934dd5fab097",
+        "go.sum": "9eb975c181ebee792e06f732fc13ef81acad0779d94731f75133ad2bba52c5ca",
+        "internal/fixture/agent.go": "1c369057a4d7a29aef095d1688f7ecb22cb565286597167487d24e95316a47a7",
+        "internal/fixture/source.go": "dae4af9e2306dfc27fea8e1c179482a661dc7e1589c95a679effaa9f909df368",
+        "internal/fixture/source_test.go": "60a17ac079665712de7a2ea68fddd2dff22206c0127884546fa4f0647058f175",
+        "internal/fixture/verifier.go": "382366930d17c5de6894a16e213d43a701f98968123cab89a7c5da4aa5167b72",
+        "internal/infra/model.go": "cd32bbde8d2e1cc905554522788189694c735496da428af4fc4a0bd0f66e3adf",
+        "internal/infra/model_test.go": "4721c603c44cb35708a48989d18816faacb98e2329349e62ac0e1b9cf899cc71",
+        "internal/security/security.go": "12ac55c20bca7a18c9f9dd0dcb512c4f0aff198573a01c01dde6458edfeb8933",
+        "internal/security/security_test.go": "895a821d25f77492587bd7cf306f94bd8d157ca7df1fbd20f740ac7b0d390529",
+        "internal/source/filesystem.go": "bc3cc9b5c24379b9652ccfbb76e821e7928ec1dbce29bc5fde0ca73ad22deb72",
+        "internal/source/model.go": "adea3209b0a857aeccc7f04fe767c1b4415ab7ddd55eb14d384ae49918d0f3a6",
+        "internal/source/model_test.go": "e07431b700d1b8de68fec5e91b64f635240922e8ef8b1337a0195f66a8f5e8f7",
+        "internal/store/authority.go": "a1758a73d43787884d9a953e66fab721c694fe988ade4daadb199c20bade7a52",
+        "internal/store/authority_recovery.go": "a5f19b321722596a4343af8a05eec9159dc03559b44a7a6eca145712e40715fc",
+        "internal/store/authority_test.go": "86579d9518095dd5d7860311486b49bfcdd3223bb7d751bbaf2d4c2f7bd8c689",
+        "internal/store/commands.go": "30c319a0b3afe770ba65b3bb5a9f84236b3c2153e883e1648b4136436dcdf196",
+        "internal/store/evidence.go": "2934aa2376d042252988a39494014f8471488f3b7a214694c3be521adea3e31c",
+        "internal/store/evidence_test.go": "e5050951028a6bc9cd57acbfe6d7a4631cd962a836433bdce106df2e70c18747",
+        "internal/store/head.go": "9ff3b3686c5fdc18d4b73751eb1862f15f8ce9950f2e41e8b22381a2edbe822a",
+        "internal/store/infrastructure.go": "8a628d3a48ee660e413eb29489789b5c905bf89d9949ab92a9593c35dee1d86f",
+        "internal/store/infrastructure_recovery.go": "0a2102c2735481d1c9dd07f242ed5c6a7a45b41c736a1d7c1eb9da29f46721cd",
+        "internal/store/infrastructure_test.go": "b31231a21b6a28cf6a89278696a7d343f8cd5caa170245e83dae6ea25801935c",
+        "internal/store/promotion_recovery_test.go": "ce78040acec8fbf7074960401a9518ef5ea8b4181884c69cc65fc46ff188c6a9",
+        "internal/store/recovery.go": "dbc9e985fff33d1577b806c759a9a7ba66e52265b85753aa49dbd07059714a17",
+        "internal/store/recovery_test.go": "bfd4ac5a04eb94f03d5a3c98e4bce54a194dbf6fa7df7ef3b06eb6eff44ed763",
+        "internal/store/release.go": "2286e03a3dbc162558e9f97c5f7837a1c31f6062d4d498d6f0960041c469e110",
+        "internal/store/release_test.go": "eab1c3aac1c553f6b649451960310bd8ba3a140fdef729efd00f17b41ec98e6f",
+        "internal/store/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
+        "internal/store/source.go": "031541be1e4fac8c834e44700c2d72fec7ab5cf842ca0def08edb9d029cbaeb7",
+        "internal/store/source_test.go": "a120cabc04a3fc7c8f945f6cbda93456d408875db29057abfdeccba5bfef7563",
+        "internal/store/store.go": "2460b60e1cf16ba17ced4223117c9ef638492756f3ec8f4ec8669248f57f2213",
+        "internal/store/upload.go": "eb07796be0c9fdc81f98b3f31becee7c17fa0aa9b28ec5ee07dbd03872db3307",
+        "internal/store/validation_transfer_test.go": "2e75e706d06bc29471c110bf7e2cfd43fa34a6b79fb945f67829d1d7b4d4c11f",
+        "internal/store/verifier_test.go": "29f5b9036631282d0725a2db5612316de036e7c1d45023b88483c2bb17d81166",
+        "internal/store/visibility_test.go": "d71761086fe46ab2ffe67edb68df2e1562acbe1a59d664aacb586bd046bbd28c",
+        "internal/store/work.go": "a431fb92a8800511c28a47c3936ab7ae91823c18e254f289f7320f24eb88b275",
+        "internal/store/work_integrity.go": "281fc7711cd34eaf9b6c72c8c08639328b21c16e88d6d18c8f975acd2371d183",
+        "internal/synthetic/client.go": "6c43f8fd70b45c16a6d5196d06527e8e46cb8e248ebb70a608ea08dba8ad631a",
+        "internal/synthetic/provider.go": "95f7091b8804fea4e866303404358688ef6627de1f640692a36127a8f26958b7",
+        "internal/synthetic/provider_test.go": "a62db07772f3d90dc4ac333ef7a4e1682553a46d6945ff71dfca20c61dcc4a26",
+        "internal/transport/http.go": "121c8d42265f28e230dc87c148eda42c2416b7163a34ff4d210a58de2c01c4e1",
+        "internal/transport/http_test.go": "4de6802d8ace7b666efd9e435f973e24c966252ad2d3bc185573ab88960ddb9b",
+        "internal/validation/fixture/service.txt": "19233972453f17edad835647a103fc163a84a5c5fe34467adb295812d987706e",
+        "internal/validation/model.go": "deb577c5c71bbc7360c579d572a090c7105e0806c596ee231dc15088303103bb",
+        "internal/validation/model_test.go": "935704c6b6915a7c3724a5c2c0d0b04180efd5fe3cb9d3a726b10de68b477728",
+        "internal/validation/oracle.go": "1d093e40afa963ad52888c0a42a70ef9297424020823b7cfccf9802a8903e47e",
+        "internal/validation/retirement.go": "94cab76e93cc5e5d09a6be4b8a07b34728eede25f6302380e30c5a2bd646352f",
+        "internal/validation/runner.go": "1944692bbda12f08b7715fd8faa6f16155b2643c409644b43918587cfb0542e3",
+        "internal/validation/session.go": "e8fbf74b60c90da990910c1348e8081bc5291d732938c4b7d6403ea9b50ccf8d",
+        "internal/validation/session_test.go": "0a5ea389f46ba4b70effa7e412443642eddee8bec4aae8f826e351c3ca19815a",
+        "internal/validation/supervised.go": "873e046b8bc790a7a60e1593a793658f282a6f8fbf4ea71f32471e6b735e1845",
+        "internal/validation/usage.go": "b639b421ffae5bebff52c541b601f1568c7d906a4acb624866ed398569583027",
+        "internal/validation/usage_test.go": "4de9088ccd454e1abe08d44c844d8d2e6eb912f76a1422feb9ac745e501af68d",
+        "internal/validation/workload.go": "9c98d92c34fe980e32b0c8d84a63bdcd5bf82bedddde62a6cb4ab0151e26d606",
+        "internal/validation/workload_oracle.go": "6f754561440f7529850e5c64148607add0aa16a2c099f97a926c78cb1b228e10",
+        "internal/validation/workload_test.go": "2abb52c837e7c38ebe20b16f291bc032a2fb672cf987bb9451c4bd6ba19d7b62",
+        "internal/wire/wire.go": "e3263cfde60a319913e3441c58bc9cb5ade3f75752bbb950fe0f79dc35107d87",
+        "internal/wire/wire_test.go": "ffb17d415145decb395022b0926d07b667f45e836b8c0c5a46d9952c9f5914cf",
+        "tools/governed-throughput.py": "ee679f420e01ec9842e4e77f7614f5c1ea6ced11571dfc5ad5e7f89cae0daa44",
+        "tools/kernel-workload/main.go": "1ddeaa7dc27ada066f9e57a8f1bc21de401687af05b5f0551b710e0385a65517",
+        "tools/kernel-workload/workload.go": "220d5057adbd9e9968a70adb89a5c339add9248758b50cd4dafe4b7b9cff3f70",
+        "tools/kernel-workload/workload_test.go": "8c45aac1f8e6a679125ea152722ba1a06649a2411376e3e37d4104d691ff2ac3",
+        "tools/native-resource/measure.py": "adc97e72f7fd555418e85ab2d77a2b5475cde56fb63fad9d07ac7ae2c4ee43f5",
+        "tools/native-resource/sampler.c": "ba7bbd82ac7dd857007371bfeb10b7b28bcb4be70ea474a56637f0051e6738e8",
+        "tools/product-check.py": "5d69a57616e386daa938121b3565b6b6e268a8356d2f54b8dece40cf873764e0",
+        "tools/qualification-audit.py": "9e8b65598fd2fc9facc6cc0fae22a977272f77887f044be5eb0f9d7e21a573e3",
+        "tools/scan-product.py": "21ecc75baa48b93e038bdac67368faf9ba5f01ff14cfae0f4a41240cab619d58",
+        "tools/tests/test_native_resource.py": "842b8366ad81636b0e60839c5997befca3af33f292a4d05856ee953d2c1ae143",
+        "tools/tests/test_qualification.py": "65f82a5353f8856290f447fe08c37072de6f58709481d46a8c081b70e6db5797"
+      },
+      "error": "missing controller wait accounting",
+      "elapsed_seconds": 38.16496874997392,
+      "attempt": 1,
+      "raw_report_sha256": "b0e399dd1b78e8858926de22f93518165d09cbb2e973b8f911363342dd31cbc2"
+    },
+    {
+      "exploratory": true,
+      "qualified": false,
+      "input_sha256": {
+        ".go-version": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
+        "cmd/codevium/authority.go": "08e9142f23457ca12f516e8686d634d86cd754a3e549a30bcc37cbc3331164eb",
+        "cmd/codevium/main.go": "416197a00b17a1f0dd6e6ef178b4a3b3f72de5330133765954a36b1ab9c067a6",
+        "cmd/codevium/main_test.go": "470ac01f2cdaa7695b0ce28b4891a6f470812746b954d27101b05021e0c92a60",
+        "cmd/codevium/supervisor.go": "c5735542b00e3e0e478ee2182ad7292429545fed44852c0ca1b2306dfe8df9ee",
+        "cmd/codevium/validation.go": "c46115e31f1b84f0ca410e9678dbf31d71888e18ac8083fed34c639ecc0fe84b",
+        "docs/milestones/M2-local-kernel/budgets.json": "0a61817593d839ebdafe5395cb0111779c480ffe04203594797e4510d71cf39c",
+        "docs/milestones/M2-local-kernel/qualification-matrix.json": "6c971e4502a7f7418925a467c1c861269bf12d1dfeb1aecaf827d8acceb7cd69",
+        "docs/milestones/M2-local-kernel/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
+        "docs/research/admission/experiments/pins.json": "024af2a96e4da30e2359827c7c4046a16008617e24ab887057acbf747b1c8437",
+        "go.mod": "6e134084edc4e8a133ee72eec4b6d5d4114baeba466af1530b55934dd5fab097",
+        "go.sum": "9eb975c181ebee792e06f732fc13ef81acad0779d94731f75133ad2bba52c5ca",
+        "internal/fixture/agent.go": "1c369057a4d7a29aef095d1688f7ecb22cb565286597167487d24e95316a47a7",
+        "internal/fixture/source.go": "dae4af9e2306dfc27fea8e1c179482a661dc7e1589c95a679effaa9f909df368",
+        "internal/fixture/source_test.go": "60a17ac079665712de7a2ea68fddd2dff22206c0127884546fa4f0647058f175",
+        "internal/fixture/verifier.go": "382366930d17c5de6894a16e213d43a701f98968123cab89a7c5da4aa5167b72",
+        "internal/infra/model.go": "cd32bbde8d2e1cc905554522788189694c735496da428af4fc4a0bd0f66e3adf",
+        "internal/infra/model_test.go": "4721c603c44cb35708a48989d18816faacb98e2329349e62ac0e1b9cf899cc71",
+        "internal/security/security.go": "12ac55c20bca7a18c9f9dd0dcb512c4f0aff198573a01c01dde6458edfeb8933",
+        "internal/security/security_test.go": "895a821d25f77492587bd7cf306f94bd8d157ca7df1fbd20f740ac7b0d390529",
+        "internal/source/filesystem.go": "bc3cc9b5c24379b9652ccfbb76e821e7928ec1dbce29bc5fde0ca73ad22deb72",
+        "internal/source/model.go": "adea3209b0a857aeccc7f04fe767c1b4415ab7ddd55eb14d384ae49918d0f3a6",
+        "internal/source/model_test.go": "e07431b700d1b8de68fec5e91b64f635240922e8ef8b1337a0195f66a8f5e8f7",
+        "internal/store/authority.go": "a1758a73d43787884d9a953e66fab721c694fe988ade4daadb199c20bade7a52",
+        "internal/store/authority_recovery.go": "a5f19b321722596a4343af8a05eec9159dc03559b44a7a6eca145712e40715fc",
+        "internal/store/authority_test.go": "86579d9518095dd5d7860311486b49bfcdd3223bb7d751bbaf2d4c2f7bd8c689",
+        "internal/store/commands.go": "30c319a0b3afe770ba65b3bb5a9f84236b3c2153e883e1648b4136436dcdf196",
+        "internal/store/evidence.go": "2934aa2376d042252988a39494014f8471488f3b7a214694c3be521adea3e31c",
+        "internal/store/evidence_test.go": "1d0907d104e90d57420741bc9552c95a7fa307a9adc23dc433519cb8827e6b21",
+        "internal/store/head.go": "9ff3b3686c5fdc18d4b73751eb1862f15f8ce9950f2e41e8b22381a2edbe822a",
+        "internal/store/infrastructure.go": "8a628d3a48ee660e413eb29489789b5c905bf89d9949ab92a9593c35dee1d86f",
+        "internal/store/infrastructure_recovery.go": "0a2102c2735481d1c9dd07f242ed5c6a7a45b41c736a1d7c1eb9da29f46721cd",
+        "internal/store/infrastructure_test.go": "b31231a21b6a28cf6a89278696a7d343f8cd5caa170245e83dae6ea25801935c",
+        "internal/store/promotion_recovery_test.go": "ce78040acec8fbf7074960401a9518ef5ea8b4181884c69cc65fc46ff188c6a9",
+        "internal/store/recovery.go": "dbc9e985fff33d1577b806c759a9a7ba66e52265b85753aa49dbd07059714a17",
+        "internal/store/recovery_test.go": "bfd4ac5a04eb94f03d5a3c98e4bce54a194dbf6fa7df7ef3b06eb6eff44ed763",
+        "internal/store/release.go": "2286e03a3dbc162558e9f97c5f7837a1c31f6062d4d498d6f0960041c469e110",
+        "internal/store/release_test.go": "eab1c3aac1c553f6b649451960310bd8ba3a140fdef729efd00f17b41ec98e6f",
+        "internal/store/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
+        "internal/store/source.go": "031541be1e4fac8c834e44700c2d72fec7ab5cf842ca0def08edb9d029cbaeb7",
+        "internal/store/source_test.go": "a120cabc04a3fc7c8f945f6cbda93456d408875db29057abfdeccba5bfef7563",
+        "internal/store/store.go": "2460b60e1cf16ba17ced4223117c9ef638492756f3ec8f4ec8669248f57f2213",
+        "internal/store/upload.go": "eb07796be0c9fdc81f98b3f31becee7c17fa0aa9b28ec5ee07dbd03872db3307",
+        "internal/store/validation_transfer_test.go": "2e75e706d06bc29471c110bf7e2cfd43fa34a6b79fb945f67829d1d7b4d4c11f",
+        "internal/store/verifier_test.go": "29f5b9036631282d0725a2db5612316de036e7c1d45023b88483c2bb17d81166",
+        "internal/store/visibility_test.go": "d71761086fe46ab2ffe67edb68df2e1562acbe1a59d664aacb586bd046bbd28c",
+        "internal/store/work.go": "a431fb92a8800511c28a47c3936ab7ae91823c18e254f289f7320f24eb88b275",
+        "internal/store/work_integrity.go": "281fc7711cd34eaf9b6c72c8c08639328b21c16e88d6d18c8f975acd2371d183",
+        "internal/store/workload_test.go": "26f592abed138e70f91bf580fa509338b417c67200ee4d56cec479d5b1830276",
+        "internal/synthetic/client.go": "6c43f8fd70b45c16a6d5196d06527e8e46cb8e248ebb70a608ea08dba8ad631a",
+        "internal/synthetic/provider.go": "95f7091b8804fea4e866303404358688ef6627de1f640692a36127a8f26958b7",
+        "internal/synthetic/provider_test.go": "a62db07772f3d90dc4ac333ef7a4e1682553a46d6945ff71dfca20c61dcc4a26",
+        "internal/transport/http.go": "121c8d42265f28e230dc87c148eda42c2416b7163a34ff4d210a58de2c01c4e1",
+        "internal/transport/http_test.go": "4de6802d8ace7b666efd9e435f973e24c966252ad2d3bc185573ab88960ddb9b",
+        "internal/validation/fixture/service.txt": "19233972453f17edad835647a103fc163a84a5c5fe34467adb295812d987706e",
+        "internal/validation/model.go": "deb577c5c71bbc7360c579d572a090c7105e0806c596ee231dc15088303103bb",
+        "internal/validation/model_test.go": "935704c6b6915a7c3724a5c2c0d0b04180efd5fe3cb9d3a726b10de68b477728",
+        "internal/validation/oracle.go": "1d093e40afa963ad52888c0a42a70ef9297424020823b7cfccf9802a8903e47e",
+        "internal/validation/retirement.go": "94cab76e93cc5e5d09a6be4b8a07b34728eede25f6302380e30c5a2bd646352f",
+        "internal/validation/runner.go": "1944692bbda12f08b7715fd8faa6f16155b2643c409644b43918587cfb0542e3",
+        "internal/validation/session.go": "e8fbf74b60c90da990910c1348e8081bc5291d732938c4b7d6403ea9b50ccf8d",
+        "internal/validation/session_test.go": "0a5ea389f46ba4b70effa7e412443642eddee8bec4aae8f826e351c3ca19815a",
+        "internal/validation/supervised.go": "873e046b8bc790a7a60e1593a793658f282a6f8fbf4ea71f32471e6b735e1845",
+        "internal/validation/usage.go": "b639b421ffae5bebff52c541b601f1568c7d906a4acb624866ed398569583027",
+        "internal/validation/usage_test.go": "4de9088ccd454e1abe08d44c844d8d2e6eb912f76a1422feb9ac745e501af68d",
+        "internal/validation/workload.go": "9c98d92c34fe980e32b0c8d84a63bdcd5bf82bedddde62a6cb4ab0151e26d606",
+        "internal/validation/workload_oracle.go": "6f754561440f7529850e5c64148607add0aa16a2c099f97a926c78cb1b228e10",
+        "internal/validation/workload_test.go": "2abb52c837e7c38ebe20b16f291bc032a2fb672cf987bb9451c4bd6ba19d7b62",
+        "internal/wire/wire.go": "e3263cfde60a319913e3441c58bc9cb5ade3f75752bbb950fe0f79dc35107d87",
+        "internal/wire/wire_test.go": "ffb17d415145decb395022b0926d07b667f45e836b8c0c5a46d9952c9f5914cf",
+        "tools/governed-throughput.py": "ee679f420e01ec9842e4e77f7614f5c1ea6ced11571dfc5ad5e7f89cae0daa44",
+        "tools/kernel-workload/main.go": "1ddeaa7dc27ada066f9e57a8f1bc21de401687af05b5f0551b710e0385a65517",
+        "tools/kernel-workload/workload.go": "220d5057adbd9e9968a70adb89a5c339add9248758b50cd4dafe4b7b9cff3f70",
+        "tools/kernel-workload/workload_test.go": "8c45aac1f8e6a679125ea152722ba1a06649a2411376e3e37d4104d691ff2ac3",
+        "tools/native-resource/measure.py": "a3757e02aa4293e2c382eced29df87e2afd4f2ad42d96b3799516c24a85ba303",
+        "tools/native-resource/sampler.c": "ba7bbd82ac7dd857007371bfeb10b7b28bcb4be70ea474a56637f0051e6738e8",
+        "tools/product-check.py": "c4dc46697e9590dd0131c25f798a51ab755111160ef8d7745b57b888d1729387",
+        "tools/qualification-audit.py": "9e8b65598fd2fc9facc6cc0fae22a977272f77887f044be5eb0f9d7e21a573e3",
+        "tools/scan-product.py": "21ecc75baa48b93e038bdac67368faf9ba5f01ff14cfae0f4a41240cab619d58",
+        "tools/tests/test_native_resource.py": "842b8366ad81636b0e60839c5997befca3af33f292a4d05856ee953d2c1ae143",
+        "tools/tests/test_qualification.py": "65f82a5353f8856290f447fe08c37072de6f58709481d46a8c081b70e6db5797"
+      },
+      "result": {
+        "resources": {
+          "configured_period_ms": 5,
+          "max_sample_gap_ms": 9.478,
+          "observer_qos": "QOS_CLASS_USER_INTERACTIVE",
+          "max_observer_work_ms": 6.776,
+          "max_observer_wait_ms": 8.827,
+          "max_terminal_visibility_gap_ms": 45.968,
+          "sample_count": 4673,
+          "control_rss_bytes": 211238912,
+          "trusted_executor_rss_bytes": 433930240,
+          "auxiliary_rss_bytes": 26116096,
+          "control_user_seconds_sampled": 9.275570704,
+          "control_system_seconds_sampled": 6.231424245,
+          "control_exit_tail_cpu_bound_seconds": 1.57923,
+          "control_transition_cpu_bound_seconds": 0.0,
+          "control_cpu_seconds_upper_bound": 17.086224948999998,
+          "control_incarnations": 14,
+          "registered_control_pids": [
+            86450,
+            86511,
+            86512,
+            86513,
+            86514,
+            86515,
+            86516,
+            86518,
+            86519,
+            87021,
+            87083,
+            87093,
+            87409,
+            87420
+          ],
+          "tracked_process_births": 310,
+          "control_cpu_counter_segments": 14,
+          "control_cpu_readings": [
+            {
+              "user_ns": 5457901041,
+              "system_ns": 4360002875,
+              "exit_tail_ns": 6714000,
+              "samples": 2644,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 16770041,
+              "system_ns": 11190416,
+              "exit_tail_ns": 7296000,
+              "samples": 163,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 16702958,
+              "system_ns": 11585666,
+              "exit_tail_ns": 7296000,
+              "samples": 163,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 16605000,
+              "system_ns": 10936208,
+              "exit_tail_ns": 5780000,
+              "samples": 170,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 16756916,
+              "system_ns": 11073625,
+              "exit_tail_ns": 5780000,
+              "samples": 170,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 16739625,
+              "system_ns": 10714791,
+              "exit_tail_ns": 5780000,
+              "samples": 169,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 16647500,
+              "system_ns": 11673166,
+              "exit_tail_ns": 5780000,
+              "samples": 169,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 17052000,
+              "system_ns": 12096708,
+              "exit_tail_ns": 5780000,
+              "samples": 168,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 16494541,
+              "system_ns": 11686125,
+              "exit_tail_ns": 5780000,
+              "samples": 167,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 28929833,
+              "system_ns": 12518833,
+              "exit_tail_ns": 6020000,
+              "samples": 44,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 347046166,
+              "system_ns": 141250833,
+              "exit_tail_ns": 7164000,
+              "samples": 101,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 2503209875,
+              "system_ns": 1280595000,
+              "exit_tail_ns": 6496000,
+              "samples": 1259,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 312065375,
+              "system_ns": 112184041,
+              "exit_tail_ns": 6628000,
+              "samples": 82,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            },
+            {
+              "user_ns": 492649833,
+              "system_ns": 233915958,
+              "exit_tail_ns": 5441000,
+              "samples": 186,
+              "transition_gap_ns": 0,
+              "counter_segments": 1
+            }
+          ],
+          "exit_transition_unreadable_samples": 6,
+          "kernel_exit_resource_snapshots": 172,
+          "unsampled_short_processes": 0,
+          "owned_processes_after_cleanup": 0,
+          "raw_sample_sha256": "73b72aa7c4533d4bb52388865577c79862ed1c39e1bd0ec72abcfbdec365c41d",
+          "build_waits": [
+            {
+              "composition": "c4d5f311fa193a6f54a44656dea676c0bb90849b1f35ee0282e6ec058a2a764b",
+              "elapsed_ns": 7855324709,
+              "exit_code": 0,
+              "id": "f632d3572a4d9b881437aefb7a68cf8f",
+              "max_rss_bytes": 299433984,
+              "pid": 86604,
+              "schema": "codevium.build-usage/v1",
+              "system_us": 4380200,
+              "user_us": 19164871,
+              "waited": true
+            },
+            {
+              "composition": "74f6e6a590bcd925abd625055e9c0386be72b21782146b72f9da615ca09477d1",
+              "elapsed_ns": 407797917,
+              "exit_code": 0,
+              "id": "ce75523161c26b4f13c91db1ef6e3ed9",
+              "max_rss_bytes": 132284416,
+              "pid": 87040,
+              "schema": "codevium.build-usage/v1",
+              "system_us": 270737,
+              "user_us": 360568,
+              "waited": true
+            }
+          ],
+          "interrupted_window": null,
+          "wait_cpu_complete": true,
+          "interrupted_capacity_cpu_ns": 0,
+          "waited_build_cpu_ns": 24176376000,
+          "trusted_build_cpu_ns_upper_bound": 24176376000,
+          "trusted_build_cpu_seconds_upper_bound": 24.176376,
+          "waited_build_user_seconds": 19.525439,
+          "waited_build_system_seconds": 4.650937,
+          "trusted_build_ms": 8263.122626,
+          "trusted_build_user_seconds": 19.525439,
+          "trusted_build_system_seconds": 4.650937,
+          "controller_child_wait_usage": [
+            {
+              "pid": 86511,
+              "user_seconds": 0.016954000000000025,
+              "system_seconds": 0.013121999999999995,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 86512,
+              "user_seconds": 0.016701999999999995,
+              "system_seconds": 0.011626999999999998,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 86513,
+              "user_seconds": 0.01660499999999998,
+              "system_seconds": 0.010975999999999986,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 86514,
+              "user_seconds": 0.016755999999999993,
+              "system_seconds": 0.011256000000000016,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 86515,
+              "user_seconds": 0.01673899999999995,
+              "system_seconds": 0.010751999999999984,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 86516,
+              "user_seconds": 0.01664700000000008,
+              "system_seconds": 0.011699000000000015,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 86518,
+              "user_seconds": 0.017051999999999956,
+              "system_seconds": 0.012135000000000007,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 86519,
+              "user_seconds": 0.01649400000000001,
+              "system_seconds": 0.011720999999999981,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 87021,
+              "user_seconds": 0.029088000000000003,
+              "system_seconds": 0.012669999999999959,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 86450,
+              "user_seconds": 5.4724,
+              "system_seconds": 4.380034,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 87083,
+              "user_seconds": 0.35264200000000034,
+              "system_seconds": 0.14915399999999934,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": -9
+            },
+            {
+              "pid": 87093,
+              "user_seconds": 2.5142039999999994,
+              "system_seconds": 1.2949110000000008,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 87409,
+              "user_seconds": 0.3217580000000009,
+              "system_seconds": 0.12434400000000068,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            },
+            {
+              "pid": 87420,
+              "user_seconds": 0.5075080000000014,
+              "system_seconds": 0.25435600000000136,
+              "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+              "exited": 0
+            }
+          ],
+          "managed_peak_bytes": 113908499,
+          "managed_final_bytes": 70809783,
+          "excluded_owned_build_cache_peak_bytes": 103289990,
+          "disk_sample_count": 750,
+          "owned_build_caches_after_cleanup": 0,
+          "scenario_ms": 30647.864708,
+          "scenario_ms_excluding_build": 22384.742082
+        },
+        "promotion": {
+          "schema": "codevium.governed-promotion-measurement/v1",
+          "window": {
+            "started_ns": 2501855219068208,
+            "negative_observed_ns": 2501867811723166,
+            "repair_ready_ns": 2501868282627625,
+            "promoted_observed_ns": 2501871656382541
+          },
+          "accepted_revisions": [
+            "b831945a5efd574c9ccbababd62e24129cf89d3fe52dc596be2788b234a5800f"
+          ],
+          "governing_promotions": 1,
+          "elapsed_ns": 16437314333,
+          "negative_validation_observed_ns": 12592654958,
+          "repair_preparation_ns": 470904459,
+          "positive_validation_observed_ns": 3373754916,
+          "promotions_per_second": 0.06083718907731616,
+          "target_promotions_per_second": 10,
+          "numeric_target_met": false,
+          "dimensions": {
+            "builders": 8,
+            "source_files": 50,
+            "max_source_file_bytes": 65536
+          },
+          "admitted_dimensions_match": true,
+          "qualified_for_admitted_workload": false,
+          "limits": "One observed committed governing promotion of the fixed three-agent/five-file Go fixture. Preparation, queue, negative/positive builds, independent HTTP oracle, upload, signing and commit-observation latency are charged without subtraction. No eight-builder 50-file/64-KiB governed workload or steady-state rate is established; no proposal, repair, replay or cache hit is another promotion."
+        },
+        "qualification_schedule": {
+          "seed": 17,
+          "repetition": 0,
+          "agent_order": [
+            6,
+            2,
+            4,
+            0,
+            3,
+            7,
+            5,
+            1
+          ],
+          "lost_reply_fault": "exit-after-effect",
+          "drift_adapter": "alpha",
+          "drift_size": 3
+        },
+        "fixture_profile": "eight-builders/v1",
+        "builder_barrier": {
+          "observed_ns": 2501855295766750,
+          "pids": [
+            86511,
+            86512,
+            86513,
+            86514,
+            86515,
+            86516,
+            86518,
+            86519
+          ],
+          "states": {
+            "86511": "T",
+            "86512": "T",
+            "86513": "T",
+            "86514": "T",
+            "86515": "T",
+            "86516": "T",
+            "86518": "T",
+            "86519": "T"
+          },
+          "released_ns": 2501855295821708
+        },
+        "agent_clients": [
+          {
+            "pid": 86511,
+            "task_id": "b2e307ca103728e4b71c0e4ee76f1e1b",
+            "role": "feature-7",
+            "started_ns": 2501855223287000,
+            "released_ns": 2501855295780000,
+            "completed_ns": 2501856245101875,
+            "exit_code": 0
+          },
+          {
+            "pid": 86512,
+            "task_id": "96689e694cd899969c523856b00e55d3",
+            "role": "feature-3",
+            "started_ns": 2501855226693375,
+            "released_ns": 2501855295797500,
+            "completed_ns": 2501856245199458,
+            "exit_code": 0
+          },
+          {
+            "pid": 86513,
+            "task_id": "dad19e13a069a4301ef330b819318591",
+            "role": "feature-5",
+            "started_ns": 2501855230349250,
+            "released_ns": 2501855295802250,
+            "completed_ns": 2501856291593083,
+            "exit_code": 0
+          },
+          {
+            "pid": 86514,
+            "task_id": "14b060e304b27008d8e0cb492ca9636f",
+            "role": "cache",
+            "started_ns": 2501855232817541,
+            "released_ns": 2501855295805125,
+            "completed_ns": 2501856291690958,
+            "exit_code": 0
+          },
+          {
+            "pid": 86515,
+            "task_id": "69903023b0653ac4fbe53e254818c535",
+            "role": "feature-4",
+            "started_ns": 2501855237306916,
+            "released_ns": 2501855295810291,
+            "completed_ns": 2501856291746208,
+            "exit_code": 0
+          },
+          {
+            "pid": 86516,
+            "task_id": "a52d411aea8a3ebae81e07df9ee1e9fe",
+            "role": "status",
+            "started_ns": 2501855241524916,
+            "released_ns": 2501855295813000,
+            "completed_ns": 2501856291787333,
+            "exit_code": 0
+          },
+          {
+            "pid": 86518,
+            "task_id": "17a58da5447b4c8304a689262683d732",
+            "role": "feature-6",
+            "started_ns": 2501855245678125,
+            "released_ns": 2501855295816125,
+            "completed_ns": 2501856291824291,
+            "exit_code": 0
+          },
+          {
+            "pid": 86519,
+            "task_id": "8d4490e601c6d039d5bff225dcabf741",
+            "role": "expiration",
+            "started_ns": 2501855250177625,
+            "released_ns": 2501855295818916,
+            "completed_ns": 2501856291855416,
+            "exit_code": 0
+          },
+          {
+            "pid": 87021,
+            "task_id": "94d47b2eb5349891f1d83f5cbeed7604",
+            "role": "repair",
+            "started_ns": 2501867815967375,
+            "completed_ns": 2501868105136416,
+            "exit_code": 0
+          }
+        ],
+        "builder_candidates": [
+          {
+            "task_id": "14b060e304b27008d8e0cb492ca9636f",
+            "role": "cache",
+            "revision_id": "9e9e5f7fde4d82f95eea2db0dd13929cc455a67f3fdd5497d2d4140f6db08dc8",
+            "revision": {
+              "change_id": "c49908bfb5aee953c20828b2a1de3262",
+              "dependencies": {
+                "reads": [
+                  {
+                    "path": "cache.go",
+                    "version": "e6affd52275c3d847f69af043fe0850163bda02bbd762946f4f377e18c9787d5"
+                  }
+                ],
+                "revisions": [],
+                "writes": [
+                  "cache.go"
+                ]
+              },
+              "parent_id": "ce27ff36cdf8d2a069bc49ef4663ec376795292c6fd3034e299695f438eadaad",
+              "tree_id": "eba772c90b66ff35326a9375db09c930d128b449437a941a9dfe8ee7e73212a8"
+            }
+          },
+          {
+            "task_id": "17a58da5447b4c8304a689262683d732",
+            "role": "feature-6",
+            "revision_id": "f5df3b0e70b6bac4bee4f7550dfa95e18734ca3fbc9bea179d0f8050b74e3407",
+            "revision": {
+              "change_id": "a2407cfa27955e44683dd80ee0e4bb88",
+              "dependencies": {
+                "reads": [
+                  {
+                    "path": "feature-6.go",
+                    "version": "be99ade675558a536eba769de0e58a134182e1b28c551b4f85ba63eed8ca0147"
+                  }
+                ],
+                "revisions": [],
+                "writes": [
+                  "feature-6.go"
+                ]
+              },
+              "parent_id": "ce27ff36cdf8d2a069bc49ef4663ec376795292c6fd3034e299695f438eadaad",
+              "tree_id": "4a119aed996d3bc4a03e53c1c03ec10b282c8c6d583161f1c2eca454d35d27a9"
+            }
+          },
+          {
+            "task_id": "69903023b0653ac4fbe53e254818c535",
+            "role": "feature-4",
+            "revision_id": "dba1cc4f3552e2c9868a6e3a93424febee9d5486b8beb14223e331cfd823d812",
+            "revision": {
+              "change_id": "acc48587e130a9beda5ef6ec713d519a",
+              "dependencies": {
+                "reads": [
+                  {
+                    "path": "feature-4.go",
+                    "version": "a313673371353719f8a76d6c0840c88f38c3b69585ef09357d102ca7bd93d6de"
+                  }
+                ],
+                "revisions": [],
+                "writes": [
+                  "feature-4.go"
+                ]
+              },
+              "parent_id": "ce27ff36cdf8d2a069bc49ef4663ec376795292c6fd3034e299695f438eadaad",
+              "tree_id": "9567fb1ebd2f4e98a3e225962efd0a99205c8cfa2e21f09070449c15056c9b55"
+            }
+          },
+          {
+            "task_id": "8d4490e601c6d039d5bff225dcabf741",
+            "role": "expiration",
+            "revision_id": "99100b9affe60b054d3d963190d81b32e58cc424d184811e9e5ab71378a0d87b",
+            "revision": {
+              "change_id": "63b4d3979105d694c7a6fb1878c71bf9",
+              "dependencies": {
+                "reads": [
+                  {
+                    "path": "expiration.go",
+                    "version": "e1bb5eb839f34e6ede884e0865e1e8656b0dc14a8094b12a02c4e91eb17db9ee"
+                  }
+                ],
+                "revisions": [],
+                "writes": [
+                  "expiration.go"
+                ]
+              },
+              "parent_id": "ce27ff36cdf8d2a069bc49ef4663ec376795292c6fd3034e299695f438eadaad",
+              "tree_id": "8127f315510e464dfa1bd42ba844be1e9bb01b757bfd55f4f21619cf93fd5867"
+            }
+          },
+          {
+            "task_id": "96689e694cd899969c523856b00e55d3",
+            "role": "feature-3",
+            "revision_id": "6a93e0a14732b0c7ec9cda309b23da3023ae139f950c552c6682a4a01a46fefe",
+            "revision": {
+              "change_id": "9235fc0d4cc8de37df8e96011837e4f8",
+              "dependencies": {
+                "reads": [
+                  {
+                    "path": "feature-3.go",
+                    "version": "8030ed4f1c41a0353dc6832409b6c2e6b67e033ce67271af98311b2fd7b3eab6"
+                  }
+                ],
+                "revisions": [],
+                "writes": [
+                  "feature-3.go"
+                ]
+              },
+              "parent_id": "ce27ff36cdf8d2a069bc49ef4663ec376795292c6fd3034e299695f438eadaad",
+              "tree_id": "d29c35b57432ab1518d84bc5cb2b4b15715f3d5137782b49fb86c7a39f9744e4"
+            }
+          },
+          {
+            "task_id": "a52d411aea8a3ebae81e07df9ee1e9fe",
+            "role": "status",
+            "revision_id": "dda26f9a6cd4ef08d7eb6517f8619216a2bccae8cfaa1b2f4ea156c8ed75bb44",
+            "revision": {
+              "change_id": "91f0381fbcab6e3705a075ffe4b04f9e",
+              "dependencies": {
+                "reads": [
+                  {
+                    "path": "status.go",
+                    "version": "8f2d49a20ff99103b52e015c32cc36d7dca7868f52fd1386f4669a47ba24398c"
+                  }
+                ],
+                "revisions": [],
+                "writes": [
+                  "status.go"
+                ]
+              },
+              "parent_id": "ce27ff36cdf8d2a069bc49ef4663ec376795292c6fd3034e299695f438eadaad",
+              "tree_id": "445834e4643640751c4f95a3cc4e51d38b318077897ca7aed8e235609221d473"
+            }
+          },
+          {
+            "task_id": "b2e307ca103728e4b71c0e4ee76f1e1b",
+            "role": "feature-7",
+            "revision_id": "a2420a2185c308fab01fbc98c0d2433587f83d5d5f9e8c49dc1592b0e42ed6c9",
+            "revision": {
+              "change_id": "266a19e7144d1133e8f4589f185aae87",
+              "dependencies": {
+                "reads": [
+                  {
+                    "path": "feature-7.go",
+                    "version": "c27bb7079480d6e8eec9bac015948710cc67267fd8900f03d3d492e1a6b2af10"
+                  }
+                ],
+                "revisions": [],
+                "writes": [
+                  "feature-7.go"
+                ]
+              },
+              "parent_id": "ce27ff36cdf8d2a069bc49ef4663ec376795292c6fd3034e299695f438eadaad",
+              "tree_id": "70217cf35ac218f18faa0da405159ddf7b513c295cdde47c05fa950625a6cd74"
+            }
+          },
+          {
+            "task_id": "dad19e13a069a4301ef330b819318591",
+            "role": "feature-5",
+            "revision_id": "b95a081b8f5f893fa8f99e712f48c133977fc1142027f207ff7ccee436bd8f3d",
+            "revision": {
+              "change_id": "17045888cef8bedcfe3ab7ee6a84bf94",
+              "dependencies": {
+                "reads": [
+                  {
+                    "path": "feature-5.go",
+                    "version": "796ec663e8f154be5a5a4fdb602db7dbde488cf7a1c7fd8bb1a942ca3bf48dac"
+                  }
+                ],
+                "revisions": [],
+                "writes": [
+                  "feature-5.go"
+                ]
+              },
+              "parent_id": "ce27ff36cdf8d2a069bc49ef4663ec376795292c6fd3034e299695f438eadaad",
+              "tree_id": "e9503f9190317a00abd25707cb54a123459e3987c75c051dda853bd5b9aa8f97"
+            }
+          }
+        ],
+        "source_transfer": {
+          "metadata_only": true,
+          "unique_blobs": 50,
+          "chunks": 100,
+          "total_bytes": 3276800,
+          "full_digests_verified": true
+        },
+        "compiler_pid": null,
+        "compiler_observed_ns": null,
+        "actual_tls": true,
+        "actual_go_http_build": true,
+        "independent_composition_failure": true,
+        "killed_during_actual_compiler": false,
+        "interruption": "none",
+        "interruption_cleanup_ms": 0,
+        "interrupted_descendants_after_cleanup": 0,
+        "interrupted_caches_after_cleanup": 0,
+        "issuer_rotated_while_compiler_alive": false,
+        "compiler_paused_during_offline_rotation": false,
+        "session_retirement_ms": [],
+        "failed_composition": "c4d5f311fa193a6f54a44656dea676c0bb90849b1f35ee0282e6ec058a2a764b",
+        "repair_composition": "74f6e6a590bcd925abd625055e9c0386be72b21782146b72f9da615ca09477d1",
+        "accepted_revision": "b831945a5efd574c9ccbababd62e24129cf89d3fe52dc596be2788b234a5800f",
+        "artifact_sha256": "51a6d07a54d0754a21d76f2c85bbab39c70de034ad885220b4816c8acf05c0b7",
+        "artifact_blob": "02b38f2439ee4bd35e98e204f0e794a17f70aa2c46de4be6f6ed578ba50b61f2",
+        "artifact_bytes": 5622722,
+        "accepted_composition": {
+          "base_revision": "ce27ff36cdf8d2a069bc49ef4663ec376795292c6fd3034e299695f438eadaad",
+          "members": [
+            "5b549d831aef9d5960a48955569432da1e7613ed1890dc52157c0bbef542532b"
+          ],
+          "objective_id": "6fb8dd974c8b19762aac57a57e3a1db6",
+          "tree_id": "dd43ffcbc335aa2c6a2770812380f8e660b2ed0615bb2f142429acee0d190f27"
+        },
+        "failed_composition_details": {
+          "base_revision": "ce27ff36cdf8d2a069bc49ef4663ec376795292c6fd3034e299695f438eadaad",
+          "members": [
+            "6a93e0a14732b0c7ec9cda309b23da3023ae139f950c552c6682a4a01a46fefe",
+            "99100b9affe60b054d3d963190d81b32e58cc424d184811e9e5ab71378a0d87b",
+            "9e9e5f7fde4d82f95eea2db0dd13929cc455a67f3fdd5497d2d4140f6db08dc8",
+            "a2420a2185c308fab01fbc98c0d2433587f83d5d5f9e8c49dc1592b0e42ed6c9",
+            "b95a081b8f5f893fa8f99e712f48c133977fc1142027f207ff7ccee436bd8f3d",
+            "dba1cc4f3552e2c9868a6e3a93424febee9d5486b8beb14223e331cfd823d812",
+            "dda26f9a6cd4ef08d7eb6517f8619216a2bccae8cfaa1b2f4ea156c8ed75bb44",
+            "f5df3b0e70b6bac4bee4f7550dfa95e18734ca3fbc9bea179d0f8050b74e3407"
+          ],
+          "objective_id": "6fb8dd974c8b19762aac57a57e3a1db6",
+          "tree_id": "1c6dd4fe3cab63f67911be591f3a9f0d100a92f8689d33f471943c9ce70f76cf"
+        },
+        "fixture_manifest": {
+          "capability_ids": [
+            "251625e50a3170c117ae8aea00edd2327d82866c909607bcf629136d75f29ee5",
+            "2f7b7153bc4b74b338ee9ab935ceb32f016499151897c5d6d1102aafe8716ffb"
+          ],
+          "environment": [
+            "CGO_ENABLED=0",
+            "GOENV=off",
+            "GOMAXPROCS=4",
+            "GOPROXY=off",
+            "GOSUMDB=off",
+            "GOTOOLCHAIN=local",
+            "GOWORK=off"
+          ],
+          "issuer": "fd50f828c67b3e4171cd1b7e58dd9d5a",
+          "oracle": "a491dfcd65c9f2c36860ff6a43bb7d47472ce2c83edb28bcf1dc280e1ad030a8",
+          "profile": "eight-builders/v1",
+          "public_key": "ogWvaQXjIGDs73R71ThH2i+8sMWoToHNbpSSD1hheoQ=",
+          "required": [
+            "SESSION-BOUNDARY",
+            "SESSION-EXPIRED-CACHE-HIT",
+            "STATUS-ESCAPED-FACTUAL",
+            "WORKLOAD-FEATURE-3",
+            "WORKLOAD-FEATURE-4",
+            "WORKLOAD-FEATURE-5",
+            "WORKLOAD-FEATURE-6",
+            "WORKLOAD-FEATURE-7"
+          ],
+          "schema": "codevium.validation-fixture/v2",
+          "scope": "6fb8dd974c8b19762aac57a57e3a1db6",
+          "target_trees": [
+            "1c6dd4fe3cab63f67911be591f3a9f0d100a92f8689d33f471943c9ce70f76cf",
+            "dd43ffcbc335aa2c6a2770812380f8e660b2ed0615bb2f142429acee0d190f27"
+          ],
+          "tool": {
+            "argv": [
+              "build",
+              "-trimpath",
+              "-buildvcs=false",
+              "-ldflags=-s -w",
+              "-o",
+              "service",
+              "."
+            ],
+            "binary": "/Users/cam/Codevium/.tools/go/bin/go",
+            "files": {
+              "VERSION": "b8491590f9ef7072d890b6a47475283d420379df6b0b34df9ea58b45731b280d",
+              "bin/go": "516c1fbb53b5f8f4852f0c3c379d45bcff53a1032e5cd1a9ca1738f03ba07cb1",
+              "pkg/tool/darwin_arm64/asm": "e610c8c44885d1f35275a35f6c1bbde6657d09c5938d00fffce5febf1dffe921",
+              "pkg/tool/darwin_arm64/compile": "8a3add4030b0f724c535afe946a4fcd27ca235ba869d4d4b91091e0ef8a611e2",
+              "pkg/tool/darwin_arm64/link": "5dfb0e5cb785cbd930b87c96095117bb7844b13c1dbad13dc6932d9cf0820f35"
+            },
+            "platform": "darwin/arm64",
+            "version": "go1.27.2"
+          },
+          "trees": [
+            "1c6dd4fe3cab63f67911be591f3a9f0d100a92f8689d33f471943c9ce70f76cf",
+            "445834e4643640751c4f95a3cc4e51d38b318077897ca7aed8e235609221d473",
+            "4a119aed996d3bc4a03e53c1c03ec10b282c8c6d583161f1c2eca454d35d27a9",
+            "70217cf35ac218f18faa0da405159ddf7b513c295cdde47c05fa950625a6cd74",
+            "8127f315510e464dfa1bd42ba844be1e9bb01b757bfd55f4f21619cf93fd5867",
+            "9567fb1ebd2f4e98a3e225962efd0a99205c8cfa2e21f09070449c15056c9b55",
+            "d29c35b57432ab1518d84bc5cb2b4b15715f3d5137782b49fb86c7a39f9744e4",
+            "d9064c7fe99fec32317c1a68a1eed8b5c9da2b89d1fd41df18190b621ea12213",
+            "dd43ffcbc335aa2c6a2770812380f8e660b2ed0615bb2f142429acee0d190f27",
+            "e9503f9190317a00abd25707cb54a123459e3987c75c051dda853bd5b9aa8f97",
+            "eba772c90b66ff35326a9375db09c930d128b449437a941a9dfe8ee7e73212a8"
+          ]
+        },
+        "exported_evidence": [
+          {
+            "envelope": {
+              "payload": "eyJhcnRpZmFjdF9ibG9iIjoiMjBlMDIzYTMzNWVhZjg5ZDc1YjRkZjBkZjYxYjYxOWJkMDgxNjBiOGI1M2QzYTdiMDNhZDA3ZWQ5Nzg0YTU5ZiIsImFydGlmYWN0X3NoYTI1NiI6IjYxNDc5MDBmMGQxMWVlMTkxODQ1NDgzMjQ5NTJmNmY4MjY0YTdjMGNkZWNhODU5ZDRlZTBiZTk3ODAyZmQ2ZDEiLCJiYXNlX3JldmlzaW9uIjoiY2UyN2ZmMzZjZGY4ZDJhMDY5YmM0OWVmNDY2M2VjMzc2Nzk1MjkyYzZmZDMwMzRlMjk5Njk1ZjQzOGVhZGFhZCIsImNhcGFiaWxpdHlfaWRzIjpbIjI1MTYyNWU1MGEzMTcwYzExN2FlOGFlYTAwZWRkMjMyN2Q4Mjg2NmM5MDk2MDdiY2Y2MjkxMzZkNzVmMjllZTUiLCIyZjdiNzE1M2JjNGI3NGIzMzhlZTlhYjkzNWNlYjMyZjAxNjQ5OTE1MTg5N2M1ZDZkMTEwMmFhZmU4NzE2ZmZiIl0sImNsYXNzIjoiaW5kZXBlbmRlbnQtdHJ1c3RlZC1maXh0dXJlIiwiY29tcG9zaXRpb25faWQiOiJjNGQ1ZjMxMWZhMTkzYTZmNTRhNDQ2NTZkZWE2NzZjMGJiOTA4NDliMWYzNWVlMDI4MmU2ZWMwNThhMmE3NjRiIiwiZW52aXJvbm1lbnRfaWQiOiIzZGVlN2Y1YjU1ZDU0NWU4NjA3NTJmZDQ4OTcxNTViZTYxZmU3MDIyN2Q5ZDU3ODFhMzQ5ZDJkMWNmYWE4ZWNlIiwiZXhwaXJlcyI6NjAsImZhaWx1cmVzIjpbIlNFU1NJT04tQk9VTkRBUlkiLCJTRVNTSU9OLUVYUElSRUQtQ0FDSEUtSElUIl0sImlzc3VlZCI6MCwiaXNzdWVyIjoiZmQ1MGY4MjhjNjdiM2U0MTcxY2QxYjdlNThkZDlkNWEiLCJpc3N1ZXJfZXBvY2giOjIsIm1hbmlmZXN0X2lkIjoiNGY4NWRhYzliNDQ5ZWNmN2Y3ODI4NmQ5OGRiZjU5M2E0OWY5OWJjMjE1MTc3N2NkNWJiOWVhYzRiOGQyZjI0YyIsIm1lbWJlcnMiOlsiNmE5M2UwYTE0NzMyYjBjN2VjOWNkYTMwOWIyM2RhMzAyM2FlMTM5Zjk1MGM1NTJjNjY4MmE0YTAxYTQ2ZmVmZSIsIjk5MTAwYjlhZmZlNjBiMDU0ZDNkOTYzMTkwZDgxYjMyZTU4Y2M0MjRkMTg0ODExZTllNWFiNzEzNzhhMGQ4N2IiLCI5ZTllNWY3ZmRlNGQ4MmY5NWVlYTJkYjBkZDEzOTI5Y2M0NTVhNjdmM2ZkZDU0OTdkMmQ0MTQwZjZkYjA4ZGM4IiwiYTI0MjBhMjE4NWMzMDhmYWIwMWZiYzk4YzBkMjQzMzU4N2Y4M2Q1ZDVmOWU4YzQ5ZGMxNTkyYjBlNDJlZDZjOSIsImI5NWEwODFiOGY1Zjg5M2ZhOGY5OWU3MTJmNDhjMTMzOTc3ZmMxMTQyMDI3ZjIwN2ZmN2NjZWU0MzZiZDhmM2QiLCJkYmExY2M0ZjM1NTJlMmM5ODY4YTZlM2E5MzQyNGZlYmVlOWQ1NDg2YjhiZWIxNDIyM2UzMzFjZmQ4MjNkODEyIiwiZGRhMjZmOWE2Y2Q0ZWYwOGQ3ZWI2NTE3Zjg2MTkyMTZhMmJjY2FlOGNmYWExYjJmNGVhMTU2YzhlZDc1YmI0NCIsImY1ZGYzYjBlNzBiNmJhYzRiZWU0Zjc1NTBkZmE5NWUxODczNGNhM2ZiYzliZWExNzlkMGY4MDUwYjc0ZTM0MDciXSwib3JhY2xlX2lkIjoiYTQ5MWRmY2Q2NWM5ZjJjMzY4NjBmZjZhNDNiYjdkNDc0NzJjZTJjODNlZGIyOGJjZjFkYzI4MGUxYWQwMzBhOCIsInBhc3NlZCI6ZmFsc2UsInBvbGljeV9lcG9jaCI6MywicG9saWN5X2lkIjoiOWIwODg5MDVhOTI5NDQzZmMyYTk4MWU2NGFiMmRkYjYzYzIxMDkzMGI5Y2RjYjE2ZjI0NmMxZTZiMzk3MjM0ZSIsInB1cnBvc2UiOiJnb3Zlcm5pbmctYWNjZXB0YW5jZSIsInJlcXVpcmVkIjpbIlNFU1NJT04tQk9VTkRBUlkiLCJTRVNTSU9OLUVYUElSRUQtQ0FDSEUtSElUIiwiU1RBVFVTLUVTQ0FQRUQtRkFDVFVBTCIsIldPUktMT0FELUZFQVRVUkUtMyIsIldPUktMT0FELUZFQVRVUkUtNCIsIldPUktMT0FELUZFQVRVUkUtNSIsIldPUktMT0FELUZFQVRVUkUtNiIsIldPUktMT0FELUZFQVRVUkUtNyJdLCJzY2hlbWEiOiJjb2Rldml1bS52YWxpZGF0aW9uL3YxIiwic2NvcGUiOiI2ZmI4ZGQ5NzRjOGIxOTc2MmFhYzU3YTU3ZTNhMWRiNiIsInRvb2xfaWQiOiJkYjcwNmE0MWYwMDFhMWRiNzhkYzU0ZTk2MjhkZjk4NDljYTI1NzdiYjhmOWQ4NWJhZDY4MjU2YWViODZlY2QwIiwidHJlZV9pZCI6IjFjNmRkNGZlM2NhYjYzZjY3OTExYmU1OTFmM2E5ZjBkMTAwYTkyZjg2ODlkMzNmNDcxOTQzYzljZTcwZjc2Y2YiLCJ0cnVzdF9lcG9jaCI6M30=",
+              "payload_type": "application/vnd.codevium.validation.v1+json",
+              "signature": "mqSmS9CISvZ+qx4irCWy9P7RtPOcFCx959oqMxADPp6ooQiROvf5vW4isWeTJ8xAgUoiVzzjpTWRWdruwKm+DA=="
+            },
+            "id": "3df11cf0c61423a1fd7be905e1cd4e30e41d134c025d50f73ca579066ba9b249"
+          },
+          {
+            "envelope": {
+              "payload": "eyJhcnRpZmFjdF9ibG9iIjoiMDJiMzhmMjQzOWVlNGJkMzVlOThlMjA0ZjBlNzk0YTE3ZjcwYWEyYzQ2ZGU0YmU2ZjZlZDU3OGJhNTBiNjFmMiIsImFydGlmYWN0X3NoYTI1NiI6IjUxYTZkMDdhNTRkMDc1NGEyMWQ3NmYyYzg1YmJhYjM5YzcwZGUwMzRhZDg4NTIyMGI0ODE2YzhhY2YwNWMwYjciLCJiYXNlX3JldmlzaW9uIjoiY2UyN2ZmMzZjZGY4ZDJhMDY5YmM0OWVmNDY2M2VjMzc2Nzk1MjkyYzZmZDMwMzRlMjk5Njk1ZjQzOGVhZGFhZCIsImNhcGFiaWxpdHlfaWRzIjpbIjI1MTYyNWU1MGEzMTcwYzExN2FlOGFlYTAwZWRkMjMyN2Q4Mjg2NmM5MDk2MDdiY2Y2MjkxMzZkNzVmMjllZTUiLCIyZjdiNzE1M2JjNGI3NGIzMzhlZTlhYjkzNWNlYjMyZjAxNjQ5OTE1MTg5N2M1ZDZkMTEwMmFhZmU4NzE2ZmZiIl0sImNsYXNzIjoiaW5kZXBlbmRlbnQtdHJ1c3RlZC1maXh0dXJlIiwiY29tcG9zaXRpb25faWQiOiI3NGY2ZTZhNTkwYmNkOTI1YWJkNjI1MDU1ZTljMDM4NmJlNzJiMjE3ODIxNDZiNzJmOWRhNjE1Y2EwOTQ3N2QxIiwiZW52aXJvbm1lbnRfaWQiOiIzZGVlN2Y1YjU1ZDU0NWU4NjA3NTJmZDQ4OTcxNTViZTYxZmU3MDIyN2Q5ZDU3ODFhMzQ5ZDJkMWNmYWE4ZWNlIiwiZXhwaXJlcyI6NjAsImZhaWx1cmVzIjpbXSwiaXNzdWVkIjowLCJpc3N1ZXIiOiJmZDUwZjgyOGM2N2IzZTQxNzFjZDFiN2U1OGRkOWQ1YSIsImlzc3Vlcl9lcG9jaCI6MiwibWFuaWZlc3RfaWQiOiI0Zjg1ZGFjOWI0NDllY2Y3Zjc4Mjg2ZDk4ZGJmNTkzYTQ5Zjk5YmMyMTUxNzc3Y2Q1YmI5ZWFjNGI4ZDJmMjRjIiwibWVtYmVycyI6WyI1YjU0OWQ4MzFhZWY5ZDU5NjBhNDg5NTU1Njk0MzJkYTFlNzYxM2VkMTg5MGRjNTIxNTdjMGJiZWY1NDI1MzJiIl0sIm9yYWNsZV9pZCI6ImE0OTFkZmNkNjVjOWYyYzM2ODYwZmY2YTQzYmI3ZDQ3NDcyY2UyYzgzZWRiMjhiY2YxZGMyODBlMWFkMDMwYTgiLCJwYXNzZWQiOnRydWUsInBvbGljeV9lcG9jaCI6MywicG9saWN5X2lkIjoiOWIwODg5MDVhOTI5NDQzZmMyYTk4MWU2NGFiMmRkYjYzYzIxMDkzMGI5Y2RjYjE2ZjI0NmMxZTZiMzk3MjM0ZSIsInB1cnBvc2UiOiJnb3Zlcm5pbmctYWNjZXB0YW5jZSIsInJlcXVpcmVkIjpbIlNFU1NJT04tQk9VTkRBUlkiLCJTRVNTSU9OLUVYUElSRUQtQ0FDSEUtSElUIiwiU1RBVFVTLUVTQ0FQRUQtRkFDVFVBTCIsIldPUktMT0FELUZFQVRVUkUtMyIsIldPUktMT0FELUZFQVRVUkUtNCIsIldPUktMT0FELUZFQVRVUkUtNSIsIldPUktMT0FELUZFQVRVUkUtNiIsIldPUktMT0FELUZFQVRVUkUtNyJdLCJzY2hlbWEiOiJjb2Rldml1bS52YWxpZGF0aW9uL3YxIiwic2NvcGUiOiI2ZmI4ZGQ5NzRjOGIxOTc2MmFhYzU3YTU3ZTNhMWRiNiIsInRvb2xfaWQiOiJkYjcwNmE0MWYwMDFhMWRiNzhkYzU0ZTk2MjhkZjk4NDljYTI1NzdiYjhmOWQ4NWJhZDY4MjU2YWViODZlY2QwIiwidHJlZV9pZCI6ImRkNDNmZmNiYzMzNWFhMmM2YTI3NzA4MTIzODBmOGU2NjBiMmVkMDYxNWJiMmYxNDI0MjlhY2VlMGQxOTBmMjciLCJ0cnVzdF9lcG9jaCI6M30=",
+              "payload_type": "application/vnd.codevium.validation.v1+json",
+              "signature": "UqtqdWef1jWUHZ4D173mR9vWO7dzc6WoWJU3H0TgUV05n6HqR3DEtq5sa9CwaJt0BkBc3QmjT2tsyMv8JvD1AA=="
+            },
+            "id": "df69dc4b6eb11204f23b85543859328476fa192695c5dbf286655b6af7f8a23f"
+          }
+        ],
+        "oracle_id": "a491dfcd65c9f2c36860ff6a43bb7d47472ce2c83edb28bcf1dc280e1ad030a8",
+        "manifest_id": "4f85dac9b449ecf7f78286d98dbf593a49f99bc2151777cd5bb9eac4b8d2f24c",
+        "tool_id": "db706a41f001a1db78dc54e9628df9849ca2577bb8f9d85bad68256aeb86ecd0",
+        "evidence_ids": [
+          "3df11cf0c61423a1fd7be905e1cd4e30e41d134c025d50f73ca579066ba9b249",
+          "df69dc4b6eb11204f23b85543859328476fa192695c5dbf286655b6af7f8a23f"
+        ],
+        "atomic_source_evidence_reservation_intent": true,
+        "provider_frontiers": 2,
+        "final_state": "complete",
+        "owned_resources_after_cleanup": 0,
+        "owned_processes_after_cleanup": 0,
+        "delivery": {
+          "restart_inspection_ms": [
+            441.35933369398117,
+            436.0322910360992,
+            438.463541213423,
+            450.7564580999315
+          ],
+          "unknown_reconciliation_ms": 460.05891636013985,
+          "lost_operation_id": "069ec8f9d5568c30c61c5c021055fcf8",
+          "recovered_resource_id": "cf089f1e6a9722ec1fe846c13f5d56f7",
+          "accepted_stale_effects": 0,
+          "final_accounting": {
+            "spent": 5,
+            "reserved": 0,
+            "limit": 32,
+            "logical_time": 0
+          },
+          "operation_attempts": [
+            {
+              "id": "069ec8f9d5568c30c61c5c021055fcf8",
+              "attempts": 1,
+              "state": "reconciled",
+              "reserved": 0
+            },
+            {
+              "id": "5280c787ba11338739bfc7dad8a4450f",
+              "attempts": 1,
+              "state": "reconciled",
+              "reserved": 0
+            },
+            {
+              "id": "58a7b380cf11e76f9868fa85fd2cde28",
+              "attempts": 1,
+              "state": "reconciled",
+              "reserved": 0
+            },
+            {
+              "id": "72eab8f01ba1136f2129690f93299242",
+              "attempts": 1,
+              "state": "reconciled",
+              "reserved": 0
+            },
+            {
+              "id": "a12032b02e64c29822122bdd60d13bd8",
+              "attempts": 0,
+              "state": "blocked",
+              "reserved": 0
+            },
+            {
+              "id": "db998e92298c1d12cf8cbebb4f75e454",
+              "attempts": 1,
+              "state": "reconciled",
+              "reserved": 0
+            }
+          ],
+          "backup_restore_ms": 1652.617875020951,
+          "cleanup_ms": 588.6993329040706,
+          "issuer_rotated_before_validation": true,
+          "old_issuer_rejected": true,
+          "release_observations": [
+            {
+              "authority": {
+                "incarnation": "54da34e0ba899a07f738e5e6abb20b6c2f51dada84cd40dd809b6433ebb73043",
+                "logical_time": 0,
+                "mode": "active",
+                "objective_id": "6fb8dd974c8b19762aac57a57e3a1db6"
+              },
+              "observation_id": "c91984e1c9770c3b11504bf723f7820b229d8218ee4e71fab0fa93eeda920a1f",
+              "phase": "release-observed",
+              "plan": {
+                "bindings": [
+                  {
+                    "depends_on": [],
+                    "pending": null,
+                    "resource": {
+                      "adapter_id": "alpha",
+                      "depends_on": [],
+                      "endpoint": "synthetic://alpha/cf089f1e6a9722ec1fe846c13f5d56f7",
+                      "generation": 1,
+                      "id": "cf089f1e6a9722ec1fe846c13f5d56f7",
+                      "logical_id": "service",
+                      "owner": "6fb8dd974c8b19762aac57a57e3a1db6",
+                      "parameters": {
+                        "artifact": "51a6d07a54d0754a21d76f2c85bbab39c70de034ad885220b4816c8acf05c0b7",
+                        "secret_reference": "",
+                        "size": 1,
+                        "upstream": "",
+                        "zone": "fixture"
+                      },
+                      "ready": true,
+                      "scope": "fixture"
+                    },
+                    "retiring": []
+                  },
+                  {
+                    "depends_on": [
+                      "alpha/service"
+                    ],
+                    "pending": null,
+                    "resource": {
+                      "adapter_id": "beta",
+                      "depends_on": [
+                        "alpha/service"
+                      ],
+                      "endpoint": "synthetic://beta/5fdbb8ac047b9e98b04346e42b7b8c28",
+                      "generation": 1,
+                      "id": "5fdbb8ac047b9e98b04346e42b7b8c28",
+                      "logical_id": "service",
+                      "owner": "6fb8dd974c8b19762aac57a57e3a1db6",
+                      "parameters": {
+                        "artifact": "51a6d07a54d0754a21d76f2c85bbab39c70de034ad885220b4816c8acf05c0b7",
+                        "secret_reference": "",
+                        "size": 1,
+                        "upstream": "synthetic://alpha/cf089f1e6a9722ec1fe846c13f5d56f7",
+                        "zone": "fixture"
+                      },
+                      "ready": true,
+                      "scope": "fixture"
+                    },
+                    "retiring": []
+                  }
+                ],
+                "desired": {
+                  "resources": [
+                    {
+                      "adapter_id": "alpha",
+                      "depends_on": [],
+                      "inputs": [],
+                      "kind": "synthetic.service/v1",
+                      "logical_id": "service",
+                      "owner": "6fb8dd974c8b19762aac57a57e3a1db6",
+                      "properties": [
+                        {
+                          "boolean": null,
+                          "integer": null,
+                          "name": "artifact",
+                          "state": "known",
+                          "string": "51a6d07a54d0754a21d76f2c85bbab39c70de034ad885220b4816c8acf05c0b7",
+                          "type": "string"
+                        },
+                        {
+                          "boolean": null,
+                          "integer": 1,
+                          "name": "size",
+                          "state": "known",
+                          "string": null,
+                          "type": "integer"
+                        },
+                        {
+                          "boolean": null,
+                          "integer": null,
+                          "name": "zone",
+                          "state": "known",
+                          "string": "fixture",
+                          "type": "string"
+                        }
+                      ],
+                      "scope": "fixture"
+                    },
+                    {
+                      "adapter_id": "beta",
+                      "depends_on": [
+                        "alpha/service"
+                      ],
+                      "inputs": [
+                        {
+                          "field": "endpoint",
+                          "resource_id": "alpha/service"
+                        }
+                      ],
+                      "kind": "synthetic.service/v1",
+                      "logical_id": "service",
+                      "owner": "6fb8dd974c8b19762aac57a57e3a1db6",
+                      "properties": [
+                        {
+                          "boolean": null,
+                          "integer": null,
+                          "name": "artifact",
+                          "state": "known",
+                          "string": "51a6d07a54d0754a21d76f2c85bbab39c70de034ad885220b4816c8acf05c0b7",
+                          "type": "string"
+                        },
+                        {
+                          "boolean": null,
+                          "integer": 1,
+                          "name": "size",
+                          "state": "known",
+                          "string": null,
+                          "type": "integer"
+                        },
+                        {
+                          "boolean": null,
+                          "integer": null,
+                          "name": "zone",
+                          "state": "known",
+                          "string": "fixture",
+                          "type": "string"
+                        }
+                      ],
+                      "scope": "fixture"
+                    }
+                  ],
+                  "schema": "codevium.resources/v1"
+                },
+                "effects": [],
+                "grant": {
+                  "actions": [
+                    "create",
+                    "delete",
+                    "import",
+                    "observe",
+                    "replace",
+                    "update"
+                  ],
+                  "adapters": [
+                    "alpha",
+                    "beta"
+                  ],
+                  "owner": "6fb8dd974c8b19762aac57a57e3a1db6",
+                  "scope": "fixture"
+                },
+                "imports": {},
+                "observations": [
+                  {
+                    "capability": {
+                      "actions": [
+                        "create",
+                        "delete",
+                        "import",
+                        "observe",
+                        "replace",
+                        "update"
+                      ],
+                      "adapter_id": "alpha",
+                      "cost": 1,
+                      "fencing": "incarnation-and-task-epoch-under-provider-lock",
+                      "fields": [
+                        "artifact",
+                        "endpoint",
+                        "generation",
+                        "owner",
+                        "ready",
+                        "scope",
+                        "size",
+                        "zone"
+                      ],
+                      "freshness": "exact-generation",
+                      "idempotency": "durable-token-and-parameter-digest",
+                      "kind": "synthetic.service/v1",
+                      "mutable": [
+                        "artifact",
+                        "secret_reference",
+                        "size",
+                        "upstream"
+                      ],
+                      "schema": "codevium.capability/v1"
+                    },
+                    "generation": 1,
+                    "resources": [
+                      {
+                        "adapter_id": "alpha",
+                        "depends_on": [],
+                        "endpoint": "synthetic://alpha/cf089f1e6a9722ec1fe846c13f5d56f7",
+                        "generation": 1,
+                        "id": "cf089f1e6a9722ec1fe846c13f5d56f7",
+                        "logical_id": "service",
+                        "owner": "6fb8dd974c8b19762aac57a57e3a1db6",
+                        "parameters": {
+                          "artifact": "51a6d07a54d0754a21d76f2c85bbab39c70de034ad885220b4816c8acf05c0b7",
+                          "secret_reference": "",
+                          "size": 1,
+                          "upstream": "",
+                          "zone": "fixture"
+                        },
+                        "ready": true,
+                        "scope": "fixture"
+                      }
+                    ]
+                  },
+                  {
+                    "capability": {
+                      "actions": [
+                        "create",
+                        "delete",
+                        "import",
+                        "observe",
+                        "replace",
+                        "update"
+                      ],
+                      "adapter_id": "beta",
+                      "cost": 1,
+                      "fencing": "incarnation-and-task-epoch-under-provider-lock",
+                      "fields": [
+                        "artifact",
+                        "endpoint",
+                        "generation",
+                        "owner",
+                        "ready",
+                        "scope",
+                        "size",
+                        "zone"
+                      ],
+                      "freshness": "exact-generation",
+                      "idempotency": "durable-token-and-parameter-digest",
+                      "kind": "synthetic.service/v1",
+                      "mutable": [
+                        "artifact",
+                        "secret_reference",
+                        "size",
+                        "upstream"
+                      ],
+                      "schema": "codevium.capability/v1"
+                    },
+                    "generation": 1,
+                    "resources": [
+                      {
+                        "adapter_id": "beta",
+                        "depends_on": [
+                          "alpha/service"
+                        ],
+                        "endpoint": "synthetic://beta/5fdbb8ac047b9e98b04346e42b7b8c28",
+                        "generation": 1,
+                        "id": "5fdbb8ac047b9e98b04346e42b7b8c28",
+                        "logical_id": "service",
+                        "owner": "6fb8dd974c8b19762aac57a57e3a1db6",
+                        "parameters": {
+                          "artifact": "51a6d07a54d0754a21d76f2c85bbab39c70de034ad885220b4816c8acf05c0b7",
+                          "secret_reference": "",
+                          "size": 1,
+                          "upstream": "synthetic://alpha/cf089f1e6a9722ec1fe846c13f5d56f7",
+                          "zone": "fixture"
+                        },
+                        "ready": true,
+                        "scope": "fixture"
+                      }
+                    ]
+                  }
+                ],
+                "policy_epoch": 3,
+                "schema": "codevium.plan/v1",
+                "trust_epoch": 3,
+                "wait": ""
+              },
+              "plan_id": "9d324d17200d66d1cb75ff8a3ec6e41875ed36f6bd2d6d95a4c0b7d74d4d08d2",
+              "schema": "codevium.release-observation/v1",
+              "subject": {
+                "artifact": "51a6d07a54d0754a21d76f2c85bbab39c70de034ad885220b4816c8acf05c0b7",
+                "composition_id": "74f6e6a590bcd925abd625055e9c0386be72b21782146b72f9da615ca09477d1",
+                "evidence_id": "df69dc4b6eb11204f23b85543859328476fa192695c5dbf286655b6af7f8a23f",
+                "revision_id": "b831945a5efd574c9ccbababd62e24129cf89d3fe52dc596be2788b234a5800f"
+              }
+            },
+            {
+              "authority": {
+                "incarnation": "a153202e50fb53169572f0cae5e25c7a3bbd8ac524523c4e70aef4779f227eeb",
+                "logical_time": 0,
+                "mode": "active",
+                "objective_id": "6fb8dd974c8b19762aac57a57e3a1db6"
+              },
+              "observation_id": "ecab2d4d984fd7a89200f9acee161533261791684dae9e8124b54c0964f9d93b",
+              "phase": "release-healthy",
+              "plan": {
+                "bindings": [
+                  {
+                    "depends_on": [],
+                    "pending": null,
+                    "resource": {
+                      "adapter_id": "alpha",
+                      "depends_on": [],
+                      "endpoint": "synthetic://alpha/cf089f1e6a9722ec1fe846c13f5d56f7",
+                      "generation": 3,
+                      "id": "cf089f1e6a9722ec1fe846c13f5d56f7",
+                      "logical_id": "service",
+                      "owner": "6fb8dd974c8b19762aac57a57e3a1db6",
+                      "parameters": {
+                        "artifact": "51a6d07a54d0754a21d76f2c85bbab39c70de034ad885220b4816c8acf05c0b7",
+                        "secret_reference": "",
+                        "size": 1,
+                        "upstream": "",
+                        "zone": "fixture"
+                      },
+                      "ready": true,
+                      "scope": "fixture"
+                    },
+                    "retiring": []
+                  },
+                  {
+                    "depends_on": [
+                      "alpha/service"
+                    ],
+                    "pending": null,
+                    "resource": {
+                      "adapter_id": "beta",
+                      "depends_on": [
+                        "alpha/service"
+                      ],
+                      "endpoint": "synthetic://beta/5fdbb8ac047b9e98b04346e42b7b8c28",
+                      "generation": 1,
+                      "id": "5fdbb8ac047b9e98b04346e42b7b8c28",
+                      "logical_id": "service",
+                      "owner": "6fb8dd974c8b19762aac57a57e3a1db6",
+                      "parameters": {
+                        "artifact": "51a6d07a54d0754a21d76f2c85bbab39c70de034ad885220b4816c8acf05c0b7",
+                        "secret_reference": "",
+                        "size": 1,
+                        "upstream": "synthetic://alpha/cf089f1e6a9722ec1fe846c13f5d56f7",
+                        "zone": "fixture"
+                      },
+                      "ready": true,
+                      "scope": "fixture"
+                    },
+                    "retiring": []
+                  }
+                ],
+                "desired": {
+                  "resources": [
+                    {
+                      "adapter_id": "alpha",
+                      "depends_on": [],
+                      "inputs": [],
+                      "kind": "synthetic.service/v1",
+                      "logical_id": "service",
+                      "owner": "6fb8dd974c8b19762aac57a57e3a1db6",
+                      "properties": [
+                        {
+                          "boolean": null,
+                          "integer": null,
+                          "name": "artifact",
+                          "state": "known",
+                          "string": "51a6d07a54d0754a21d76f2c85bbab39c70de034ad885220b4816c8acf05c0b7",
+                          "type": "string"
+                        },
+                        {
+                          "boolean": null,
+                          "integer": 1,
+                          "name": "size",
+                          "state": "known",
+                          "string": null,
+                          "type": "integer"
+                        },
+                        {
+                          "boolean": null,
+                          "integer": null,
+                          "name": "zone",
+                          "state": "known",
+                          "string": "fixture",
+                          "type": "string"
+                        }
+                      ],
+                      "scope": "fixture"
+                    },
+                    {
+                      "adapter_id": "beta",
+                      "depends_on": [
+                        "alpha/service"
+                      ],
+                      "inputs": [
+                        {
+                          "field": "endpoint",
+                          "resource_id": "alpha/service"
+                        }
+                      ],
+                      "kind": "synthetic.service/v1",
+                      "logical_id": "service",
+                      "owner": "6fb8dd974c8b19762aac57a57e3a1db6",
+                      "properties": [
+                        {
+                          "boolean": null,
+                          "integer": null,
+                          "name": "artifact",
+                          "state": "known",
+                          "string": "51a6d07a54d0754a21d76f2c85bbab39c70de034ad885220b4816c8acf05c0b7",
+                          "type": "string"
+                        },
+                        {
+                          "boolean": null,
+                          "integer": 1,
+                          "name": "size",
+                          "state": "known",
+                          "string": null,
+                          "type": "integer"
+                        },
+                        {
+                          "boolean": null,
+                          "integer": null,
+                          "name": "zone",
+                          "state": "known",
+                          "string": "fixture",
+                          "type": "string"
+                        }
+                      ],
+                      "scope": "fixture"
+                    }
+                  ],
+                  "schema": "codevium.resources/v1"
+                },
+                "effects": [],
+                "grant": {
+                  "actions": [
+                    "create",
+                    "delete",
+                    "import",
+                    "observe",
+                    "replace",
+                    "update"
+                  ],
+                  "adapters": [
+                    "alpha",
+                    "beta"
+                  ],
+                  "owner": "6fb8dd974c8b19762aac57a57e3a1db6",
+                  "scope": "fixture"
+                },
+                "imports": {},
+                "observations": [
+                  {
+                    "capability": {
+                      "actions": [
+                        "create",
+                        "delete",
+                        "import",
+                        "observe",
+                        "replace",
+                        "update"
+                      ],
+                      "adapter_id": "alpha",
+                      "cost": 1,
+                      "fencing": "incarnation-and-task-epoch-under-provider-lock",
+                      "fields": [
+                        "artifact",
+                        "endpoint",
+                        "generation",
+                        "owner",
+                        "ready",
+                        "scope",
+                        "size",
+                        "zone"
+                      ],
+                      "freshness": "exact-generation",
+                      "idempotency": "durable-token-and-parameter-digest",
+                      "kind": "synthetic.service/v1",
+                      "mutable": [
+                        "artifact",
+                        "secret_reference",
+                        "size",
+                        "upstream"
+                      ],
+                      "schema": "codevium.capability/v1"
+                    },
+                    "generation": 3,
+                    "resources": [
+                      {
+                        "adapter_id": "alpha",
+                        "depends_on": [],
+                        "endpoint": "synthetic://alpha/cf089f1e6a9722ec1fe846c13f5d56f7",
+                        "generation": 3,
+                        "id": "cf089f1e6a9722ec1fe846c13f5d56f7",
+                        "logical_id": "service",
+                        "owner": "6fb8dd974c8b19762aac57a57e3a1db6",
+                        "parameters": {
+                          "artifact": "51a6d07a54d0754a21d76f2c85bbab39c70de034ad885220b4816c8acf05c0b7",
+                          "secret_reference": "",
+                          "size": 1,
+                          "upstream": "",
+                          "zone": "fixture"
+                        },
+                        "ready": true,
+                        "scope": "fixture"
+                      }
+                    ]
+                  },
+                  {
+                    "capability": {
+                      "actions": [
+                        "create",
+                        "delete",
+                        "import",
+                        "observe",
+                        "replace",
+                        "update"
+                      ],
+                      "adapter_id": "beta",
+                      "cost": 1,
+                      "fencing": "incarnation-and-task-epoch-under-provider-lock",
+                      "fields": [
+                        "artifact",
+                        "endpoint",
+                        "generation",
+                        "owner",
+                        "ready",
+                        "scope",
+                        "size",
+                        "zone"
+                      ],
+                      "freshness": "exact-generation",
+                      "idempotency": "durable-token-and-parameter-digest",
+                      "kind": "synthetic.service/v1",
+                      "mutable": [
+                        "artifact",
+                        "secret_reference",
+                        "size",
+                        "upstream"
+                      ],
+                      "schema": "codevium.capability/v1"
+                    },
+                    "generation": 1,
+                    "resources": [
+                      {
+                        "adapter_id": "beta",
+                        "depends_on": [
+                          "alpha/service"
+                        ],
+                        "endpoint": "synthetic://beta/5fdbb8ac047b9e98b04346e42b7b8c28",
+                        "generation": 1,
+                        "id": "5fdbb8ac047b9e98b04346e42b7b8c28",
+                        "logical_id": "service",
+                        "owner": "6fb8dd974c8b19762aac57a57e3a1db6",
+                        "parameters": {
+                          "artifact": "51a6d07a54d0754a21d76f2c85bbab39c70de034ad885220b4816c8acf05c0b7",
+                          "secret_reference": "",
+                          "size": 1,
+                          "upstream": "synthetic://alpha/cf089f1e6a9722ec1fe846c13f5d56f7",
+                          "zone": "fixture"
+                        },
+                        "ready": true,
+                        "scope": "fixture"
+                      }
+                    ]
+                  }
+                ],
+                "policy_epoch": 3,
+                "schema": "codevium.plan/v1",
+                "trust_epoch": 3,
+                "wait": ""
+              },
+              "plan_id": "7f5cf6d4d361948e292bd32556e80b0da6aed92b39345ef35dd724bb7980acd0",
+              "schema": "codevium.release-observation/v1",
+              "subject": {
+                "artifact": "51a6d07a54d0754a21d76f2c85bbab39c70de034ad885220b4816c8acf05c0b7",
+                "composition_id": "74f6e6a590bcd925abd625055e9c0386be72b21782146b72f9da615ca09477d1",
+                "evidence_id": "df69dc4b6eb11204f23b85543859328476fa192695c5dbf286655b6af7f8a23f",
+                "revision_id": "b831945a5efd574c9ccbababd62e24129cf89d3fe52dc596be2788b234a5800f"
+              }
+            },
+            {
+              "authority": {
+                "incarnation": "a153202e50fb53169572f0cae5e25c7a3bbd8ac524523c4e70aef4779f227eeb",
+                "logical_time": 0,
+                "mode": "active",
+                "objective_id": "6fb8dd974c8b19762aac57a57e3a1db6"
+              },
+              "observation_id": "b94f423be8607e4577da1d3d769b4f1d2097e6f1759f460c5228841e91be923c",
+              "phase": "release-complete",
+              "plan": {
+                "bindings": [],
+                "desired": {
+                  "resources": [],
+                  "schema": "codevium.resources/v1"
+                },
+                "effects": [],
+                "grant": {
+                  "actions": [
+                    "create",
+                    "delete",
+                    "import",
+                    "observe",
+                    "replace",
+                    "update"
+                  ],
+                  "adapters": [
+                    "alpha",
+                    "beta"
+                  ],
+                  "owner": "6fb8dd974c8b19762aac57a57e3a1db6",
+                  "scope": "fixture"
+                },
+                "imports": {},
+                "observations": [
+                  {
+                    "capability": {
+                      "actions": [
+                        "create",
+                        "delete",
+                        "import",
+                        "observe",
+                        "replace",
+                        "update"
+                      ],
+                      "adapter_id": "alpha",
+                      "cost": 1,
+                      "fencing": "incarnation-and-task-epoch-under-provider-lock",
+                      "fields": [
+                        "artifact",
+                        "endpoint",
+                        "generation",
+                        "owner",
+                        "ready",
+                        "scope",
+                        "size",
+                        "zone"
+                      ],
+                      "freshness": "exact-generation",
+                      "idempotency": "durable-token-and-parameter-digest",
+                      "kind": "synthetic.service/v1",
+                      "mutable": [
+                        "artifact",
+                        "secret_reference",
+                        "size",
+                        "upstream"
+                      ],
+                      "schema": "codevium.capability/v1"
+                    },
+                    "generation": 4,
+                    "resources": []
+                  },
+                  {
+                    "capability": {
+                      "actions": [
+                        "create",
+                        "delete",
+                        "import",
+                        "observe",
+                        "replace",
+                        "update"
+                      ],
+                      "adapter_id": "beta",
+                      "cost": 1,
+                      "fencing": "incarnation-and-task-epoch-under-provider-lock",
+                      "fields": [
+                        "artifact",
+                        "endpoint",
+                        "generation",
+                        "owner",
+                        "ready",
+                        "scope",
+                        "size",
+                        "zone"
+                      ],
+                      "freshness": "exact-generation",
+                      "idempotency": "durable-token-and-parameter-digest",
+                      "kind": "synthetic.service/v1",
+                      "mutable": [
+                        "artifact",
+                        "secret_reference",
+                        "size",
+                        "upstream"
+                      ],
+                      "schema": "codevium.capability/v1"
+                    },
+                    "generation": 2,
+                    "resources": []
+                  }
+                ],
+                "policy_epoch": 3,
+                "schema": "codevium.plan/v1",
+                "trust_epoch": 3,
+                "wait": ""
+              },
+              "plan_id": "dcb3029ec92a7756aedd1222c14536811f7c6904cec9ce4dd3af01d382c8ac77",
+              "schema": "codevium.release-observation/v1",
+              "subject": {
+                "artifact": "51a6d07a54d0754a21d76f2c85bbab39c70de034ad885220b4816c8acf05c0b7",
+                "composition_id": "74f6e6a590bcd925abd625055e9c0386be72b21782146b72f9da615ca09477d1",
+                "evidence_id": "df69dc4b6eb11204f23b85543859328476fa192695c5dbf286655b6af7f8a23f",
+                "revision_id": "b831945a5efd574c9ccbababd62e24129cf89d3fe52dc596be2788b234a5800f"
+              }
+            }
+          ],
+          "final_provider_inventory": [
+            {
+              "capability": {
+                "actions": [
+                  "create",
+                  "delete",
+                  "import",
+                  "observe",
+                  "replace",
+                  "update"
+                ],
+                "adapter_id": "alpha",
+                "cost": 1,
+                "fencing": "incarnation-and-task-epoch-under-provider-lock",
+                "fields": [
+                  "artifact",
+                  "endpoint",
+                  "generation",
+                  "owner",
+                  "ready",
+                  "scope",
+                  "size",
+                  "zone"
+                ],
+                "freshness": "exact-generation",
+                "idempotency": "durable-token-and-parameter-digest",
+                "kind": "synthetic.service/v1",
+                "mutable": [
+                  "artifact",
+                  "secret_reference",
+                  "size",
+                  "upstream"
+                ],
+                "schema": "codevium.capability/v1"
+              },
+              "generation": 4,
+              "resources": []
+            },
+            {
+              "capability": {
+                "actions": [
+                  "create",
+                  "delete",
+                  "import",
+                  "observe",
+                  "replace",
+                  "update"
+                ],
+                "adapter_id": "beta",
+                "cost": 1,
+                "fencing": "incarnation-and-task-epoch-under-provider-lock",
+                "fields": [
+                  "artifact",
+                  "endpoint",
+                  "generation",
+                  "owner",
+                  "ready",
+                  "scope",
+                  "size",
+                  "zone"
+                ],
+                "freshness": "exact-generation",
+                "idempotency": "durable-token-and-parameter-digest",
+                "kind": "synthetic.service/v1",
+                "mutable": [
+                  "artifact",
+                  "secret_reference",
+                  "size",
+                  "upstream"
+                ],
+                "schema": "codevium.capability/v1"
+              },
+              "generation": 2,
+              "resources": []
+            }
+          ],
+          "schedule": [
+            "verifier rotation and old credential rejection",
+            "three agent proposals",
+            "complete compiler wait accounting",
+            "independent conflict and bound repair",
+            "atomic artifact/source acceptance",
+            "durable provider mutation with dropped reply",
+            "controller SIGKILL before reconciliation",
+            "fresh fence, same-operation recovery, old-incarnation rejection",
+            "dependent provider delivery",
+            "fresh release observation",
+            "accepted-state backup/restore",
+            "artifact/configuration drift injection",
+            "fresh plan repair and health observation",
+            "reverse retirement, fresh owned absence, terminal completion"
+          ]
+        },
+        "human_approval_events": 0,
+        "qualification": "single native lifecycle capability result; complete M2 qualification reported separately"
+      },
+      "failures": [],
+      "elapsed_seconds": 31.164579999633133,
+      "attempt": 2,
+      "raw_report_sha256": "e2b5ca1849787bcf31a4ec88b9c6ccdcd9c5687fca3914a286fd540514e0676a"
+    }
+  ],
+  "focused_budget_probe": {
+    "exploratory": true,
+    "qualified": false,
+    "input_sha256": {
+      ".go-version": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
+      "cmd/codevium/authority.go": "08e9142f23457ca12f516e8686d634d86cd754a3e549a30bcc37cbc3331164eb",
+      "cmd/codevium/main.go": "416197a00b17a1f0dd6e6ef178b4a3b3f72de5330133765954a36b1ab9c067a6",
+      "cmd/codevium/main_test.go": "470ac01f2cdaa7695b0ce28b4891a6f470812746b954d27101b05021e0c92a60",
+      "cmd/codevium/supervisor.go": "c5735542b00e3e0e478ee2182ad7292429545fed44852c0ca1b2306dfe8df9ee",
+      "cmd/codevium/validation.go": "c46115e31f1b84f0ca410e9678dbf31d71888e18ac8083fed34c639ecc0fe84b",
+      "cmd/codevium/workload_test.go": "b36f8155fa2df2ee6a41ce2a2be76033d9f7296af1abc1438ca663edeecf2b52",
+      "docs/milestones/M2-local-kernel/budgets.json": "0a61817593d839ebdafe5395cb0111779c480ffe04203594797e4510d71cf39c",
+      "docs/milestones/M2-local-kernel/qualification-matrix.json": "91803d9787bc58d96a45dcd52716cf1c66ff73dac8cf33084e6970d1479673bd",
+      "docs/milestones/M2-local-kernel/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
+      "docs/research/admission/experiments/pins.json": "024af2a96e4da30e2359827c7c4046a16008617e24ab887057acbf747b1c8437",
+      "docs/research/qualification/wide-integration-probe.json": "d0fff2e2bb7f235af9d6e385fa8f254b5cd83cfbc0e32453de591f947c8b1a97",
+      "go.mod": "6e134084edc4e8a133ee72eec4b6d5d4114baeba466af1530b55934dd5fab097",
+      "go.sum": "9eb975c181ebee792e06f732fc13ef81acad0779d94731f75133ad2bba52c5ca",
+      "internal/fixture/agent.go": "1c369057a4d7a29aef095d1688f7ecb22cb565286597167487d24e95316a47a7",
+      "internal/fixture/source.go": "dae4af9e2306dfc27fea8e1c179482a661dc7e1589c95a679effaa9f909df368",
+      "internal/fixture/source_test.go": "60a17ac079665712de7a2ea68fddd2dff22206c0127884546fa4f0647058f175",
+      "internal/fixture/verifier.go": "382366930d17c5de6894a16e213d43a701f98968123cab89a7c5da4aa5167b72",
+      "internal/infra/model.go": "cd32bbde8d2e1cc905554522788189694c735496da428af4fc4a0bd0f66e3adf",
+      "internal/infra/model_test.go": "4721c603c44cb35708a48989d18816faacb98e2329349e62ac0e1b9cf899cc71",
+      "internal/security/security.go": "12ac55c20bca7a18c9f9dd0dcb512c4f0aff198573a01c01dde6458edfeb8933",
+      "internal/security/security_test.go": "895a821d25f77492587bd7cf306f94bd8d157ca7df1fbd20f740ac7b0d390529",
+      "internal/source/filesystem.go": "bc3cc9b5c24379b9652ccfbb76e821e7928ec1dbce29bc5fde0ca73ad22deb72",
+      "internal/source/model.go": "adea3209b0a857aeccc7f04fe767c1b4415ab7ddd55eb14d384ae49918d0f3a6",
+      "internal/source/model_test.go": "e07431b700d1b8de68fec5e91b64f635240922e8ef8b1337a0195f66a8f5e8f7",
+      "internal/store/authority.go": "a1758a73d43787884d9a953e66fab721c694fe988ade4daadb199c20bade7a52",
+      "internal/store/authority_recovery.go": "a5f19b321722596a4343af8a05eec9159dc03559b44a7a6eca145712e40715fc",
+      "internal/store/authority_test.go": "86579d9518095dd5d7860311486b49bfcdd3223bb7d751bbaf2d4c2f7bd8c689",
+      "internal/store/commands.go": "30c319a0b3afe770ba65b3bb5a9f84236b3c2153e883e1648b4136436dcdf196",
+      "internal/store/evidence.go": "2934aa2376d042252988a39494014f8471488f3b7a214694c3be521adea3e31c",
+      "internal/store/evidence_test.go": "1d0907d104e90d57420741bc9552c95a7fa307a9adc23dc433519cb8827e6b21",
+      "internal/store/head.go": "9ff3b3686c5fdc18d4b73751eb1862f15f8ce9950f2e41e8b22381a2edbe822a",
+      "internal/store/infrastructure.go": "8a628d3a48ee660e413eb29489789b5c905bf89d9949ab92a9593c35dee1d86f",
+      "internal/store/infrastructure_recovery.go": "0a2102c2735481d1c9dd07f242ed5c6a7a45b41c736a1d7c1eb9da29f46721cd",
+      "internal/store/infrastructure_test.go": "b31231a21b6a28cf6a89278696a7d343f8cd5caa170245e83dae6ea25801935c",
+      "internal/store/promotion_recovery_test.go": "ce78040acec8fbf7074960401a9518ef5ea8b4181884c69cc65fc46ff188c6a9",
+      "internal/store/recovery.go": "dbc9e985fff33d1577b806c759a9a7ba66e52265b85753aa49dbd07059714a17",
+      "internal/store/recovery_test.go": "bfd4ac5a04eb94f03d5a3c98e4bce54a194dbf6fa7df7ef3b06eb6eff44ed763",
+      "internal/store/release.go": "2286e03a3dbc162558e9f97c5f7837a1c31f6062d4d498d6f0960041c469e110",
+      "internal/store/release_test.go": "eab1c3aac1c553f6b649451960310bd8ba3a140fdef729efd00f17b41ec98e6f",
+      "internal/store/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
+      "internal/store/source.go": "031541be1e4fac8c834e44700c2d72fec7ab5cf842ca0def08edb9d029cbaeb7",
+      "internal/store/source_test.go": "a120cabc04a3fc7c8f945f6cbda93456d408875db29057abfdeccba5bfef7563",
+      "internal/store/store.go": "2460b60e1cf16ba17ced4223117c9ef638492756f3ec8f4ec8669248f57f2213",
+      "internal/store/upload.go": "eb07796be0c9fdc81f98b3f31becee7c17fa0aa9b28ec5ee07dbd03872db3307",
+      "internal/store/validation_transfer_test.go": "2e75e706d06bc29471c110bf7e2cfd43fa34a6b79fb945f67829d1d7b4d4c11f",
+      "internal/store/verifier_test.go": "29f5b9036631282d0725a2db5612316de036e7c1d45023b88483c2bb17d81166",
+      "internal/store/visibility_test.go": "d71761086fe46ab2ffe67edb68df2e1562acbe1a59d664aacb586bd046bbd28c",
+      "internal/store/work.go": "a431fb92a8800511c28a47c3936ab7ae91823c18e254f289f7320f24eb88b275",
+      "internal/store/work_integrity.go": "281fc7711cd34eaf9b6c72c8c08639328b21c16e88d6d18c8f975acd2371d183",
+      "internal/store/workload_test.go": "78b61f92ede4f9de05d06800b890a89aac4b65bcad0e5ed64d46599b28dd7b6d",
+      "internal/synthetic/client.go": "6c43f8fd70b45c16a6d5196d06527e8e46cb8e248ebb70a608ea08dba8ad631a",
+      "internal/synthetic/provider.go": "95f7091b8804fea4e866303404358688ef6627de1f640692a36127a8f26958b7",
+      "internal/synthetic/provider_test.go": "a62db07772f3d90dc4ac333ef7a4e1682553a46d6945ff71dfca20c61dcc4a26",
+      "internal/transport/http.go": "121c8d42265f28e230dc87c148eda42c2416b7163a34ff4d210a58de2c01c4e1",
+      "internal/transport/http_test.go": "4de6802d8ace7b666efd9e435f973e24c966252ad2d3bc185573ab88960ddb9b",
+      "internal/validation/fixture/service.txt": "19233972453f17edad835647a103fc163a84a5c5fe34467adb295812d987706e",
+      "internal/validation/model.go": "deb577c5c71bbc7360c579d572a090c7105e0806c596ee231dc15088303103bb",
+      "internal/validation/model_test.go": "935704c6b6915a7c3724a5c2c0d0b04180efd5fe3cb9d3a726b10de68b477728",
+      "internal/validation/oracle.go": "1d093e40afa963ad52888c0a42a70ef9297424020823b7cfccf9802a8903e47e",
+      "internal/validation/retirement.go": "94cab76e93cc5e5d09a6be4b8a07b34728eede25f6302380e30c5a2bd646352f",
+      "internal/validation/runner.go": "1944692bbda12f08b7715fd8faa6f16155b2643c409644b43918587cfb0542e3",
+      "internal/validation/session.go": "e8fbf74b60c90da990910c1348e8081bc5291d732938c4b7d6403ea9b50ccf8d",
+      "internal/validation/session_test.go": "0a5ea389f46ba4b70effa7e412443642eddee8bec4aae8f826e351c3ca19815a",
+      "internal/validation/supervised.go": "873e046b8bc790a7a60e1593a793658f282a6f8fbf4ea71f32471e6b735e1845",
+      "internal/validation/usage.go": "b639b421ffae5bebff52c541b601f1568c7d906a4acb624866ed398569583027",
+      "internal/validation/usage_test.go": "4de9088ccd454e1abe08d44c844d8d2e6eb912f76a1422feb9ac745e501af68d",
+      "internal/validation/workload.go": "9c98d92c34fe980e32b0c8d84a63bdcd5bf82bedddde62a6cb4ab0151e26d606",
+      "internal/validation/workload_oracle.go": "6f754561440f7529850e5c64148607add0aa16a2c099f97a926c78cb1b228e10",
+      "internal/validation/workload_test.go": "2abb52c837e7c38ebe20b16f291bc032a2fb672cf987bb9451c4bd6ba19d7b62",
+      "internal/wire/wire.go": "e3263cfde60a319913e3441c58bc9cb5ade3f75752bbb950fe0f79dc35107d87",
+      "internal/wire/wire_test.go": "ffb17d415145decb395022b0926d07b667f45e836b8c0c5a46d9952c9f5914cf",
+      "tools/governed-throughput.py": "92f88b26e604219936fee64d339baaf37b4a7737a77ca9fdfba9b471a91696be",
+      "tools/kernel-workload/main.go": "1ddeaa7dc27ada066f9e57a8f1bc21de401687af05b5f0551b710e0385a65517",
+      "tools/kernel-workload/workload.go": "220d5057adbd9e9968a70adb89a5c339add9248758b50cd4dafe4b7b9cff3f70",
+      "tools/kernel-workload/workload_test.go": "8c45aac1f8e6a679125ea152722ba1a06649a2411376e3e37d4104d691ff2ac3",
+      "tools/native-resource/measure.py": "a3757e02aa4293e2c382eced29df87e2afd4f2ad42d96b3799516c24a85ba303",
+      "tools/native-resource/sampler.c": "ba7bbd82ac7dd857007371bfeb10b7b28bcb4be70ea474a56637f0051e6738e8",
+      "tools/product-check.py": "5ae9ac35f08cbcb124e10852e2d1d534c45dd4baee4c58b915bf67e2cb4a3e3c",
+      "tools/qualification-audit.py": "42bc293dbae1a998194992444487e9e23e2a9c3f667f81938f98864bda94d8de",
+      "tools/scan-product.py": "21ecc75baa48b93e038bdac67368faf9ba5f01ff14cfae0f4a41240cab619d58",
+      "tools/tests/test_native_resource.py": "46774b37b9ac6db6a32bc2571ef8ac7547d671a9186603484d056da529220d3b",
+      "tools/tests/test_qualification.py": "6d784f51658404ec4a9137b4ded1d13a3b0d39ba0a7f61fe57a98663a27e13a1"
+    },
+    "result": {
+      "resources": {
+        "configured_period_ms": 5,
+        "max_sample_gap_ms": 9.395,
+        "observer_qos": "QOS_CLASS_USER_INTERACTIVE",
+        "max_observer_work_ms": 2.455,
+        "max_observer_wait_ms": 8.161,
+        "max_terminal_visibility_gap_ms": 6.313,
+        "sample_count": 979,
+        "control_rss_bytes": 206913536,
+        "trusted_executor_rss_bytes": 114327552,
+        "auxiliary_rss_bytes": 24444928,
+        "control_user_seconds_sampled": 2.121780122,
+        "control_system_seconds_sampled": 1.192643371,
+        "control_exit_tail_cpu_bound_seconds": 1.125018,
+        "control_transition_cpu_bound_seconds": 0.0,
+        "control_cpu_seconds_upper_bound": 4.439441493,
+        "control_incarnations": 10,
+        "registered_control_pids": [
+          93820,
+          93841,
+          93842,
+          93844,
+          93845,
+          93846,
+          93848,
+          93850,
+          93851,
+          94030
+        ],
+        "tracked_process_births": 24,
+        "control_cpu_counter_segments": 10,
+        "control_cpu_readings": [
+          {
+            "user_ns": 1701590458,
+            "system_ns": 985759708,
+            "exit_tail_ns": 6214000,
+            "samples": 765,
+            "transition_gap_ns": 0,
+            "counter_segments": 1
+          },
+          {
+            "user_ns": 16062625,
+            "system_ns": 10309916,
+            "exit_tail_ns": 6253000,
+            "samples": 164,
+            "transition_gap_ns": 0,
+            "counter_segments": 1
+          },
+          {
+            "user_ns": 16359666,
+            "system_ns": 10136791,
+            "exit_tail_ns": 6253000,
+            "samples": 164,
+            "transition_gap_ns": 0,
+            "counter_segments": 1
+          },
+          {
+            "user_ns": 16514750,
+            "system_ns": 9863333,
+            "exit_tail_ns": 6253000,
+            "samples": 163,
+            "transition_gap_ns": 0,
+            "counter_segments": 1
+          },
+          {
+            "user_ns": 16329208,
+            "system_ns": 10788625,
+            "exit_tail_ns": 6253000,
+            "samples": 162,
+            "transition_gap_ns": 0,
+            "counter_segments": 1
+          },
+          {
+            "user_ns": 16119666,
+            "system_ns": 10154458,
+            "exit_tail_ns": 6210000,
+            "samples": 166,
+            "transition_gap_ns": 0,
+            "counter_segments": 1
+          },
+          {
+            "user_ns": 16207833,
+            "system_ns": 10427000,
+            "exit_tail_ns": 6288000,
+            "samples": 168,
+            "transition_gap_ns": 0,
+            "counter_segments": 1
+          },
+          {
+            "user_ns": 16731000,
+            "system_ns": 10097708,
+            "exit_tail_ns": 6288000,
+            "samples": 167,
+            "transition_gap_ns": 0,
+            "counter_segments": 1
+          },
+          {
+            "user_ns": 16560541,
+            "system_ns": 10513666,
+            "exit_tail_ns": 6288000,
+            "samples": 166,
+            "transition_gap_ns": 0,
+            "counter_segments": 1
+          },
+          {
+            "user_ns": 289304375,
+            "system_ns": 124592166,
+            "exit_tail_ns": 6201000,
+            "samples": 190,
+            "transition_gap_ns": 0,
+            "counter_segments": 1
+          }
+        ],
+        "exit_transition_unreadable_samples": 0,
+        "kernel_exit_resource_snapshots": 72,
+        "unsampled_short_processes": 0,
+        "owned_processes_after_cleanup": 0,
+        "raw_sample_sha256": "fd2bee08fc102de2025765cef0f1fa4dd825bc223ea7542e6a1bdca3ae807922",
+        "build_waits": [],
+        "interrupted_window": {
+          "started_ns": 2502281010944958,
+          "retired_ns": 2502286936956958,
+          "cpu_count": 18,
+          "cpu_count_end": 18,
+          "retired_sessions": [
+            {
+              "id": "c6d47491b3b4118af2deb177b6932ceb",
+              "group": 93833,
+              "absent": true
+            },
+            {
+              "id": "393fbfc4ed81c4159659a9588aaaf139",
+              "group": 93955,
+              "absent": true
+            },
+            {
+              "id": "9d42ac9ce04d0cbbf15aaf59d31eac7e",
+              "group": 93986,
+              "absent": true
+            },
+            {
+              "id": "f7678047fbfe04544876f38977322dfb",
+              "group": 94007,
+              "absent": true
+            }
+          ]
+        },
+        "wait_cpu_complete": false,
+        "interrupted_capacity_cpu_ns": 106668216000,
+        "waited_build_cpu_ns": 0,
+        "trusted_build_cpu_ns_upper_bound": 106668216000,
+        "trusted_build_cpu_seconds_upper_bound": 106.668216,
+        "waited_build_user_seconds": 0.0,
+        "waited_build_system_seconds": 0.0,
+        "trusted_build_ms": 0.0,
+        "controller_child_wait_usage": [
+          {
+            "pid": 93841,
+            "user_seconds": 0.01620200000000005,
+            "system_seconds": 0.010922000000000015,
+            "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+            "exited": 0
+          },
+          {
+            "pid": 93842,
+            "user_seconds": 0.016359000000000012,
+            "system_seconds": 0.010166999999999982,
+            "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+            "exited": 0
+          },
+          {
+            "pid": 93844,
+            "user_seconds": 0.016513999999999918,
+            "system_seconds": 0.009888000000000008,
+            "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+            "exited": 0
+          },
+          {
+            "pid": 93845,
+            "user_seconds": 0.016329000000000038,
+            "system_seconds": 0.010818999999999995,
+            "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+            "exited": 0
+          },
+          {
+            "pid": 93846,
+            "user_seconds": 0.016118999999999994,
+            "system_seconds": 0.010183999999999999,
+            "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+            "exited": 0
+          },
+          {
+            "pid": 93848,
+            "user_seconds": 0.016368999999999967,
+            "system_seconds": 0.010586000000000012,
+            "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+            "exited": 0
+          },
+          {
+            "pid": 93850,
+            "user_seconds": 0.01673100000000005,
+            "system_seconds": 0.010144999999999987,
+            "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+            "exited": 0
+          },
+          {
+            "pid": 93851,
+            "user_seconds": 0.01656000000000002,
+            "system_seconds": 0.010545000000000027,
+            "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+            "exited": 0
+          },
+          {
+            "pid": 93820,
+            "user_seconds": 1.8945779999999999,
+            "system_seconds": 1.1034260000000002,
+            "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+            "exited": 0
+          },
+          {
+            "pid": 94030,
+            "user_seconds": 0.299566,
+            "system_seconds": 0.13788599999999995,
+            "scope": "RUSAGE_CHILDREN delta at owned control-root wait; includes waited descendants; not added to control self CPU",
+            "exited": 0
+          }
+        ],
+        "managed_peak_bytes": 8625278,
+        "managed_final_bytes": 5651404,
+        "excluded_owned_build_cache_peak_bytes": 737827,
+        "disk_sample_count": 192,
+        "owned_build_caches_after_cleanup": 0,
+        "scenario_ms": 6143.68125,
+        "scenario_ms_excluding_build": 6143.68125
+      },
+      "failure": "budget",
+      "failed_composition": "472d232ea6ac57a13a1c852fbe2cf83a98f4f9b0bf9d43055e077094472edcc0",
+      "fixture_profile": "eight-builders/v1",
+      "builder_barrier": {
+        "observed_ns": 2502281764660708,
+        "pids": [
+          93841,
+          93842,
+          93844,
+          93845,
+          93846,
+          93848,
+          93850,
+          93851
+        ],
+        "states": {
+          "93841": "T",
+          "93842": "T",
+          "93844": "T",
+          "93845": "T",
+          "93846": "T",
+          "93848": "T",
+          "93850": "T",
+          "93851": "T"
+        },
+        "released_ns": 2502281764737958
+      },
+      "agent_clients": [
+        {
+          "pid": 93841,
+          "task_id": "b132624b52f4f5070a10ac7a279de73c",
+          "role": "cache",
+          "started_ns": 2502281697099250,
+          "released_ns": 2502281764671583,
+          "completed_ns": 2502282654961708,
+          "exit_code": 0
+        },
+        {
+          "pid": 93842,
+          "task_id": "3cca860eb8cbf12381a323a331a0f5de",
+          "role": "expiration",
+          "started_ns": 2502281700190666,
+          "released_ns": 2502281764709625,
+          "completed_ns": 2502282655065708,
+          "exit_code": 0
+        },
+        {
+          "pid": 93844,
+          "task_id": "303f737b03ab828246b21790557a9217",
+          "role": "feature-3",
+          "started_ns": 2502281702848041,
+          "released_ns": 2502281764714791,
+          "completed_ns": 2502282655118583,
+          "exit_code": 0
+        },
+        {
+          "pid": 93845,
+          "task_id": "662fefac4809c4b130acc475d94271b1",
+          "role": "feature-4",
+          "started_ns": 2502281707074541,
+          "released_ns": 2502281764719875,
+          "completed_ns": 2502282655161000,
+          "exit_code": 0
+        },
+        {
+          "pid": 93846,
+          "task_id": "80445bb983cfe567ee7d74ebc0c4ef71",
+          "role": "feature-5",
+          "started_ns": 2502281711345458,
+          "released_ns": 2502281764726666,
+          "completed_ns": 2502282676851416,
+          "exit_code": 0
+        },
+        {
+          "pid": 93848,
+          "task_id": "93c117b0dd138b93306529b4e5bee9db",
+          "role": "feature-6",
+          "started_ns": 2502281714920708,
+          "released_ns": 2502281764731000,
+          "completed_ns": 2502282695835000,
+          "exit_code": 0
+        },
+        {
+          "pid": 93850,
+          "task_id": "fd5003a32c54c0c622524f0a781435f8",
+          "role": "feature-7",
+          "started_ns": 2502281720072625,
+          "released_ns": 2502281764732958,
+          "completed_ns": 2502282695932250,
+          "exit_code": 0
+        },
+        {
+          "pid": 93851,
+          "task_id": "03eb07571bb211d9a59d9d4a1ac522ea",
+          "role": "status",
+          "started_ns": 2502281724173583,
+          "released_ns": 2502281764735458,
+          "completed_ns": 2502282695980583,
+          "exit_code": 0
+        }
+      ],
+      "builder_candidates": [
+        {
+          "task_id": "03eb07571bb211d9a59d9d4a1ac522ea",
+          "role": "status",
+          "revision_id": "1efc71aba9e90a2cb88b3b163620bc64393a0637b54ad2e39c4af6d8562b8cdb",
+          "revision": {
+            "change_id": "83f31c4735d3934f6d38a513bef7537a",
+            "dependencies": {
+              "reads": [
+                {
+                  "path": "status.go",
+                  "version": "8f2d49a20ff99103b52e015c32cc36d7dca7868f52fd1386f4669a47ba24398c"
+                }
+              ],
+              "revisions": [],
+              "writes": [
+                "status.go"
+              ]
+            },
+            "parent_id": "40ed3956ffab0aa14633ef765185fa4b7671454f6fea0ad8ace20a95d2feba38",
+            "tree_id": "445834e4643640751c4f95a3cc4e51d38b318077897ca7aed8e235609221d473"
+          }
+        },
+        {
+          "task_id": "303f737b03ab828246b21790557a9217",
+          "role": "feature-3",
+          "revision_id": "5af300ea8865fd08bd110afd1107216fa8e7a4a43dd48fb9932a7ab36d219016",
+          "revision": {
+            "change_id": "f8ef3506afe768b4370bcc83af9ac675",
+            "dependencies": {
+              "reads": [
+                {
+                  "path": "feature-3.go",
+                  "version": "8030ed4f1c41a0353dc6832409b6c2e6b67e033ce67271af98311b2fd7b3eab6"
+                }
+              ],
+              "revisions": [],
+              "writes": [
+                "feature-3.go"
+              ]
+            },
+            "parent_id": "40ed3956ffab0aa14633ef765185fa4b7671454f6fea0ad8ace20a95d2feba38",
+            "tree_id": "d29c35b57432ab1518d84bc5cb2b4b15715f3d5137782b49fb86c7a39f9744e4"
+          }
+        },
+        {
+          "task_id": "3cca860eb8cbf12381a323a331a0f5de",
+          "role": "expiration",
+          "revision_id": "5c70975bea3bb004913100b94420c65fbdc08586b534a1f1bbde17612a1b879e",
+          "revision": {
+            "change_id": "e143d3634d531bcc1a4628419d8388a4",
+            "dependencies": {
+              "reads": [
+                {
+                  "path": "expiration.go",
+                  "version": "e1bb5eb839f34e6ede884e0865e1e8656b0dc14a8094b12a02c4e91eb17db9ee"
+                }
+              ],
+              "revisions": [],
+              "writes": [
+                "expiration.go"
+              ]
+            },
+            "parent_id": "40ed3956ffab0aa14633ef765185fa4b7671454f6fea0ad8ace20a95d2feba38",
+            "tree_id": "8127f315510e464dfa1bd42ba844be1e9bb01b757bfd55f4f21619cf93fd5867"
+          }
+        },
+        {
+          "task_id": "662fefac4809c4b130acc475d94271b1",
+          "role": "feature-4",
+          "revision_id": "4c445b8d402c8e9ede0c393081f8bba1864c5d7d52cf6e4334a74ff45c42f89b",
+          "revision": {
+            "change_id": "a625fc92cbf28e56d25e4ec8778b01fb",
+            "dependencies": {
+              "reads": [
+                {
+                  "path": "feature-4.go",
+                  "version": "a313673371353719f8a76d6c0840c88f38c3b69585ef09357d102ca7bd93d6de"
+                }
+              ],
+              "revisions": [],
+              "writes": [
+                "feature-4.go"
+              ]
+            },
+            "parent_id": "40ed3956ffab0aa14633ef765185fa4b7671454f6fea0ad8ace20a95d2feba38",
+            "tree_id": "9567fb1ebd2f4e98a3e225962efd0a99205c8cfa2e21f09070449c15056c9b55"
+          }
+        },
+        {
+          "task_id": "80445bb983cfe567ee7d74ebc0c4ef71",
+          "role": "feature-5",
+          "revision_id": "8f804d1983d07bd8d9ecae9dcf2439bc10ca149c453c2ccfa888ebdd62129e3e",
+          "revision": {
+            "change_id": "ba061b3112c83a11b0d4b3955f384df7",
+            "dependencies": {
+              "reads": [
+                {
+                  "path": "feature-5.go",
+                  "version": "796ec663e8f154be5a5a4fdb602db7dbde488cf7a1c7fd8bb1a942ca3bf48dac"
+                }
+              ],
+              "revisions": [],
+              "writes": [
+                "feature-5.go"
+              ]
+            },
+            "parent_id": "40ed3956ffab0aa14633ef765185fa4b7671454f6fea0ad8ace20a95d2feba38",
+            "tree_id": "e9503f9190317a00abd25707cb54a123459e3987c75c051dda853bd5b9aa8f97"
+          }
+        },
+        {
+          "task_id": "93c117b0dd138b93306529b4e5bee9db",
+          "role": "feature-6",
+          "revision_id": "d109b64f7bbdae21ca2c1d66a5804ee148f7fe3f5eda7864248f7fb786e9c65f",
+          "revision": {
+            "change_id": "bb1360eb5a4f3c0f3df739cc2af2c962",
+            "dependencies": {
+              "reads": [
+                {
+                  "path": "feature-6.go",
+                  "version": "be99ade675558a536eba769de0e58a134182e1b28c551b4f85ba63eed8ca0147"
+                }
+              ],
+              "revisions": [],
+              "writes": [
+                "feature-6.go"
+              ]
+            },
+            "parent_id": "40ed3956ffab0aa14633ef765185fa4b7671454f6fea0ad8ace20a95d2feba38",
+            "tree_id": "4a119aed996d3bc4a03e53c1c03ec10b282c8c6d583161f1c2eca454d35d27a9"
+          }
+        },
+        {
+          "task_id": "b132624b52f4f5070a10ac7a279de73c",
+          "role": "cache",
+          "revision_id": "1bc580a5f659e0b85da8cb51d7d042b523d1ccd992a9ad1c61fa9aa6a14001c5",
+          "revision": {
+            "change_id": "112aa195bfd636f0c54edafcde5f5e7c",
+            "dependencies": {
+              "reads": [
+                {
+                  "path": "cache.go",
+                  "version": "e6affd52275c3d847f69af043fe0850163bda02bbd762946f4f377e18c9787d5"
+                }
+              ],
+              "revisions": [],
+              "writes": [
+                "cache.go"
+              ]
+            },
+            "parent_id": "40ed3956ffab0aa14633ef765185fa4b7671454f6fea0ad8ace20a95d2feba38",
+            "tree_id": "eba772c90b66ff35326a9375db09c930d128b449437a941a9dfe8ee7e73212a8"
+          }
+        },
+        {
+          "task_id": "fd5003a32c54c0c622524f0a781435f8",
+          "role": "feature-7",
+          "revision_id": "1ce0651667cdcdd3da595ead5135a6624292d3ce67731d6779999e82e08c14a1",
+          "revision": {
+            "change_id": "7aa6319ec59396a8763ca26c735d90a9",
+            "dependencies": {
+              "reads": [
+                {
+                  "path": "feature-7.go",
+                  "version": "c27bb7079480d6e8eec9bac015948710cc67267fd8900f03d3d492e1a6b2af10"
+                }
+              ],
+              "revisions": [],
+              "writes": [
+                "feature-7.go"
+              ]
+            },
+            "parent_id": "40ed3956ffab0aa14633ef765185fa4b7671454f6fea0ad8ace20a95d2feba38",
+            "tree_id": "70217cf35ac218f18faa0da405159ddf7b513c295cdde47c05fa950625a6cd74"
+          }
+        }
+      ],
+      "fixture_manifest": {
+        "capability_ids": [
+          "251625e50a3170c117ae8aea00edd2327d82866c909607bcf629136d75f29ee5",
+          "2f7b7153bc4b74b338ee9ab935ceb32f016499151897c5d6d1102aafe8716ffb"
+        ],
+        "environment": [
+          "CGO_ENABLED=0",
+          "GOENV=off",
+          "GOMAXPROCS=4",
+          "GOPROXY=off",
+          "GOSUMDB=off",
+          "GOTOOLCHAIN=local",
+          "GOWORK=off"
+        ],
+        "issuer": "ebd811c6b98107fb14f25bb9aa4b1e75",
+        "oracle": "a491dfcd65c9f2c36860ff6a43bb7d47472ce2c83edb28bcf1dc280e1ad030a8",
+        "profile": "eight-builders/v1",
+        "public_key": "hOglpzNPzBQ6a8ARqtg/ymbUeGh22k4mFxuzE84iLng=",
+        "required": [
+          "SESSION-BOUNDARY",
+          "SESSION-EXPIRED-CACHE-HIT",
+          "STATUS-ESCAPED-FACTUAL",
+          "WORKLOAD-FEATURE-3",
+          "WORKLOAD-FEATURE-4",
+          "WORKLOAD-FEATURE-5",
+          "WORKLOAD-FEATURE-6",
+          "WORKLOAD-FEATURE-7"
+        ],
+        "schema": "codevium.validation-fixture/v2",
+        "scope": "dd7bf866a90de66452c276534edb6c45",
+        "target_trees": [
+          "1c6dd4fe3cab63f67911be591f3a9f0d100a92f8689d33f471943c9ce70f76cf",
+          "dd43ffcbc335aa2c6a2770812380f8e660b2ed0615bb2f142429acee0d190f27"
+        ],
+        "tool": {
+          "argv": [
+            "build",
+            "-trimpath",
+            "-buildvcs=false",
+            "-ldflags=-s -w",
+            "-o",
+            "service",
+            "."
+          ],
+          "binary": "/Users/cam/Codevium/.tools/go/bin/go",
+          "files": {
+            "VERSION": "b8491590f9ef7072d890b6a47475283d420379df6b0b34df9ea58b45731b280d",
+            "bin/go": "516c1fbb53b5f8f4852f0c3c379d45bcff53a1032e5cd1a9ca1738f03ba07cb1",
+            "pkg/tool/darwin_arm64/asm": "e610c8c44885d1f35275a35f6c1bbde6657d09c5938d00fffce5febf1dffe921",
+            "pkg/tool/darwin_arm64/compile": "8a3add4030b0f724c535afe946a4fcd27ca235ba869d4d4b91091e0ef8a611e2",
+            "pkg/tool/darwin_arm64/link": "5dfb0e5cb785cbd930b87c96095117bb7844b13c1dbad13dc6932d9cf0820f35"
+          },
+          "platform": "darwin/arm64",
+          "version": "go1.27.2"
+        },
+        "trees": [
+          "1c6dd4fe3cab63f67911be591f3a9f0d100a92f8689d33f471943c9ce70f76cf",
+          "445834e4643640751c4f95a3cc4e51d38b318077897ca7aed8e235609221d473",
+          "4a119aed996d3bc4a03e53c1c03ec10b282c8c6d583161f1c2eca454d35d27a9",
+          "70217cf35ac218f18faa0da405159ddf7b513c295cdde47c05fa950625a6cd74",
+          "8127f315510e464dfa1bd42ba844be1e9bb01b757bfd55f4f21619cf93fd5867",
+          "9567fb1ebd2f4e98a3e225962efd0a99205c8cfa2e21f09070449c15056c9b55",
+          "d29c35b57432ab1518d84bc5cb2b4b15715f3d5137782b49fb86c7a39f9744e4",
+          "d9064c7fe99fec32317c1a68a1eed8b5c9da2b89d1fd41df18190b621ea12213",
+          "dd43ffcbc335aa2c6a2770812380f8e660b2ed0615bb2f142429acee0d190f27",
+          "e9503f9190317a00abd25707cb54a123459e3987c75c051dda853bd5b9aa8f97",
+          "eba772c90b66ff35326a9375db09c930d128b449437a941a9dfe8ee7e73212a8"
+        ]
+      },
+      "failed_composition_details": {
+        "base_revision": "40ed3956ffab0aa14633ef765185fa4b7671454f6fea0ad8ace20a95d2feba38",
+        "members": [
+          "1bc580a5f659e0b85da8cb51d7d042b523d1ccd992a9ad1c61fa9aa6a14001c5",
+          "1ce0651667cdcdd3da595ead5135a6624292d3ce67731d6779999e82e08c14a1",
+          "1efc71aba9e90a2cb88b3b163620bc64393a0637b54ad2e39c4af6d8562b8cdb",
+          "4c445b8d402c8e9ede0c393081f8bba1864c5d7d52cf6e4334a74ff45c42f89b",
+          "5af300ea8865fd08bd110afd1107216fa8e7a4a43dd48fb9932a7ab36d219016",
+          "5c70975bea3bb004913100b94420c65fbdc08586b534a1f1bbde17612a1b879e",
+          "8f804d1983d07bd8d9ecae9dcf2439bc10ca149c453c2ccfa888ebdd62129e3e",
+          "d109b64f7bbdae21ca2c1d66a5804ee148f7fe3f5eda7864248f7fb786e9c65f"
+        ],
+        "objective_id": "dd7bf866a90de66452c276534edb6c45",
+        "tree_id": "1c6dd4fe3cab63f67911be591f3a9f0d100a92f8689d33f471943c9ce70f76cf"
+      },
+      "compiler_pid": 93938,
+      "compiler_observed_ns": 2502284345423291,
+      "actual_compiler_observed": true,
+      "cleanup_ms": 435.9694169834256,
+      "final_state": "cancelled",
+      "starts": 4,
+      "session_retirement_ms": [
+        469.1344159655273,
+        342.1290838159621,
+        323.7944170832634,
+        236.78820813074708
+      ],
+      "final_accounting": {
+        "spent": 0,
+        "reserved": 0,
+        "limit": 32,
+        "logical_time": 0
+      },
+      "operation_attempts": [],
+      "owned_resources_after_cleanup": 0,
+      "owned_processes_after_cleanup": 0,
+      "owned_caches_after_cleanup": 0,
+      "accepted_revision_unchanged": true,
+      "evidence_count": 0,
+      "replacement_budget_survives_restart": true,
+      "human_approval_events": 0,
+      "qualification": "native trusted fixture interruption with conservative CPU capacity bound; exact aborted CPU and complete M2 qualification separate"
+    },
+    "failures": [],
+    "elapsed_seconds": 6.706945709418505,
+    "raw_report_sha256": "ff562ab150f0ea3faef1f2c7b23bf13b717b35360419431f58381cc299f325a8"
+  }
+}

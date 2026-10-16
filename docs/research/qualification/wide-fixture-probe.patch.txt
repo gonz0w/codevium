@@ -1,0 +1,349 @@
+--- a/internal/validation/model.go
++++ b/internal/validation/model.go
+@@ -117,0 +118 @@
++	Profile       string   `json:"profile,omitempty"`
+@@ -135 +136 @@
+-	return Manifest{caps, Environment(), issuer, source.ID("oracle", oracle), key, slices.Clone(Required), "codevium.validation-fixture/v1", scope, targets, tool, Allowlist()}
++	return Manifest{CapabilityIDs: caps, Environment: Environment(), Issuer: issuer, Oracle: source.ID("oracle", oracle), PublicKey: key, Required: slices.Clone(Required), Schema: "codevium.validation-fixture/v1", Scope: scope, TargetTrees: targets, Tool: tool, Trees: Allowlist()}
+@@ -139,0 +141,3 @@
++	if m.Profile == WorkloadProfile {
++		expected = NewWorkloadManifest(m.Tool, m.Issuer, m.Scope, m.PublicKey, m.CapabilityIDs)
++	}
+@@ -222 +226 @@
+-	if !reflect.DeepEqual(p, want) || p.Issued < 0 || p.Issued > now || p.Expires <= now || p.Expires <= p.Issued || p.Expires > p.Issued+60 || !slices.Contains(m.TargetTrees, c.TreeID) || c.ObjectiveID != m.Scope || !slices.IsSorted(p.Failures) || p.Failures == nil || len(p.Failures) > len(Required) || p.Passed != (len(p.Failures) == 0) {
++	if !reflect.DeepEqual(p, want) || p.Issued < 0 || p.Issued > now || p.Expires <= now || p.Expires <= p.Issued || p.Expires > p.Issued+60 || !slices.Contains(m.TargetTrees, c.TreeID) || c.ObjectiveID != m.Scope || !slices.IsSorted(p.Failures) || p.Failures == nil || len(p.Failures) > len(m.Required) || p.Passed != (len(p.Failures) == 0) {
+@@ -229 +233 @@
+-		if !slices.Contains(Required, f) || i > 0 && p.Failures[i-1] == f {
++		if !slices.Contains(m.Required, f) || i > 0 && p.Failures[i-1] == f {
+--- a/internal/validation/runner.go
++++ b/internal/validation/runner.go
+@@ -194 +194,5 @@
+-	failures, err = Oracle(ctx, "http://"+address, tree)
++	if m.Profile == WorkloadProfile {
++		failures, err = WorkloadOracle(ctx, "http://"+address, tree)
++	} else {
++		failures, err = Oracle(ctx, "http://"+address, tree)
++	}
+--- a/internal/validation/workload.go
++++ b/internal/validation/workload.go
+@@ -0,0 +1,95 @@
++// SPDX-License-Identifier: BSD-3-Clause
++package validation
++
++import (
++	"crypto/ed25519"
++	_ "embed"
++	"fmt"
++	"slices"
++	"strings"
++	"sync"
++
++	"github.com/gonz0w/codevium/internal/source"
++)
++
++const WorkloadProfile = "eight-builders/v1"
++
++//go:embed workload_oracle.go
++var workloadOracleSource []byte
++
++var WorkloadRoles = []string{"expiration", "cache", "status", "feature-3", "feature-4", "feature-5", "feature-6", "feature-7"}
++
++// WorkloadVariant has fifty exact 64-KiB files and eight independently editable
++// behaviors. Padding is synthetic source pressure, not additional functionality.
++func WorkloadVariant(mask uint8, repair bool) (source.Tree, map[string][]byte) {
++	base, content := Variant(mask&1 != 0, mask&2 != 0, mask&4 != 0, repair)
++	files := map[string][]byte{}
++	for _, entry := range base {
++		files[entry.Path] = content[*entry.Blob]
++	}
++	files["main.go"] = []byte(strings.Replace(string(service), "mux := http.NewServeMux()", "mux := http.NewServeMux(); registerWorkload(mux)", 1))
++	files["workload.go"] = []byte("package main\nimport (\"fmt\"; \"net/http\")\nfunc registerWorkload(mux *http.ServeMux) {\nvalues := []bool{feature3,feature4,feature5,feature6,feature7}\nfor i, value := range values { mux.HandleFunc(fmt.Sprintf(\"/feature/%d\", i+3),func(w http.ResponseWriter,r *http.Request){fmt.Fprintf(w,\"%t\",value)}) }\n}\n")
++	for i := 3; i < 8; i++ {
++		files[fmt.Sprintf("feature-%d.go", i)] = fmt.Appendf(nil, "package main\nconst feature%d = %t\n", i, mask&(1<<i) != 0)
++	}
++	for i := 0; len(files) < source.MaxFiles; i++ {
++		name := fmt.Sprintf("padding-%02d.go", i)
++		files[name] = fmt.Appendf(nil, "package main\n// fixed synthetic padding %d\n", i)
++	}
++	tree := source.Tree{}
++	blobs := map[string][]byte{}
++	for name, data := range files {
++		data = append(data, '\n', '/', '/')
++		data = append(data, []byte(strings.Repeat("x", source.MaxFileBytes-len(data)))...)
++		id := source.ID("blob", data)
++		blobs[id] = data
++		tree = append(tree, source.Entry{Blob: &id, Kind: "file", Mode: 0644, Path: name})
++	}
++	slices.SortFunc(tree, func(a, b source.Entry) int { return strings.Compare(a.Path, b.Path) })
++	return tree, blobs
++}
++
++type workloadInput struct {
++	ID     string
++	Mask   uint8
++	Repair bool
++}
++
++var workloadInputs = sync.OnceValue(func() []workloadInput {
++	inputs := []workloadInput{}
++	add := func(mask uint8, repair bool) {
++		tree, _ := WorkloadVariant(mask, repair)
++		id, _ := source.ObjectID("tree", tree)
++		inputs = append(inputs, workloadInput{id, mask, repair})
++	}
++	add(0, false)
++	for i := 0; i < 8; i++ {
++		add(1<<i, false)
++	}
++	add(255, false)
++	add(255, true)
++	return inputs
++})
++
++func NewWorkloadManifest(tool Tool, issuer, scope string, key ed25519.PublicKey, caps []string) Manifest {
++	m := NewManifest(tool, issuer, scope, key, caps)
++	m.Profile = WorkloadProfile
++	m.Schema = "codevium.validation-fixture/v2"
++	m.Oracle = source.ID("oracle", append(slices.Clone(oracle), workloadOracleSource...))
++	m.Trees = []string{}
++	m.TargetTrees = []string{}
++	m.Required = slices.Clone(Required)
++	for i := 3; i < 8; i++ {
++		m.Required = append(m.Required, fmt.Sprintf("WORKLOAD-FEATURE-%d", i))
++	}
++	for _, input := range workloadInputs() {
++		m.Trees = append(m.Trees, input.ID)
++		if input.Mask == 255 {
++			m.TargetTrees = append(m.TargetTrees, input.ID)
++		}
++	}
++	slices.Sort(m.Trees)
++	slices.Sort(m.TargetTrees)
++	slices.Sort(m.Required)
++	return m
++}
+--- a/internal/validation/workload_oracle.go
++++ b/internal/validation/workload_oracle.go
+@@ -0,0 +1,62 @@
++// SPDX-License-Identifier: BSD-3-Clause
++package validation
++
++import (
++	"context"
++	"fmt"
++	"io"
++	"net/http"
++	"slices"
++
++	"github.com/gonz0w/codevium/internal/source"
++)
++
++func WorkloadOracle(ctx context.Context, endpoint string, tree source.Tree) ([]string, error) {
++	id, err := source.ObjectID("tree", tree)
++	if err != nil {
++		return nil, err
++	}
++	var input *workloadInput
++	for _, candidate := range workloadInputs() {
++		if candidate.ID == id {
++			input = &candidate
++			break
++		}
++	}
++	if input == nil {
++		return nil, fmt.Errorf("workload oracle tree not governed")
++	}
++	legacy, _ := Variant(input.Mask&1 != 0, input.Mask&2 != 0, input.Mask&4 != 0, input.Repair)
++	failures, err := Oracle(ctx, endpoint, legacy)
++	if err != nil {
++		return nil, err
++	}
++	client := &http.Client{Timeout: 1000000000, Transport: &http.Transport{Proxy: nil, DisableKeepAlives: true}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
++	defer client.CloseIdleConnections()
++	for i := 3; i < 8; i++ {
++		req, err := http.NewRequestWithContext(ctx, "GET", fmt.Sprintf("%s/feature/%d", endpoint, i), nil)
++		if err != nil {
++			return nil, err
++		}
++		res, err := client.Do(req)
++		if err != nil {
++			return nil, err
++		}
++		data, readErr := io.ReadAll(io.LimitReader(res.Body, 4097))
++		closeErr := res.Body.Close()
++		if readErr != nil {
++			return nil, readErr
++		}
++		if closeErr != nil {
++			return nil, closeErr
++		}
++		if len(data) > 4096 {
++			return nil, fmt.Errorf("workload oracle response limit")
++		}
++		if res.StatusCode != 200 || string(data) != fmt.Sprintf("%t", input.Mask&(1<<i) != 0) {
++			failures = append(failures, fmt.Sprintf("WORKLOAD-FEATURE-%d", i))
++		}
++	}
++	slices.Sort(failures)
++	return failures, nil
++}
+--- a/internal/store/workload_spike_test.go
++++ b/internal/store/workload_spike_test.go
+@@ -0,0 +1,157 @@
++// SPDX-License-Identifier: BSD-3-Clause
++package store
++
++import (
++	"context"
++	"crypto/ed25519"
++	"crypto/rand"
++	"encoding/json"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"sync"
++	"testing"
++	"time"
++
++	"github.com/gonz0w/codevium/internal/source"
++	"github.com/gonz0w/codevium/internal/validation"
++)
++
++func TestWorkloadShapeSpike(t *testing.T) {
++	started := time.Now()
++	report := map[string]any{"qualified": false, "governing_promotions": 0, "scope": "private source/store and actual Go/HTTP shape; no public governing acceptance"}
++	defer func() {
++		report["elapsed_seconds"] = time.Since(started).Seconds()
++		report["failed"] = t.Failed()
++		data, err := json.MarshalIndent(report, "", "  ")
++		if err != nil {
++			t.Fatal(err)
++		}
++		if err = os.WriteFile(os.Getenv("CODEVIUM_WIDE_RESULT"), append(data, '\n'), 0600); err != nil {
++			t.Fatal(err)
++		}
++	}()
++	s := newStore(t)
++	files := func(mask uint8, repair bool) map[string]string {
++		tree, blobs := validation.WorkloadVariant(mask, repair)
++		out := map[string]string{}
++		for _, entry := range tree {
++			data := blobs[*entry.Blob]
++			if len(data) != 65536 {
++				t.Fatal("wrong byte length")
++			}
++			out[entry.Path] = string(data)
++		}
++		return out
++	}
++	base := publish(t, s, nil, "", files(0, false))
++	var wg sync.WaitGroup
++	start := make(chan struct{})
++	ids := make([]string, 8)
++	for i := 0; i < 8; i++ {
++		wg.Add(1)
++		go func() {
++			defer wg.Done()
++			<-start
++			p := publish(t, s, &base.RevisionID, "", files(1<<i, false))
++			ids[i] = p.RevisionID
++		}()
++	}
++	close(start)
++	wg.Wait()
++	if t.Failed() {
++		return
++	}
++	composition, err := s.Compose(base.RevisionID, ids)
++	if err != nil {
++		t.Fatal(err)
++	}
++	c, err := loadComposition(s.db, composition, s.objective)
++	if err != nil {
++		t.Fatal(err)
++	}
++	tree, blobs, err := loadTree(s.db, c.TreeID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	expected, _ := validation.WorkloadVariant(255, false)
++	expectedID, _ := source.ObjectID("tree", expected)
++	if c.TreeID != expectedID || len(c.Members) != 8 {
++		t.Fatal("lost composed edit")
++	}
++	writes := []any{}
++	for _, id := range ids {
++		r, err := loadRevision(s.db, id, s.objective)
++		if err != nil || len(r.Dependencies.Writes) != 1 {
++			t.Fatal("non-independent source edits", err)
++		}
++		writes = append(writes, r.Dependencies.Writes)
++	}
++	report["member_revisions"] = ids
++	report["writes"] = writes
++	report["composition"] = c
++	report["composition_id"] = composition
++	report["source_files"] = len(tree)
++	report["source_file_bytes"] = 65536
++	report["composition_seconds"] = time.Since(started).Seconds()
++	binary, err := filepath.Abs("../../.tools/go/bin/go")
++	if err != nil {
++		t.Fatal(err)
++	}
++	tool, err := validation.PinTool(binary)
++	if err != nil {
++		t.Fatal(err)
++	}
++	pub, _, err := ed25519.GenerateKey(rand.Reader)
++	if err != nil {
++		t.Fatal(err)
++	}
++	m := validation.NewWorkloadManifest(tool, strings.Repeat("1", 32), s.objective, pub, []string{strings.Repeat("a", 64), strings.Repeat("b", 64)})
++	manifest, err := source.Canonical(m)
++	if err != nil {
++		t.Fatal(err)
++	}
++	report["manifest_bytes"] = len(manifest)
++	report["allowlisted_trees"] = len(m.Trees)
++	cache := filepath.Join(t.TempDir(), "cache")
++	if err = os.Mkdir(cache, 0700); err != nil {
++		t.Fatal(err)
++	}
++	builds := []any{}
++	for _, repair := range []bool{false, true} {
++		if repair {
++			p := publish(t, s, &base.RevisionID, "", files(255, true))
++			r, err := loadRevision(s.db, p.RevisionID, s.objective)
++			if err != nil {
++				t.Fatal(err)
++			}
++			tree, blobs, err = loadTree(s.db, r.TreeID)
++			if err != nil {
++				t.Fatal(err)
++			}
++		}
++		dir := t.TempDir()
++		artifact, failures, usage, err := validation.RunMeasured(context.Background(), m, tree, blobs, dir, cache)
++		builds = append(builds, map[string]any{"repair": repair, "artifact_bytes": len(artifact), "artifact_sha256": validation.Raw(artifact), "failures": failures, "usage": usage, "error": fmtError(err)})
++		report["builds"] = builds
++		if err != nil {
++			t.Fatal(err)
++		}
++		if repair && len(failures) != 0 || !repair && !reflect.DeepEqual(failures, []string{"SESSION-BOUNDARY", "SESSION-EXPIRED-CACHE-HIT"}) {
++			t.Fatal("unexpected independent result", failures)
++		}
++	}
++	var retained int64
++	if err = s.db.QueryRow("SELECT SUM(length(bytes)) FROM blobs").Scan(&retained); err != nil {
++		t.Fatal(err)
++	}
++	report["retained_source_bytes"] = retained
++}
++
++func fmtError(err error) string {
++	if err == nil {
++		return ""
++	}
++	return err.Error()
++}

@@ -1,0 +1,125 @@
+{
+  "allowlisted_trees": 11,
+  "builds": [
+    {
+      "artifact_bytes": 5622722,
+      "artifact_sha256": "6147900f0d11ee19184548324952f6f8264a7c0cdeca859d4ee0be97802fd6d1",
+      "error": "",
+      "failures": [
+        "SESSION-BOUNDARY",
+        "SESSION-EXPIRED-CACHE-HIT"
+      ],
+      "repair": false,
+      "usage": {
+        "composition": "",
+        "elapsed_ns": 8822194708,
+        "exit_code": 0,
+        "id": "",
+        "max_rss_bytes": 303759360,
+        "pid": 59870,
+        "schema": "codevium.build-usage/v1",
+        "system_us": 4527477,
+        "user_us": 20023223,
+        "waited": true
+      }
+    },
+    {
+      "artifact_bytes": 5622722,
+      "artifact_sha256": "51a6d07a54d0754a21d76f2c85bbab39c70de034ad885220b4816c8acf05c0b7",
+      "error": "",
+      "failures": [],
+      "repair": true,
+      "usage": {
+        "composition": "",
+        "elapsed_ns": 443865958,
+        "exit_code": 0,
+        "id": "",
+        "max_rss_bytes": 132169728,
+        "pid": 60322,
+        "schema": "codevium.build-usage/v1",
+        "system_us": 303788,
+        "user_us": 378211,
+        "waited": true
+      }
+    }
+  ],
+  "composition": {
+    "base_revision": "14d11e1477beee5e54cb7ddcc64020a8f00413db4dcd9844830afce3620c1389",
+    "members": [
+      "4bf03f59b701843fb94a2258cc1f02af1ef72c70f4266e7027dbfc0f73bb7f39",
+      "9ad5641f32966422e3d549d35dacf26e6956883b3420f2af9a33fb64d29111a2",
+      "a50ef4363a269a3643e81eaf7b20cfff873e76dad7e5871a4775cadf3d3ecb69",
+      "b36dbe6d62a80c8b0b864089893977a2c4a958273eee793f8ef041fa227c2637",
+      "c98926535f96196a39f267bc734ba92a0d37dccfa55f626e695daa5befb03ac7",
+      "d24393439f793d8895c8f14da49f7c01f9f35b2a964753bb0de1103a193e0f7f",
+      "db4aeb1a988aa22d5453427ca7df21b971499f4dc1e1f46e17762be13dcd8f26",
+      "f8611142f9b668ae4511c4429b9bc369d490a39c10c9063fe3fb426776132cef"
+    ],
+    "objective_id": "e0115c5b5197c3ec25c872555f63a15c",
+    "tree_id": "1c6dd4fe3cab63f67911be591f3a9f0d100a92f8689d33f471943c9ce70f76cf"
+  },
+  "composition_id": "e9f8ad0e0d91e0e5b6629080810348dbd8489860932537c9e3f769aa52523b08",
+  "composition_seconds": 0.471297916,
+  "elapsed_seconds": 10.694909333,
+  "failed": false,
+  "governing_promotions": 0,
+  "manifest_bytes": 2327,
+  "member_revisions": [
+    "4bf03f59b701843fb94a2258cc1f02af1ef72c70f4266e7027dbfc0f73bb7f39",
+    "d24393439f793d8895c8f14da49f7c01f9f35b2a964753bb0de1103a193e0f7f",
+    "b36dbe6d62a80c8b0b864089893977a2c4a958273eee793f8ef041fa227c2637",
+    "f8611142f9b668ae4511c4429b9bc369d490a39c10c9063fe3fb426776132cef",
+    "c98926535f96196a39f267bc734ba92a0d37dccfa55f626e695daa5befb03ac7",
+    "db4aeb1a988aa22d5453427ca7df21b971499f4dc1e1f46e17762be13dcd8f26",
+    "a50ef4363a269a3643e81eaf7b20cfff873e76dad7e5871a4775cadf3d3ecb69",
+    "9ad5641f32966422e3d549d35dacf26e6956883b3420f2af9a33fb64d29111a2"
+  ],
+  "qualified": false,
+  "retained_source_bytes": 3866624,
+  "scope": "private source/store and actual Go/HTTP shape; no public governing acceptance",
+  "source_file_bytes": 65536,
+  "source_files": 50,
+  "writes": [
+    [
+      "expiration.go"
+    ],
+    [
+      "cache.go"
+    ],
+    [
+      "status.go"
+    ],
+    [
+      "feature-3.go"
+    ],
+    [
+      "feature-4.go"
+    ],
+    [
+      "feature-5.go"
+    ],
+    [
+      "feature-6.go"
+    ],
+    [
+      "feature-7.go"
+    ]
+  ],
+  "candidate": "f549114",
+  "date": "2026-10-15",
+  "execution": {
+    "elapsed_seconds": 14.110310249961913,
+    "exit_code": 0,
+    "timebox_seconds": 300
+  },
+  "profile": "macOS-27.0-arm64-arm-64bit-Mach-O",
+  "host_contention": "Concurrent main CI 38826878781; no isolated performance qualification.",
+  "input_sha256": {
+    "internal/validation/model.go": "deb577c5c71bbc7360c579d572a090c7105e0806c596ee231dc15088303103bb",
+    "internal/validation/runner.go": "1944692bbda12f08b7715fd8faa6f16155b2643c409644b43918587cfb0542e3",
+    "internal/validation/workload.go": "00e9dfe35ee0297cb6993142fc812f74f1a1bb7fe732bfc4632ad3fe625b5548",
+    "internal/validation/workload_oracle.go": "77997d70a0205cca561e1da0f03336e0b8589630ab0ec222a79ed3eb1cdae34c",
+    "internal/store/workload_spike_test.go": "3f88fc85e0fcc20581b5d833fdb68717ad85720e156b9b6b63616254a2bf5e20"
+  },
+  "prototype_patch_sha256": "500a50ae704276f8578ec1eb48b469c0855de2ee235ef51f444ea34609942ecd"
+}
