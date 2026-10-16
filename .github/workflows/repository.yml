@@ -46,6 +46,7 @@ jobs:
         run: make verify
       - name: Diagnose native observer (unqualified research)
         if: github.event_name == 'workflow_dispatch' && inputs.observer_diagnostics
+        timeout-minutes: 5
         run: python3 tools/observer-diagnostics.py
 
   pr-title:

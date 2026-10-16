@@ -131,6 +131,7 @@ def main():
         harness = replace_once(original.read_text(),
                                "measurement = measure['Measurement'](str(ROOT / '.tools/native-sampler'), directory)",
                                "measurement = measure['Measurement'](" + repr(str(observer)) + ", directory)")
+        (directory / 'harness.py').write_text(harness)
         product = dict(__file__=str(original), __name__='observer_research')
         exec(compile(harness, str(original), 'exec'), product)
         env = product['environment']()

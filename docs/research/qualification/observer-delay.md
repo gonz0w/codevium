@@ -25,6 +25,27 @@ Current-process and runner-process background scheduling queries returned zero;
 an inherited Darwin background policy was not established. These exploratory
 observations do not clear the failure or qualify a changed observer.
 
+The [sanitized diagnostic results](observer-diagnostic-results.json) retain that
+prototype, a tooling-authoring failure before native execution, two corrected
+local controller-interruption observations and the
+[actual CI diagnostic dispatch](https://github.com/gonz0w/codevium/actions/runs/38834421599).
+The latter executed signed `9225f24` and passed both observations in 52.253 seconds,
+with tick gaps of 17.806 and 14.960 ms. The corrected local tool passed both in
+51.372 seconds, with gaps of 12.538 and 12.177 ms. All six native diagnostic
+observations used 158.019 seconds of measured execution including their setup;
+tool authoring and investigation time are outside that execution total. The early
+prototype lacked explicit errno preservation and establishes no stronger claim.
+No run reproduced or explained the 73.438-ms failure. No observer correction was
+adopted, and the product executable inventory remains unchanged.
+
+The subsequent required [CI 38834425933](https://github.com/gonz0w/codevium/actions/runs/38834425933)
+at merge candidate `09ba1a5` observed six passing interruption schedules. It still
+failed qualification because the original failure at identical executable inputs
+remains unresolved. Its normal matrix did not run. The diagnostic result record
+retains that failed overall result, every schedule's resource summary and the
+private full-report digest. This demonstrates preservation of a failed inventory;
+it does not establish a recovery or permit selecting only passing attempts.
+
 `tools/observer-diagnostics.py` makes the next test reproducible on the actual CI
 worker. It checks the pinned native compiler/SDK/Go profile, builds the current
 CLI and a private instrumented observer, runs the native observer self-test and
@@ -47,6 +68,9 @@ explicitly dispatch the existing Repository foundation workflow on the research
 branch with `observer_diagnostics=true`. Its check is named `observer-diagnostics`;
 it never emits `repo-hygiene` or substitutes for the required check. Normal PR,
 push and default dispatch execution still run complete `make verify`.
+The diagnostic step additionally has a five-minute CI timeout. The executed
+`9225f24` probe used the 280-second process alarm; the step timeout and saved
+private in-memory harness were added afterward as tooling safeguards.
 Every diagnostic report is permanently marked `qualified=false` and
 `diagnostic_only=true`, including successful observations. Further implementation
 requires a supported cause/decision and fresh candidate-bound qualification;

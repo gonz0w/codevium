@@ -28,6 +28,11 @@ source/binary findings. The audit covers **38/38 reviewed cases** and reports
 digests and complete inventories were checked. The standalone audit returns zero;
 `--require-complete` returns one for the unchanged unmet numeric throughput gate.
 
+Independent [CI retained a sampling failure](../research/qualification/observer-delay.md)
+at the same product executable inventory. Diagnostic-only observations on the
+actual worker did not reproduce or explain it. The passing recorded audit and
+local matrices cannot override that unresolved CI result.
+
 Thirty distinct governing promotions charged 478.516 seconds across serial runs,
 or approximately 0.06269 promotions/second. Rate min/p50/p95/max was
 0.05917/0.06163/0.06780/0.06846 per second. Each run used eight separate authenticated

@@ -15,12 +15,17 @@ PROBE = runpy.run_path(str(ROOT / 'tools/observer-diagnostics.py'))
 class ObserverDiagnostics(unittest.TestCase):
     def test_dispatch_uses_separate_check_and_exclusive_execution(self):
         workflow = yaml.safe_load((ROOT / '.github/workflows/repository.yml').read_text())
+        events = workflow.get('on', workflow.get(True))  # YAML 1.1 represents `on` as True.
+        option = events['workflow_dispatch']['inputs']['observer_diagnostics']
+        self.assertEqual(option['type'], 'boolean')
+        self.assertIs(option['default'], False)
         job = workflow['jobs']['hygiene']
         self.assertEqual(job['name'], "${{ github.event_name == 'workflow_dispatch' && inputs.observer_diagnostics && 'observer-diagnostics' || 'repo-hygiene' }}")
         verify, probe = [step for step in job['steps'] if step.get('run') in
                          ('make verify', 'python3 tools/observer-diagnostics.py')]
         self.assertEqual(verify['if'], "github.event_name != 'workflow_dispatch' || !inputs.observer_diagnostics")
         self.assertEqual(probe['if'], "github.event_name == 'workflow_dispatch' && inputs.observer_diagnostics")
+        self.assertEqual(probe['timeout-minutes'], 5)
 
     def test_changed_native_source_requires_instrumentation_review(self):
         source = (ROOT / 'tools/native-resource/sampler.c').read_text()
