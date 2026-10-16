@@ -20,7 +20,8 @@
       "tests": [
         "internal/source:TestTypedIdentityAndCanonicalRejection",
         "internal/source:TestFilesystemRoundTripAndDestinationSafety",
-        "internal/store:TestPersistentSourceHistoryAndRename"
+        "internal/store:TestPersistentSourceHistoryAndRename",
+        "internal/store:TestTreeReadEmptyDuplicateAndLinkContent"
       ]
     },
     {
@@ -30,11 +31,12 @@
         "CV-T11"
       ],
       "evidence": "native-component",
-      "contract": "Unsafe paths, symlink/case/parent collisions, governing overlap and corrupt materialization fail without changing foreign state.",
+      "contract": "Unsafe paths, symlink/case/parent collisions, governing overlap and corrupt materialization fail without changing foreign state. Full maximum-size reads reject later byte/blob/manifest/mirror corruption on the same open store.",
       "tests": [
         "internal/source:TestTreeSafety",
         "internal/source:TestFilesystemRoundTripAndDestinationSafety",
-        "internal/store:TestCorruptionRejectedBeforeOutput"
+        "internal/store:TestCorruptionRejectedBeforeOutput",
+        "internal/store:TestTreeReadMaximumBytesAndFreshIntegrity"
       ]
     },
     {
@@ -78,7 +80,8 @@
         "internal/store:TestSourceAndManagedStateExhaustionRollback",
         "internal/store:TestChunkReceiptsContiguityAndIncompleteSource",
         "internal/store:TestBlobVisibilityRequiresPublicationOrOwnCompletedUpload",
-        "internal/store:TestManagedBytesCountLinksWithoutFollowing"
+        "internal/store:TestManagedBytesCountLinksWithoutFollowing",
+        "internal/store:TestTreeReadRejectsNonBlobStorage"
       ]
     },
     {

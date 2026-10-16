@@ -1,0 +1,31 @@
+=== RUN   TestTreeReadMaximumBytesAndFreshIntegrity
+=== RUN   TestTreeReadMaximumBytesAndFreshIntegrity/none
+=== RUN   TestTreeReadMaximumBytesAndFreshIntegrity/changed-byte
+=== RUN   TestTreeReadMaximumBytesAndFreshIntegrity/missing-blob
+=== RUN   TestTreeReadMaximumBytesAndFreshIntegrity/oversized-blob
+=== RUN   TestTreeReadMaximumBytesAndFreshIntegrity/missing-entry
+=== RUN   TestTreeReadMaximumBytesAndFreshIntegrity/extra-entry
+=== RUN   TestTreeReadMaximumBytesAndFreshIntegrity/changed-mode
+=== RUN   TestTreeReadMaximumBytesAndFreshIntegrity/changed-manifest
+--- PASS: TestTreeReadMaximumBytesAndFreshIntegrity (0.21s)
+    --- PASS: TestTreeReadMaximumBytesAndFreshIntegrity/none (0.03s)
+    --- PASS: TestTreeReadMaximumBytesAndFreshIntegrity/changed-byte (0.03s)
+    --- PASS: TestTreeReadMaximumBytesAndFreshIntegrity/missing-blob (0.03s)
+    --- PASS: TestTreeReadMaximumBytesAndFreshIntegrity/oversized-blob (0.02s)
+    --- PASS: TestTreeReadMaximumBytesAndFreshIntegrity/missing-entry (0.03s)
+    --- PASS: TestTreeReadMaximumBytesAndFreshIntegrity/extra-entry (0.03s)
+    --- PASS: TestTreeReadMaximumBytesAndFreshIntegrity/changed-mode (0.03s)
+    --- PASS: TestTreeReadMaximumBytesAndFreshIntegrity/changed-manifest (0.02s)
+=== RUN   TestTreeReadRejectsNonBlobStorage
+=== RUN   TestTreeReadRejectsNonBlobStorage/text
+=== RUN   TestTreeReadRejectsNonBlobStorage/integer
+=== RUN   TestTreeReadRejectsNonBlobStorage/real
+=== RUN   TestTreeReadRejectsNonBlobStorage/oversized-text
+--- PASS: TestTreeReadRejectsNonBlobStorage (0.02s)
+    --- PASS: TestTreeReadRejectsNonBlobStorage/text (0.01s)
+    --- PASS: TestTreeReadRejectsNonBlobStorage/integer (0.01s)
+    --- PASS: TestTreeReadRejectsNonBlobStorage/real (0.01s)
+    --- PASS: TestTreeReadRejectsNonBlobStorage/oversized-text (0.01s)
+=== RUN   TestTreeReadEmptyDuplicateAndLinkContent
+--- PASS: TestTreeReadEmptyDuplicateAndLinkContent (0.01s)
+PASS

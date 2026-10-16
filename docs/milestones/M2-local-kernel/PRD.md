@@ -131,3 +131,5 @@ synthetic comment padding; eight observable behaviors require independent proof.
 This admits workload execution, not the unchanged 10 accepted revisions/s result.
 
 [ADR 0013](../../adr/0013-current-verification-and-qualification-history.md) separates current verification from retained qualification history. Every current correctness/resource/cadence gate still applies; known unresolved observations remain input-bound full-M2 blockers across clean caches and source changes. Passing current CI does not resolve them.
+
+[ADR 0014](../../adr/0014-bounded-batched-source-reads.md) admits bounded batched source reads with complete per-read byte/identity/tree/mirror verification, preserving current authority, stored identities and every numeric gate. Maximum-size and post-read corruption contracts remain required; query counts and exploratory profiles do not establish governing throughput.

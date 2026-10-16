@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"unicode/utf8"
 
 	"github.com/gonz0w/codevium/internal/source"
@@ -63,22 +64,9 @@ func loadTree(q queryer, id string) (source.Tree, map[string][]byte, error) {
 	if source.ID("tree", b) != id {
 		return nil, nil, errors.New("corrupt tree identity")
 	}
-	blobs := map[string][]byte{}
-	for _, entry := range tree {
-		if entry.Blob != nil {
-			var length int
-			if e := q.QueryRow("SELECT length(bytes) FROM blobs WHERE digest=?", *entry.Blob).Scan(&length); e != nil {
-				return nil, nil, e
-			}
-			if length > source.MaxFileBytes {
-				return nil, nil, errors.New("referenced file byte limit")
-			}
-			data, e := loadBlob(q, *entry.Blob)
-			if e != nil {
-				return nil, nil, e
-			}
-			blobs[*entry.Blob] = data
-		}
+	blobs, e := loadTreeBlobs(q, tree)
+	if e != nil {
+		return nil, nil, e
 	}
 	if e := tree.Validate(blobs); e != nil {
 		return nil, nil, e
@@ -110,6 +98,53 @@ func loadTree(q queryer, id string) (source.Tree, map[string][]byte, error) {
 	}
 	return tree, blobs, nil
 }
+
+// loadTreeBlobs reads at most the referenced bounded files in one query. Its
+// caller must run Tree.Validate to verify every source digest and tree rule.
+func loadTreeBlobs(q queryer, tree source.Tree) (map[string][]byte, error) {
+	if tree == nil || len(tree) > source.MaxEntries {
+		return nil, errors.New("invalid tree entry count")
+	}
+	refs := map[string]bool{}
+	files := 0
+	for _, entry := range tree {
+		if entry.Blob != nil {
+			files++
+			if files > source.MaxFiles || !source.ValidID(*entry.Blob, 64) {
+				return nil, errors.New("invalid tree blob references")
+			}
+			refs[*entry.Blob] = true
+		}
+	}
+	blobs := map[string][]byte{}
+	if len(refs) == 0 {
+		return blobs, nil
+	}
+	args := []any{source.MaxFileBytes}
+	for id := range refs {
+		args = append(args, id)
+	}
+	marks := strings.TrimSuffix(strings.Repeat("?,", len(refs)), ",")
+	rows, e := q.Query("SELECT digest,CASE WHEN typeof(bytes)='blob' THEN length(bytes) ELSE -1 END,CASE WHEN typeof(bytes)='blob' AND length(bytes)<=? THEN bytes ELSE NULL END FROM blobs WHERE digest IN ("+marks+")", args...)
+	if e != nil {
+		return nil, e
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id string
+		var length int
+		var data []byte
+		if e = rows.Scan(&id, &length, &data); e != nil {
+			return nil, e
+		}
+		if length > source.MaxFileBytes || length != len(data) {
+			return nil, errors.New("referenced file byte limit or length mismatch")
+		}
+		blobs[id] = data
+	}
+	return blobs, rows.Err()
+}
+
 func loadRevision(q queryer, id, objective string) (source.Revision, error) {
 	var r source.Revision
 	if e := safeID(id); e != nil {

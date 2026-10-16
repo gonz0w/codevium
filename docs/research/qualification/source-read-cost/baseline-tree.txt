@@ -1,0 +1,9 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/gonz0w/codevium/internal/store
+cpu: Apple M5 Max
+BenchmarkSpikeLoadTree-4   	     650	   3459337 ns/op	 947.23 MB/s	 6773824 B/op	    3244 allocs/op
+BenchmarkSpikeLoadTree-4   	     667	   3883661 ns/op	 843.74 MB/s	 6773350 B/op	    3243 allocs/op
+BenchmarkSpikeLoadTree-4   	     615	   3891074 ns/op	 842.13 MB/s	 6772600 B/op	    3241 allocs/op
+PASS
+ok  	github.com/gonz0w/codevium/internal/store	8.839s

@@ -1,0 +1,51 @@
+{
+  "baseline": {
+    "observations": [
+      {
+        "ns_op": 3459337,
+        "bytes_op": 6773824,
+        "allocations_op": 3244
+      },
+      {
+        "ns_op": 3883661,
+        "bytes_op": 6773350,
+        "allocations_op": 3243
+      },
+      {
+        "ns_op": 3891074,
+        "bytes_op": 6772600,
+        "allocations_op": 3241
+      }
+    ],
+    "median": {
+      "ns_op": 3883661,
+      "bytes_op": 6773350,
+      "allocations_op": 3243
+    }
+  },
+  "batched": {
+    "observations": [
+      {
+        "ns_op": 2083989,
+        "bytes_op": 6717337,
+        "allocations_op": 1625
+      },
+      {
+        "ns_op": 2193102,
+        "bytes_op": 6717513,
+        "allocations_op": 1625
+      },
+      {
+        "ns_op": 2141535,
+        "bytes_op": 6717261,
+        "allocations_op": 1625
+      }
+    ],
+    "median": {
+      "ns_op": 2141535,
+      "bytes_op": 6717337,
+      "allocations_op": 1625
+    }
+  },
+  "limits": "Three exploratory two-second benchmark repetitions in baseline-then-prototype order; warm native store reads only. Private lifecycle profiles use mechanism proofs, not actual compiler/HTTP acceptance. Not a steady-state SLO, governing throughput or qualification."
+}

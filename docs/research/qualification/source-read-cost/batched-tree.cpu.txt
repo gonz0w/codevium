@@ -1,0 +1,108 @@
+File: store.test
+Type: cpu
+Time: 2026-10-16 07:03:41 MDT
+Duration: 8.14s, Total samples = 9s (110.62%)
+Showing nodes accounting for 8.71s, 96.78% of 9s total
+Dropped 178 nodes (cum <= 0.04s)
+      flat  flat%   sum%        cum   cum%
+     4.93s 54.78% 54.78%      4.93s 54.78%  runtime.cgocall
+     1.42s 15.78% 70.56%      1.42s 15.78%  crypto/internal/fips140/sha256.blockSHA2
+     0.69s  7.67% 78.22%      0.69s  7.67%  runtime.pthread_cond_wait
+     0.54s  6.00% 84.22%      0.54s  6.00%  runtime.pthread_cond_signal
+     0.28s  3.11% 87.33%      0.28s  3.11%  runtime.madvise
+     0.21s  2.33% 89.67%      0.21s  2.33%  runtime.usleep
+     0.18s  2.00% 91.67%      0.18s  2.00%  runtime.pthread_cond_timedwait_relative_np
+     0.18s  2.00% 93.67%      0.18s  2.00%  runtime.pthread_kill
+     0.17s  1.89% 95.56%      0.17s  1.89%  runtime.kevent
+     0.05s  0.56% 96.11%      0.06s  0.67%  runtime.typePointers.next
+     0.04s  0.44% 96.56%      0.11s  1.22%  runtime.scanObject
+     0.01s  0.11% 96.67%      0.28s  3.11%  runtime.(*mheap).allocSpan
+     0.01s  0.11% 96.78%      0.10s  1.11%  runtime.markroot.func1
+         0     0% 96.78%      1.42s 15.78%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0% 96.78%      1.42s 15.78%  crypto/internal/fips140/sha256.block
+         0     0% 96.78%      0.05s  0.56%  database/sql.(*DB).Query
+         0     0% 96.78%      0.05s  0.56%  database/sql.(*DB).QueryContext
+         0     0% 96.78%      0.05s  0.56%  database/sql.(*DB).QueryContext.func1
+         0     0% 96.78%      0.05s  0.56%  database/sql.(*DB).query
+         0     0% 96.78%      0.05s  0.56%  database/sql.(*DB).queryDC
+         0     0% 96.78%      0.05s  0.56%  database/sql.(*DB).queryDC.func1
+         0     0% 96.78%      0.07s  0.78%  database/sql.(*DB).retry
+         0     0% 96.78%      0.13s  1.44%  database/sql.(*Row).Scan
+         0     0% 96.78%      4.83s 53.67%  database/sql.(*Rows).Next
+         0     0% 96.78%      4.83s 53.67%  database/sql.(*Rows).Next.func1
+         0     0% 96.78%      4.83s 53.67%  database/sql.(*Rows).nextLocked
+         0     0% 96.78%      0.05s  0.56%  database/sql.ctxDriverQuery
+         0     0% 96.78%      0.13s  1.44%  database/sql.withLock
+         0     0% 96.78%      1.43s 15.89%  github.com/gonz0w/codevium/internal/source.ID
+         0     0% 96.78%      1.45s 16.11%  github.com/gonz0w/codevium/internal/source.Tree.Validate
+         0     0% 96.78%      0.08s  0.89%  github.com/gonz0w/codevium/internal/store.(*Store).transaction
+         0     0% 96.78%      6.50s 72.22%  github.com/gonz0w/codevium/internal/store.BenchmarkSpikeLoadTree
+         0     0% 96.78%      6.40s 71.11%  github.com/gonz0w/codevium/internal/store.loadTree
+         0     0% 96.78%      1.96s 21.78%  github.com/gonz0w/codevium/internal/store.loadTreeBlobs
+         0     0% 96.78%      0.05s  0.56%  github.com/mattn/go-sqlite3.(*SQLiteConn).QueryContext
+         0     0% 96.78%      0.06s  0.67%  github.com/mattn/go-sqlite3.(*SQLiteConn).exec
+         0     0% 96.78%      0.05s  0.56%  github.com/mattn/go-sqlite3.(*SQLiteConn).execNoArgs
+         0     0% 96.78%      0.05s  0.56%  github.com/mattn/go-sqlite3.(*SQLiteConn).execNoArgs.func1 (inline)
+         0     0% 96.78%      0.06s  0.67%  github.com/mattn/go-sqlite3.(*SQLiteConn).prepare
+         0     0% 96.78%      0.06s  0.67%  github.com/mattn/go-sqlite3.(*SQLiteConn).prepare.func2 (inline)
+         0     0% 96.78%      0.06s  0.67%  github.com/mattn/go-sqlite3.(*SQLiteConn).prepareWithCache
+         0     0% 96.78%      0.05s  0.56%  github.com/mattn/go-sqlite3.(*SQLiteConn).query
+         0     0% 96.78%      4.82s 53.56%  github.com/mattn/go-sqlite3.(*SQLiteRows).Next
+         0     0% 96.78%      4.80s 53.33%  github.com/mattn/go-sqlite3.(*SQLiteRows).Next.func1 (inline)
+         0     0% 96.78%      0.05s  0.56%  github.com/mattn/go-sqlite3._Cfunc__sqlite3_exec_no_args
+         0     0% 96.78%      0.06s  0.67%  github.com/mattn/go-sqlite3._Cfunc__sqlite3_prepare_v2_internal
+         0     0% 96.78%      4.80s 53.33%  github.com/mattn/go-sqlite3._Cfunc__sqlite3_step_internal
+         0     0% 96.78%      0.24s  2.67%  runtime.(*gcControllerState).enlistWorker
+         0     0% 96.78%      0.30s  3.33%  runtime.(*mheap).alloc.func1
+         0     0% 96.78%      0.05s  0.56%  runtime.(*mheap).freeSpan.func1
+         0     0% 96.78%      0.09s  1.00%  runtime.exitsyscallNoP
+         0     0% 96.78%      0.86s  9.56%  runtime.findRunnable
+         0     0% 96.78%      0.34s  3.78%  runtime.forEachP.func1
+         0     0% 96.78%      0.34s  3.78%  runtime.forEachPInternal
+         0     0% 96.78%      0.18s  2.00%  runtime.gcBgMarkWorker
+         0     0% 96.78%      0.50s  5.56%  runtime.gcBgMarkWorker.func2
+         0     0% 96.78%      0.50s  5.56%  runtime.gcDrain
+         0     0% 96.78%      0.21s  2.33%  runtime.gcDrainMarkWorkerDedicated (inline)
+         0     0% 96.78%      0.29s  3.22%  runtime.gcDrainMarkWorkerIdle (inline)
+         0     0% 96.78%      0.10s  1.11%  runtime.gcMarkTermination.func3
+         0     0% 96.78%      0.15s  1.67%  runtime.gcStart.func4
+         0     0% 96.78%      0.06s  0.67%  runtime.gopreempt_m (inline)
+         0     0% 96.78%      0.07s  0.78%  runtime.goschedImpl
+         0     0% 96.78%      0.05s  0.56%  runtime.handoffp
+         0     0% 96.78%      0.17s  1.89%  runtime.lock (partial-inline)
+         0     0% 96.78%      0.17s  1.89%  runtime.lock2
+         0     0% 96.78%      0.17s  1.89%  runtime.lockWithRank (inline)
+         0     0% 96.78%      0.68s  7.56%  runtime.mPark (inline)
+         0     0% 96.78%      0.07s  0.78%  runtime.mallocgc
+         0     0% 96.78%      0.10s  1.11%  runtime.markroot
+         0     0% 96.78%      0.91s 10.11%  runtime.mcall
+         0     0% 96.78%      0.07s  0.78%  runtime.morestack
+         0     0% 96.78%      0.17s  1.89%  runtime.netpoll
+         0     0% 96.78%      0.07s  0.78%  runtime.newstack
+         0     0% 96.78%      0.68s  7.56%  runtime.notesleep
+         0     0% 96.78%      0.18s  2.00%  runtime.notetsleep
+         0     0% 96.78%      0.18s  2.00%  runtime.notetsleep_internal
+         0     0% 96.78%      0.54s  6.00%  runtime.notewakeup
+         0     0% 96.78%      0.15s  1.67%  runtime.osyield (inline)
+         0     0% 96.78%      0.81s  9.00%  runtime.park_m
+         0     0% 96.78%      0.18s  2.00%  runtime.preemptM
+         0     0% 96.78%      0.11s  1.22%  runtime.preemptall
+         0     0% 96.78%      0.11s  1.22%  runtime.preemptone
+         0     0% 96.78%      0.10s  1.11%  runtime.runSafePointFn
+         0     0% 96.78%      0.06s  0.67%  runtime.runqgrab
+         0     0% 96.78%      0.06s  0.67%  runtime.runqsteal
+         0     0% 96.78%      0.90s 10.00%  runtime.schedule
+         0     0% 96.78%      0.87s  9.67%  runtime.semasleep
+         0     0% 96.78%      0.55s  6.11%  runtime.semawakeup
+         0     0% 96.78%      0.18s  2.00%  runtime.signalM (inline)
+         0     0% 96.78%      0.25s  2.78%  runtime.startTheWorldWithSema
+         0     0% 96.78%      0.42s  4.67%  runtime.startm
+         0     0% 96.78%      0.06s  0.67%  runtime.stealWork
+         0     0% 96.78%      0.68s  7.56%  runtime.stopm
+         0     0% 96.78%      0.07s  0.78%  runtime.suspendG
+         0     0% 96.78%      0.25s  2.78%  runtime.sysUsed (inline)
+         0     0% 96.78%      0.25s  2.78%  runtime.sysUsedOS (inline)
+         0     0% 96.78%      1.50s 16.67%  runtime.systemstack
+         0     0% 96.78%      0.40s  4.44%  runtime.wakep
+         0     0% 96.78%      6.46s 71.78%  testing.(*B).launch
+         0     0% 96.78%      6.51s 72.33%  testing.(*B).runN

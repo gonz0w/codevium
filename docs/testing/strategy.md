@@ -92,3 +92,11 @@ Governing throughput uses distinct accepted revisions and the full monotonic
 first-proposal-to-observed-commit interval, including builds/oracle/upload.
 Coverage can pass while M2 remains unqualified. `make qualify` refuses completion
 until the admitted governed workload/rate and all other required gates pass.
+
+[ADR 0014's source-read contracts](../adr/0014-bounded-batched-source-reads.md)
+extend CV-T01/CV-T08/CV-T11/CV-T16 with all fifty maximum-size files and corruption
+injected after a successful read on the same open store. Require later reads to
+reject changed bytes, missing/oversized blobs and manifest/entry mismatches;
+also preserve empty/deduplicated content, directories, executable modes and links.
+Deterministic database-call counts and isolated exploratory CPU/allocation profiles
+remain distinct from complete governed lifecycle and qualification evidence.

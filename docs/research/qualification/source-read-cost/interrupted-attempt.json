@@ -1,0 +1,29 @@
+{
+  "candidate": "ce28c37d56e089e7f491870d2a6f83c882d15115",
+  "disposition": "Operator intentionally interrupted the in-progress rotation schedule to tighten the SQL storage-type guard before final qualification; not a completed matrix or qualification result.",
+  "completed_schedules": [
+    {
+      "schedule": "controller",
+      "failures": []
+    },
+    {
+      "schedule": "delivery-controller",
+      "failures": []
+    },
+    {
+      "schedule": "verifier",
+      "failures": []
+    },
+    {
+      "schedule": "cancel",
+      "failures": []
+    }
+  ],
+  "active_schedule": "rotation",
+  "complete": false,
+  "progress_sha256": "621f89cd6f9634279245da2881336f463e481899417e6713243cdbc497ff3231",
+  "failed_run_metadata_sha256": "71e73145d3f95c2adf3de4a7ea9f65844448a10e336ebe17354345e888c84a9b",
+  "log_sha256": "5343a9a4594a17b7ae60fe5879a8cd9d76fd72e69dc2f0d74b83310803ac3916",
+  "inputs_changed_during_attempt": false,
+  "cleanup_observation": "Post-interruption native process snapshot found no checkout Codevium runtime or Go compiler processes. The partial private authority and evidence remain ignored for inspection; no full retirement/resource matrix is claimed."
+}

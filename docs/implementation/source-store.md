@@ -89,6 +89,26 @@ and WAL, so allocation may block before the exact cap. Hard links are counted
 conservatively; this is enforcement, not K05's physical-storage/RSS measurement.
 History is paged by immutable-ID cursor, at most 100 records.
 
+[ADR 0014](../adr/0014-bounded-batched-source-reads.md) batches each tree's
+bounded referenced-blob reads in one query. Every read still verifies the exact
+canonical manifest/typed identity, all source bytes and semantic tree rules,
+and the separately loaded entry-table mirror before returning content. SQL
+withholds oversized and non-BLOB values; missing/oversized content rejects the read.
+Empty/deduplicated files, executable modes, directories and links retain their
+semantics. No verified-tree cache survives a read. The
+[comparison](../research/qualification/source-read-cost/README.md) establishes
+102 versus 3 database calls for the complete fifty-file tree; this is not an
+application throughput claim. Final-candidate verification is recorded separately.
+
+The refinement's signed `970498c54ad1387e10b8aab310fa50ea15b55847` recording
+passed 372 Go cases across 11 race-tested packages, all thirty normal and six
+interruption native lifecycles, authenticated legacy compatibility and the
+38-case audit. Source/binary advisory scans reported zero findings. The
+[active product record](work-results.json) binds exact executable inputs and
+binary/report digests; [qualification](qualification.md) retains the unmet rate
+and historical cadence gates. These full runs establish current fixture coverage,
+not a controlled end-to-end speedup from the source-read change.
+
 The internal chunk primitive implements contiguous <=32-KiB writes, full-size
 staging reservations, final typed-hash validation, atomic chunk/receipt persistence,
 empty blobs and changed-payload retry rejection. Incomplete content cannot be a

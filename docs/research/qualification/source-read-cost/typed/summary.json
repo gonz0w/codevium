@@ -1,0 +1,51 @@
+{
+  "baseline": {
+    "observations": [
+      {
+        "ns_op": 3578864,
+        "bytes_op": 6773050,
+        "allocations_op": 3243
+      },
+      {
+        "ns_op": 3826916,
+        "bytes_op": 6773425,
+        "allocations_op": 3243
+      },
+      {
+        "ns_op": 3770087,
+        "bytes_op": 6773091,
+        "allocations_op": 3243
+      }
+    ],
+    "median": {
+      "ns_op": 3770087,
+      "bytes_op": 6773091,
+      "allocations_op": 3243
+    }
+  },
+  "batched": {
+    "observations": [
+      {
+        "ns_op": 2140590,
+        "bytes_op": 6718268,
+        "allocations_op": 1626
+      },
+      {
+        "ns_op": 2085248,
+        "bytes_op": 6718372,
+        "allocations_op": 1626
+      },
+      {
+        "ns_op": 2251060,
+        "bytes_op": 6718101,
+        "allocations_op": 1626
+      }
+    ],
+    "median": {
+      "ns_op": 2140590,
+      "bytes_op": 6718268,
+      "allocations_op": 1626
+    }
+  },
+  "limits": "Final SQL storage-type guard. Exploratory warm per-operation measurements, three two-second repetitions, fixed baseline-then-prototype ordering. No end-to-end throughput or qualification claim."
+}

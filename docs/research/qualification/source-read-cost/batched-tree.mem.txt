@@ -1,0 +1,26 @@
+File: store.test
+Type: alloc_space
+Time: 2026-10-16 07:03:50 MDT
+Showing nodes accounting for 23153.33MB, 98.13% of 23593.44MB total
+Dropped 149 nodes (cum <= 117.97MB)
+      flat  flat%   sum%        cum   cum%
+11574.61MB 49.06% 49.06% 11574.61MB 49.06%  github.com/mattn/go-sqlite3._Cfunc_GoBytes (inline)
+11428.48MB 48.44% 97.50% 11428.48MB 48.44%  bytes.Clone (inline)
+   49.05MB  0.21% 97.71% 22991.26MB 97.45%  github.com/gonz0w/codevium/internal/store.loadTreeBlobs
+   47.13MB   0.2% 97.91%   179.57MB  0.76%  github.com/gonz0w/codevium/internal/source.Tree.Validate
+   34.06MB  0.14% 98.05% 23450.39MB 99.39%  github.com/gonz0w/codevium/internal/store.loadTree
+   18.50MB 0.078% 98.13% 11618.11MB 49.24%  github.com/mattn/go-sqlite3.(*SQLiteRows).readStepResultLocked
+       1MB 0.0042% 98.13% 11620.11MB 49.25%  database/sql.(*Rows).nextLocked
+    0.50MB 0.0021% 98.13%   184.43MB  0.78%  github.com/gonz0w/codevium/internal/source.Canonical
+         0     0% 98.13% 11620.11MB 49.25%  database/sql.(*Rows).Next
+         0     0% 98.13% 11620.11MB 49.25%  database/sql.(*Rows).Next.func1
+         0     0% 98.13% 11429.48MB 48.44%  database/sql.(*Rows).Scan
+         0     0% 98.13% 11429.48MB 48.44%  database/sql.(*Rows).scanLocked
+         0     0% 98.13% 11429.48MB 48.44%  database/sql.convertAssignRows
+         0     0% 98.13%   182.93MB  0.78%  encoding/json.(*Encoder).Encode
+         0     0% 98.13%   145.58MB  0.62%  github.com/gonz0w/codevium/internal/source.DecodeCanonical
+         0     0% 98.13% 23588.13MB   100%  github.com/gonz0w/codevium/internal/store.BenchmarkSpikeLoadTree
+         0     0% 98.13% 11618.11MB 49.24%  github.com/mattn/go-sqlite3.(*SQLiteRows).Next
+         0     0% 98.13% 11574.61MB 49.06%  github.com/mattn/go-sqlite3.(*SQLiteRows).readStepResultLocked.func3 (inline)
+         0     0% 98.13% 23514.36MB 99.66%  testing.(*B).launch
+         0     0% 98.13% 23588.63MB   100%  testing.(*B).runN

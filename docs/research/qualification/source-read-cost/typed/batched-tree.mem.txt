@@ -1,0 +1,27 @@
+File: store.test
+Type: alloc_space
+Time: 2026-10-16 07:12:51 MDT
+Showing nodes accounting for 22613.74MB, 98.14% of 23043.27MB total
+Dropped 139 nodes (cum <= 115.22MB)
+      flat  flat%   sum%        cum   cum%
+11254.23MB 48.84% 48.84% 11254.23MB 48.84%  github.com/mattn/go-sqlite3._Cfunc_GoBytes (inline)
+11204.79MB 48.63% 97.46% 11204.79MB 48.63%  bytes.Clone (inline)
+   48.57MB  0.21% 97.68% 22892.27MB 99.34%  github.com/gonz0w/codevium/internal/store.loadTree
+   45.04MB   0.2% 97.87% 22424.56MB 97.31%  github.com/gonz0w/codevium/internal/store.loadTreeBlobs
+   38.10MB  0.17% 98.04%   157.02MB  0.68%  github.com/gonz0w/codevium/internal/source.Tree.Validate
+   21.50MB 0.093% 98.13% 11298.23MB 49.03%  github.com/mattn/go-sqlite3.(*SQLiteRows).readStepResultLocked
+    1.50MB 0.0065% 98.14%   178.92MB  0.78%  github.com/gonz0w/codevium/internal/source.Canonical
+         0     0% 98.14% 11299.73MB 49.04%  database/sql.(*Rows).Next
+         0     0% 98.14% 11299.23MB 49.03%  database/sql.(*Rows).Next.func1
+         0     0% 98.14% 11206.79MB 48.63%  database/sql.(*Rows).Scan
+         0     0% 98.14% 11299.23MB 49.03%  database/sql.(*Rows).nextLocked
+         0     0% 98.14% 11206.79MB 48.63%  database/sql.(*Rows).scanLocked
+         0     0% 98.14% 11206.79MB 48.63%  database/sql.convertAssignRows
+         0     0% 98.14%   119.98MB  0.52%  encoding/json.(*Decoder).Decode
+         0     0% 98.14%   176.42MB  0.77%  encoding/json.(*Encoder).Encode
+         0     0% 98.14%   147.13MB  0.64%  github.com/gonz0w/codevium/internal/source.DecodeCanonical
+         0     0% 98.14% 23039.64MB   100%  github.com/gonz0w/codevium/internal/store.BenchmarkSpikeLoadTree
+         0     0% 98.14% 11298.23MB 49.03%  github.com/mattn/go-sqlite3.(*SQLiteRows).Next
+         0     0% 98.14% 11254.23MB 48.84%  github.com/mattn/go-sqlite3.(*SQLiteRows).readStepResultLocked.func3 (inline)
+         0     0% 98.14% 22966.33MB 99.67%  testing.(*B).launch
+         0     0% 98.14% 23039.64MB   100%  testing.(*B).runN
