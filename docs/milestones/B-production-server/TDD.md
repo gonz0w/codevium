@@ -42,6 +42,12 @@ controllers and independently provisioned execution capacity. That topology has
 not been provisioned or qualified; the smaller B01 VM cannot establish this gate.
 No paid resource or sibling deployment is authorized by this test design.
 
+The draft per-project content quota is 512 MiB: a hot project can retain about
+90 distinct 4-MiB delivery artifacts plus source/history during this window.
+The earlier 256-MiB draft would exhaust before the full hot-project trial. This
+planning correction precedes production measurement and does not change the
+B01 lab's 256-MiB owned-data cap or any existing M2 gate.
+
 Concurrently drive one actual Go-build/independent-HTTP-validation promotion per
 second and one synthetic observed delivery per second, with distinct 4-MiB
 artifacts and retained input/evidence/intent lineage. Count attempted and completed

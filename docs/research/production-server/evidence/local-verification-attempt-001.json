@@ -1,0 +1,22 @@
+{
+  "schema": "codevium.repository-verification-attempt/v1",
+  "command": "make verify",
+  "passed": false,
+  "log_sha256": "17e3d3dce630e72301ed7205d5fbbac3b1145d6d3d027d2ce496706a0fb273a8",
+  "reason": "Agent created a documentation commit while verification ran; final report candidate differed from the fixed native-matrix candidate. Do not waive the mixed-candidate audit. Final CI must run on one stable commit.",
+  "runtime_input_files_changed": false,
+  "native_matrices": {
+    "native-scenarios.json": {
+      "candidate": "26256d00cdbdaee453b92de126e3e638c81e560b",
+      "all_runs_passed": true,
+      "runs": 30,
+      "sha256": "d5c16d5dfc78db57a8568c14e1a8b5f074b486597032c0db7227117d7b54361b"
+    },
+    "interrupted-scenarios.json": {
+      "candidate": "26256d00cdbdaee453b92de126e3e638c81e560b",
+      "all_runs_passed": true,
+      "runs": 6,
+      "sha256": "a682da1ba71e035f9fa13a5c8faea80b59d2f237c2e759b2576acfaf2d761844"
+    }
+  }
+}

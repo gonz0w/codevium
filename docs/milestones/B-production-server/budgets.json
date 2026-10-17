@@ -24,7 +24,7 @@
     "file_bytes": 8192,
     "initial_history_revisions_per_repository": 100,
     "content_object_limit_bytes": 33554432,
-    "project_quota_bytes": 268435456
+    "project_quota_bytes": 536870912
   },
   "artifact_bytes": 4194304,
   "steady": {

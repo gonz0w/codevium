@@ -62,6 +62,7 @@
     "evidence/fixed-staticcheck.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "evidence/fixed-vet.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "evidence/fixed-vet.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evidence/local-verification-attempt-001.json": "c376b952061e6107a98291a71f79667af95887d45a30b0d7c5eb64e5198c4b21",
     "evidence/module-list.stderr.txt": "acb5068c5ce4fb45393aa40e0703656129b7df537a3fa23a8125a2678ad4a1a3",
     "evidence/resume-20261016-194553/02-source-snapshot.json": "458b63d93886fd9a64d525e10d82ac917aac85f753e96eedcda0856fc7d0b727",
     "evidence/resume-20261016-194553/02-source-snapshot.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
