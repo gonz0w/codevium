@@ -6,3 +6,7 @@ useDefault = true
 [allowlist]
 description = "Git internals and isolated development tools"
 paths = ['(^|/)\.git/', '(^|/)\.tools/', '(^|/)__pycache__/']
+# Public SHA-256 of the new regression source in exact recorded input maps.
+# Match this reviewed checksum line only; credentials and other digests still scan.
+regexTarget = "line"
+regexes = ['''^\s*"internal/store/credential_derivation_test\.go": "813aaeef775300b0ebd33d7b6aa604ca116409a3fd0285431193799d8c2c678c",?\s*$''']

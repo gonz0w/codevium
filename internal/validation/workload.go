@@ -74,7 +74,7 @@ var workloadInputs = sync.OnceValue(func() []workloadInput {
 })
 
 func NewWorkloadManifest(tool Tool, issuer, scope string, key ed25519.PublicKey, caps []string) Manifest {
-	m := NewManifest(tool, issuer, scope, key, caps)
+	m := Manifest{CapabilityIDs: caps, Environment: Environment(), Issuer: issuer, PublicKey: key, Scope: scope, Tool: tool}
 	m.Profile = WorkloadProfile
 	m.Schema = "codevium.validation-fixture/v2"
 	m.Oracle = source.ID("oracle", append(slices.Clone(oracle), workloadOracleSource...))

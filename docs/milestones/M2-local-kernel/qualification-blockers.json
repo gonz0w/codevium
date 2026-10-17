@@ -6,6 +6,12 @@
       "evidence_path": "docs/research/qualification/eight-builder-ci-failure.json",
       "evidence_sha256": "15f2d0d95275f7e72c4c6e4664dc302235f0b3204201703f1909a2dc7e45979d",
       "reason": "Unexplained 73.438-ms native sampling delay exceeds the unchanged 50-ms gate; later passing observations do not resolve it."
+    },
+    {
+      "id": "local-dec1db4-native-sampling",
+      "evidence_path": "docs/research/qualification/publication-sampling-failure.json",
+      "evidence_sha256": "9c88ba739b13b279ad881b3acd2f86e706c78ba755356fb02c0954958ac31572",
+      "reason": "Unexplained 114.844-ms normal-lifecycle sampling gap exceeds the unchanged 50-ms gate. Observer work was 114.842 ms; two instrumented exact-schedule observations did not reproduce or explain it. Fresh passing runs cannot resolve this observation."
     }
   ]
 }

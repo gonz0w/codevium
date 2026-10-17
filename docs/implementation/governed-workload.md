@@ -61,9 +61,9 @@ claim follows from this fixture.
 
 ## Recorded execution
 
-Signed source `970498c54ad1387e10b8aab310fa50ea15b55847` passed all thirty normal and six
-interruption schedules, 372 Go cases across 11 race-tested packages and the
-38-case coverage audit. The independent audit reports executed workload true;
+Signed source `9b3c45219aa44bbed885bfc7afe1f6c33dafc164` passed all thirty normal and six
+interruption schedules, 382 Go cases across 11 race-tested packages and the
+40-case coverage audit. The independent audit reports executed workload true;
 all 30 runs fetched fifty full source blobs in 100 authenticated chunks and
 validated eight candidate edits at the launch barrier. An actual legacy profile
 lifecycle also passed; its recorded resource measurements satisfy the same caps.
@@ -71,7 +71,7 @@ Source/binary advisory scanning reported zero findings. Detailed bounds and
 sampling limits are in [native resources](native-resources.md) and
 [interrupted resources](interrupted-resources.md).
 
-Observed governing promotion rates were 0.06895–0.13648 per second, below the
+Observed governing promotion rates were 0.11396–0.15871 per second, below the
 unchanged 10/second target. This records the complete executed workload and its
 limits; it does not mark K05 or M2 qualified. The two exploratory integration
 attempts, including the failed client-wait check, remain in the linked research
@@ -84,3 +84,11 @@ reads while verifying every current byte and the entry mirror. The same final
 record includes maximum-size/fresh-corruption and actual SQLite storage-type
 regressions. Its warm per-read comparison is separate from these full lifecycle
 observations; neither is a general scale or hard peak-memory guarantee.
+
+[ADR 0015](../adr/0015-fresh-byte-credential-derivations.md) removes discarded
+legacy catalogue construction from workload manifest checks and reuses only
+bounded exact-byte credential fingerprint derivations. Fresh private-file reads,
+full hashes, current authority and COMMIT fencing remain authoritative. Both
+profiles match retained baseline canonical bytes/IDs; warm credential tamper,
+COMMIT rollback, bounded retention and concurrent reads pass in this recording.
+Private nested elapsed reductions do not establish causal end-to-end speedup.

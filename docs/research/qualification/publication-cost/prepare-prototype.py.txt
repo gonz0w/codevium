@@ -1,0 +1,40 @@
+from pathlib import Path
+import shutil,hashlib,json
+r=Path('/Users/cam/Codevium');h=r/'.tools/spikes/K05-publication';d=h/'prototype';d.mkdir();shutil.copytree(h/'source',d/'source');shutil.copy(h/'probe.py',h/'executed-baseline-probe.py')
+s=d/'source'
+p=s/'internal/costspike/profile.go';t=p.read_text().replace('func Span(name string) func() {','func Span(name string) func() {\n if directory=="" {return func(){}}').replace('func Event(name string) func() {','func Event(name string) func() {\n if directory=="" {return func(){}}');p.write_text(t)
+p=s/'internal/validation/model.go';t=p.read_text().replace('expected := NewManifest(m.Tool, m.Issuer, m.Scope, m.PublicKey, m.CapabilityIDs)','var expected Manifest').replace('expected = NewWorkloadManifest(m.Tool, m.Issuer, m.Scope, m.PublicKey, m.CapabilityIDs)\n\t}', 'expected = NewWorkloadManifest(m.Tool, m.Issuer, m.Scope, m.PublicKey, m.CapabilityIDs)\n\t} else {\n expected = NewManifest(m.Tool, m.Issuer, m.Scope, m.PublicKey, m.CapabilityIDs)\n }');p.write_text(t)
+p=s/'internal/validation/workload.go';t=p.read_text().replace('m := NewManifest(tool, issuer, scope, key, caps)','m := Manifest{CapabilityIDs: caps, Environment: Environment(), Issuer: issuer, PublicKey: key, Scope: scope, Tool: tool}');p.write_text(t)
+p=s/'internal/store/store.go';t=p.read_text().replace('mu        sync.Mutex','mu        sync.Mutex\n credentialProofMu sync.Mutex\n credentialProofs map[[32]byte]string');p.write_text(t)
+p=s/'internal/store/authority.go';t=p.read_text().replace('\"crypto/tls\"','\"crypto/tls\"\n \"crypto/sha256\"');start=t.index('\t\tcredential, e := security.LoadCredential(');end=t.index('\n\t}',start);t=t[:start]+'''\t\tfingerprint, e := s.credentialFingerprint(filepath.Join(s.securityDir(), entry.Name()))
+        if e != nil { return j, e }
+        available[fingerprint] = true'''+t[end:];t+='''
+// credentialFingerprint re-reads and hashes all current private bytes before reuse.
+// Only successful immutable derivations are retained; no authority or key is cached.
+func (s *Store) credentialFingerprint(path string) (string, error) {
+ raw, err := security.ReadPrivate(path, 65536)
+ if err != nil { return "", err }
+ digest := sha256.Sum256(raw)
+ s.credentialProofMu.Lock()
+ fingerprint, ok := s.credentialProofs[digest]
+ s.credentialProofMu.Unlock()
+ if ok { return fingerprint, nil }
+ defer spike.Span("store.credentialParseMiss")()
+ var credential security.Credential
+ if err = source.DecodeCanonical(raw, &credential); err != nil { return "", err }
+ pair, err := tls.X509KeyPair(credential.Certificate, credential.Key)
+ if err != nil { return "", err }
+ fingerprint = security.Fingerprint(pair.Certificate[0])
+ s.credentialProofMu.Lock()
+ if len(s.credentialProofs) >= 32 { s.credentialProofs = nil }
+ if s.credentialProofs == nil { s.credentialProofs = make(map[[32]byte]string) }
+ s.credentialProofs[digest] = fingerprint
+ s.credentialProofMu.Unlock()
+ return fingerprint, nil
+}
+''';p.write_text(t)
+# Preserve original method; independent location and exact method binding.
+t=(h/'probe.py').read_text().replace("HERE = Path(__file__).resolve().parent", "HERE = Path(__file__).resolve().parent / 'prototype'").replace("kind='instrumented-baseline'", "kind='instrumented-metadata-prototype'")
+(h/'prototype-probe.py').write_text(t)
+(d/'prepared.json').write_text(json.dumps(dict(source='1d33a1e52cc66928173a3e9bca0cb71bb5ce9d68',files={str(p.relative_to(s)):hashlib.sha256(p.read_bytes()).hexdigest() for p in s.rglob('*.go')}),indent=2)+'\n')
+print('Private alternative prepared; baseline retained.')

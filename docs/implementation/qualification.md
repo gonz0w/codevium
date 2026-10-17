@@ -3,7 +3,7 @@
 K05 uses [ADR 0010](../adr/0010-governed-throughput-and-qualification-audit.md) and
 the [reviewed coverage catalog](../milestones/M2-local-kernel/qualification-matrix.json)
 to distinguish executed failure coverage from completed M2 qualification. The
-catalog maps 38 source, protocol, authority, infrastructure, evidence, restore,
+catalog maps 40 source, protocol, authority, infrastructure, evidence, restore,
 delivery and workload cases to exact passed product tests/native reports. Private
 transaction artifacts establish their stated mechanisms; compiled Go/HTTP and
 complete synthetic lifecycle evidence remain separate requirements.
@@ -18,24 +18,27 @@ coverage is complete.
 
 ## Recorded outcome
 
-Signed executable candidate `970498c54ad1387e10b8aab310fa50ea15b55847`
+Signed executable candidate `9b3c45219aa44bbed885bfc7afe1f6c33dafc164`
 recorded all six interrupted and all 30 normal full lifecycles on the explicit
 [eight-builder profile](governed-workload.md), plus an authenticated legacy
-lifecycle. It passed 372 Go cases across 11 race-tested packages, vet,
+lifecycle. It passed 382 Go cases across 11 race-tested packages, vet,
 Staticcheck and three bounded fuzz targets. The advisory scan reported zero
-source/binary findings. The audit covers **38/38 reviewed cases** and reports
+source/binary findings. The audit covers **40/40 reviewed cases** and reports
 **executed governed workload: true**, **M2 qualified: false**. Report/catalog
 digests and complete inventories were checked. The standalone audit returns zero;
-`--require-complete` returns one for the unchanged unmet throughput gate and unresolved historical sampling observation.
+`--require-complete` returns one for the unchanged unmet throughput gate and both unresolved historical sampling observations.
 
 Earlier [CI retained a sampling failure](../research/qualification/observer-delay.md)
-which diagnostic-only observations did not explain. ADR 0013 now retains that
-exact evidence in the input-bound qualification blocker inventory. The current
-passing audit and matrices cannot resolve it or qualify M2.
+which diagnostic-only observations did not explain. The first local `dec1db4`
+recording also failed sampling at 114.844 ms in one of thirty normal runs. Its
+complete failed matrix and exact-schedule diagnostics are retained in the linked
+research. ADR 0013 now retains both unresolved observations in the input-bound
+qualification blocker inventory. The current passing audit and matrices cannot
+resolve either observation or qualify M2.
 
-Thirty distinct governing promotions charged 283.384 seconds across serial runs,
-or approximately 0.10586 promotions/second. Rate min/p50/p95/max was
-0.06895/0.10436/0.13540/0.13648 per second. Each run used eight separate authenticated
+Thirty distinct governing promotions charged 226.816 seconds across serial runs,
+or approximately 0.13227 promotions/second. Rate min/p50/p95/max was
+0.11396/0.12844/0.15862/0.15871 per second. Each run used eight separate authenticated
 builder clients, fifty complete 65,536-byte source files and eight independent
 HTTP requirements. Source padding is synthetic pressure, not real project
 complexity. One cohort is one accepted revision. The workload now executes, but
@@ -46,20 +49,21 @@ tree reads from 102 database calls to 3 while preserving fresh byte/tree/mirror
 checks and rejecting non-BLOB storage before SQL returns source bytes. The
 [typed private comparison](../research/qualification/source-read-cost/typed/README.md)
 observed median 2.141 versus 3.770 ms/read and roughly half as many allocations.
-The final full recording also passes the new corruption contracts. Its overall
+The current full recording also passes those corruption contracts. Its overall
 promotion-rate observations are not a controlled baseline/prototype comparison;
 host/cache/load differences remain possible and no causal end-to-end speedup is
 claimed from them.
 
 Across this recording, median first-proposal-to-observed-promotion time was
-9.265 seconds: negative observation 6.955 seconds, repair preparation 0.254 seconds
-and positive observation 2.049 seconds (medians need not add). The sum of actual
-compiler spans per lifecycle had median 4.451 seconds. The remaining charged
+7.749 seconds: negative observation 5.912 seconds, repair preparation 0.208 seconds
+and positive observation 1.624 seconds (medians need not add). The sum of actual
+compiler spans per lifecycle had median 3.944 seconds. The remaining charged
 interval includes source preparation/transfer, oracle, artifact publication,
 commit and external harness observation; it is not pure server CPU or latency.
-The next cost investigation must profile those phases directly before choosing
-artifact reuse, publication or scheduling changes, retaining exact proof/current
-authority boundaries and all existing budgets.
+The private full-path investigation below identified redundant security and
+manifest derivations; ADR 0015 reduces that work while preserving fresh current
+authority. Artifact reuse, publication or scheduling changes still require
+separate measured admission and exact proof/current authority boundaries.
 
 ## Governing throughput
 
@@ -133,4 +137,17 @@ API, with metadata-only inspection, exact chunk bounds and full digests recorded
 
 ## Current verification and historical qualification
 
-[ADR 0013](../adr/0013-current-verification-and-qualification-history.md) defines `all_runs_passed` as the complete current attempt. Private same-input history is separately visible. The audit validates the [committed blocker inventory](../milestones/M2-local-kernel/qualification-blockers.json) and exact evidence bytes against the executable input map; it reports `qualification_history` independently of current coverage. `m2_qualified` requires complete coverage, admitted throughput and no unresolved historical blocker. `make verify` still fails any new correctness/resource/cadence failure; `make qualify` additionally refuses unresolved history. A green PR cannot clear the original 73.438-ms failure or claim completed M2.
+[ADR 0013](../adr/0013-current-verification-and-qualification-history.md) defines `all_runs_passed` as the complete current attempt. Private same-input history is separately visible. The audit validates the [committed blocker inventory](../milestones/M2-local-kernel/qualification-blockers.json) and exact evidence bytes against the executable input map; it reports `qualification_history` independently of current coverage. `m2_qualified` requires complete coverage, admitted throughput and no unresolved historical blocker. `make verify` still fails any new correctness/resource/cadence failure; `make qualify` additionally refuses unresolved history. A green PR cannot clear the original 73.438-ms CI failure or the retained 114.844-ms local recurrence, or claim completed M2.
+
+## Current security and manifest work reduction
+
+[ADR 0015](../adr/0015-fresh-byte-credential-derivations.md) admits only bounded
+exact-byte credential derivations and selected-profile construction. The
+[private full-path investigation](../research/qualification/publication-cost/README.md)
+retains original method/input hashes, partial CPU windows, baseline canonical
+bytes and independent security contracts. It measured reduced nested server
+work but no meaningful full-lifecycle improvement. Current-byte reads/hashes and
+all current authority/COMMIT checks remain required. The signed current recording
+passes both new reviewed cases, all thirty normal/six interrupted schedules and
+legacy compatibility. Independent CI must rerun the assembled candidate; no
+diagnostic or current passing trial qualifies M2 or clears historical failures.

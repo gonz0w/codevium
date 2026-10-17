@@ -562,6 +562,34 @@
         "cmd/codevium:TestWorkloadProfileSelectionRequiresOwnerInitializationAndTool",
         "internal/validation:TestRealGoHTTPOracleFindsCompositionAndAcceptsFreshRepair"
       ]
+    },
+    {
+      "id": "fresh-credential-derivations",
+      "test_ids": [
+        "CV-T04",
+        "CV-T11",
+        "CV-T16"
+      ],
+      "evidence": "native-component",
+      "contract": "Warm credential derivations never hide current private-byte tamper, metadata-preserving key substitution, missing/permissive/symlink/noncanonical files or a valid other identity; COMMIT tamper rolls back checkpoint/version/receipt. Pure derivations remain bounded and concurrent-safe.",
+      "tests": [
+        "internal/store:TestCredentialDerivationsRequireFreshPrivateBytes",
+        "internal/store:TestCredentialTamperAtCommitRollsBackCheckpoint",
+        "internal/store:TestCredentialDerivationBoundAndConcurrentReads"
+      ]
+    },
+    {
+      "id": "manifest-canonical-compatibility",
+      "test_ids": [
+        "CV-T08",
+        "CV-T16"
+      ],
+      "evidence": "native-component",
+      "contract": "Selected-profile construction preserves exact canonical legacy/wide bytes and policy identities from pinned pre-change source, and existing profile trust expansion rejection.",
+      "tests": [
+        "internal/validation:TestManifestCanonicalCompatibility",
+        "internal/validation:TestWorkloadManifestPreservesLegacyAndRejectsTrustExpansion"
+      ]
     }
   ]
 }

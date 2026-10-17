@@ -4,6 +4,7 @@ package store
 import (
 	"context"
 	"crypto/ed25519"
+	"crypto/sha256"
 	"crypto/tls"
 	"crypto/x509"
 	"database/sql"
@@ -55,15 +56,11 @@ func (s *Store) loadSecurity() (security.Journal, error) {
 		if entry.Name() == "current.json" || entry.Name() == "contract.json" || filepath.Ext(entry.Name()) != ".json" {
 			continue
 		}
-		credential, e := security.LoadCredential(filepath.Join(s.securityDir(), entry.Name()))
+		fingerprint, e := s.credentialFingerprint(filepath.Join(s.securityDir(), entry.Name()))
 		if e != nil {
 			return j, e
 		}
-		pair, e := tls.X509KeyPair(credential.Certificate, credential.Key)
-		if e != nil {
-			return j, e
-		}
-		available[security.Fingerprint(pair.Certificate[0])] = true
+		available[fingerprint] = true
 	}
 	for _, p := range j.Principals {
 		if !p.Revoked && !available[p.CertSHA256] {
@@ -484,4 +481,39 @@ func (s *Store) ServerIdentity() ([]byte, []byte, []byte, error) {
 	}
 	key, e := read("server.key")
 	return ca, cert, key, e
+}
+
+// credentialFingerprint re-reads and hashes all current private bytes before reuse.
+// Only successful immutable derivations are retained; no authority or key is cached.
+func (s *Store) credentialFingerprint(path string) (string, error) {
+	raw, err := security.ReadPrivate(path, 65536)
+	if err != nil {
+		return "", err
+	}
+	digest := sha256.Sum256(raw)
+	s.credentialProofMu.Lock()
+	fingerprint, ok := s.credentialProofs[digest]
+	s.credentialProofMu.Unlock()
+	if ok {
+		return fingerprint, nil
+	}
+	var credential security.Credential
+	if err = source.DecodeCanonical(raw, &credential); err != nil {
+		return "", err
+	}
+	pair, err := tls.X509KeyPair(credential.Certificate, credential.Key)
+	if err != nil {
+		return "", err
+	}
+	fingerprint = security.Fingerprint(pair.Certificate[0])
+	s.credentialProofMu.Lock()
+	if len(s.credentialProofs) >= 32 {
+		s.credentialProofs = nil
+	}
+	if s.credentialProofs == nil {
+		s.credentialProofs = make(map[[32]byte]string)
+	}
+	s.credentialProofs[digest] = fingerprint
+	s.credentialProofMu.Unlock()
+	return fingerprint, nil
 }

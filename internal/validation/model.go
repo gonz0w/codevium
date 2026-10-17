@@ -137,9 +137,11 @@ func NewManifest(tool Tool, issuer, scope string, key ed25519.PublicKey, caps []
 }
 func (m Manifest) ID() string { id, _ := source.ObjectID("policy", m); return id }
 func (m Manifest) Check() error {
-	expected := NewManifest(m.Tool, m.Issuer, m.Scope, m.PublicKey, m.CapabilityIDs)
+	var expected Manifest
 	if m.Profile == WorkloadProfile {
 		expected = NewWorkloadManifest(m.Tool, m.Issuer, m.Scope, m.PublicKey, m.CapabilityIDs)
+	} else {
+		expected = NewManifest(m.Tool, m.Issuer, m.Scope, m.PublicKey, m.CapabilityIDs)
 	}
 	if !reflect.DeepEqual(m, expected) || len(m.PublicKey) != ed25519.PublicKeySize || !source.ValidID(m.Issuer, 32) || !source.ValidID(m.Scope, 32) || len(m.CapabilityIDs) != 2 || !slices.IsSorted(m.CapabilityIDs) || m.CapabilityIDs[0] == m.CapabilityIDs[1] || !filepath.IsAbs(m.Tool.Binary) || m.Tool.Version != "go1.27.2" || m.Tool.Platform != runtime.GOOS+"/"+runtime.GOARCH {
 		return errors.New("invalid governed fixture manifest")

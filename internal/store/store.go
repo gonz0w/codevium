@@ -41,6 +41,10 @@ type Store struct {
 	effectBoundary func(string, string) error
 	beforeCommit   func(*sql.Tx) error
 	afterJournal   func()
+	// Immutable credential-byte derivations only; all authority stays current.
+	credentialProofMu sync.Mutex
+	credentialProofs  map[[32]byte]string
+
 	commandContext context.Context
 	commandGuard   func(*sql.Tx) error
 }
