@@ -52,8 +52,10 @@ read, reject non-canonical structures, preserve parent/dependency IDs. Never tru
 a digest supplied by an agent. Content rows are insert-only for the application.
 All project-scoped references must resolve before commit; publication failure
 cannot leave a successful receipt or advance the head. Bounded uploads and binary content
-reads have byte/request limits; reserve at most 64 MiB aggregate buffered content
-per API process, independent of its request-count limit. Never JSON/base64-expand
+reads have byte/request limits; reserve a conservative eight times object length against a 256-MiB content
+budget per API process, independent of its request-count limit. The
+[draft machine contract](contracts.md) allows one maximum object per API under
+that reservation; total process RSS is separately gated. Never JSON/base64-expand
 or sort full content values. Verify a full bounded object once per transfer
 before exposing bytes; do not repeatedly reload it for every network chunk.
 Maximum-size and concurrent-transfer tests must include driver/decoder copies; network/provider execution is outside SQL locks.

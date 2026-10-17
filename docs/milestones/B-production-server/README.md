@@ -6,6 +6,7 @@ production qualification are separate decisions.
 
 - [PRD](PRD.md): supported outcome and acceptance requirements.
 - [EDD](EDD.md): transaction, content, execution and operating boundaries.
+- [Draft public/Admin machine contract](contracts.md).
 - [TDD](TDD.md): independent oracles, faults and production capacity contract.
 - [Admission status and remaining concrete decisions](admission-status.md).
 - [Budgets](budgets.json): frozen candidate workload and limits.

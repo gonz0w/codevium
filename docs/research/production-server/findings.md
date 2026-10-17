@@ -15,7 +15,7 @@ to two CPUs, 768 MiB and 64 connections. Go 1.27.2 clients executed natively in
 the VM, using pgx v5.11.0. The image digest and cgroup limits are recorded. Fsync,
 full-page writes and synchronous commit were enabled. New image size was
 300,910,657 bytes (117,877,840 compressed layer bytes); observed owned data peaked
-at 191,733,923 bytes. Existing machine resources were shared, not a dedicated
+at 192,394,556 bytes. Existing machine resources were shared, not a dedicated
 performance host. Sampling is not an assertion that every transient peak was seen.
 
 Two separate processes, each with a 16-connection pool, executed all 2,000 logical
