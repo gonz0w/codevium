@@ -25,6 +25,8 @@
 - [Kernel contract findings and experiments](research/kernel-contracts/README.md)
 - [State composition protocol and evidence findings](research/state-composition/README.md)
 - [Qualification, measured budgets, suite capabilities and console](research/qualification/README.md)
+- [Production server design packet](milestones/B-production-server/README.md)
+- [PostgreSQL admission evidence](research/production-server/README.md)
 - [M2 design packet](milestones/M2-local-kernel/README.md)
 - [Native dependency and transport admission](research/admission/README.md)
 - [Native source store, CLI and implementation traceability](implementation/source-store.md)

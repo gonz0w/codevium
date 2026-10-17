@@ -1,0 +1,17 @@
+[
+  {
+    "step": "01-initialize",
+    "returncode": 0,
+    "seconds": 1.5501870000734925
+  },
+  {
+    "step": "02-two-process-load",
+    "returncode": 0,
+    "seconds": 33.10306329233572
+  },
+  {
+    "step": "03-fault-contracts",
+    "returncode": 2,
+    "seconds": 0.31186545826494694
+  }
+]

@@ -1,0 +1,98 @@
+// SPDX-License-Identifier: BSD-3-Clause
+package main
+
+import (
+	"encoding/binary"
+	"fmt"
+	"io"
+	"net"
+	"sync/atomic"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+)
+
+// Lab-only PostgreSQL framing observer. It never records credentials/payloads.
+// The server's COMMIT CommandComplete is consumed, then the client socket is lost.
+func ambiguous() {
+	admin := pool(true, 2)
+	defer admin.Close()
+	var before int
+	must(admin.QueryRow(ctx, "SELECT version FROM tasks WHERE project=8 AND id=80").Scan(&before))
+	listener, e := net.Listen("tcp", "127.0.0.1:0")
+	must(e)
+	defer listener.Close()
+	lost := make(chan struct{}, 1)
+	var armed atomic.Bool
+	go func() {
+		for {
+			client, e := listener.Accept()
+			if e != nil {
+				return
+			}
+			go func() {
+				upstream, e := net.DialTimeout("tcp", fmt.Sprintf("127.0.0.1:%d", cfg.Port), time.Second)
+				if e != nil {
+					client.Close()
+					return
+				}
+				defer upstream.Close()
+				defer client.Close()
+				go func() { _, _ = io.Copy(upstream, client); upstream.Close() }()
+				for {
+					header := make([]byte, 5)
+					if _, e = io.ReadFull(upstream, header); e != nil {
+						return
+					}
+					n := binary.BigEndian.Uint32(header[1:])
+					if n < 4 || n > 128<<20 {
+						return
+					}
+					payload := make([]byte, int(n)-4)
+					if _, e = io.ReadFull(upstream, payload); e != nil {
+						return
+					}
+					if header[0] == 'C' && string(payload) == "COMMIT\x00" && armed.CompareAndSwap(true, false) {
+						lost <- struct{}{}
+						return
+					}
+					if _, e = client.Write(header); e != nil {
+						return
+					}
+					if _, e = client.Write(payload); e != nil {
+						return
+					}
+				}
+			}()
+		}
+	}()
+	port := listener.Addr().(*net.TCPAddr).Port
+	conn, e := pgx.Connect(ctx, dsn(false, port))
+	must(e)
+	defer conn.Close(ctx)
+	tx, e := conn.Begin(ctx)
+	must(e)
+	must(scope(tx, 8))
+	c := command{Project: 8, Principal: 1, Task: 80, Owner: 1, Epoch: 1, Kind: "checkpoint", Key: "commit-ack-lost"}
+	value, replay, e := transact(tx, c)
+	must(e)
+	check("ambiguous command first invocation", !replay)
+	armed.Store(true)
+	e = tx.Commit(ctx)
+	check("client observes lost commit acknowledgment", e != nil)
+	select {
+	case <-lost:
+	case <-time.After(time.Second):
+		panic("no backend-confirmed COMMIT observed")
+	}
+	app := pool(false, 2)
+	defer app.Close()
+	again, replay, e := mutate(app, c)
+	must(e)
+	check("backend-confirmed ambiguous COMMIT replays exactly once", replay && again == value)
+	var n, version int
+	must(admin.QueryRow(ctx, "SELECT count(*) FROM receipts WHERE project=8 AND key='commit-ack-lost'").Scan(&n))
+	must(admin.QueryRow(ctx, "SELECT version FROM tasks WHERE project=8 AND id=80").Scan(&version))
+	check("ambiguous replay preserves one receipt and effect", n == 1 && version == before+1)
+	output(map[string]any{"ambiguous_commit": "backend COMMIT CommandComplete consumed before dropping acknowledgment; replay returned original durable result"})
+}

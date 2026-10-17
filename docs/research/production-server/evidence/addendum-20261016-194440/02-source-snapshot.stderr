@@ -1,0 +1,9 @@
+panic: unexpected EOF
+
+goroutine 1 [running]:
+main.must(...)
+	/Users/cam/Codevium/.tools/spikes/B01-postgres/module/main.go:36
+main.snapshot(0x3d8e0644a000)
+	/Users/cam/Codevium/.tools/spikes/B01-postgres/module/snapshot.go:31 +0x570
+main.main()
+	/Users/cam/Codevium/.tools/spikes/B01-postgres/module/main.go:302 +0x238

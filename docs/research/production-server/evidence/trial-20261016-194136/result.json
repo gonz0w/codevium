@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "measured_seconds": 40.37303800042719,
+  "committed_state_identical_after_crash_and_independent_restore": true,
+  "governing_acceptance": 0,
+  "delivery": 0
+}

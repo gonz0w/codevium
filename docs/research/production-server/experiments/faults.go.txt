@@ -1,0 +1,167 @@
+// SPDX-License-Identifier: BSD-3-Clause
+package main
+
+import (
+	"errors"
+	"fmt"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
+func faults() {
+	admin := pool(true, 4)
+	defer admin.Close()
+	app := pool(false, 16)
+	defer app.Close()
+	c := command{Project: 0, Principal: 1, Task: 0, Owner: 1, Epoch: 1, Kind: "checkpoint", Key: "same-request"}
+	var successes, replays, errs atomic.Int64
+	var wg sync.WaitGroup
+	for i := 0; i < 16; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			_, r, e := mutate(app, c)
+			if e != nil {
+				errs.Add(1)
+			} else if r {
+				replays.Add(1)
+			} else {
+				successes.Add(1)
+			}
+		}()
+	}
+	wg.Wait()
+	check("concurrent duplicate has one durable effect", successes.Load() == 1 && replays.Load() == 15 && errs.Load() == 0)
+	altered := c
+	altered.Owner = 9
+	_, _, e := mutate(app, altered)
+	check("same key changed body errRejected", errors.Is(e, errRejected))
+	stale := c
+	stale.Key = "stale-owner"
+	stale.Owner = 2
+	_, _, e = mutate(app, stale)
+	check("stale task owner errRejected", errors.Is(e, errRejected))
+	stale.Owner = 1
+	stale.Epoch = 2
+	_, _, e = mutate(app, stale)
+	check("stale authority epoch errRejected", errors.Is(e, errRejected))
+	tx, e := admin.Begin(ctx)
+	must(e)
+	_, e = tx.Exec(ctx, "UPDATE tasks SET version=version WHERE project=0 AND id=0")
+	must(e)
+	other := c
+	other.Project = 1
+	other.Task = 10
+	other.Key = "independent-project"
+	start := time.Now()
+	_, _, e = mutate(app, other)
+	elapsed := time.Since(start)
+	check("another project progresses while one task locked", e == nil && elapsed < time.Second)
+	must(tx.Rollback(ctx))
+	output(map[string]any{"independent_project_ms": float64(elapsed.Microseconds()) / 1000})
+	// Same causal head: precisely one contender may advance it.
+	base := head(app, 2)
+	successes.Store(0)
+	errs.Store(0)
+	var rejects atomic.Int64
+	for i := 0; i < 16; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			x := command{Project: 2, Principal: 1, Owner: 1, Epoch: 1, Kind: "revision", Key: fmt.Sprintf("contend-%d", i), Base: base, Data: []byte(fmt.Sprintf("contender-%d", i))}
+			_, _, e := mutate(app, x)
+			if e == nil {
+				successes.Add(1)
+			} else if errors.Is(e, errRejected) {
+				rejects.Add(1)
+			} else {
+				errs.Add(1)
+			}
+		}(i)
+	}
+	wg.Wait()
+	check("hot project rejects fifteen obsolete source bases", successes.Load() == 1 && rejects.Load() == 15 && errs.Load() == 0)
+	publicationBase := head(app, 3)
+	var before, after int
+	must(admin.QueryRow(ctx, "SELECT count(*) FROM blobs WHERE project=3").Scan(&before))
+	x := command{Project: 3, Principal: 1, Owner: 1, Epoch: 1, Kind: "revision", Key: "publication-rollback", Base: publicationBase, Data: []byte("must rollback content"), Fail: true}
+	_, _, e = mutate(app, x)
+	check("publication failure is an actual PostgreSQL error", e != nil && !errors.Is(e, errRejected))
+	must(admin.QueryRow(ctx, "SELECT count(*) FROM blobs WHERE project=3").Scan(&after))
+	var n int
+	must(admin.QueryRow(ctx, "SELECT count(*) FROM receipts WHERE project=3 AND key='publication-rollback'").Scan(&n))
+	check("content reference and receipt roll back together", before == after && head(app, 3) == publicationBase && n == 0)
+	// Non-bypass role cannot see data without a transaction-local scope. Scope resets on release.
+	single := pool(false, 1)
+	defer single.Close()
+	must(single.QueryRow(ctx, "SELECT count(*) FROM tasks").Scan(&n))
+	check("unscoped role sees no projects", n == 0)
+	st, e := scoped(single, 4)
+	must(e)
+	must(st.QueryRow(ctx, "SELECT count(*) FROM tasks WHERE project=5").Scan(&n))
+	check("cross project query hidden by RLS", n == 0)
+	_, e = st.Exec(ctx, "UPDATE tasks SET version=version+1 WHERE project=5")
+	must(e)
+	_, e = st.Exec(ctx, "INSERT INTO tasks(project,id,owner,epoch) VALUES(5,99999,1,1)")
+	check("cross project insert blocked by RLS", e != nil)
+	_ = st.Rollback(ctx)
+	st, e = scoped(single, 4)
+	must(e)
+	_, e = st.Exec(ctx, "UPDATE members SET active=false WHERE project=4 AND principal=1")
+	check("app cannot alter authority columns", e != nil)
+	_ = st.Rollback(ctx)
+	st, e = scoped(single, 4)
+	must(e)
+	must(st.Commit(ctx))
+	must(single.QueryRow(ctx, "SELECT count(*) FROM tasks").Scan(&n))
+	check("pooled transaction scope resets", n == 0)
+	// Revocation waits for the command's shared authorization lock, then denies new work.
+	held, e := scoped(app, 5)
+	must(e)
+	rev := command{Project: 5, Principal: 1, Task: 50, Owner: 1, Epoch: 1, Kind: "checkpoint", Key: "before-revocation"}
+	_, _, e = transact(held, rev)
+	must(e)
+	done := make(chan error, 1)
+	go func() {
+		_, e := admin.Exec(ctx, "UPDATE members SET active=false,epoch=epoch+1 WHERE project=5 AND principal=1")
+		done <- e
+	}()
+	select {
+	case e = <-done:
+		panic(fmt.Sprintf("revocation passed shared lock: %v", e))
+	case <-time.After(100 * time.Millisecond):
+	}
+	must(held.Commit(ctx))
+	must(<-done)
+	rev.Key = "after-revocation"
+	_, _, e = mutate(app, rev)
+	check("revocation linearizes with in-flight command", errors.Is(e, errRejected))
+	// Connection termination before COMMIT must remove both mutation and receipt.
+	var beforeTermination int64
+	must(admin.QueryRow(ctx, "SELECT version FROM tasks WHERE project=6 AND id=60").Scan(&beforeTermination))
+	dead, e := scoped(app, 6)
+	must(e)
+	dc := command{Project: 6, Principal: 1, Task: 60, Owner: 1, Epoch: 1, Kind: "checkpoint", Key: "before-commit-kill"}
+	_, _, e = transact(dead, dc)
+	must(e)
+	var pid int
+	must(dead.QueryRow(ctx, "SELECT pg_backend_pid()").Scan(&pid))
+	var killed bool
+	must(admin.QueryRow(ctx, "SELECT pg_terminate_backend($1)", pid).Scan(&killed))
+	e = dead.Commit(ctx)
+	check("before commit connection loss reports error", killed && e != nil)
+	must(admin.QueryRow(ctx, "SELECT count(*) FROM receipts WHERE project=6 AND key='before-commit-kill'").Scan(&n))
+	var version int64
+	must(admin.QueryRow(ctx, "SELECT version FROM tasks WHERE project=6 AND id=60").Scan(&version))
+	check("before commit termination rolls back effect and receipt", n == 0 && version == beforeTermination)
+	// Exact owner/epoch fencing after a simulated claim transfer.
+	_, e = admin.Exec(ctx, "UPDATE tasks SET owner=2,epoch=2 WHERE project=7 AND id=70")
+	must(e)
+	dc.Project = 7
+	dc.Task = 70
+	dc.Key = "after-owner-transfer"
+	_, _, e = mutate(app, dc)
+	check("replaced agent cannot checkpoint old claim", errors.Is(e, errRejected))
+	output(map[string]any{"fault_matrix": "passed", "actual_role": "codevium_app NOSUPERUSER NOBYPASSRLS", "governing_acceptance": 0, "delivery": 0})
+}

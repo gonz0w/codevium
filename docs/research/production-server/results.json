@@ -1,0 +1,149 @@
+{
+  "schema": "codevium.production-admission-lab/v1",
+  "date": "2026-10-16",
+  "source_revision": "895f3538698e536122f7ea3cf9aef232e0cba21c",
+  "scope": "Direct-SQL PostgreSQL admission mechanisms, not actual factory/API/execution capacity",
+  "exact_source": "experiments/ with historical reconstruction patches and input hashes in each evidence attempt",
+  "trials": [
+    {
+      "passed": false,
+      "measured_seconds": 1.507764708250761,
+      "error": "02-source-snapshot failed",
+      "id": "addendum-20261016-194440",
+      "evidence_path": "evidence/addendum-20261016-194440",
+      "max_observed_owned_data_bytes": 129790743
+    },
+    {
+      "passed": true,
+      "measured_seconds": 6.214429541956633,
+      "max_content_and_claims_restore_identical": true,
+      "id": "addendum-20261016-195253",
+      "evidence_path": "evidence/addendum-20261016-195253",
+      "max_observed_owned_data_bytes": 192394556
+    },
+    {
+      "passed": true,
+      "measured_seconds": 4.1886914586648345,
+      "max_content_and_claims_restore_identical": true,
+      "id": "resume-20261016-194553",
+      "evidence_path": "evidence/resume-20261016-194553",
+      "max_observed_owned_data_bytes": 191733923
+    },
+    {
+      "passed": false,
+      "measured_seconds": 34.96608825027943,
+      "error": "Experiment step failed: 03-fault-contracts (outputs retained)",
+      "id": "trial-20261016-194001",
+      "evidence_path": "evidence/trial-20261016-194001",
+      "max_observed_owned_data_bytes": 67588788
+    },
+    {
+      "passed": true,
+      "measured_seconds": 40.37303800042719,
+      "committed_state_identical_after_crash_and_independent_restore": true,
+      "governing_acceptance": 0,
+      "delivery": 0,
+      "id": "trial-20261016-194136",
+      "evidence_path": "evidence/trial-20261016-194136",
+      "max_observed_owned_data_bytes": 78405191
+    },
+    {
+      "passed": true,
+      "measured_seconds": 38.48400158295408,
+      "committed_state_identical_after_crash_and_independent_restore": true,
+      "governing_acceptance": 0,
+      "delivery": 0,
+      "id": "trial-20261016-195213",
+      "evidence_path": "evidence/trial-20261016-195213",
+      "max_observed_owned_data_bytes": 75647360
+    }
+  ],
+  "cumulative_measured_seconds": 125.73401354253292,
+  "setup_failures": [
+    {
+      "id": "setup-attempt-001",
+      "reason": "Podman manifest inspect expects an image index; selected manifest resolved via digest-verified registry API instead",
+      "seconds": 1.04
+    }
+  ],
+  "authoring_failures": [
+    "Initial sandbox dependency lookup blocked; checksum-verified downloads used explicit network permission",
+    "Initial Staticcheck ST1012 sentinel naming, corrected before passing trial",
+    "Initial offline go list -m all could not resolve historical test metadata; fixed candidate module download/list/verify completed successfully. No upstream dependency test suite claim."
+  ],
+  "passing_metadata_load": {
+    "client_overlap": 0,
+    "client_peak_rss_bytes": 41672704,
+    "clients": 2000,
+    "completed_per_second": 500.010295145309,
+    "distinct_checkpoints": 3823,
+    "durable_replays": 1508,
+    "duration_seconds": 29.999382304,
+    "errors": 0,
+    "governing_acceptances": 0,
+    "model_calls": 0,
+    "observed_deliveries": 0,
+    "p95_ms": 3.688,
+    "p99_ms": 7.249,
+    "paid_token_cost": 0,
+    "projects": 200,
+    "reads": 8908,
+    "requests": 15000,
+    "source_conflicts_retried": 19,
+    "source_revisions": 761,
+    "topology": "2 Linux arm64 client processes, 16 connections each; direct SQL admission lab",
+    "repositories": 200
+  },
+  "content_boundary": {
+    "max_bytes": 33554432,
+    "plus_one_rejected": true,
+    "fresh_hash_verified": true,
+    "client_peak_rss_bytes": 153993216,
+    "sha256": "30d8cd839a46b0cb2e89afc7cacfa9a8bf36faac2c6adb14dce3ec5d5d3f3aed"
+  },
+  "image": {
+    "tag": "docker.io/library/postgres:18.6-alpine3.24",
+    "image": "docker.io/library/postgres@sha256:89f747171c4b0af0eacf5984550060be79786dbe286eb60cfa691d79d1e8b23f",
+    "platform": {
+      "architecture": "arm64",
+      "os": "linux",
+      "variant": "v8"
+    },
+    "manifest_capture_sha256": "ec3dee15f8b0cf49f7b2c68577de2831877f50a66eba14339a833125887e75bf"
+  },
+  "image_retained_bytes": 300910657,
+  "compressed_layer_bytes": 117877840,
+  "db_cgroup_cpu_max": "200000 100000",
+  "db_cgroup_memory_max_bytes": 805306368,
+  "actual_durability_settings": [
+    "fsync=on",
+    "synchronous_commit=on",
+    "full_page_writes=on"
+  ],
+  "cleanup": {
+    "container_absent": true,
+    "volume_absent": true,
+    "image_retained": "docker.io/library/postgres@sha256:89f747171c4b0af0eacf5984550060be79786dbe286eb60cfa691d79d1e8b23f"
+  },
+  "not_qualified": [
+    "Actual authenticated APIs and workers",
+    "Full CV-024/CV-T17 sustained/burst/hot-project workload",
+    "Fair scheduler and actual independent validation/governing/delivery rates",
+    "TLS/production deployment/HA/power-loss/BSD/providers",
+    "Off-host independently initialized server restore/current security/fences",
+    "Container OS vulnerability qualification"
+  ],
+  "primary_attempt": "evidence/trial-20261016-195213",
+  "content_claim_attempt": "evidence/addendum-20261016-195253",
+  "fixed_runtime_modules": {
+    "github.com/jackc/pgx/v5": "v5.11.0",
+    "golang.org/x/sync": "v0.22.0",
+    "golang.org/x/text": "v0.41.0"
+  },
+  "security": {
+    "initial_candidate": "rejected: reachable GO-2026-5970 and GO-2026-6629; JSON exit zero is insufficient",
+    "final_source_report": "evidence/security-final-source.json",
+    "final_binary_report": "evidence/security-final-binary.json",
+    "final_structured_findings": 0
+  }
+}

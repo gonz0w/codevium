@@ -1,0 +1,11 @@
+{"contract":"actual 32 MiB publication and fresh-byte hash","passed":true}
+{"contract":"32 MiB plus one rejected by actual DB constraint","passed":true}
+{"contract":"oversize rollback leaves no success receipt","passed":true}
+{"content_peak_rss_bytes":152752128,"content_sha256":"30d8cd839a46b0cb2e89afc7cacfa9a8bf36faac2c6adb14dce3ec5d5d3f3aed"}
+{"claim_process":"worker-a","output":"{\"contract\":\"claim conditional mutation\",\"passed\":true}\n{\"contract\":\"claim conditional mutation\",\"passed\":true}\n{\"contract\":\"claim conditional mutation\",\"passed\":true}\n{\"contract\":\"claim conditional mutation\",\"passed\":true}\n{\"claimed\":4}\n"}
+{"claim_process":"worker-b","output":"{\"contract\":\"claim conditional mutation\",\"passed\":true}\n{\"contract\":\"claim conditional mutation\",\"passed\":true}\n{\"contract\":\"claim conditional mutation\",\"passed\":true}\n{\"contract\":\"claim conditional mutation\",\"passed\":true}\n{\"contract\":\"claim conditional mutation\",\"passed\":true}\n{\"claimed\":5}\n"}
+{"contract":"two claim processes uniquely claim all unlocked jobs","passed":true}
+{"contract":"expired lease cannot complete","passed":true}
+{"contract":"replacement fences prior owner epoch","passed":true}
+{"contract":"only current replacement completes","passed":true}
+{"boundaries":"passed","full_fair_scheduler_qualified":false}

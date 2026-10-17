@@ -1,0 +1,2 @@
+{"contract":"owned client terminated with transaction open","passed":true}
+{"contract":"replacement client safely retries rolled-back command","passed":true}

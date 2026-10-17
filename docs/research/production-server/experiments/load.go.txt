@@ -1,0 +1,242 @@
+// SPDX-License-Identifier: BSD-3-Clause
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
+type loadResult struct {
+	Worker                                                                                       int `json:"worker"`
+	Requests, Reads, Checkpoints, Replays, Revisions, Conflicts, Errors, Busy, Clients, Projects int
+	Duration                                                                                     float64
+	LatencyUS                                                                                    []int64 `json:"latency_us"`
+	Failures                                                                                     []string
+}
+
+func mix(x uint64) uint64 {
+	x ^= x >> 30
+	x *= 0xbf58476d1ce4e5b9
+	x ^= x >> 27
+	x *= 0x94d049bb133111eb
+	return x ^ (x >> 31)
+}
+func worker() {
+	w, e := strconv.Atoi(os.Args[2])
+	must(e)
+	app := pool(false, 16)
+	defer app.Close()
+	result := loadResult{Worker: w}
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	var busy [1000]atomic.Bool
+	var visits [1000]int
+	var projects [200]bool
+	for i := 0; i < 1000; i++ {
+		agent := i*2 + w
+		project, principal := agent/10, agent%10+1
+		c := command{Project: project, Principal: principal, Task: agent, Owner: principal, Epoch: 1, Kind: "checkpoint", Key: fmt.Sprintf("load-%d-seed", agent)}
+		_, replay, e := mutate(app, c)
+		must(e)
+		if replay {
+			panic("load requires fresh fixture")
+		}
+	}
+	start := time.Now().Add(200 * time.Millisecond)
+	for seq := 0; seq < 7500; seq++ {
+		scheduled := start.Add(time.Duration(seq) * 4 * time.Millisecond)
+		if delay := time.Until(scheduled); delay > 0 {
+			time.Sleep(delay)
+		}
+		slot := seq % 1000
+		if !busy[slot].CompareAndSwap(false, true) {
+			result.Busy++
+			continue
+		}
+		visits[slot]++
+		agent := slot*2 + w
+		projects[agent/10] = true
+		wg.Add(1)
+		go func(seq, slot, agent int, scheduled time.Time) {
+			defer wg.Done()
+			defer busy[slot].Store(false)
+			project, principal := agent/10, agent%10+1
+			choice := mix(uint64(seq*2+w)+0x6a09e667f3bcc909) % 100
+			kind := "read"
+			var err error
+			conflicts := 0
+			c := command{Project: project, Principal: principal, Task: agent, Owner: principal, Epoch: 1, Kind: "checkpoint", Key: fmt.Sprintf("load-%d-%d", w, seq)}
+			switch {
+			case choice < 60:
+				_, err = read(app, project, principal)
+			case choice < 85:
+				kind = "checkpoint"
+				_, _, err = mutate(app, c)
+			case choice < 95:
+				kind = "replay"
+				c.Key = fmt.Sprintf("load-%d-seed", agent)
+				var replay bool
+				_, replay, err = mutate(app, c)
+				if err == nil && !replay {
+					err = fmt.Errorf("expected durable replay")
+				}
+			default:
+				kind = "revision"
+				c.Kind = "revision"
+				c.Data = []byte(strings.Repeat(fmt.Sprintf("%04d:%04d:%04d|", project, w, seq), 512))
+				for retry := 0; retry < 4; retry++ {
+					c.Base = head(app, project)
+					_, _, err = mutate(app, c)
+					if err != errRejected {
+						break
+					}
+					conflicts++
+				}
+			}
+			elapsed := time.Since(scheduled).Microseconds()
+			mu.Lock()
+			defer mu.Unlock()
+			result.Requests++
+			result.LatencyUS = append(result.LatencyUS, elapsed)
+			result.Conflicts += conflicts
+			if err != nil {
+				result.Errors++
+				if len(result.Failures) < 10 {
+					result.Failures = append(result.Failures, fmt.Sprintf("%s: %v", kind, err))
+				}
+			} else {
+				switch kind {
+				case "read":
+					result.Reads++
+				case "checkpoint":
+					result.Checkpoints++
+				case "replay":
+					result.Replays++
+				case "revision":
+					result.Revisions++
+				}
+			}
+		}(seq, slot, agent, scheduled)
+	}
+	wg.Wait()
+	result.Duration = time.Since(start).Seconds()
+	for _, n := range visits {
+		if n > 0 {
+			result.Clients++
+		}
+	}
+	for _, v := range projects {
+		if v {
+			result.Projects++
+		}
+	}
+	output(result)
+}
+func rss(pid int) int64 {
+	b, e := os.ReadFile(fmt.Sprintf("/proc/%d/status", pid))
+	if e != nil {
+		return 0
+	}
+	for _, line := range strings.Split(string(b), "\n") {
+		if strings.HasPrefix(line, "VmRSS:") {
+			f := strings.Fields(line)
+			n, _ := strconv.ParseInt(f[1], 10, 64)
+			return n * 1024
+		}
+	}
+	return 0
+}
+func percentile(sorted []int64, p float64) float64 {
+	index := int(float64(len(sorted)-1) * p)
+	return float64(sorted[index]) / 1000
+}
+func load() {
+	commands := make([]*exec.Cmd, 2)
+	files := make([]*os.File, 2)
+	for i := range commands {
+		f, e := os.Create(filepath.Join(cfg.Dir, fmt.Sprintf("worker-%d.json", i)))
+		must(e)
+		files[i] = f
+		c := exec.Command(os.Args[0], "worker", strconv.Itoa(i))
+		c.Stdout = f
+		c.Stderr = os.Stderr
+		must(c.Start())
+		commands[i] = c
+	}
+	var peak atomic.Int64
+	stop := make(chan struct{})
+	go func() {
+		ticker := time.NewTicker(100 * time.Millisecond)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-stop:
+				return
+			case <-ticker.C:
+				total := rss(os.Getpid())
+				for _, c := range commands {
+					total += rss(c.Process.Pid)
+				}
+				if total > peak.Load() {
+					peak.Store(total)
+				}
+				if total > 512<<20 {
+					for _, c := range commands {
+						_ = c.Process.Kill()
+					}
+					return
+				}
+			}
+		}
+	}()
+	for i, c := range commands {
+		must(c.Wait())
+		must(files[i].Close())
+	}
+	close(stop)
+	combined := loadResult{}
+	for i := range commands {
+		b, e := os.ReadFile(filepath.Join(cfg.Dir, fmt.Sprintf("worker-%d.json", i)))
+		must(e)
+		var r loadResult
+		must(json.Unmarshal(b, &r))
+		combined.Requests += r.Requests
+		combined.Reads += r.Reads
+		combined.Checkpoints += r.Checkpoints
+		combined.Replays += r.Replays
+		combined.Revisions += r.Revisions
+		combined.Conflicts += r.Conflicts
+		combined.Errors += r.Errors
+		combined.Busy += r.Busy
+		combined.Clients += r.Clients
+		combined.LatencyUS = append(combined.LatencyUS, r.LatencyUS...)
+		if r.Duration > combined.Duration {
+			combined.Duration = r.Duration
+		}
+		check(fmt.Sprintf("worker %d executes every assigned client and repository", i), r.Clients == 1000 && r.Projects == 200)
+	}
+	sort.Slice(combined.LatencyUS, func(i, j int) bool { return combined.LatencyUS[i] < combined.LatencyUS[j] })
+	rate := float64(combined.Requests) / combined.Duration
+	p95, p99 := percentile(combined.LatencyUS, .95), percentile(combined.LatencyUS, .99)
+	summary := map[string]any{"requests": combined.Requests, "completed_per_second": rate, "duration_seconds": combined.Duration, "reads": combined.Reads, "distinct_checkpoints": combined.Checkpoints, "durable_replays": combined.Replays, "source_revisions": combined.Revisions, "source_conflicts_retried": combined.Conflicts, "errors": combined.Errors, "client_overlap": combined.Busy, "clients": combined.Clients, "projects": 200, "p95_ms": p95, "p99_ms": p99, "client_peak_rss_bytes": peak.Load(), "governing_acceptances": 0, "observed_deliveries": 0, "model_calls": 0, "paid_token_cost": 0, "topology": "2 Linux arm64 client processes, 16 connections each; direct SQL admission lab"}
+	output(summary)
+	check("frozen metadata admission load budgets", combined.Requests == 15000 && rate >= 450 && p95 <= 250 && p99 <= 1000 && combined.Errors == 0 && combined.Busy == 0 && peak.Load() <= 512<<20)
+	admin := pool(true, 2)
+	defer admin.Close()
+	var writes int64
+	must(admin.QueryRow(ctx, "SELECT count(*) FROM receipts WHERE key LIKE 'load-%' AND key NOT LIKE '%-seed'").Scan(&writes))
+	check("independently counted durable mutation receipts", writes == int64(combined.Checkpoints+combined.Revisions))
+	var versions int64
+	must(admin.QueryRow(ctx, "SELECT sum(version) FROM tasks").Scan(&versions))
+	check("independently counted checkpoint effects", versions == 2000+int64(combined.Checkpoints))
+	output(verify(admin))
+}

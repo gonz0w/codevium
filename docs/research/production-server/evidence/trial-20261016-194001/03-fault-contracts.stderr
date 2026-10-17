@@ -1,0 +1,9 @@
+panic: contract failed: content reference and receipt roll back together
+
+goroutine 1 [running]:
+main.check(...)
+	/Users/cam/Codevium/.tools/spikes/B01-postgres/module/main.go:206
+main.faults()
+	/Users/cam/Codevium/.tools/spikes/B01-postgres/module/faults.go:95 +0x25d4
+main.main()
+	/Users/cam/Codevium/.tools/spikes/B01-postgres/module/main.go:286 +0xec

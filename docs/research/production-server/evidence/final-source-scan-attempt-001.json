@@ -1,0 +1,841 @@
+{
+  "raw_sha256": "bef0e942a4ac7155259629c8fa5d6a789ed12ce19cf760388644310e3175d9c0",
+  "json_mode_exit_status": 0,
+  "findings": [
+    {
+      "osv": "GO-2026-5970",
+      "fixed_version": "v0.39.0",
+      "trace": [
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0"
+        }
+      ]
+    },
+    {
+      "osv": "GO-2026-6629",
+      "fixed_version": "v0.41.0",
+      "trace": [
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0"
+        }
+      ]
+    },
+    {
+      "osv": "GO-2026-6629",
+      "fixed_version": "v0.41.0",
+      "trace": [
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/secure/precis"
+        }
+      ]
+    },
+    {
+      "osv": "GO-2026-5970",
+      "fixed_version": "v0.39.0",
+      "trace": [
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/unicode/norm"
+        }
+      ]
+    },
+    {
+      "osv": "GO-2026-5970",
+      "fixed_version": "v0.39.0",
+      "trace": [
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/unicode/norm",
+          "function": "Span",
+          "receiver": "Form",
+          "position": {
+            "filename": "unicode/norm/normalize.go",
+            "offset": 6950,
+            "line": 274,
+            "column": 15
+          }
+        },
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/secure/precis",
+          "function": "apply",
+          "receiver": "*buffers",
+          "position": {
+            "filename": "secure/precis/profile.go",
+            "offset": 3581,
+            "line": 125,
+            "column": 18
+          }
+        },
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/secure/precis",
+          "function": "enforce",
+          "receiver": "*buffers",
+          "position": {
+            "filename": "secure/precis/profile.go",
+            "offset": 4475,
+            "line": 161,
+            "column": 20
+          }
+        },
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/secure/precis",
+          "function": "processString",
+          "position": {
+            "filename": "secure/precis/profile.go",
+            "offset": 7473,
+            "line": 284,
+            "column": 23
+          }
+        },
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/secure/precis",
+          "function": "String",
+          "receiver": "*Profile",
+          "position": {
+            "filename": "secure/precis/profile.go",
+            "offset": 7703,
+            "line": 293,
+            "column": 22
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5/pgconn",
+          "function": "newScramClient",
+          "position": {
+            "filename": "pgconn/auth_scram.go",
+            "offset": 5935,
+            "line": 197,
+            "column": 47
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5/pgconn",
+          "function": "scramAuth",
+          "receiver": "*PgConn",
+          "position": {
+            "filename": "pgconn/auth_scram.go",
+            "offset": 967,
+            "line": 44,
+            "column": 27
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5/pgconn",
+          "function": "connectOne",
+          "position": {
+            "filename": "pgconn/pgconn.go",
+            "offset": 17203,
+            "line": 487,
+            "column": 27
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5/pgconn",
+          "function": "connectPreferred",
+          "position": {
+            "filename": "pgconn/pgconn.go",
+            "offset": 9662,
+            "line": 266,
+            "column": 28
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5/pgconn",
+          "function": "ConnectConfig",
+          "position": {
+            "filename": "pgconn/pgconn.go",
+            "offset": 6184,
+            "line": 161,
+            "column": 34
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5",
+          "function": "connect",
+          "position": {
+            "filename": "conn.go",
+            "offset": 9954,
+            "line": 279,
+            "column": 38
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5",
+          "function": "Connect",
+          "position": {
+            "filename": "conn.go",
+            "offset": 4723,
+            "line": 141,
+            "column": 16
+          }
+        },
+        {
+          "module": "github.com/gonz0w/codevium/research/production",
+          "package": "github.com/gonz0w/codevium/research/production",
+          "function": "ambiguous",
+          "position": {
+            "filename": "ambiguity.go",
+            "offset": 1713,
+            "line": 70,
+            "column": 24
+          }
+        },
+        {
+          "module": "github.com/gonz0w/codevium/research/production",
+          "package": "github.com/gonz0w/codevium/research/production",
+          "function": "main",
+          "position": {
+            "filename": "main.go",
+            "offset": 10380,
+            "line": 308,
+            "column": 12
+          }
+        }
+      ]
+    },
+    {
+      "osv": "GO-2026-5970",
+      "fixed_version": "v0.39.0",
+      "trace": [
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/unicode/norm",
+          "function": "Properties",
+          "receiver": "Form",
+          "position": {
+            "filename": "unicode/norm/forminfo.go",
+            "offset": 7565,
+            "line": 225,
+            "column": 15
+          }
+        },
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/cases",
+          "function": "ltLower",
+          "position": {
+            "filename": "cases/map.go",
+            "offset": 16889,
+            "line": 595,
+            "column": 27
+          }
+        },
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/cases",
+          "function": "Transform",
+          "receiver": "*simpleCaser",
+          "position": {
+            "filename": "cases/map.go",
+            "offset": 6426,
+            "line": 214,
+            "column": 21
+          }
+        },
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/cases",
+          "function": "Transform",
+          "receiver": "Caser",
+          "position": {
+            "filename": "cases/cases.go",
+            "offset": 2078,
+            "line": 62,
+            "column": 22
+          }
+        },
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/transform",
+          "function": "doAppend",
+          "position": {
+            "filename": "transform/transform.go",
+            "offset": 21967,
+            "line": 696,
+            "column": 33
+          }
+        },
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/transform",
+          "function": "Append",
+          "position": {
+            "filename": "transform/transform.go",
+            "offset": 21776,
+            "line": 689,
+            "column": 17
+          }
+        },
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/secure/precis",
+          "function": "apply",
+          "receiver": "*buffers",
+          "position": {
+            "filename": "secure/precis/profile.go",
+            "offset": 3823,
+            "line": 134,
+            "column": 34
+          }
+        },
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/secure/precis",
+          "function": "enforce",
+          "receiver": "*buffers",
+          "position": {
+            "filename": "secure/precis/profile.go",
+            "offset": 4475,
+            "line": 161,
+            "column": 20
+          }
+        },
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/secure/precis",
+          "function": "processString",
+          "position": {
+            "filename": "secure/precis/profile.go",
+            "offset": 7473,
+            "line": 284,
+            "column": 23
+          }
+        },
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/secure/precis",
+          "function": "String",
+          "receiver": "*Profile",
+          "position": {
+            "filename": "secure/precis/profile.go",
+            "offset": 7703,
+            "line": 293,
+            "column": 22
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5/pgconn",
+          "function": "newScramClient",
+          "position": {
+            "filename": "pgconn/auth_scram.go",
+            "offset": 5935,
+            "line": 197,
+            "column": 47
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5/pgconn",
+          "function": "scramAuth",
+          "receiver": "*PgConn",
+          "position": {
+            "filename": "pgconn/auth_scram.go",
+            "offset": 967,
+            "line": 44,
+            "column": 27
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5/pgconn",
+          "function": "connectOne",
+          "position": {
+            "filename": "pgconn/pgconn.go",
+            "offset": 17203,
+            "line": 487,
+            "column": 27
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5/pgconn",
+          "function": "connectPreferred",
+          "position": {
+            "filename": "pgconn/pgconn.go",
+            "offset": 9662,
+            "line": 266,
+            "column": 28
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5/pgconn",
+          "function": "ConnectConfig",
+          "position": {
+            "filename": "pgconn/pgconn.go",
+            "offset": 6184,
+            "line": 161,
+            "column": 34
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5",
+          "function": "connect",
+          "position": {
+            "filename": "conn.go",
+            "offset": 9954,
+            "line": 279,
+            "column": 38
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5",
+          "function": "Connect",
+          "position": {
+            "filename": "conn.go",
+            "offset": 4723,
+            "line": 141,
+            "column": 16
+          }
+        },
+        {
+          "module": "github.com/gonz0w/codevium/research/production",
+          "package": "github.com/gonz0w/codevium/research/production",
+          "function": "ambiguous",
+          "position": {
+            "filename": "ambiguity.go",
+            "offset": 1713,
+            "line": 70,
+            "column": 24
+          }
+        },
+        {
+          "module": "github.com/gonz0w/codevium/research/production",
+          "package": "github.com/gonz0w/codevium/research/production",
+          "function": "main",
+          "position": {
+            "filename": "main.go",
+            "offset": 10380,
+            "line": 308,
+            "column": 12
+          }
+        }
+      ]
+    },
+    {
+      "osv": "GO-2026-5970",
+      "fixed_version": "v0.39.0",
+      "trace": [
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/unicode/norm",
+          "function": "Transform",
+          "receiver": "Form",
+          "position": {
+            "filename": "unicode/norm/transform.go",
+            "offset": 650,
+            "line": 20,
+            "column": 15
+          }
+        },
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/transform",
+          "function": "doAppend",
+          "position": {
+            "filename": "transform/transform.go",
+            "offset": 21967,
+            "line": 696,
+            "column": 33
+          }
+        },
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/transform",
+          "function": "Append",
+          "position": {
+            "filename": "transform/transform.go",
+            "offset": 21776,
+            "line": 689,
+            "column": 17
+          }
+        },
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/secure/precis",
+          "function": "apply",
+          "receiver": "*buffers",
+          "position": {
+            "filename": "secure/precis/profile.go",
+            "offset": 3823,
+            "line": 134,
+            "column": 34
+          }
+        },
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/secure/precis",
+          "function": "enforce",
+          "receiver": "*buffers",
+          "position": {
+            "filename": "secure/precis/profile.go",
+            "offset": 4475,
+            "line": 161,
+            "column": 20
+          }
+        },
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/secure/precis",
+          "function": "processString",
+          "position": {
+            "filename": "secure/precis/profile.go",
+            "offset": 7473,
+            "line": 284,
+            "column": 23
+          }
+        },
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/secure/precis",
+          "function": "String",
+          "receiver": "*Profile",
+          "position": {
+            "filename": "secure/precis/profile.go",
+            "offset": 7703,
+            "line": 293,
+            "column": 22
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5/pgconn",
+          "function": "newScramClient",
+          "position": {
+            "filename": "pgconn/auth_scram.go",
+            "offset": 5935,
+            "line": 197,
+            "column": 47
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5/pgconn",
+          "function": "scramAuth",
+          "receiver": "*PgConn",
+          "position": {
+            "filename": "pgconn/auth_scram.go",
+            "offset": 967,
+            "line": 44,
+            "column": 27
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5/pgconn",
+          "function": "connectOne",
+          "position": {
+            "filename": "pgconn/pgconn.go",
+            "offset": 17203,
+            "line": 487,
+            "column": 27
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5/pgconn",
+          "function": "connectPreferred",
+          "position": {
+            "filename": "pgconn/pgconn.go",
+            "offset": 9662,
+            "line": 266,
+            "column": 28
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5/pgconn",
+          "function": "ConnectConfig",
+          "position": {
+            "filename": "pgconn/pgconn.go",
+            "offset": 6184,
+            "line": 161,
+            "column": 34
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5",
+          "function": "connect",
+          "position": {
+            "filename": "conn.go",
+            "offset": 9954,
+            "line": 279,
+            "column": 38
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5",
+          "function": "Connect",
+          "position": {
+            "filename": "conn.go",
+            "offset": 4723,
+            "line": 141,
+            "column": 16
+          }
+        },
+        {
+          "module": "github.com/gonz0w/codevium/research/production",
+          "package": "github.com/gonz0w/codevium/research/production",
+          "function": "ambiguous",
+          "position": {
+            "filename": "ambiguity.go",
+            "offset": 1713,
+            "line": 70,
+            "column": 24
+          }
+        },
+        {
+          "module": "github.com/gonz0w/codevium/research/production",
+          "package": "github.com/gonz0w/codevium/research/production",
+          "function": "main",
+          "position": {
+            "filename": "main.go",
+            "offset": 10380,
+            "line": 308,
+            "column": 12
+          }
+        }
+      ]
+    },
+    {
+      "osv": "GO-2026-6629",
+      "fixed_version": "v0.41.0",
+      "trace": [
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/secure/precis",
+          "function": "String",
+          "receiver": "*Profile",
+          "position": {
+            "filename": "secure/precis/profile.go",
+            "offset": 7647,
+            "line": 292,
+            "column": 19
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5/pgconn",
+          "function": "newScramClient",
+          "position": {
+            "filename": "pgconn/auth_scram.go",
+            "offset": 5935,
+            "line": 197,
+            "column": 47
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5/pgconn",
+          "function": "scramAuth",
+          "receiver": "*PgConn",
+          "position": {
+            "filename": "pgconn/auth_scram.go",
+            "offset": 967,
+            "line": 44,
+            "column": 27
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5/pgconn",
+          "function": "connectOne",
+          "position": {
+            "filename": "pgconn/pgconn.go",
+            "offset": 17203,
+            "line": 487,
+            "column": 27
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5/pgconn",
+          "function": "connectPreferred",
+          "position": {
+            "filename": "pgconn/pgconn.go",
+            "offset": 9662,
+            "line": 266,
+            "column": 28
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5/pgconn",
+          "function": "ConnectConfig",
+          "position": {
+            "filename": "pgconn/pgconn.go",
+            "offset": 6184,
+            "line": 161,
+            "column": 34
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5",
+          "function": "connect",
+          "position": {
+            "filename": "conn.go",
+            "offset": 9954,
+            "line": 279,
+            "column": 38
+          }
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "package": "github.com/jackc/pgx/v5",
+          "function": "Connect",
+          "position": {
+            "filename": "conn.go",
+            "offset": 4723,
+            "line": 141,
+            "column": 16
+          }
+        },
+        {
+          "module": "github.com/gonz0w/codevium/research/production",
+          "package": "github.com/gonz0w/codevium/research/production",
+          "function": "ambiguous",
+          "position": {
+            "filename": "ambiguity.go",
+            "offset": 1713,
+            "line": 70,
+            "column": 24
+          }
+        },
+        {
+          "module": "github.com/gonz0w/codevium/research/production",
+          "package": "github.com/gonz0w/codevium/research/production",
+          "function": "main",
+          "position": {
+            "filename": "main.go",
+            "offset": 10380,
+            "line": 308,
+            "column": 12
+          }
+        }
+      ]
+    }
+  ],
+  "note": "Rejected candidate: zero JSON exit status is not a no-findings result. Full advisory records remain in ignored raw output; config/SBOM/findings retained here.",
+  "config": {
+    "protocol_version": "v1.0.0",
+    "scanner_name": "govulncheck",
+    "scanner_version": "v1.9.0",
+    "db": "https://vuln.go.dev",
+    "db_last_modified": "2026-10-08T22:31:09Z",
+    "go_version": "go1.27.2",
+    "scan_level": "symbol",
+    "scan_mode": "source"
+  },
+  "SBOM": {
+    "go_version": "go1.27.2",
+    "modules": [
+      {
+        "path": "github.com/gonz0w/codevium/research/production"
+      },
+      {
+        "path": "github.com/jackc/pgpassfile",
+        "version": "v1.0.0"
+      },
+      {
+        "path": "github.com/jackc/pgservicefile",
+        "version": "v0.0.0-20240606120523-5a60cdf6a761"
+      },
+      {
+        "path": "github.com/jackc/pgx/v5",
+        "version": "v5.11.0"
+      },
+      {
+        "path": "github.com/jackc/puddle/v2",
+        "version": "v2.2.2"
+      },
+      {
+        "path": "golang.org/x/sync",
+        "version": "v0.17.0"
+      },
+      {
+        "path": "golang.org/x/text",
+        "version": "v0.29.0"
+      },
+      {
+        "path": "stdlib",
+        "version": "v1.27.2"
+      }
+    ],
+    "roots": [
+      "github.com/gonz0w/codevium/research/production"
+    ]
+  }
+}

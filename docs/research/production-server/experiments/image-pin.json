@@ -1,0 +1,10 @@
+{
+  "tag": "docker.io/library/postgres:18.6-alpine3.24",
+  "image": "docker.io/library/postgres@sha256:89f747171c4b0af0eacf5984550060be79786dbe286eb60cfa691d79d1e8b23f",
+  "platform": {
+    "architecture": "arm64",
+    "os": "linux",
+    "variant": "v8"
+  },
+  "manifest_capture_sha256": "ec3dee15f8b0cf49f7b2c68577de2831877f50a66eba14339a833125887e75bf"
+}

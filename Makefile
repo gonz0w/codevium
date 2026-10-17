@@ -6,6 +6,7 @@ tools:
 check:
 	sh tools/check-repo.sh
 	python3 tools/check-backlog.py
+	python3 tools/check-production-research.py --check
 
 lint:
 	.tools/bin/shellcheck tools/check-repo.sh .githooks/pre-commit .githooks/commit-msg

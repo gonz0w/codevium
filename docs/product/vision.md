@@ -38,6 +38,7 @@ optional boundaries, and the inspection console is an optional client.
 | CV-021 | Recover and maintain source, work, artifacts and resource state independently of managed deployments, including upgrades, quotas and safe retention. |
 | CV-022 | Develop, validate, release and recover Codevium itself through the native lifecycle without mandatory external forge, Git, CI or IaC orchestration. |
 | CV-023 | Demonstrate replacement benefits through repeated equivalent-outcome comparisons with declared thresholds, complete costs, failures and interventions. |
+| CV-024 | From the first production release, support thousands of concurrently active agents across hundreds of repositories with measured workload, project isolation, bounded contention/backpressure, independently scalable API/execution capacity and qualified operational recovery. |
 
 The [native forge replacement roadmap](forge-replacement.md) scopes the first
 supported project class, requirement owners, comparative proof and bootstrap exit
@@ -93,6 +94,13 @@ is insufficient. The normal lifecycle contains no mandatory human approval stage
 Humans can set direction, inspect evidence, and intervene as an optional interface.
 
 ## Scope boundaries
+
+[ADR 0016](../adr/0016-production-server-priority.md) makes CV-024 a first-release
+gate and selects PostgreSQL server metadata. B01/B02 take execution priority over
+finishing the local proof. B01 admits exact workload/SLO/resource/recovery budgets;
+its initial planning dimensions are 2,000 active agents and 200 repositories.
+Those dimensions are not measured support. Earlier M2 limitations below describe
+historical proof scope, not an acceptable production endpoint.
 
 The initial proof covers one local control authority and a synthetic provider.
 Universal semantic merge, globally atomic infrastructure changes, every cloud,

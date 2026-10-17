@@ -1,0 +1,8 @@
+{"contract":"concurrent duplicate has one durable effect","passed":true}
+{"contract":"same key changed body rejected","passed":true}
+{"contract":"stale task owner rejected","passed":true}
+{"contract":"stale authority epoch rejected","passed":true}
+{"contract":"another project progresses while one task locked","passed":true}
+{"independent_project_ms":2.91}
+{"contract":"hot project rejects fifteen obsolete source bases","passed":true}
+{"contract":"publication failure is an actual PostgreSQL error","passed":true}

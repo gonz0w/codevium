@@ -1,0 +1,268 @@
+[
+  {
+    "elapsed_seconds": 2.9095303332433105,
+    "container_stats": [
+      {
+        "id": "6d7367265660",
+        "name": "codevium-b01-0b60769a161f9763",
+        "cpu_time": "1.473177s",
+        "cpu_percent": "22.50%",
+        "avg_cpu": "22.50%",
+        "mem_usage": "38.38MB / 805.3MB",
+        "mem_percent": "4.77%",
+        "net_io": "1.36kB / 628B",
+        "block_io": "7.217MB / 58.37MB",
+        "pids": "11"
+      }
+    ],
+    "owned_data_bytes": 49377940,
+    "vm_free_bytes": 6460874752
+  },
+  {
+    "elapsed_seconds": 5.790514167398214,
+    "container_stats": [
+      {
+        "id": "6d7367265660",
+        "name": "codevium-b01-0b60769a161f9763",
+        "cpu_time": "2.565497s",
+        "cpu_percent": "27.14%",
+        "avg_cpu": "27.14%",
+        "mem_usage": "45.08MB / 805.3MB",
+        "mem_percent": "5.60%",
+        "net_io": "1.36kB / 628B",
+        "block_io": "7.217MB / 73.56MB",
+        "pids": "13"
+      }
+    ],
+    "owned_data_bytes": 49672852,
+    "vm_free_bytes": 6460551168
+  },
+  {
+    "elapsed_seconds": 8.68356216698885,
+    "container_stats": [
+      {
+        "id": "6d7367265660",
+        "name": "codevium-b01-0b60769a161f9763",
+        "cpu_time": "3.180527s",
+        "cpu_percent": "25.80%",
+        "avg_cpu": "25.80%",
+        "mem_usage": "44.89MB / 805.3MB",
+        "mem_percent": "5.57%",
+        "net_io": "1.36kB / 628B",
+        "block_io": "7.217MB / 78.58MB",
+        "pids": "13"
+      }
+    ],
+    "owned_data_bytes": 49820308,
+    "vm_free_bytes": 6460420096
+  },
+  {
+    "elapsed_seconds": 11.575467250309885,
+    "container_stats": [
+      {
+        "id": "6d7367265660",
+        "name": "codevium-b01-0b60769a161f9763",
+        "cpu_time": "3.820553s",
+        "cpu_percent": "25.08%",
+        "avg_cpu": "25.08%",
+        "mem_usage": "45MB / 805.3MB",
+        "mem_percent": "5.59%",
+        "net_io": "1.5kB / 698B",
+        "block_io": "7.217MB / 83.95MB",
+        "pids": "13"
+      }
+    ],
+    "owned_data_bytes": 49894036,
+    "vm_free_bytes": 6460420096
+  },
+  {
+    "elapsed_seconds": 14.451583292335272,
+    "container_stats": [
+      {
+        "id": "6d7367265660",
+        "name": "codevium-b01-0b60769a161f9763",
+        "cpu_time": "4.4142s",
+        "cpu_percent": "24.37%",
+        "avg_cpu": "24.37%",
+        "mem_usage": "44.56MB / 805.3MB",
+        "mem_percent": "5.53%",
+        "net_io": "1.5kB / 698B",
+        "block_io": "7.217MB / 89.18MB",
+        "pids": "13"
+      }
+    ],
+    "owned_data_bytes": 50000532,
+    "vm_free_bytes": 6459879424
+  },
+  {
+    "elapsed_seconds": 17.29926108336076,
+    "container_stats": [
+      {
+        "id": "6d7367265660",
+        "name": "codevium-b01-0b60769a161f9763",
+        "cpu_time": "4.99975s",
+        "cpu_percent": "23.84%",
+        "avg_cpu": "23.84%",
+        "mem_usage": "44.79MB / 805.3MB",
+        "mem_percent": "5.56%",
+        "net_io": "1.5kB / 698B",
+        "block_io": "7.217MB / 94.19MB",
+        "pids": "13"
+      }
+    ],
+    "owned_data_bytes": 50066068,
+    "vm_free_bytes": 6459617280
+  },
+  {
+    "elapsed_seconds": 20.157531958073378,
+    "container_stats": [
+      {
+        "id": "6d7367265660",
+        "name": "codevium-b01-0b60769a161f9763",
+        "cpu_time": "5.5845s",
+        "cpu_percent": "23.44%",
+        "avg_cpu": "23.44%",
+        "mem_usage": "45.36MB / 805.3MB",
+        "mem_percent": "5.63%",
+        "net_io": "1.5kB / 698B",
+        "block_io": "7.217MB / 99.41MB",
+        "pids": "13"
+      }
+    ],
+    "owned_data_bytes": 50197140,
+    "vm_free_bytes": 6459609088
+  },
+  {
+    "elapsed_seconds": 23.047319292090833,
+    "container_stats": [
+      {
+        "id": "6d7367265660",
+        "name": "codevium-b01-0b60769a161f9763",
+        "cpu_time": "6.152947s",
+        "cpu_percent": "23.06%",
+        "avg_cpu": "23.06%",
+        "mem_usage": "45.35MB / 805.3MB",
+        "mem_percent": "5.63%",
+        "net_io": "1.5kB / 698B",
+        "block_io": "7.217MB / 121.2MB",
+        "pids": "13"
+      }
+    ],
+    "owned_data_bytes": 67105460,
+    "vm_free_bytes": 6442831872
+  },
+  {
+    "elapsed_seconds": 25.981727625243366,
+    "container_stats": [
+      {
+        "id": "6d7367265660",
+        "name": "codevium-b01-0b60769a161f9763",
+        "cpu_time": "6.777962s",
+        "cpu_percent": "22.92%",
+        "avg_cpu": "22.92%",
+        "mem_usage": "45.31MB / 805.3MB",
+        "mem_percent": "5.63%",
+        "net_io": "1.57kB / 698B",
+        "block_io": "7.217MB / 126.3MB",
+        "pids": "13"
+      }
+    ],
+    "owned_data_bytes": 67195572,
+    "vm_free_bytes": 6442729472
+  },
+  {
+    "elapsed_seconds": 28.829971542116255,
+    "container_stats": [
+      {
+        "id": "6d7367265660",
+        "name": "codevium-b01-0b60769a161f9763",
+        "cpu_time": "7.479822s",
+        "cpu_percent": "23.01%",
+        "avg_cpu": "23.01%",
+        "mem_usage": "47.9MB / 805.3MB",
+        "mem_percent": "5.95%",
+        "net_io": "1.64kB / 768B",
+        "block_io": "7.217MB / 132.3MB",
+        "pids": "13"
+      }
+    ],
+    "owned_data_bytes": 67371836,
+    "vm_free_bytes": 6442876928
+  },
+  {
+    "elapsed_seconds": 31.74944895831868,
+    "container_stats": [
+      {
+        "id": "6d7367265660",
+        "name": "codevium-b01-0b60769a161f9763",
+        "cpu_time": "8.118876s",
+        "cpu_percent": "22.95%",
+        "avg_cpu": "22.95%",
+        "mem_usage": "50.75MB / 805.3MB",
+        "mem_percent": "6.30%",
+        "net_io": "1.64kB / 768B",
+        "block_io": "7.217MB / 137.8MB",
+        "pids": "14"
+      }
+    ],
+    "owned_data_bytes": 67474100,
+    "vm_free_bytes": 6442819584
+  },
+  {
+    "elapsed_seconds": 34.68420008337125,
+    "container_stats": [
+      {
+        "id": "6d7367265660",
+        "name": "codevium-b01-0b60769a161f9763",
+        "cpu_time": "8.760369s",
+        "cpu_percent": "22.88%",
+        "avg_cpu": "22.88%",
+        "mem_usage": "51.65MB / 805.3MB",
+        "mem_percent": "6.41%",
+        "net_io": "1.64kB / 768B",
+        "block_io": "7.217MB / 145MB",
+        "pids": "14"
+      }
+    ],
+    "owned_data_bytes": 67572404,
+    "vm_free_bytes": 6443204608
+  },
+  {
+    "elapsed_seconds": 37.70906695816666,
+    "container_stats": [
+      {
+        "id": "6d7367265660",
+        "name": "codevium-b01-0b60769a161f9763",
+        "cpu_time": "0s",
+        "cpu_percent": "0.00%",
+        "avg_cpu": "0.00%",
+        "mem_usage": "0B / 0B",
+        "mem_percent": "0.00%",
+        "net_io": "0B / 0B",
+        "block_io": "0B / 0B",
+        "pids": "0"
+      }
+    ],
+    "owned_data_bytes": 67580619,
+    "vm_free_bytes": 6440763392
+  },
+  {
+    "elapsed_seconds": 40.63082500034943,
+    "container_stats": [
+      {
+        "id": "6d7367265660",
+        "name": "codevium-b01-0b60769a161f9763",
+        "cpu_time": "744.88ms",
+        "cpu_percent": "27.21%",
+        "avg_cpu": "27.21%",
+        "mem_usage": "42.96MB / 805.3MB",
+        "mem_percent": "5.33%",
+        "net_io": "1.33kB / 558B",
+        "block_io": "462.8kB / 338.9kB",
+        "pids": "9"
+      }
+    ],
+    "owned_data_bytes": 78405191,
+    "vm_free_bytes": 6427766784
+  }
+]

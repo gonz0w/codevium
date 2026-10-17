@@ -16,8 +16,17 @@ outcome-level placeholders and must be decomposed at their milestone start.
 
 ## Work queue
 
+Current priority under [ADR 0016](../adr/0016-production-server-priority.md):
+B01 admits the PostgreSQL production server and first-release capacity contract;
+B02 implements and qualifies it in the same integration outcome. They are new
+local canonical contracts, not yet published GitHub issues. K05 stays open with
+its evidence intact, but no longer blocks production work. Earlier queue wording
+that says K05 is next is superseded by this priority.
+
 | ID | Work | Prerequisites |
 |---|---|---|
+| [B01](https://github.com/gonz0w/codevium/issues/50) | research(server): admit the production PostgreSQL server and capacity contract | Ready; owner-authorized ADR 0016 |
+| [B02](https://github.com/gonz0w/codevium/issues/51) | feat(server): deliver and qualify the admitted multi-project production server | [B01](https://github.com/gonz0w/codevium/issues/50) |
 | [F00](https://github.com/gonz0w/codevium/issues/1) | chore(foundation): establish repository and execution readiness | Ready |
 | [R01](https://github.com/gonz0w/codevium/issues/2) | research(authority): define objective lifecycle and autonomous operating charter | Ready |
 | [R02](https://github.com/gonz0w/codevium/issues/3) | research(source): compare native snapshots patches and hybrid change models | Ready |
@@ -37,16 +46,16 @@ outcome-level placeholders and must be decomposed at their milestone start.
 | [K03](https://github.com/gonz0w/codevium/issues/17) | feat(infra): implement native plans and synthetic provider reconciliation | [K02](https://github.com/gonz0w/codevium/issues/16) |
 | [K04](https://github.com/gonz0w/codevium/issues/18) | feat(evidence): implement composition validation and autonomous promotion | [K02](https://github.com/gonz0w/codevium/issues/16), [K03](https://github.com/gonz0w/codevium/issues/17) |
 | [K05](https://github.com/gonz0w/codevium/issues/19) | test(system): qualify the autonomous local kernel scenario | [K03](https://github.com/gonz0w/codevium/issues/17), [K04](https://github.com/gonz0w/codevium/issues/18) |
-| [N01](https://github.com/gonz0w/codevium/issues/20) | epic(runners): qualify real isolated BSD execution | [K05](https://github.com/gonz0w/codevium/issues/19) |
+| [N01](https://github.com/gonz0w/codevium/issues/20) | epic(runners): qualify real isolated BSD execution | [B01](https://github.com/gonz0w/codevium/issues/50) |
 | [D01](https://github.com/gonz0w/codevium/issues/21) | epic(fws): deliver and reconcile a service through FWS APIs | [N01](https://github.com/gonz0w/codevium/issues/20), [R11](https://github.com/gonz0w/codevium/issues/12), [G02](https://github.com/gonz0w/codevium/issues/32), [I01](https://github.com/gonz0w/codevium/issues/34) |
 | [O01](https://github.com/gonz0w/codevium/issues/22) | epic(operations): qualify multiple hosts and unattended maintenance | [D01](https://github.com/gonz0w/codevium/issues/21), [O02](https://github.com/gonz0w/codevium/issues/35) |
 | [P01](https://github.com/gonz0w/codevium/issues/30) | docs(product): define forge replacement coverage and bootstrap exit gates | [R13](https://github.com/gonz0w/codevium/issues/14) |
-| [G01](https://github.com/gonz0w/codevium/issues/31) | epic(forge): implement projects work documents and authorized discovery | [P01](https://github.com/gonz0w/codevium/issues/30), [K05](https://github.com/gonz0w/codevium/issues/19), [G02](https://github.com/gonz0w/codevium/issues/32) |
+| [G01](https://github.com/gonz0w/codevium/issues/31) | epic(forge): implement projects work documents and authorized discovery | [P01](https://github.com/gonz0w/codevium/issues/30), B02, [G02](https://github.com/gonz0w/codevium/issues/32) |
 | [G02](https://github.com/gonz0w/codevium/issues/32) | epic(delivery): implement artifacts releases and scoped execution secrets | [P01](https://github.com/gonz0w/codevium/issues/30), [N01](https://github.com/gonz0w/codevium/issues/20) |
-| [G03](https://github.com/gonz0w/codevium/issues/33) | epic(migration): import existing projects and export portable native history | [P01](https://github.com/gonz0w/codevium/issues/30), [K05](https://github.com/gonz0w/codevium/issues/19), [G01](https://github.com/gonz0w/codevium/issues/31), [G02](https://github.com/gonz0w/codevium/issues/32) |
-| [I01](https://github.com/gonz0w/codevium/issues/34) | epic(infra): deliver services from concise native resource declarations | [P01](https://github.com/gonz0w/codevium/issues/30), [K05](https://github.com/gonz0w/codevium/issues/19), [R11](https://github.com/gonz0w/codevium/issues/12) |
+| [G03](https://github.com/gonz0w/codevium/issues/33) | epic(migration): import existing projects and export portable native history | [P01](https://github.com/gonz0w/codevium/issues/30), B02, [G01](https://github.com/gonz0w/codevium/issues/31), [G02](https://github.com/gonz0w/codevium/issues/32) |
+| [I01](https://github.com/gonz0w/codevium/issues/34) | epic(infra): deliver services from concise native resource declarations | [P01](https://github.com/gonz0w/codevium/issues/30), B02, [R11](https://github.com/gonz0w/codevium/issues/12) |
 | [O02](https://github.com/gonz0w/codevium/issues/35) | epic(operations): implement independent recovery upgrades and retention | [P01](https://github.com/gonz0w/codevium/issues/30), [D01](https://github.com/gonz0w/codevium/issues/21) |
-| [S01](https://github.com/gonz0w/codevium/issues/36) | epic(factory): qualify self-hosted forge replacement and comparative outcomes | [G01](https://github.com/gonz0w/codevium/issues/31), [G02](https://github.com/gonz0w/codevium/issues/32), [G03](https://github.com/gonz0w/codevium/issues/33), [I01](https://github.com/gonz0w/codevium/issues/34), [O01](https://github.com/gonz0w/codevium/issues/22) |
+| [S01](https://github.com/gonz0w/codevium/issues/36) | epic(factory): qualify self-hosted forge replacement and comparative outcomes | B02, [G01](https://github.com/gonz0w/codevium/issues/31), [G02](https://github.com/gonz0w/codevium/issues/32), [G03](https://github.com/gonz0w/codevium/issues/33), [I01](https://github.com/gonz0w/codevium/issues/34), [O01](https://github.com/gonz0w/codevium/issues/22) |
 
 ## Product direction coverage
 
@@ -89,3 +98,9 @@ Record issue ownership before execution. Keep findings and accepted decisions in
 the repository, link their exact revisions, and update downstream assumptions
 when a prerequisite changes. A closed issue is progress tracking; its evidence
 and admission criteria establish whether dependent work is actually ready.
+
+B01 transaction/content/claim research is recorded in the
+[PostgreSQL evidence batch](../research/production-server/README.md). The
+[production packet](../milestones/B-production-server/README.md) remains Draft
+until its remaining admission decisions are explicit. B01/B02 stay on the same
+integration branch; no merge checkpoint is requested for the experiment.

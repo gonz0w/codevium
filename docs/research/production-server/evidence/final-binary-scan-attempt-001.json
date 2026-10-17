@@ -1,0 +1,163 @@
+{
+  "raw_sha256": "b37565091c2f173f7760125cf0fdc86c3068544e36d0ca7b2f157536f944d810",
+  "json_mode_exit_status": 0,
+  "findings": [
+    {
+      "osv": "GO-2026-5970",
+      "fixed_version": "v0.39.0",
+      "trace": [
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0"
+        }
+      ]
+    },
+    {
+      "osv": "GO-2026-6629",
+      "fixed_version": "v0.41.0",
+      "trace": [
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0"
+        }
+      ]
+    },
+    {
+      "osv": "GO-2026-5970",
+      "fixed_version": "v0.39.0",
+      "trace": [
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/unicode/norm"
+        }
+      ]
+    },
+    {
+      "osv": "GO-2026-6629",
+      "fixed_version": "v0.41.0",
+      "trace": [
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/secure/precis"
+        }
+      ]
+    },
+    {
+      "osv": "GO-2026-6629",
+      "fixed_version": "v0.41.0",
+      "trace": [
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/secure/precis",
+          "function": "Transform",
+          "receiver": "nickAdditionalMapping"
+        }
+      ]
+    },
+    {
+      "osv": "GO-2026-6629",
+      "fixed_version": "v0.41.0",
+      "trace": [
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/secure/precis",
+          "function": "String",
+          "receiver": "Profile"
+        }
+      ]
+    },
+    {
+      "osv": "GO-2026-5970",
+      "fixed_version": "v0.39.0",
+      "trace": [
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/unicode/norm",
+          "function": "Span",
+          "receiver": "Form"
+        }
+      ]
+    },
+    {
+      "osv": "GO-2026-5970",
+      "fixed_version": "v0.39.0",
+      "trace": [
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/unicode/norm",
+          "function": "Properties",
+          "receiver": "Form"
+        }
+      ]
+    },
+    {
+      "osv": "GO-2026-5970",
+      "fixed_version": "v0.39.0",
+      "trace": [
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.29.0",
+          "package": "golang.org/x/text/unicode/norm",
+          "function": "Transform",
+          "receiver": "Form"
+        }
+      ]
+    }
+  ],
+  "note": "Rejected candidate: zero JSON exit status is not a no-findings result. Full advisory records remain in ignored raw output; config/SBOM/findings retained here.",
+  "config": {
+    "protocol_version": "v1.0.0",
+    "scanner_name": "govulncheck",
+    "scanner_version": "v1.9.0",
+    "db": "https://vuln.go.dev",
+    "db_last_modified": "2026-10-08T22:31:09Z",
+    "scan_level": "symbol",
+    "scan_mode": "binary"
+  },
+  "SBOM": {
+    "go_version": "go1.27.2",
+    "modules": [
+      {
+        "path": "github.com/gonz0w/codevium/research/production",
+        "version": "(devel)"
+      },
+      {
+        "path": "github.com/jackc/pgpassfile",
+        "version": "v1.0.0"
+      },
+      {
+        "path": "github.com/jackc/pgservicefile",
+        "version": "v0.0.0-20240606120523-5a60cdf6a761"
+      },
+      {
+        "path": "github.com/jackc/pgx/v5",
+        "version": "v5.11.0"
+      },
+      {
+        "path": "github.com/jackc/puddle/v2",
+        "version": "v2.2.2"
+      },
+      {
+        "path": "golang.org/x/sync",
+        "version": "v0.17.0"
+      },
+      {
+        "path": "golang.org/x/text",
+        "version": "v0.29.0"
+      },
+      {
+        "path": "stdlib",
+        "version": "go1.27.2"
+      }
+    ],
+    "roots": [
+      "github.com/gonz0w/codevium/research/production"
+    ]
+  }
+}

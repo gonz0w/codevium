@@ -1,0 +1,155 @@
+// SPDX-License-Identifier: BSD-3-Clause
+package main
+
+import (
+	"crypto/sha256"
+	"errors"
+	"fmt"
+	"github.com/jackc/pgx/v5"
+	"math/rand/v2"
+	"os"
+	"os/exec"
+	"runtime"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
+func boundaries() {
+	admin := pool(true, 4)
+	defer admin.Close()
+	app := pool(false, 4)
+	defer app.Close()
+	// Resolve the production bound explicitly; original small-load evidence remains unchanged.
+	_, e := admin.Exec(ctx, "ALTER TABLE blobs DROP CONSTRAINT blobs_data_check; ALTER TABLE blobs ADD CONSTRAINT blobs_data_check CHECK(octet_length(data)<=33554432)")
+	must(e)
+	var peak atomic.Int64
+	stop := make(chan struct{})
+	go func() {
+		t := time.NewTicker(10 * time.Millisecond)
+		defer t.Stop()
+		for {
+			select {
+			case <-stop:
+				return
+			case <-t.C:
+				n := rss(os.Getpid())
+				if n > peak.Load() {
+					peak.Store(n)
+				}
+				if n > 512<<20 {
+					panic("content probe exceeds RSS budget")
+				}
+			}
+		}
+	}()
+	data := make([]byte, 32<<20)
+	rng := rand.New(rand.NewPCG(17, 29))
+	for i := 0; i < len(data); i += 8 {
+		v := rng.Uint64()
+		for j := 0; j < 8; j++ {
+			data[i+j] = byte(v >> uint(j*8))
+		}
+	}
+	digest := sha256.Sum256(data)
+	c := command{Project: 12, Principal: 1, Owner: 1, Epoch: 1, Kind: "revision", Key: "max-content", Base: head(app, 12), Data: data}
+	_, _, e = mutate(app, c)
+	must(e)
+	tx, e := scoped(app, 12)
+	must(e)
+	var stored []byte
+	must(tx.QueryRow(ctx, "SELECT data FROM blobs WHERE project=$1 AND digest=$2", 12, digest[:]).Scan(&stored))
+	actual := sha256.Sum256(stored)
+	check("actual 32 MiB publication and fresh-byte hash", actual == digest && len(stored) == 32<<20)
+	must(tx.Commit(ctx))
+	stored = nil
+	runtime.GC()
+	c.Key = "oversize-content"
+	c.Base = head(app, 12)
+	c.Data = append(c.Data, 1)
+	_, _, e = mutate(app, c)
+	check("32 MiB plus one rejected by actual DB constraint", e != nil)
+	var receipts int
+	must(admin.QueryRow(ctx, "SELECT count(*) FROM receipts WHERE project=12 AND key='oversize-content'").Scan(&receipts))
+	check("oversize rollback leaves no success receipt", receipts == 0)
+	data = nil
+	c.Data = nil
+	runtime.GC()
+	close(stop)
+	output(map[string]any{"content_peak_rss_bytes": peak.Load(), "content_sha256": fmt.Sprintf("%x", digest)})
+	_, e = admin.Exec(ctx, `CREATE TABLE lab_jobs(project integer REFERENCES projects,id integer,owner text,epoch bigint NOT NULL DEFAULT 0,lease timestamptz,state text NOT NULL DEFAULT 'ready',PRIMARY KEY(project,id)); ALTER TABLE lab_jobs ENABLE ROW LEVEL SECURITY; ALTER TABLE lab_jobs FORCE ROW LEVEL SECURITY; CREATE POLICY project_scope ON lab_jobs USING(project=NULLIF(current_setting('codevium.project',true),'')::integer) WITH CHECK(project=NULLIF(current_setting('codevium.project',true),'')::integer); GRANT SELECT,UPDATE ON lab_jobs TO codevium_app; INSERT INTO lab_jobs(project,id) SELECT 13,generate_series(0,9)`)
+	must(e)
+	held, e := admin.Begin(ctx)
+	must(e)
+	_, e = held.Exec(ctx, "SELECT id FROM lab_jobs WHERE project=13 AND id=0 FOR UPDATE")
+	must(e)
+	var wg sync.WaitGroup
+	errs := make(chan error, 2)
+	for _, owner := range []string{"worker-a", "worker-b"} {
+		wg.Add(1)
+		go func(owner string) {
+			defer wg.Done()
+			cmd := exec.Command(os.Args[0], "claim", owner)
+			b, e := cmd.CombinedOutput()
+			if e != nil {
+				errs <- fmt.Errorf("owned claim process: %s", b)
+			} else {
+				output(map[string]any{"claim_process": owner, "output": string(b)})
+			}
+		}(owner)
+	}
+	wg.Wait()
+	close(errs)
+	for e := range errs {
+		must(e)
+	}
+	var n int
+	must(admin.QueryRow(ctx, "SELECT count(*) FROM lab_jobs WHERE project=13 AND epoch=1 AND state='claimed' AND id<>0").Scan(&n))
+	check("two claim processes uniquely claim all unlocked jobs", n == 9)
+	must(held.Rollback(ctx))
+	// Expiry is a DB-clock predicate; replacement increments the durable attempt epoch.
+	_, e = admin.Exec(ctx, "UPDATE lab_jobs SET lease=clock_timestamp()-interval '1 second' WHERE project=13 AND id=1")
+	must(e)
+	st, e := scoped(app, 13)
+	must(e)
+	tag, e := st.Exec(ctx, "UPDATE lab_jobs SET state='done' WHERE project=13 AND id=1 AND epoch=1 AND lease>clock_timestamp() AND state='claimed'")
+	must(e)
+	check("expired lease cannot complete", tag.RowsAffected() == 0)
+	_, e = st.Exec(ctx, "UPDATE lab_jobs SET owner='replacement',epoch=epoch+1,lease=clock_timestamp()+interval '30 seconds' WHERE project=13 AND id=1 AND lease<=clock_timestamp()")
+	must(e)
+	must(st.Commit(ctx))
+	st, e = scoped(app, 13)
+	must(e)
+	tag, e = st.Exec(ctx, "UPDATE lab_jobs SET state='done' WHERE project=13 AND id=1 AND epoch=1 AND owner<>'replacement' AND lease>clock_timestamp() AND state='claimed'")
+	must(e)
+	check("replacement fences prior owner epoch", tag.RowsAffected() == 0)
+	tag, e = st.Exec(ctx, "UPDATE lab_jobs SET state='done' WHERE project=13 AND id=1 AND epoch=2 AND owner='replacement' AND lease>clock_timestamp() AND state='claimed'")
+	must(e)
+	check("only current replacement completes", tag.RowsAffected() == 1)
+	must(st.Commit(ctx))
+	output(map[string]any{"boundaries": "passed", "full_fair_scheduler_qualified": false})
+}
+func claim() {
+	p := pool(false, 2)
+	defer p.Close()
+	n := 0
+	for {
+		tx, e := scoped(p, 13)
+		must(e)
+		var id int
+		err := tx.QueryRow(ctx, "SELECT id FROM lab_jobs WHERE project=13 AND state='ready' ORDER BY id FOR UPDATE SKIP LOCKED LIMIT 1").Scan(&id)
+		if err != nil {
+			_ = tx.Rollback(ctx)
+			if errors.Is(err, pgx.ErrNoRows) {
+				break
+			}
+			must(err)
+		}
+		tag, e := tx.Exec(ctx, "UPDATE lab_jobs SET owner=$2,epoch=epoch+1,lease=clock_timestamp()+interval '30 seconds',state='claimed' WHERE project=13 AND id=$1 AND state='ready'", id, os.Args[2])
+		must(e)
+		check("claim conditional mutation", tag.RowsAffected() == 1)
+		must(tx.Commit(ctx))
+		n++
+	}
+	output(map[string]any{"claimed": n})
+}

@@ -1,0 +1,5 @@
+{
+  "passed": false,
+  "measured_seconds": 34.96608825027943,
+  "error": "Experiment step failed: 03-fault-contracts (outputs retained)"
+}

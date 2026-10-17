@@ -1,5 +1,12 @@
 # Architecture baseline
 
+Current server direction and execution priority:
+[ADR 0016](../adr/0016-production-server-priority.md). PostgreSQL metadata,
+durable content storage, concurrent project-scoped transactions and scalable
+API/execution capacity must satisfy the first production release workload.
+The single-authority SQLite descriptions below retain the earlier bounded M2
+scope; they do not define the production server. B01 admits its replacement design.
+
 Status: research hypotheses except the product and stack direction adopted in
 [ADR 0001](../adr/0001-product-direction.md) and
 [ADR 0002](../adr/0002-repository-foundation.md), clarified by

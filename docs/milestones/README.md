@@ -1,5 +1,11 @@
 # Milestones
 
+[ADR 0016](../adr/0016-production-server-priority.md) overrides the earlier
+execution sequence: B01/B02 production server baseline is the current priority,
+with CV-024/CV-T17 required for the first production release. K05 remains honestly
+unqualified; its completion is not a dependency of production design/implementation.
+The M0–M6 records retain their historical scopes and evidence.
+
 Milestones are evidence gates rather than calendar promises. GitHub issues track
 work; the repository documents govern acceptance. Later designs are written when
 their prerequisites have produced evidence.
@@ -31,3 +37,8 @@ Its design must permit independently qualified providers such as Azure or AWS
 and optional storage/firewall/WAF dependencies without changing core semantics.
 R13 must trace CV-T14–CV-T16 into the bounded M2 proof and identify the real-agent,
 provider and multi-host coverage deferred to later qualification milestones.
+
+The [production server packet](B-production-server/README.md) drafts B01
+requirements, design, independent tests and capacity budgets. Its
+[real PostgreSQL mechanism evidence](../research/production-server/README.md)
+is separate from full server admission and CV-024/CV-T17 qualification.

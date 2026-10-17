@@ -1,5 +1,17 @@
 # Starting research and execution
 
+## Current execution priority
+
+Start with B01/B02 in [the canonical backlog](docs/backlog/backlog.json), under
+[ADR 0016](docs/adr/0016-production-server-priority.md). The owner's first-release
+requirement is production operation for thousands of active agents across hundreds
+of repositories. PostgreSQL is the server metadata direction. Admit the production
+PRD/EDD/TDD using a bounded transaction/failure/load experiment, then continue
+implementation and qualification on the same integration branch/PR. K05 completion
+is not a prerequisite. Preserve existing checks and evidence; avoid further local
+fixture optimization as a substitute for the required server. The sequence below
+describes the earlier local milestone and is subordinate to this priority.
+
 Codevium's first objective is to establish an executable contract for autonomous
 software and infrastructure work. R01–R12 research is merged and R13 admits the bounded
 [M2 design packet](docs/milestones/M2-local-kernel/README.md) in the current candidate.

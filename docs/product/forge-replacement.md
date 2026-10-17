@@ -56,6 +56,14 @@ planning result; implementation and qualification issues remain separate gates.
 
 ## Execution sequence
 
+[ADR 0016](../adr/0016-production-server-priority.md) supersedes the ordering below:
+B01 production architecture/admission and B02 implementation/qualification are
+the immediate integration outcome. CV-024/CV-T17 make high-volume multi-project
+operation a first-release requirement. N01/G01/G03/I01 no longer wait for K05;
+their canonical dependencies now consume B01/B02. Preserve K05's open gates and
+historical evidence. This change reprioritizes work without claiming a completed
+forge, qualified runners or real providers.
+
 1. Complete K03 native plans/effects, K04 independent acceptance and K05 integrated
    local qualification. P01 does not block or expand their admitted scope.
 2. Qualify N01 real isolated runners, then G02 artifacts/releases/secrets. Extend

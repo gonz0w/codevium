@@ -1,0 +1,19 @@
+{"contract":"concurrent duplicate has one durable effect","passed":true}
+{"contract":"same key changed body errRejected","passed":true}
+{"contract":"stale task owner errRejected","passed":true}
+{"contract":"stale authority epoch errRejected","passed":true}
+{"contract":"another project progresses while one task locked","passed":true}
+{"independent_project_ms":2.439}
+{"contract":"hot project rejects fifteen obsolete source bases","passed":true}
+{"contract":"publication failure is an actual PostgreSQL error","passed":true}
+{"contract":"content reference and receipt roll back together","passed":true}
+{"contract":"unscoped role sees no projects","passed":true}
+{"contract":"cross project query hidden by RLS","passed":true}
+{"contract":"cross project insert blocked by RLS","passed":true}
+{"contract":"app cannot alter authority columns","passed":true}
+{"contract":"pooled transaction scope resets","passed":true}
+{"contract":"revocation linearizes with in-flight command","passed":true}
+{"contract":"before commit connection loss reports error","passed":true}
+{"contract":"before commit termination rolls back effect and receipt","passed":true}
+{"contract":"replaced agent cannot checkpoint old claim","passed":true}
+{"actual_role":"codevium_app NOSUPERUSER NOBYPASSRLS","delivery":0,"fault_matrix":"passed","governing_acceptance":0}
