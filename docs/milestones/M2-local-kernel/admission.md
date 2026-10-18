@@ -37,7 +37,7 @@ are the complete bounded implementation contract.
 ## Evidence record
 
 Native evidence was executed from clean signed source `f9327aa6fb29209b55388c044b9c17e3d60e8d02`.
-[The recorded results](../../research/admission/results.json) pass 12 tests and
+[The original recorded results](../../research/admission/history/results-f9327aa.json) pass 12 tests and
 9 subtests with formatting, vet, Staticcheck v0.8.2 and race checks. They bind
 actual compiler/SDK/OS, module/core identity, DDL and the exact-source security
 review. The earlier kernel lane passes 21 tests/25 subtests; state/composition
@@ -77,3 +77,10 @@ lifecycles and independent canonical/tamper/COMMIT/bound/race contracts support
 that implementation refinement. Fresh private reads/hashes and all current
 security checks remain required. It changes no requirement, schema, public API,
 or numeric gate; full native and independent CI evidence remain separate.
+
+October 18 CI bookkeeping: the complete runtime-dependency bootstrap changes only
+that script's fingerprint in the R13 fixture. The [current CI replay](../../research/admission/results.json)
+passes the same 12 tests/9 subtests on clean signed source `083ec83`. Original
+`f9327aa` evidence remains byte-for-byte archived at the link above; the original
+machine admission's path/hash refers to that source revision. This does not
+readmit the local architecture or change its schema, workloads or open gates.

@@ -13,5 +13,19 @@
     "offline go test -race ./internal/server ./internal/source"
   ],
   "bootstrap_source_sha256": "0a495c25f455400fa81b4f70d309414fb24c7e47413f71bf0c9b7b7a293447b2",
-  "runtime_execution_inputs_unchanged": true
+  "runtime_execution_inputs_unchanged": true,
+  "subsequent_input_guard_failure": {
+    "run_url": "https://github.com/gonz0w/codevium/actions/runs/39140402715",
+    "stage": "R13 fixture input fingerprint, before product execution",
+    "resolution": "Regenerated the bounded admission fixture on clean signed 083ec83; original f9327aa result retained byte-for-byte.",
+    "only_changed_fixture_input": "tools/bootstrap-admission.py",
+    "same_21_tests_and_subtests_passed": true,
+    "original_result_sha256": "da00fadafe64a7d84fbca5ee1d7591816203bc626829643932409caae1e37a55",
+    "current_ci_replay_sha256": "5dad003b1ae94525af320083b776c8afc3b0031544615fa02210af09e04f1b96"
+  },
+  "local_replay_attempt": {
+    "initial_result": "sandbox denied ephemeral loopback listener; no qualifying record written",
+    "failed_output_sha256": "144ca5db2c1a27eaa2b3cf27c11e94f310edb20b8b214160910b12a554dfc11c",
+    "corrected_result": "same clean source passed with the required loopback test permission"
+  }
 }
