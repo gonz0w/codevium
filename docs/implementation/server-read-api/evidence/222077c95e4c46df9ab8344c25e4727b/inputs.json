@@ -1,0 +1,21 @@
+{
+  ".go-version": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
+  "cmd/codevium-server/main.go": "065b489bb3a4d0370e9437717702b20374014a1c78efc5e06d360a7e978c00f4",
+  "docs/research/admission/experiments/pins.json": "024af2a96e4da30e2359827c7c4046a16008617e24ab887057acbf747b1c8437",
+  "go.mod": "5cbed74fc335ddd96847fc6f4c680596a7890c51d6af33d3b7c14b89de946306",
+  "go.sum": "185b47c64358a48f25569a92fe47b0033caf79dd13767237b78fea3fa94d328d",
+  "internal/security/security.go": "12ac55c20bca7a18c9f9dd0dcb512c4f0aff198573a01c01dde6458edfeb8933",
+  "internal/security/security_test.go": "895a821d25f77492587bd7cf306f94bd8d157ca7df1fbd20f740ac7b0d390529",
+  "internal/server/config.go": "1b24f11dd2e7226e5e05d8cebc7e90bd218aa32b4d7ca04260a640a135b68ad3",
+  "internal/server/integration_test.go": "c0e892634bb64d25d6d912a1114b93d3cbd30d067a98f2f6c68f2d53200d16f5",
+  "internal/server/schema.sql": "f7320c36315585fd8fab563c5bb3bc542d534e51558b4e826b37ce8700d72772",
+  "internal/server/server.go": "62f5590dedbd64d4fa78063528742e01da933580ae0547a2cd4ce596282f1804",
+  "internal/server/server_test.go": "a9d6cfea80acebaecead3af6adc4c733afde88e9e29eacd401ba397e09eadec8",
+  "internal/source/filesystem.go": "bc3cc9b5c24379b9652ccfbb76e821e7928ec1dbce29bc5fde0ca73ad22deb72",
+  "internal/source/model.go": "c4b15a823b61c72b98283796ddf4ab6a2929c6be08e7c3f65f9a06b9bba35f17",
+  "internal/source/model_test.go": "e07431b700d1b8de68fec5e91b64f635240922e8ef8b1337a0195f66a8f5e8f7",
+  "internal/source/server_profile.go": "7594305bd8c7fbdadb08ccc2697cf40b68dd6c934698181a07f090969594ba00",
+  "internal/source/server_profile_test.go": "4c18d455bf8a6c7597beae2be4e31eacc60a0fb523923d78d23dee406464b9f5",
+  "tools/product-check.py": "eabab709230a4e8bf3139988e683cd5defa00f028106c1bc7ceae7123b606da7",
+  "tools/server-contracts.py": "ac8741d931905f73ccc9a73e65f842f9276ec92fbe25c7b6dbd88cd951249d28"
+}

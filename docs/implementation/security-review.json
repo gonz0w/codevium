@@ -89,19 +89,20 @@
     "internal/validation/workload_test.go": "1bad712a116a5ad17822bc2f934768671c85bce2e961e68f597868bfb396559f",
     "internal/wire/wire.go": "e3263cfde60a319913e3441c58bc9cb5ade3f75752bbb950fe0f79dc35107d87",
     "internal/wire/wire_test.go": "ffb17d415145decb395022b0926d07b667f45e836b8c0c5a46d9952c9f5914cf",
-    "tools/check-production-research.py": "638d10cf14eb1aea544e9765260b582ae515d24b44807631f5db91847db37ad9",
+    "tools/check-production-research.py": "d7a832ab9f24507b9a108586953b1e5ab0be12c9fe4d664b7bb1d191f074c18c",
     "tools/governed-throughput.py": "92f88b26e604219936fee64d339baaf37b4a7737a77ca9fdfba9b471a91696be",
     "tools/kernel-workload/main.go": "1ddeaa7dc27ada066f9e57a8f1bc21de401687af05b5f0551b710e0385a65517",
     "tools/kernel-workload/workload.go": "220d5057adbd9e9968a70adb89a5c339add9248758b50cd4dafe4b7b9cff3f70",
     "tools/kernel-workload/workload_test.go": "8c45aac1f8e6a679125ea152722ba1a06649a2411376e3e37d4104d691ff2ac3",
     "tools/native-resource/measure.py": "a3757e02aa4293e2c382eced29df87e2afd4f2ad42d96b3799516c24a85ba303",
     "tools/native-resource/sampler.c": "ba7bbd82ac7dd857007371bfeb10b7b28bcb4be70ea474a56637f0051e6738e8",
-    "tools/product-check.py": "603ec7f21dfef8b99c86f77a30200c51ad6174ea592c20129a0b9ef31b676412",
+    "tools/product-check.py": "6697a291ebb69cf2960e3ccb02534f763e48120a09a6c0090a29bfad8db1ee80",
     "tools/qualification-audit.py": "009279913c41211ab7e71011572dc2639f0caf115a8a90fb87accd757f6fef8c",
     "tools/scan-product.py": "58403539bd04773c8888b92577e18c78c4dabb9ae0d945fb4ec5d385d3fdbc90",
-    "tools/server-contracts.py": "2dece378a3fd089aa81e8718ddcbe79ae684e6db80ecbb9edd71e5feb4e3a9a2",
+    "tools/server-contracts.py": "1c8a465625fb5c30650ce2cb5c0cf142e88e17608deec762e5eb27a6e6324516",
     "tools/tests/test_native_resource.py": "4a611bd2cba103f1a95a8c4c492b52805c7545f631e0b3a30a20e0253424bc1e",
-    "tools/tests/test_qualification.py": "01d9b4afad44bd200713db0a4c371df260afeeafc2c648d92b78b1918f929e54"
+    "tools/tests/test_qualification.py": "01d9b4afad44bd200713db0a4c371df260afeeafc2c648d92b78b1918f929e54",
+    "tools/tests/test_server_contracts.py": "f309fb783445a467f76b756d3f40aa2055e2b5f08596c9731cee2765d6d86078"
   },
   "scanner_build": [
     "\tpath\tgolang.org/x/vuln/cmd/govulncheck",
@@ -125,7 +126,7 @@
   "scans": [
     {
       "mode": "source",
-      "raw_sha256": "ce6adf5950e76ccf7ee5a61a16f2568da6cae22c2448d0e6cd4070ce12be3aff",
+      "raw_sha256": "10a6b00a2c1fafe8a7cf6d0f65eb8f902bbfec631546a418b091a7ed115a0564",
       "config": {
         "protocol_version": "v1.0.0",
         "scanner_name": "govulncheck",

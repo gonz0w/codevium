@@ -1,0 +1,5 @@
+{
+  "functional_assertions_passed": true,
+  "api_rss_evidence_accepted": false,
+  "reason": "The intended child-process measurement hook was not inserted; aggregate logged zero. Preserve this attempt, require all three positive kernel high-water records and rerun before accepting API resource evidence."
+}

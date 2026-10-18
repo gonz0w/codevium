@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "scope": "actual Linux ARM64 PostgreSQL TLS and read API; not full BS-T01..10/CV-T17",
+  "returncode": 0,
+  "measured_seconds": 7.550399750005454,
+  "final_owned_data_bytes": 135463750,
+  "database_cgroup_peak_bytes": 317599744,
+  "database_memory_events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  }
+}

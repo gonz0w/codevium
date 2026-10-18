@@ -7,6 +7,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import runpy
 import shlex
 import shutil
@@ -22,6 +23,21 @@ TEMPLATE = ROOT / 'docs/research/server-admission/evidence/attempt-20261018-0823
 
 def record(path, value):
     path.write_text(json.dumps(value, indent=2) + '\n')
+
+
+def resource_evidence(stdout):
+    """Independent budget oracle: an exit-zero test with no emitter cannot pass."""
+    rows = re.findall(r'Linux API process ([0-9]+) kernel high-water RSS bytes: ([0-9]+)', stdout)
+    controls = re.findall(r'Linux control kernel high-water RSS bytes: ([0-9]+)', stdout)
+    totals = re.findall(r'conservative sum of all API process high-water RSS bytes \(including restart\): ([0-9]+)', stdout)
+    if len(rows) != 3 or {name for name, _ in rows} != {'1', '2', '3'} or len(controls) != 1 or len(totals) != 1:
+        raise ValueError('missing or duplicate native process resource evidence')
+    peaks = {name: int(value) for name, value in rows}
+    total, control = int(totals[0]), int(controls[0])
+    if any(not 0 < value <= 512 << 20 for value in peaks.values()) or not 0 < control <= 512 << 20 or total != sum(peaks.values()) or total > 1 << 30:
+        raise ValueError('native process resources are zero, inconsistent or over budget')
+    return {'api_kernel_high_water_bytes': peaks, 'control_kernel_high_water_bytes': control,
+            'conservative_api_peak_sum_bytes': total}
 
 
 def main():
@@ -116,6 +132,8 @@ def main():
         result.update(returncode=ran.returncode, measured_seconds=time.monotonic() - measured,
                       final_owned_data_bytes=final_data, database_cgroup_peak_bytes=memory_peak,
                       database_memory_events=events)
+        if ran.returncode == 0:
+            result['native_process_resources'] = resource_evidence(ran.stdout)
         if ran.returncode or breaches or result['measured_seconds'] > 180:
             raise RuntimeError('actual server contract failed or exceeded its frozen budget')
         # Candidate edits during the run invalidate the evidence, even if tests pass.

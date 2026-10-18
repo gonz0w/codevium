@@ -4,6 +4,9 @@
 import argparse
 import hashlib
 import json
+import re
+import runpy
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -82,6 +85,7 @@ def check():
     if results['passing_metadata_load']['governing_acceptances'] != 0 or results['passing_metadata_load']['observed_deliveries'] != 0:
         raise ValueError('metadata lab must not claim governing or delivery qualification')
     check_server_admission()
+    check_read_api()
     print('B01 source-bound evidence and structured security review passed; production qualification remains separate')
 
 
@@ -142,6 +146,66 @@ def check_server_admission():
     mix = budget['steady']['request_mix_per_second']
     if sum(mix.values()) != budget['steady']['agent_http_requests_per_second'] or mix['heartbeat'] * budget['steady']['agent_heartbeat_interval_seconds'] != budget['steady']['leased_agents']:
         raise ValueError('frozen workload omits required lease traffic')
+
+
+def apply_source_edits(original, edits):
+    lines = original.decode().splitlines(keepends=True)
+    cursor, result = 0, []
+    for edit in edits:
+        at = edit['line']
+        old = edit['old'].splitlines(keepends=True)
+        if type(at) is not int or not cursor <= at <= len(lines) or lines[at:at + len(old)] != old:
+            raise ValueError('source edit does not match its exact original bytes')
+        result.extend(lines[cursor:at])
+        result.append(edit['new'])
+        cursor = at + len(old)
+    result.extend(lines[cursor:])
+    return ''.join(result).encode()
+
+
+def check_read_api():
+    root = ROOT / 'docs/implementation/server-read-api'
+    verify_manifest(root)
+    record = json.loads((root / 'results.json').read_text(), object_pairs_hook=unique_object)
+    if record['complete_BS_tests_passed'] or record['CV_T17_passed'] or record['actual_provider_qualified'] or record['off_host_recovery_qualified']:
+        raise ValueError('read capability cannot qualify the complete server/provider/recovery gates')
+    resources = runpy.run_path(str(ROOT / 'tools/server-contracts.py'))['resource_evidence']
+    blobs = {}
+    for run in record['runs']:
+        directory = root / 'evidence' / run['run']
+        if json.loads((directory / 'result.json').read_text()) != run['result']:
+            raise ValueError('native read result summary differs')
+        inputs = json.loads((directory / 'inputs.json').read_text())
+        sources = json.loads((directory / 'sources.json').read_text())
+        if set(inputs) != set(sources):
+            raise ValueError('native read source inventory differs')
+        for name, digest in inputs.items():
+            source = sources[name]
+            if source['path'] != name or source['sha256'] != digest or not re.fullmatch('[0-9a-f]{40}', source['base_commit']) or Path(name).is_absolute() or '..' in Path(name).parts:
+                raise ValueError('unsafe native source reference')
+            key = (source['base_commit'], name)
+            if key not in blobs:
+                blobs[key] = subprocess.check_output(['git', 'show', source['base_commit'] + ':' + name], cwd=ROOT)
+            if hashlib.sha256(apply_source_edits(blobs[key], source['edits'])).hexdigest() != digest:
+                raise ValueError('archived native source differs from executed input: ' + name)
+        if run['resource_evidence_accepted']:
+            if resources((directory / 'contracts.stdout').read_text()) != run['resources']:
+                raise ValueError('native read resource summary differs')
+        if run['run'] == record['primary_run']:
+            result = run['result']
+            if not result['passed'] or not run['resource_evidence_accepted'] or result['measured_seconds'] > 180 or result['final_owned_data_bytes'] > 256 << 20 or result['database_cgroup_peak_bytes'] > 768 << 20 or result['database_memory_events']['oom_kill']:
+                raise ValueError('primary native read capability/resource check failed')
+            current = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
+                       for package in ['internal/source', 'internal/security', 'internal/server', 'cmd/codevium-server']
+                       for p in (ROOT / package).rglob('*') if p.is_file() and p.suffix in {'.go', '.sql'}}
+            executed = {name: digest for name, digest in inputs.items() if name.endswith(('.go', '.sql'))}
+            if current != executed or any(hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != inputs[name] for name in ['go.mod', 'go.sum']):
+                raise ValueError('current read API source/module graph differs from native execution')
+    if record['primary_run'] not in {run['run'] for run in record['runs']}:
+        raise ValueError('primary native read run missing')
+    cleanup = json.loads((root / 'cleanup-all.json').read_text())
+    if {row['run'] for row in cleanup} != {row['run'] for row in record['runs']} or any(not row[k] for row in cleanup for k in ['container_absent', 'volume_absent', 'private_directory_absent']):
+        raise ValueError('native read cleanup inventory incomplete')
 
 
 def main():

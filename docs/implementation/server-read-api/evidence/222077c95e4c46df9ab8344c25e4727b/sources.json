@@ -1,0 +1,161 @@
+{
+  ".go-version": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": ".go-version",
+    "sha256": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
+    "edits": []
+  },
+  "cmd/codevium-server/main.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "cmd/codevium-server/main.go",
+    "sha256": "065b489bb3a4d0370e9437717702b20374014a1c78efc5e06d360a7e978c00f4",
+    "edits": []
+  },
+  "docs/research/admission/experiments/pins.json": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "docs/research/admission/experiments/pins.json",
+    "sha256": "024af2a96e4da30e2359827c7c4046a16008617e24ab887057acbf747b1c8437",
+    "edits": []
+  },
+  "go.mod": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "go.mod",
+    "sha256": "5cbed74fc335ddd96847fc6f4c680596a7890c51d6af33d3b7c14b89de946306",
+    "edits": []
+  },
+  "go.sum": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "go.sum",
+    "sha256": "185b47c64358a48f25569a92fe47b0033caf79dd13767237b78fea3fa94d328d",
+    "edits": []
+  },
+  "internal/security/security.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/security/security.go",
+    "sha256": "12ac55c20bca7a18c9f9dd0dcb512c4f0aff198573a01c01dde6458edfeb8933",
+    "edits": []
+  },
+  "internal/security/security_test.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/security/security_test.go",
+    "sha256": "895a821d25f77492587bd7cf306f94bd8d157ca7df1fbd20f740ac7b0d390529",
+    "edits": []
+  },
+  "internal/server/config.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/server/config.go",
+    "sha256": "1b24f11dd2e7226e5e05d8cebc7e90bd218aa32b4d7ca04260a640a135b68ad3",
+    "edits": [
+      {
+        "line": 120,
+        "old": "\t\tif !s.admit(\"\") {\n\t\t\treturn errors.New(\"client admission unavailable\")\n\t\t}\n\t\tdefer s.release(\"\")\n",
+        "new": ""
+      },
+      {
+        "line": 130,
+        "old": "\t\tif tx.Commit(ctx) != nil {\n\t\t\treturn errors.New(\"client identity unavailable\")\n\t\t}\n\t\treturn nil\n",
+        "new": "\t\treturn tx.Commit(ctx)\n"
+      }
+    ]
+  },
+  "internal/server/integration_test.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/server/integration_test.go",
+    "sha256": "c0e892634bb64d25d6d912a1114b93d3cbd30d067a98f2f6c68f2d53200d16f5",
+    "edits": [
+      {
+        "line": 24,
+        "old": "\t\"runtime\"\n",
+        "new": ""
+      },
+      {
+        "line": 81,
+        "old": "\t}\n\tif runtime.GOOS != \"linux\" || runtime.GOARCH != \"arm64\" {\n\t\tt.Fatal(\"owned contract requires actual Linux ARM64 execution\")\n",
+        "new": ""
+      }
+    ]
+  },
+  "internal/server/schema.sql": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/server/schema.sql",
+    "sha256": "f7320c36315585fd8fab563c5bb3bc542d534e51558b4e826b37ce8700d72772",
+    "edits": []
+  },
+  "internal/server/server.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/server/server.go",
+    "sha256": "62f5590dedbd64d4fa78063528742e01da933580ae0547a2cd4ce596282f1804",
+    "edits": []
+  },
+  "internal/server/server_test.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/server/server_test.go",
+    "sha256": "a9d6cfea80acebaecead3af6adc4c733afde88e9e29eacd401ba397e09eadec8",
+    "edits": [
+      {
+        "line": 8,
+        "old": "\t\"crypto/tls\"\n",
+        "new": ""
+      },
+      {
+        "line": 123,
+        "old": "\nfunc TestHandshakeAdmissionPrecedesDatabaseWait(t *testing.T) {\n\ts := newServer(nil, strings.Repeat(\"1\", 32))\n\tfor range 128 {\n\t\tif !s.admit(\"\") {\n\t\t\tt.Fatal(\"early admission rejection\")\n\t\t}\n\t}\n\tconfig := s.TLSConfig(tls.Certificate{})\n\tif e := config.VerifyConnection(tls.ConnectionState{}); e == nil || e.Error() != \"client admission unavailable\" {\n\t\tt.Fatal(\"handshake bypassed bounded admission\")\n\t}\n\tif s.active != 128 {\n\t\tt.Fatal(\"rejected handshake changed admission\")\n\t}\n}\n",
+        "new": ""
+      }
+    ]
+  },
+  "internal/source/filesystem.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/source/filesystem.go",
+    "sha256": "bc3cc9b5c24379b9652ccfbb76e821e7928ec1dbce29bc5fde0ca73ad22deb72",
+    "edits": []
+  },
+  "internal/source/model.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/source/model.go",
+    "sha256": "c4b15a823b61c72b98283796ddf4ab6a2929c6be08e7c3f65f9a06b9bba35f17",
+    "edits": []
+  },
+  "internal/source/model_test.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/source/model_test.go",
+    "sha256": "e07431b700d1b8de68fec5e91b64f635240922e8ef8b1337a0195f66a8f5e8f7",
+    "edits": []
+  },
+  "internal/source/server_profile.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/source/server_profile.go",
+    "sha256": "7594305bd8c7fbdadb08ccc2697cf40b68dd6c934698181a07f090969594ba00",
+    "edits": []
+  },
+  "internal/source/server_profile_test.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/source/server_profile_test.go",
+    "sha256": "4c18d455bf8a6c7597beae2be4e31eacc60a0fb523923d78d23dee406464b9f5",
+    "edits": []
+  },
+  "tools/product-check.py": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "tools/product-check.py",
+    "sha256": "eabab709230a4e8bf3139988e683cd5defa00f028106c1bc7ceae7123b606da7",
+    "edits": [
+      {
+        "line": 71,
+        "old": "    paths = [ROOT / 'go.mod', ROOT / 'go.sum', ROOT / '.go-version', ROOT / 'Makefile', Path(__file__).resolve(), ROOT / 'tools/scan-product.py', ROOT / 'tools/server-contracts.py', ROOT / 'tools/check-production-research.py', ROOT / 'tools/tests/test_native_resource.py', ROOT / 'tools/governed-throughput.py', ROOT / 'tools/qualification-audit.py', ROOT / 'tools/tests/test_qualification.py', ROOT / 'docs/milestones/M2-local-kernel/qualification-matrix.json', ROOT / 'docs/milestones/M2-local-kernel/qualification-blockers.json', ROOT / 'docs/research/qualification/eight-builder-ci-failure.json', ROOT / 'docs/research/qualification/publication-sampling-failure.json', PINS,\n",
+        "new": "    paths = [ROOT / 'go.mod', ROOT / 'go.sum', ROOT / '.go-version', ROOT / 'Makefile', Path(__file__).resolve(), ROOT / 'tools/scan-product.py', ROOT / 'tools/server-contracts.py', ROOT / 'tools/tests/test_native_resource.py', ROOT / 'tools/governed-throughput.py', ROOT / 'tools/qualification-audit.py', ROOT / 'tools/tests/test_qualification.py', ROOT / 'docs/milestones/M2-local-kernel/qualification-matrix.json', ROOT / 'docs/milestones/M2-local-kernel/qualification-blockers.json', ROOT / 'docs/research/qualification/eight-builder-ci-failure.json', ROOT / 'docs/research/qualification/publication-sampling-failure.json', PINS,\n"
+      }
+    ]
+  },
+  "tools/server-contracts.py": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "tools/server-contracts.py",
+    "sha256": "ac8741d931905f73ccc9a73e65f842f9276ec92fbe25c7b6dbd88cd951249d28",
+    "edits": [
+      {
+        "line": 51,
+        "old": "    for name in inputs:\n        destination = directory / 'source' / name\n        destination.parent.mkdir(parents=True, exist_ok=True)\n        shutil.copy2(ROOT / name, destination)\n    record(directory / 'candidate.json', {'base': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),\n                                         'source_bound_by': 'inputs.json and exact source/ copies; compile before execution'})\n",
+        "new": ""
+      }
+    ]
+  }
+}

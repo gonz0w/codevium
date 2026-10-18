@@ -1,0 +1,10 @@
+=== RUN   TestPostgresMultiProcessCurrentTrustReadAPI
+    integration_test.go:423: actual PostgreSQL TLS, two independent API processes plus restart, project/charter isolation, current cert/root revocation, binary integrity and fresh-anchor denial passed in 6.013s
+--- PASS: TestPostgresMultiProcessCurrentTrustReadAPI (6.02s)
+=== RUN   TestExplicitDatabaseTransportRejectsAmbientRoutingAndTLS
+--- PASS: TestExplicitDatabaseTransportRejectsAmbientRoutingAndTLS (0.00s)
+=== RUN   TestAdmissionBoundsAndByteReservations
+--- PASS: TestAdmissionBoundsAndByteReservations (0.00s)
+=== RUN   TestPlaintextRequestCannotSupplyIdentityHeaders
+--- PASS: TestPlaintextRequestCannotSupplyIdentityHeaders (0.00s)
+PASS

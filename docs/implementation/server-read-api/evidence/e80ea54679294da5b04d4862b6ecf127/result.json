@@ -1,0 +1,6 @@
+{
+  "passed": true,
+  "scope": "actual Linux ARM64 PostgreSQL TLS and read API; not full BS-T01..10/CV-T17",
+  "returncode": 0,
+  "measured_seconds": 7.140051583293825
+}
