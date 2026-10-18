@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: BSD-3-Clause
+"""Own only a UUID-labelled disposable PostgreSQL lab in the existing VM."""
+from pathlib import Path
+import json,subprocess,shlex,secrets,time,signal,sys,hashlib,urllib.request,json
+HERE=Path(__file__).resolve().parent
+LABEL='io.codevium.b01.owner'
+def remote(args,timeout=60,check=True,input=None):
+ p=subprocess.run(['podman','machine','ssh','--',shlex.join(args)],input=input,capture_output=True,text=True,timeout=timeout)
+ if check and p.returncode:raise RuntimeError('VM command failed: '+p.stderr[:1200])
+ return p
+
+def record(path,body):path.write_text(json.dumps(body,indent=2)+'\n')
+def owned(name,token,kind='container'):
+ p=remote(['podman',kind,'inspect',name],check=False)
+ if p.returncode:return False
+ v=json.loads(p.stdout)[0];labels=v['Config']['Labels'] if kind=='container' else v['Labels'];return labels.get(LABEL)==token
+
+def up():
+ if (HERE/'owner.json').exists():raise SystemExit('Existing lab ownership record; inspect/clean it first')
+ start=time.monotonic();token=secrets.token_hex(8);name='codevium-b01-'+token;directory='/var/tmp/'+name;port=20000+secrets.randbelow(20000);pin=json.loads((HERE/'image-pin.json').read_text());owner=dict(token=token,name=name,volume=name+'-data',directory=directory,port=port,image=pin['image'],ready=False)
+ record(HERE/'owner.json',owner)
+ def stop(signum,frame):raise TimeoutError('B01 setup exceeded 600 seconds')
+ signal.signal(signal.SIGALRM,stop);signal.alarm(600)
+ try:
+  disk=remote(['df','-Pk','/var']).stdout.splitlines()[-1].split();owner['vm_free_before_bytes']=int(disk[3])*1024
+  if owner['vm_free_before_bytes']<4<<30:raise RuntimeError('Insufficient reserved VM space; do not prune unrelated data')
+  token_url='https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/postgres:pull'
+  with urllib.request.urlopen(token_url,timeout=30) as response:bearer=json.load(response)['token']
+  digest=owner['image'].split('@',1)[1];request=urllib.request.Request('https://registry-1.docker.io/v2/library/postgres/manifests/'+digest,headers={'Authorization':'Bearer '+bearer,'Accept':'application/vnd.oci.image.manifest.v1+json'})
+  with urllib.request.urlopen(request,timeout=30) as response:raw=response.read(1<<20)
+  if 'sha256:'+hashlib.sha256(raw).hexdigest()!=digest:raise RuntimeError('Registry manifest differs from pinned digest')
+  (HERE/'selected-manifest.json').write_bytes(raw+b'\n');m=json.loads(raw);owner['compressed_layer_bytes']=sum(x['size'] for x in m['layers'])
+  if owner['compressed_layer_bytes']>512<<20:raise RuntimeError('Image download exceeds scoped cap')
+  pull=remote(['podman','pull',owner['image']],timeout=240);(HERE/'pull.log').write_text(pull.stdout+pull.stderr)
+  owner['image_inspect']=json.loads(remote(['podman','image','inspect',owner['image']]).stdout)[0]['Id']
+  password=secrets.token_hex(24);env='POSTGRES_USER=codevium_lab\nPOSTGRES_DB=codevium\nPOSTGRES_PASSWORD='+password+'\nPOSTGRES_INITDB_ARGS=--auth-host=scram-sha-256 --auth-local=trust\n'
+  # Credentials travel only on SSH stdin into a private owned VM directory.
+  script='umask 077; mkdir -p '+shlex.quote(directory)+'; cat > '+shlex.quote(directory+'/postgres.env')
+  remote(['sh','-c',script],input=env)
+  private=HERE/'private.env';private.write_text('B01_PG_PASSWORD='+password+'\nB01_PG_PORT='+str(port)+'\n');private.chmod(0o600)
+  remote(['podman','volume','create','--label',LABEL+'='+token,owner['volume']])
+  command=['podman','run','-d','--name',name,'--label',LABEL+'='+token,'--memory=768m','--cpus=2','--pids-limit=256','--timeout=900','--env-file',directory+'/postgres.env','--publish','127.0.0.1:'+str(port)+':5432','--volume',owner['volume']+':/var/lib/postgresql',owner['image'],'postgres','-c','shared_buffers=96MB','-c','max_connections=64','-c','fsync=on','-c','synchronous_commit=on','-c','full_page_writes=on','-c','max_wal_size=64MB','-c','min_wal_size=32MB','-c','checkpoint_timeout=60s','-c','log_statement=none','-c','log_min_error_statement=panic']
+  owner['container_id']=remote(command).stdout.strip();record(HERE/'owner.json',owner)
+  deadline=time.monotonic()+40
+  while True:
+   if remote(['podman','exec',name,'pg_isready','-U','codevium_lab','-d','codevium'],check=False).returncode==0:break
+   if time.monotonic()>deadline:raise RuntimeError('Owned PostgreSQL readiness timeout')
+   time.sleep(.2)
+  detail=json.loads(remote(['podman','container','inspect',name]).stdout)[0]
+  if detail['Config']['Labels'].get(LABEL)!=token:raise RuntimeError('Container ownership mismatch')
+  owner['configured_memory_bytes']=detail['HostConfig']['Memory'];owner['configured_nano_cpus']=detail['HostConfig'].get('NanoCpus');owner['ready']=True
+  owner['version']=remote(['podman','exec',name,'postgres','--version']).stdout.strip()
+  if '18.6' not in owner['version']:raise RuntimeError('Actual PostgreSQL differs from selected version')
+  info=remote(['podman','exec',name,'psql','-U','codevium_lab','-d','codevium','-At','-c',"SELECT name||'='||setting FROM pg_settings WHERE name IN ('fsync','synchronous_commit','full_page_writes','shared_buffers','max_connections') ORDER BY name"]).stdout
+  owner['actual_settings']=info.splitlines()
+ except BaseException as error:owner['error']=str(error);raise
+ finally:signal.alarm(0);owner['setup_elapsed_seconds']=time.monotonic()-start;record(HERE/'owner.json',owner)
+ print('Owned PostgreSQL ready:',name,owner['version'],'setup seconds',round(owner['setup_elapsed_seconds'],3))
+
+def down():
+ owner=json.loads((HERE/'owner.json').read_text());name=owner['name'];token=owner['token'];result={}
+ if owned(name,token):remote(['podman','rm','--force',name])
+ elif remote(['podman','container','exists',name],check=False).returncode==0:raise RuntimeError('Refusing non-owned container cleanup')
+ if owned(owner['volume'],token,'volume'):remote(['podman','volume','rm',owner['volume']])
+ elif remote(['podman','volume','exists',owner['volume']],check=False).returncode==0:raise RuntimeError('Refusing non-owned volume cleanup')
+ # Only this random owned private directory, never a shared store or machine.
+ if not name.startswith('codevium-b01-') or owner['directory']!='/var/tmp/'+name:raise RuntimeError('Invalid cleanup directory')
+ remote(['rm','-rf','--',owner['directory']])
+ result['container_absent']=remote(['podman','container','exists',name],check=False).returncode!=0;result['volume_absent']=remote(['podman','volume','exists',owner['volume']],check=False).returncode!=0;result['image_retained']=owner['image'];record(HERE/'cleanup.json',result);print('Owned lab cleanup recorded.')
+if __name__=='__main__':
+ if sys.argv[1:]==['up']:up()
+ elif sys.argv[1:]==['down']:down()
+ else:raise SystemExit('Use up|down')

@@ -1,6 +1,14 @@
 {
   "repository": "gonz0w/codevium",
   "issues": {
+    "B01": {
+      "number": 50,
+      "url": "https://github.com/gonz0w/codevium/issues/50"
+    },
+    "B02": {
+      "number": 51,
+      "url": "https://github.com/gonz0w/codevium/issues/51"
+    },
     "F00": {
       "number": 1,
       "url": "https://github.com/gonz0w/codevium/issues/1"

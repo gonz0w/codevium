@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: BSD-3-Clause
+"""Regression: JSON-mode scanners can exit zero while emitting findings."""
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+SPEC = importlib.util.spec_from_file_location('production_research', Path(__file__).resolve().parents[1] / 'check-production-research.py')
+REVIEW = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(REVIEW)
+
+
+class StructuredSecurityReview(unittest.TestCase):
+    clean = b'{"config":{"scan_mode":"source"}}\n{"SBOM":{"modules":[]}}\n'
+
+    def test_zero_exit_with_reachable_finding_is_rejected(self):
+        raw = self.clean + b'{"finding":{"osv":"GO-2026-5970","trace":[{"function":"Span"}]}}\n'
+        report = REVIEW.scan_summary(raw, 0)
+        self.assertFalse(report['passed'])
+        self.assertEqual(report['findings'][0]['osv'], 'GO-2026-5970')
+
+    def test_module_only_finding_also_requires_review(self):
+        raw = self.clean + b'{"finding":{"osv":"GO-2026-6629","trace":[{"module":"golang.org/x/text"}]}}'
+        self.assertFalse(REVIEW.scan_summary(raw, 0)['passed'])
+
+    def test_exit_status_and_complete_stream_are_required(self):
+        self.assertTrue(REVIEW.scan_summary(self.clean, 0)['passed'])
+        self.assertFalse(REVIEW.scan_summary(self.clean, 1)['passed'])
+        self.assertFalse(REVIEW.scan_summary(b'{"config":{}}', 0)['passed'])
+        with self.assertRaises(ValueError):
+            REVIEW.scan_summary(self.clean + b'{"finding":', 0)
+        with self.assertRaises(ValueError):
+            REVIEW.scan_summary(b'{"config":{},"config":{}}', 0)
+
+    def test_recorded_evidence_tampering_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'result.json').write_text('{"passed":false}\n')
+            (root / 'manifest.json').write_text(json.dumps({'sha256': {'result.json': '0' * 64}}))
+            with self.assertRaisesRegex(ValueError, 'evidence differs'):
+                REVIEW.verify_manifest(root)

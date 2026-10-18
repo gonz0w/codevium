@@ -1,0 +1,96 @@
+{
+  "schema": "codevium.production-capacity-candidate/v1",
+  "status": "draft-not-qualified",
+  "planning_agents": 2000,
+  "repositories": 200,
+  "api_processes": 2,
+  "worker_processes": 4,
+  "api_pool_connections_per_process": 16,
+  "worker_pool_connections_per_process": 4,
+  "postgres_max_connections": 96,
+  "qualification_hardware": {
+    "postgres_vcpu": 4,
+    "postgres_memory_bytes": 8589934592,
+    "api_vcpu_total": 4,
+    "api_rss_bytes_total": 1073741824,
+    "worker_control_vcpu_total": 4,
+    "worker_control_rss_bytes_total": 1073741824,
+    "execution_vcpu_total": 16,
+    "execution_memory_bytes_total": 17179869184,
+    "persistent_storage_bytes": 68719476736
+  },
+  "source": {
+    "files_per_repository": 128,
+    "file_bytes": 8192,
+    "initial_history_revisions_per_repository": 100,
+    "content_object_limit_bytes": 33554432,
+    "project_quota_bytes": 536870912
+  },
+  "artifact_bytes": 4194304,
+  "steady": {
+    "duration_seconds": 1800,
+    "requests_per_second": 500,
+    "think_seconds_per_agent": 4,
+    "read_percent": 55,
+    "checkpoint_percent": 20,
+    "replay_percent": 10,
+    "revision_percent": 10,
+    "validation_delivery_status_percent": 5,
+    "min_completed_requests_per_second": 450,
+    "p95_ms": 250,
+    "p99_ms": 1000,
+    "unclassified_error_limit": 0
+  },
+  "bursts": {
+    "requests_per_second": 1000,
+    "duration_seconds": 30,
+    "repeat_every_seconds": 300,
+    "max_recovery_seconds": 60,
+    "all_rejections_classified": true
+  },
+  "contention": {
+    "hot_projects": 10,
+    "hot_project_mutation_percent": 50,
+    "same_base_contenders": 16,
+    "max_inflight_per_agent": 1,
+    "max_inflight_per_project_per_api": 16,
+    "max_inflight_per_api": 128,
+    "queue_limit_per_project": 100,
+    "max_eligible_queue_wait_seconds": 10
+  },
+  "actual_execution": {
+    "go_build_and_independent_http_validation_per_second": 1,
+    "governing_promotions_per_second": 1,
+    "synthetic_observed_deliveries_per_second": 1,
+    "real_provider_deliveries_counted_separately": true
+  },
+  "recovery": {
+    "acknowledged_commit_loss_limit_after_process_restart": 0,
+    "api_restart_rto_seconds": 30,
+    "worker_replacement_rto_seconds": 60,
+    "database_restart_rto_seconds": 120,
+    "off_host_backup_interval_seconds": 300,
+    "backup_restore_rpo_seconds": 300,
+    "independent_restore_rto_seconds": 600
+  },
+  "retry": {
+    "database_transaction_attempt_limit": 3,
+    "request_deadline_seconds": 5,
+    "worker_lease_seconds": 30,
+    "worker_heartbeat_seconds": 10,
+    "job_attempt_limit": 3
+  },
+  "cost": {
+    "model_calls_in_deterministic_qualification": 0,
+    "paid_model_tokens": 0,
+    "new_paid_infrastructure_authorized": false,
+    "maximum_measured_qualification_seconds": 2400
+  },
+  "notes": "A candidate first-server contract to admit before production measurement. The smaller B01 direct-SQL lab neither uses this topology nor qualifies it. Future real agents/providers require separate execution/token/provider cost budgets. No provision of these resources is authorized by listing them.",
+  "content_transfer": {
+    "reserved_bytes_per_api": 268435456,
+    "reservation_factor": 8,
+    "max_object_bytes": 33554432,
+    "qualification_required": true
+  }
+}

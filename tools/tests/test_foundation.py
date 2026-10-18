@@ -57,8 +57,9 @@ class BacklogGuards(unittest.TestCase):
             BACKLOG.validate(self.data)
 
     def test_indirect_cycle_is_rejected(self):
-        self.data['issues'][1]['dependencies'] = ['R03']
-        self.data['issues'][2]['dependencies'] = ['R01']
+        issues = {item['id']: item for item in self.data['issues']}
+        issues['R01']['dependencies'] = ['R03']
+        issues['R02']['dependencies'] = ['R01']
         with self.assertRaisesRegex(ValueError, 'cycle'):
             BACKLOG.validate(self.data)
 

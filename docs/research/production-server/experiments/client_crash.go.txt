@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: BSD-3-Clause
+package main
+
+import (
+	"bufio"
+	"fmt"
+	"os"
+	"os/exec"
+	"time"
+)
+
+func pending() {
+	app := pool(false, 1)
+	defer app.Close()
+	tx, e := scoped(app, 9)
+	must(e)
+	defer tx.Rollback(ctx)
+	c := command{Project: 9, Principal: 1, Task: 90, Owner: 1, Epoch: 1, Kind: "checkpoint", Key: "client-crash-before-commit"}
+	_, _, e = transact(tx, c)
+	must(e)
+	fmt.Println("transaction-open")
+	time.Sleep(10 * time.Second)
+	panic("test parent did not terminate owned client")
+}
+func clientCrash() {
+	cmd := exec.Command(os.Args[0], "pending")
+	pipe, e := cmd.StdoutPipe()
+	must(e)
+	cmd.Stderr = os.Stderr
+	must(cmd.Start())
+	scanner := bufio.NewScanner(pipe)
+	if !scanner.Scan() || scanner.Text() != "transaction-open" {
+		_ = cmd.Process.Kill()
+		_ = cmd.Wait()
+		panic("owned client failed before pending transaction")
+	}
+	must(cmd.Process.Kill())
+	check("owned client terminated with transaction open", cmd.Wait() != nil)
+	admin := pool(true, 2)
+	defer admin.Close()
+	var n int
+	deadline := time.Now().Add(time.Second)
+	for {
+		must(admin.QueryRow(ctx, "SELECT count(*) FROM receipts WHERE project=9 AND key='client-crash-before-commit'").Scan(&n))
+		if n == 0 {
+			break
+		}
+		if time.Now().After(deadline) {
+			panic("client crash left committed reservation")
+		}
+	}
+	app := pool(false, 1)
+	defer app.Close()
+	c := command{Project: 9, Principal: 1, Task: 90, Owner: 1, Epoch: 1, Kind: "checkpoint", Key: "client-crash-before-commit"}
+	_, replay, e := mutate(app, c)
+	must(e)
+	check("replacement client safely retries rolled-back command", !replay)
+}

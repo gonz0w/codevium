@@ -36,6 +36,14 @@ tests cannot substitute for the applicable contract.
 | CV-T14 | Local and cloud agent client profiles use the same authenticated work/checkpoint contract; replacement preserves durable context and scope. | CV-004, CV-011, CV-013 |
 | CV-T15 | Core lifecycle runs without lab services or external Git/IaC/CI orchestration; adapter substitution preserves dependencies and reports partial outcomes and unsupported operations. | CV-005, CV-009, CV-014, CV-015 |
 | CV-T16 | Declared agent workloads meet admitted latency, throughput, resource, conflict/repair and recovery budgets with measured results. | CV-003, CV-016 |
+| CV-T17 | The production server sustains the B01-admitted active-agent/multi-repository workload on real PostgreSQL with multiple API/worker processes; verify project isolation, fairness, durable publication/acceptance, stale/duplicate/ambiguous work, bounded overload and recovery/restore under load. Record rates, tail latency, resources, costs and topology; connections alone do not qualify capacity. | CV-004, CV-011, CV-012, CV-016, CV-017, CV-024 |
+
+[ADR 0016](../adr/0016-production-server-priority.md) makes CV-T17 a first-release
+gate owned by B01/B02. B01 must freeze the request mix, data/history sizes,
+contention, burst/sustained rates, SLOs, duration, resource envelope and recovery
+budgets before execution. Use 2,000 active agents across 200 repositories as initial
+planning dimensions. Preserve separate command/publication/acceptance/delivery
+counts and all failures. Existing M2 evidence does not qualify this gate.
 
 R10 records [composition measurements and the integrated failure/budget matrix](../research/qualification/budgets-and-failures.md),
 including reproducible seeds, timing controls and proposed numerical targets.

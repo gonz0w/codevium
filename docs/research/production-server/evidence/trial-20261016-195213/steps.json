@@ -1,0 +1,72 @@
+[
+  {
+    "step": "01-initialize",
+    "returncode": 0,
+    "seconds": 1.0934974593110383
+  },
+  {
+    "step": "02-two-process-load",
+    "returncode": 0,
+    "seconds": 32.58830579230562
+  },
+  {
+    "step": "03-fault-contracts",
+    "returncode": 0,
+    "seconds": 0.40480833407491446
+  },
+  {
+    "step": "04-ambiguous-commit",
+    "returncode": 0,
+    "seconds": 0.26058816630393267
+  },
+  {
+    "step": "05-client-crash",
+    "returncode": 0,
+    "seconds": 0.26890604197978973
+  },
+  {
+    "step": "06-before-restart",
+    "returncode": 0,
+    "seconds": 0.29197616688907146
+  },
+  {
+    "step": "07-dump",
+    "returncode": 0,
+    "seconds": 0.44193620793521404
+  },
+  {
+    "step": "08-kill-database",
+    "returncode": 0,
+    "seconds": 0.2902955827303231
+  },
+  {
+    "step": "09-start-database",
+    "returncode": 0,
+    "seconds": 0.3566731670871377
+  },
+  {
+    "step": "10-after-restart",
+    "returncode": 0,
+    "seconds": 0.29046675004065037
+  },
+  {
+    "step": "11-create-empty-restore",
+    "returncode": 0,
+    "seconds": 0.4023472499102354
+  },
+  {
+    "step": "12-independent-restore",
+    "returncode": 0,
+    "seconds": 0.4357759580016136
+  },
+  {
+    "step": "13-restored-state",
+    "returncode": 0,
+    "seconds": 0.2963499170728028
+  },
+  {
+    "step": "14-actual-content-rehash",
+    "returncode": 0,
+    "seconds": 0.27027870807796717
+  }
+]

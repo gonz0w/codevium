@@ -1,0 +1,11 @@
+{
+  "module/go.mod": "ff383e41ffcca377796afcca39c1c21ca385ee016b52f6be8217fe43e3e44b7f",
+  "module/ambiguity.go": "1c5c1a1a261d374e6621565dd295605fc6d4b7e6cc5a192fc5e35f8633c5d6ff",
+  "module/go.sum": "86c80db9d19dcc6912cdce5bacae264733c6e06f4b40e4d9fdd8aa72139774d9",
+  "module/client_crash.go": "d4d75c7e00dfd6e6fb578f973ea506fa9a652c94edeb06e29c2aca28fc0691b8",
+  "module/faults.go": "4e719bfa61f43cc82d15679c22c99a971dc8324c45752b13e62cccd857716818",
+  "module/snapshot.go": "323c8e4ba0bdfda24a334eba9a49a1aa2e25204c63505898d3afc9aeca7ea488",
+  "module/main.go": "8d43be23b8f1aa6ef56113296d4f988dc32ee718f3c95d916e0d695fb64758bf",
+  "module/load.go": "b45e1e09e20b2c8af8f439d56ea17e48c96e99f221a81a78b40699e95aa62406",
+  "probe": "eecc465d9f8e1b981c2365fa4cf1cbf97540a3c33dfaa922c354290b65ec2b87"
+}

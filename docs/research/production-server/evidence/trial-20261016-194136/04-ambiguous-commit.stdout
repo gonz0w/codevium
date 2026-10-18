@@ -1,0 +1,5 @@
+{"contract":"ambiguous command first invocation","passed":true}
+{"contract":"client observes lost commit acknowledgment","passed":true}
+{"contract":"backend-confirmed ambiguous COMMIT replays exactly once","passed":true}
+{"contract":"ambiguous replay preserves one receipt and effect","passed":true}
+{"ambiguous_commit":"backend COMMIT CommandComplete consumed before dropping acknowledgment; replay returned original durable result"}

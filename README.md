@@ -49,6 +49,17 @@ An explicitly initialized [eight-builder governed profile](docs/implementation/g
 adds fifty fixed 64-KiB files and eight independent HTTP behaviors; executed
 workload evidence and its unmet numeric throughput target remain separate.
 
+**Current priority:** the first production release must support thousands of
+active agents across hundreds of repositories. [ADR 0016](docs/adr/0016-production-server-priority.md)
+selects PostgreSQL for server metadata and redirects work to B01/B02 production
+design, implementation and qualification. Completing or further optimizing the
+SQLite proof is not a prerequisite. Existing results remain bounded evidence;
+the production server is not implemented or qualified yet.
+[PostgreSQL admission research](docs/research/production-server/README.md) records
+actual concurrent receipt, fencing, content and recovery experiments, including
+failed attempts. The [production packet](docs/milestones/B-production-server/README.md)
+is Draft; metadata results do not qualify the complete factory.
+
 The [first kernel research batch](docs/research/kernel-contracts/README.md)
 contains executable source/authority/recovery/infrastructure fixtures and bounded
 design inputs for the local proof. `make verify` includes their pinned Go race lane.

@@ -28,9 +28,65 @@
     {
       "title": "M6 Native forge replacement",
       "description": "Qualify Codevium as the native source, work, CI/CD and infrastructure system for a declared project class, including its own development and independent disaster recovery."
+    },
+    {
+      "title": "Production server baseline",
+      "description": "First-release production capacity for thousands of active agents across hundreds of repositories; PostgreSQL metadata, concurrent project-scoped work and qualified recovery under an admitted load contract (ADR 0016). Takes priority over local-proof completion."
     }
   ],
   "issues": [
+    {
+      "id": "B01",
+      "title": "research(server): admit the production PostgreSQL server and capacity contract",
+      "milestone": "Production server baseline",
+      "labels": [
+        "research",
+        "area/architecture"
+      ],
+      "dependencies": [],
+      "objective": "Execute the owner-authorized production pivot in ADR 0016 without waiting for K05: resolve only the remaining transaction, content publication, concurrency and recovery boundaries and admit the production PRD/EDD/TDD.",
+      "deliverables": [
+        "Record ownership under the authorized project agent and retain the owner direction in ADR 0016; select PostgreSQL server metadata without another generic database comparison.",
+        "One bounded real-PostgreSQL transaction/failure/load experiment: independent-project concurrency, hot-project contention, receipt replay/ambiguous COMMIT, stale owner/security rejection and durable content publication failure. Record exact inputs and failures.",
+        "Admit production PRD/EDD/TDD and prerequisite decisions for driver/version/dependency review, schema and project isolation, pooled API transactions, worker claims/fencing, content/artifact durability and retention, trust/secret boundaries, deployment and independent backup/restore.",
+        "Freeze CV-024/CV-T17 workload and budgets before measurement: initially plan 2000 active agents across 200 repositories; specify request mix/think times, source/history sizes, contention, bursts and sustained rates, p95/p99/error/queue/resource/cost limits, duration, hardware and recovery/RPO/RTO.",
+        "Map reusable K01-K04 contracts and regression cases into server tests; distinguish SQLite-specific implementations, incomplete M2 evidence and new production qualification. Update downstream issue scope/dependencies together."
+      ],
+      "acceptance": [
+        "Recorded evidence resolves the admitted transaction/content/recovery decisions; no blanket global command mutex or single writer serializes independent projects.",
+        "The admitted contract counts durable commands, revisions, governing acceptance and observed delivery separately; synthetic delivery/connection counts cannot qualify actual production operation.",
+        "Continue ready B02 work on the same integration branch/PR; no mandatory human admission or intermediate merge. No runtime implementation is admitted by product direction alone."
+      ],
+      "timebox": "One bounded experiment with declared host/runtime/token budgets before execution; stop research when the named admission decisions are resolved.",
+      "state": "open"
+    },
+    {
+      "id": "B02",
+      "title": "feat(server): deliver and qualify the admitted multi-project production server",
+      "milestone": "Production server baseline",
+      "labels": [
+        "implementation",
+        "area/architecture"
+      ],
+      "dependencies": [
+        "B01"
+      ],
+      "objective": "Implement the B01-admitted server lifecycle using PostgreSQL and durable content storage, preserving correctness contracts while supporting the first-release high-volume multi-project workload.",
+      "deliverables": [
+        "Real multi-project authenticated source/work APIs, project-scoped concurrent transactions and durable receipts; pooled connections and independently scalable API/worker processes with claims, epochs, fairness, quotas and backpressure.",
+        "Durable content-addressed publication, evidence/artifact references and recovery-safe retention; exact composition/authority checks, atomic governing acceptance and operation intent, with external work outside transactions.",
+        "Integrate independent validation, worker replacement/cancellation and provider execution boundaries with qualified capabilities; track N01/G01/G02/I01/D01/O02/O01/S01 gaps explicitly instead of presenting a metadata benchmark as a finished production factory.",
+        "Actual PostgreSQL multi-process regression/load/fault/restore evidence for CV-024/CV-T17 at the B01-admitted workload, tail latency, contention, resource/cost and operational budgets. Preserve rejected stale work, ambiguous results and cleanup debt.",
+        "Deployment/upgrade/backup/restore and supported-platform documentation with exact tested topology; replace SQLite runtime assumptions directly without building dual-backend abstractions by default."
+      ],
+      "acceptance": [
+        "Independent projects progress concurrently; revoked/stale/cross-project work is denied, retries do not duplicate committed mutations, and crashes/restore preserve authoritative identities and recovery records.",
+        "The frozen active-agent/multi-repository load and fault matrix passes on actual server dependencies; report all failures and do not infer throughput from proposal rates or connected clients.",
+        "Keep one coherent integration PR through admission, implementation, affected regression checks and qualification; run full required candidate checks at the assembled outcome. Full production release additionally requires the qualified execution/provider/forge capabilities in S01."
+      ],
+      "timebox": "Set by the admitted B01 contract; focused implementation checks followed by assembled qualification, avoiding repeated unaffected native fixture campaigns.",
+      "state": "open"
+    },
     {
       "id": "F00",
       "title": "chore(foundation): establish repository and execution readiness",
@@ -513,7 +569,8 @@
         "Apply ADR 0012: separately initialized fixed eight-builder/fifty-file/64-KiB governed profile, eleven exact trees and independent eight-behavior HTTP oracle; preserve legacy manifest/oracle/defaults. Prove eight owned API clients at a launch barrier, exact distinct edits and negative/repair causal evidence, complete source transfer and client-inclusive native accounting across all thirty normal and six interruption schedules plus a legacy lifecycle. Keep 10 distinct accepted revisions/s and all other budgets unchanged; reject declared dimensions without executed profile/barrier/source/proof evidence.",
         "Apply ADR 0013: evaluate current complete verification independently of historical failed attempts; retain original failures and expose private same-input history. Keep known unresolved observations in an input-bound portable blocker inventory so clean caches or source edits cannot qualify M2. Every current resource/cadence/correctness gate still applies; full qualification additionally requires evidence-backed historical disposition and the unchanged numeric throughput target.",
         "Apply ADR 0014 bounded batched source reads: complete canonical identity, every referenced byte and tree/mirror semantics remain checked on every read, without cross-request caches or authority reuse. Retain deterministic SQL-call and exploratory CPU/allocation evidence separately from full native qualification; require maximum-size, fresh corruption, actual BLOB-storage and empty/deduplicated/link regressions. No numeric gate or historical qualification blocker changes.",
-        "Apply ADR 0015: construct only the selected validation profile and reuse at most 32 successful exact-full-byte credential fingerprint derivations per Store. Every call still performs bounded fresh private-file reads and full hashes; current authority, rotation/revocation and COMMIT guards remain uncached. Preserve canonical legacy/wide policy bytes and IDs; require warm-tamper, same-size/mtime, rollback, retention and race contracts plus complete native/CI evidence. Private nested profiles are not overall speedup or qualification evidence; preserve all numeric and historical gates."
+        "Apply ADR 0015: construct only the selected validation profile and reuse at most 32 successful exact-full-byte credential fingerprint derivations per Store. Every call still performs bounded fresh private-file reads and full hashes; current authority, rotation/revocation and COMMIT guards remain uncached. Preserve canonical legacy/wide policy bytes and IDs; require warm-tamper, same-size/mtime, rollback, retention and race contracts plus complete native/CI evidence. Private nested profiles are not overall speedup or qualification evidence; preserve all numeric and historical gates.",
+        "ADR 0016 redirects immediate work to B01/B02. Preserve these open gates and all failed evidence; K05 completion is no longer a prerequisite for production server, runner or project design. Do not spend further fixture-optimization batches as a substitute for production capacity."
       ],
       "acceptance": [
         "No human approval event occurs during normal execution.",
@@ -532,19 +589,20 @@
         "area/runners"
       ],
       "dependencies": [
-        "K05"
+        "B01"
       ],
       "objective": "Turn the runner isolation findings into an admitted native implementation and qualification slice.",
       "deliverables": [
         "Just-in-time M3 PRD/EDD/TDD, implementation issues, and actual BSD evidence.",
-        "Evaluate sparse source hydration and optional immutable-object reuse under docs/research/2026-10-15-scion.md; record cold/warm transfer/startup cost and corruption/miss recovery, with G02 enforcing credential/cache isolation and current authorization before reuse."
+        "Evaluate sparse source hydration and optional immutable-object reuse under docs/research/2026-10-15-scion.md; record cold/warm transfer/startup cost and corruption/miss recovery, with G02 enforcing credential/cache isolation and current authorization before reuse.",
+        "Apply ADR 0016 and B01 production admission; retain existing native/isolation/provider gates while replacing dependence on SQLite proof completion with the production server contract."
       ],
       "acceptance": [
         "Demonstrate process isolation, credential boundaries, cancellation, worker replacement, and cleanup.",
         "Publish exact supported OS/architecture/capability coverage.",
         "Qualify bounded action/build execution, result/log transport and cancellation; integrate artifact/secret handling through G02 before real delivery rather than requiring an external Actions service."
       ],
-      "timebox": "Design after M2 qualification.",
+      "timebox": "Design after B01 production admission; independent of K05 completion.",
       "state": "open"
     },
     {
@@ -638,7 +696,7 @@
       ],
       "dependencies": [
         "P01",
-        "K05",
+        "B02",
         "G02"
       ],
       "objective": "Give agents a native project home for source, objectives, decisions, documentation and discovery with enforced project boundaries.",
@@ -646,7 +704,8 @@
         "Admitted PRD/EDD/TDD for project namespaces, principal membership/roles, scoped objectives, versioned project documents and bounded authorized search/history APIs.",
         "Machine CLI/API flows for project creation, work discovery, dependency assignment and evidence-linked decisions; optional Go/HTMX views use the same API and suite CSS.",
         "A migration path from the single-objective authority and an explicit first-release tenant/isolation model; later organization features are scoped separately.",
-        "Apply docs/research/2026-10-15-scion.md when admitting source queries: bounded authorized history/ancestry/diff operations should avoid workspace materialization where possible; derived indexes remain rebuildable and cannot bypass project isolation or current revocation."
+        "Apply docs/research/2026-10-15-scion.md when admitting source queries: bounded authorized history/ancestry/diff operations should avoid workspace materialization where possible; derived indexes remain rebuildable and cannot bypass project isolation or current revocation.",
+        "Apply ADR 0016 and B01 production admission; retain existing native/isolation/provider gates while replacing dependence on SQLite proof completion with the production server contract."
       ],
       "acceptance": [
         "Run two projects concurrently and prove source, work, search, artifacts and events cannot be read or mutated across unauthorized project boundaries.",
@@ -694,7 +753,7 @@
       ],
       "dependencies": [
         "P01",
-        "K05",
+        "B02",
         "G01",
         "G02"
       ],
@@ -702,7 +761,8 @@
       "deliverables": [
         "Admitted Git import and optional export/mirror boundary preserving supported content/history/identity mappings with explicit unsupported constructs.",
         "Versioned portable native project export/import covering source, work, documents, evidence and artifact references with integrity checks and declared external resource bindings.",
-        "Machine CLI/editor workspace compatibility for the first project class; migration retries, cutover ownership and read-only legacy archive policy."
+        "Machine CLI/editor workspace compatibility for the first project class; migration retries, cutover ownership and read-only legacy archive policy.",
+        "Apply ADR 0016 and B01 production admission; retain existing native/isolation/provider gates while replacing dependence on SQLite proof completion with the production server contract."
       ],
       "acceptance": [
         "Import Codevium and a representative existing Go project; verify selected tree contents, history mappings, binary/path constraints and independently reported losses.",
@@ -723,14 +783,15 @@
       ],
       "dependencies": [
         "P01",
-        "K05",
+        "B02",
         "R11"
       ],
       "objective": "Extend the proven native planner into a small service-level interface owning code, infrastructure and deployment as one lifecycle.",
       "deliverables": [
         "Just-in-time admitted desired-service schema and capability negotiation for artifact, execution, configuration, storage, networking, health, budget and retirement as supported by actual targets.",
         "Mapping from a service declaration to typed versioned plans and owned resource bindings, with observe/import/drift/replace/delete and explicit unsupported operations.",
-        "An executable service example and dependency/partial-failure qualification shared with D01; adapters keep target API ownership and independent recovery limits."
+        "An executable service example and dependency/partial-failure qualification shared with D01; adapters keep target API ownership and independent recovery limits.",
+        "Apply ADR 0016 and B01 production admission; retain existing native/isolation/provider gates while replacing dependence on SQLite proof completion with the production server contract."
       ],
       "acceptance": [
         "A first supported service can be declared and delivered without mandatory workflow YAML, Terraform/OpenTofu, Argo or arbitrary generated infrastructure programs.",
@@ -781,7 +842,8 @@
         "G02",
         "G03",
         "I01",
-        "O01"
+        "O01",
+        "B02"
       ],
       "objective": "Prove that Codevium can develop, validate, release and operate itself and a representative Go service through native contracts.",
       "deliverables": [
@@ -794,7 +856,8 @@
         "From an independently available recovery bundle, bootstrap and complete a source-to-healthy-FWS-release objective with GitHub/Gitea/Forgejo/GitLab, external Actions/workflow services, Git, Terraform/OpenTofu and Argo unavailable to the native run.",
         "Replace an agent, introduce a semantic composition conflict, drop a provider result, interrupt a runner and inject drift; recover within admitted authority/budgets without routine human approvals or duplicate effects.",
         "Record verified completion time, compute/storage cost, authored configuration, agent repair effort, human interventions, leaked resources and stale effects across repeated trials, including failed/blocked outcomes.",
-        "Freeze comparison budgets and success thresholds before trials, report unfavorable results and actual native/export/provider coverage, and independently restore the release without a healthy managed control deployment."
+        "Freeze comparison budgets and success thresholds before trials, report unfavorable results and actual native/export/provider coverage, and independently restore the release without a healthy managed control deployment.",
+        "First production release requires CV-024/CV-T17 under ADR 0016: the B01-admitted thousands-of-active-agents/hundreds-of-repositories workload, measured end-to-end rates and qualified operational limits, in addition to actual execution/provider/self-hosting gates."
       ],
       "timebox": "Qualify after the prerequisite capabilities; use one integrated outcome PR rather than PRs per test or document.",
       "state": "open"

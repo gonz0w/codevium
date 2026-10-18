@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: BSD-3-Clause
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+func snapshot(admin *pgxpool.Pool) {
+	result := map[string]any{}
+	tables := []string{"projects", "members", "tasks", "blobs", "heads", "receipts"}
+	var jobs bool
+	must(admin.QueryRow(ctx, "SELECT to_regclass('public.lab_jobs') IS NOT NULL").Scan(&jobs))
+	if jobs {
+		tables = append(tables, "lab_jobs")
+	}
+	for _, table := range tables {
+		if table == "blobs" {
+			rows, e := admin.Query(ctx, "SELECT project,digest,data FROM blobs ORDER BY project,digest")
+			must(e)
+			h := sha256.New()
+			n := 0
+			for rows.Next() {
+				var project int
+				var digest, data []byte
+				must(rows.Scan(&project, &digest, &data))
+				actual := sha256.Sum256(data)
+				if hex.EncodeToString(actual[:]) != hex.EncodeToString(digest) {
+					panic("snapshot content hash mismatch")
+				}
+				fmt.Fprintf(h, "%d:%x:%d:%x\n", project, digest, len(data), actual)
+				n++
+			}
+			must(rows.Err())
+			rows.Close()
+			result[table] = map[string]any{"rows": n, "sha256": hex.EncodeToString(h.Sum(nil)), "algorithm": "ordered project/digest/length/fresh byte SHA256"}
+			continue
+		}
+		rows, e := admin.Query(ctx, fmt.Sprintf("SELECT row_to_json(t)::text FROM %s t ORDER BY row_to_json(t)::text COLLATE \"C\"", table))
+		must(e)
+		h := sha256.New()
+		n := 0
+		for rows.Next() {
+			var line string
+			must(rows.Scan(&line))
+			h.Write([]byte(line))
+			h.Write([]byte{'\n'})
+			n++
+		}
+		must(rows.Err())
+		rows.Close()
+		result[table] = map[string]any{"rows": n, "sha256": hex.EncodeToString(h.Sum(nil))}
+	}
+	output(result)
+}

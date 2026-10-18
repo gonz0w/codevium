@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: BSD-3-Clause
+from pathlib import Path
+import importlib.util,subprocess,shlex,json,time,hashlib,tarfile,io,threading,shutil
+HERE=Path(__file__).resolve().parent
+spec=importlib.util.spec_from_file_location('run',HERE/'run.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+o=json.load(open(HERE/'owner.json'));assert m.b.owned(o['name'],o['token']);name=o['name'];directory=o['directory']
+p=HERE/('addendum-'+time.strftime('%Y%m%d-%H%M%S'));p.mkdir();shutil.copytree(HERE/'module',p/'module');shutil.copy2(__file__,p/'addendum.py');shutil.copy2(HERE/'scope-addendum.md',p/'scope.md');m.record(p/'inputs.json',{str(f.relative_to(HERE)):hashlib.sha256(f.read_bytes()).hexdigest() for f in [HERE/'probe',*(HERE/'module').glob('*')] if f.is_file()})
+buf=io.BytesIO()
+with tarfile.open(fileobj=buf,mode='w') as tar:tar.add(HERE/'probe',arcname='probe')
+r=subprocess.run(['podman','machine','ssh','--',shlex.join(['tar','-xf','-','-C',directory])],input=buf.getvalue(),capture_output=True,timeout=30);assert r.returncode==0
+start=time.monotonic();samples=[];done=threading.Event();breach=[]
+def monitor():
+ while not done.wait(.5):
+  try:
+   r=m.remote(['podman','exec',name,'du','-sb','/var/lib/postgresql'],timeout=10);size=int(r.stdout.split()[0]);samples.append({'seconds':time.monotonic()-start,'owned_data_bytes':size})
+   if size>256<<20:breach.append('256 MiB cap exceeded');m.remote(['podman','stop','--time','0',name]);return
+  except Exception as e:samples.append({'observer_error':str(e)})
+t=threading.Thread(target=monitor,daemon=True);t.start()
+def step(label,args):
+ a=time.monotonic();r=m.remote(args,timeout=60,check=False);(p/(label+'.stdout')).write_text(r.stdout);(p/(label+'.stderr')).write_text(r.stderr);m.record(p/(label+'.json'),{'returncode':r.returncode,'seconds':time.monotonic()-a});assert r.returncode==0,label+' failed';assert not breach,str(breach);return r.stdout
+try:
+ step('01-content-claims',[directory+'/probe','boundaries']);before=step('02-source-snapshot',[directory+'/probe','snapshot'])
+ step('03-dump',['podman','exec',name,'pg_dump','-U','codevium_lab','-d','codevium','--format=custom','--file=/tmp/b01-boundary.dump'])
+ step('04-empty-db',['podman','exec',name,'createdb','-U','codevium_lab','codevium_boundary_restore'])
+ step('05-restore',['podman','exec',name,'pg_restore','-U','codevium_lab','-d','codevium_boundary_restore','--exit-on-error','/tmp/b01-boundary.dump'])
+ after=step('06-restored-snapshot',[directory+'/probe','snapshot','codevium_boundary_restore']);assert json.loads(before)==json.loads(after),'Content/claim restore differs'
+ step('07-rehash',[directory+'/probe','verify'])
+ m.record(p/'result.json',{'passed':True,'measured_seconds':time.monotonic()-start,'max_content_and_claims_restore_identical':True})
+except BaseException as e:m.record(p/'result.json',{'passed':False,'measured_seconds':time.monotonic()-start,'error':str(e)});raise
+finally:done.set();t.join(timeout=12);m.record(p/'resources.json',samples)
+print(p.name)

@@ -1,0 +1,313 @@
+// SPDX-License-Identifier: BSD-3-Clause
+// Disposable transaction experiment. This is not the Codevium server.
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/url"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+var ctx = context.Background()
+var errRejected = errors.New("contract errRejected")
+var cfg config
+
+type config struct {
+	Password string
+	Port     int
+	Dir      string
+}
+
+func must(err error) {
+	if err != nil {
+		panic(err)
+	}
+}
+func output(v any) { must(json.NewEncoder(os.Stdout).Encode(v)) }
+func loadConfig() {
+	cfg.Dir = filepath.Dir(os.Args[0])
+	b, e := os.ReadFile(filepath.Join(cfg.Dir, "private.env"))
+	must(e)
+	for _, line := range strings.Split(string(b), "\n") {
+		k, v, _ := strings.Cut(line, "=")
+		switch k {
+		case "B01_PG_PASSWORD":
+			cfg.Password = v
+		case "B01_PG_PORT":
+			cfg.Port, e = strconv.Atoi(v)
+			must(e)
+		}
+	}
+	if cfg.Password == "" || cfg.Port == 0 {
+		panic("missing private lab config")
+	}
+}
+func appPassword() string {
+	s := sha256.Sum256([]byte("app:" + cfg.Password))
+	return hex.EncodeToString(s[:])
+}
+func dsn(admin bool, port int) string {
+	user, pass := "codevium_app", appPassword()
+	if admin {
+		user, pass = "codevium_lab", cfg.Password
+	}
+	database := "codevium"
+	if len(os.Args) > 2 && os.Args[1] == "snapshot" && (os.Args[2] == "codevium_restore" || os.Args[2] == "codevium_boundary_restore") {
+		database = os.Args[2]
+	}
+	u := url.URL{Scheme: "postgres", User: url.UserPassword(user, pass), Host: fmt.Sprintf("127.0.0.1:%d", port), Path: database, RawQuery: "sslmode=disable&connect_timeout=5"}
+	return u.String()
+}
+func pool(admin bool, n int32) *pgxpool.Pool {
+	c, e := pgxpool.ParseConfig(dsn(admin, cfg.Port))
+	must(e)
+	c.MaxConns = n
+	c.MinConns = 0
+	c.ConnConfig.RuntimeParams["statement_timeout"] = "5000"
+	c.ConnConfig.RuntimeParams["lock_timeout"] = "3000"
+	p, e := pgxpool.NewWithConfig(ctx, c)
+	must(e)
+	must(p.Ping(ctx))
+	return p
+}
+func scope(tx pgx.Tx, p int) error {
+	_, e := tx.Exec(ctx, "SELECT set_config('codevium.project',$1,true)", strconv.Itoa(p))
+	return e
+}
+func scoped(p *pgxpool.Pool, project int) (pgx.Tx, error) {
+	tx, e := p.Begin(ctx)
+	if e != nil {
+		return nil, e
+	}
+	if e = scope(tx, project); e != nil {
+		_ = tx.Rollback(ctx)
+		return nil, e
+	}
+	return tx, nil
+}
+
+type command struct {
+	Project, Principal, Task, Owner, Epoch int
+	Kind, Key                              string
+	Base                                   int64
+	Data                                   []byte
+	Fail                                   bool
+}
+
+func (c command) body() string {
+	h := sha256.Sum256(c.Data)
+	s := fmt.Sprintf("%d/%d/%d/%d/%d/%s/%d/%x", c.Project, c.Principal, c.Task, c.Owner, c.Epoch, c.Kind, c.Base, h)
+	v := sha256.Sum256([]byte(s))
+	return hex.EncodeToString(v[:])
+}
+func transact(tx pgx.Tx, c command) (int64, bool, error) {
+	var epoch int
+	var active bool
+	if e := tx.QueryRow(ctx, "SELECT epoch,active FROM members WHERE project=$1 AND principal=$2 FOR SHARE", c.Project, c.Principal).Scan(&epoch, &active); e != nil {
+		return 0, false, e
+	}
+	if !active || epoch != c.Epoch {
+		return 0, false, errRejected
+	}
+	var one int
+	e := tx.QueryRow(ctx, "INSERT INTO receipts(project,principal,key,body) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING 1", c.Project, c.Principal, c.Key, c.body()).Scan(&one)
+	if errors.Is(e, pgx.ErrNoRows) {
+		var body string
+		var result int64
+		e = tx.QueryRow(ctx, "SELECT body,result FROM receipts WHERE project=$1 AND principal=$2 AND key=$3", c.Project, c.Principal, c.Key).Scan(&body, &result)
+		if e != nil {
+			return 0, false, e
+		}
+		if body != c.body() {
+			return 0, false, errRejected
+		}
+		return result, true, nil
+	}
+	if e != nil {
+		return 0, false, e
+	}
+	var result int64
+	switch c.Kind {
+	case "checkpoint":
+		e = tx.QueryRow(ctx, "UPDATE tasks SET version=version+1 WHERE project=$1 AND id=$2 AND owner=$3 AND epoch=$4 RETURNING version", c.Project, c.Task, c.Owner, c.Epoch).Scan(&result)
+	case "revision":
+		digest := sha256.Sum256(c.Data)
+		_, e = tx.Exec(ctx, "INSERT INTO blobs(project,digest,data) VALUES($1,$2,$3) ON CONFLICT DO NOTHING", c.Project, digest[:], c.Data)
+		if e != nil {
+			return 0, false, e
+		}
+		if c.Fail {
+			_, e = tx.Exec(ctx, "SELECT 1/0")
+			return 0, false, e
+		}
+		e = tx.QueryRow(ctx, "UPDATE heads SET version=version+1,digest=$3 WHERE project=$1 AND version=$2 RETURNING version", c.Project, c.Base, digest[:]).Scan(&result)
+	default:
+		return 0, false, errRejected
+	}
+	if errors.Is(e, pgx.ErrNoRows) {
+		return 0, false, errRejected
+	}
+	if e != nil {
+		return 0, false, e
+	}
+	_, e = tx.Exec(ctx, "UPDATE receipts SET result=$4 WHERE project=$1 AND principal=$2 AND key=$3", c.Project, c.Principal, c.Key, result)
+	return result, false, e
+}
+func mutate(p *pgxpool.Pool, c command) (int64, bool, error) {
+	tx, e := scoped(p, c.Project)
+	if e != nil {
+		return 0, false, e
+	}
+	defer tx.Rollback(ctx)
+	n, replay, e := transact(tx, c)
+	if e != nil {
+		return 0, false, e
+	}
+	e = tx.Commit(ctx)
+	return n, replay, e
+}
+func read(p *pgxpool.Pool, project, principal int) (int64, error) {
+	tx, e := scoped(p, project)
+	if e != nil {
+		return 0, e
+	}
+	defer tx.Rollback(ctx)
+	var n int64
+	e = tx.QueryRow(ctx, "SELECT t.version FROM tasks t JOIN members m ON m.project=t.project AND m.principal=$3 WHERE t.project=$1 AND t.id=$2 AND m.active AND m.epoch=1", project, project*10+principal-1, principal).Scan(&n)
+	if e != nil {
+		return 0, e
+	}
+	return n, tx.Commit(ctx)
+}
+func head(p *pgxpool.Pool, project int) int64 {
+	tx, e := scoped(p, project)
+	must(e)
+	defer tx.Rollback(ctx)
+	var n int64
+	must(tx.QueryRow(ctx, "SELECT version FROM heads WHERE project=$1", project).Scan(&n))
+	must(tx.Commit(ctx))
+	return n
+}
+func check(name string, condition bool) {
+	if !condition {
+		panic("contract failed: " + name)
+	}
+	output(map[string]any{"contract": name, "passed": true})
+}
+
+func initialize(p *pgxpool.Pool) {
+	_, e := p.Exec(ctx, `CREATE TABLE projects(id integer PRIMARY KEY);
+ CREATE TABLE members(project integer REFERENCES projects,id_dummy integer DEFAULT 0,principal integer,epoch integer NOT NULL,active boolean NOT NULL,PRIMARY KEY(project,principal));
+ CREATE TABLE tasks(project integer REFERENCES projects,id integer,owner integer NOT NULL,epoch integer NOT NULL,version bigint NOT NULL DEFAULT 0,PRIMARY KEY(project,id));
+ CREATE TABLE blobs(project integer REFERENCES projects,digest bytea CHECK(octet_length(digest)=32),data bytea NOT NULL CHECK(octet_length(data)<=16777216),PRIMARY KEY(project,digest));
+ CREATE TABLE heads(project integer PRIMARY KEY REFERENCES projects,version bigint NOT NULL,digest bytea NOT NULL,FOREIGN KEY(project,digest) REFERENCES blobs(project,digest));
+ CREATE TABLE receipts(project integer REFERENCES projects,principal integer,key text,body text NOT NULL,result bigint,PRIMARY KEY(project,principal,key));`)
+	must(e)
+	// Random hex-derived lab password; never use this bootstrap as product role management.
+	_, e = p.Exec(ctx, "CREATE ROLE codevium_app LOGIN PASSWORD '"+appPassword()+"' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS")
+	must(e)
+	_, e = p.Exec(ctx, `GRANT CONNECT ON DATABASE codevium TO codevium_app; GRANT USAGE ON SCHEMA public TO codevium_app;
+ GRANT SELECT,INSERT,UPDATE ON tasks,heads,receipts TO codevium_app;
+ GRANT SELECT,INSERT ON blobs TO codevium_app;
+ GRANT SELECT,UPDATE(id_dummy) ON members TO codevium_app;`)
+	must(e)
+	for _, table := range []string{"members", "tasks", "blobs", "heads", "receipts"} {
+		_, e = p.Exec(ctx, fmt.Sprintf("ALTER TABLE %s ENABLE ROW LEVEL SECURITY; ALTER TABLE %s FORCE ROW LEVEL SECURITY; CREATE POLICY project_scope ON %s USING(project=NULLIF(current_setting('codevium.project',true),'')::integer) WITH CHECK(project=NULLIF(current_setting('codevium.project',true),'')::integer)", table, table, table))
+		must(e)
+	}
+	tx, e := p.Begin(ctx)
+	must(e)
+	defer tx.Rollback(ctx)
+	for project := 0; project < 200; project++ {
+		_, e = tx.Exec(ctx, "INSERT INTO projects VALUES($1)", project)
+		must(e)
+		data := []byte(strings.Repeat(fmt.Sprintf("%04d", project), 2048))
+		digest := sha256.Sum256(data)
+		_, e = tx.Exec(ctx, "INSERT INTO blobs VALUES($1,$2,$3)", project, digest[:], data)
+		must(e)
+		_, e = tx.Exec(ctx, "INSERT INTO heads VALUES($1,0,$2)", project, digest[:])
+		must(e)
+		for principal := 1; principal <= 10; principal++ {
+			_, e = tx.Exec(ctx, "INSERT INTO members(project,principal,epoch,active) VALUES($1,$2,1,true);", project, principal)
+			must(e)
+			_, e = tx.Exec(ctx, "INSERT INTO tasks(project,id,owner,epoch) VALUES($1,$2,$3,1)", project, project*10+principal-1, principal)
+			must(e)
+		}
+	}
+	must(tx.Commit(ctx))
+	output(map[string]any{"initialized_projects": 200, "initialized_tasks": 2000, "initial_source_bytes_per_project": 8192})
+}
+func verify(admin *pgxpool.Pool) map[string]any {
+	rows, e := admin.Query(ctx, "SELECT digest,data FROM blobs ORDER BY project,digest")
+	must(e)
+	defer rows.Close()
+	count := 0
+	for rows.Next() {
+		var digest, data []byte
+		must(rows.Scan(&digest, &data))
+		actual := sha256.Sum256(data)
+		checkDigest := hex.EncodeToString(actual[:]) == hex.EncodeToString(digest)
+		if !checkDigest {
+			panic("stored content hash mismatch")
+		}
+		count++
+	}
+	must(rows.Err())
+	var dangling int
+	must(admin.QueryRow(ctx, "SELECT count(*) FROM receipts WHERE result IS NULL").Scan(&dangling))
+	check("no unresolved receipt reservations", dangling == 0)
+	var receipts, versions int64
+	must(admin.QueryRow(ctx, "SELECT count(*) FROM receipts WHERE key LIKE 'load-%' AND key NOT LIKE '%-seed' ").Scan(&receipts))
+	must(admin.QueryRow(ctx, "SELECT sum(version) FROM tasks").Scan(&versions))
+	return map[string]any{"verified_blobs": count, "load_receipts": receipts, "task_versions": versions}
+}
+func main() {
+	runtime.GOMAXPROCS(4)
+	loadConfig()
+	switch os.Args[1] {
+	case "init":
+		p := pool(true, 2)
+		defer p.Close()
+		initialize(p)
+	case "faults":
+		faults()
+	case "pending":
+		pending()
+	case "client-crash":
+		clientCrash()
+	case "worker":
+		worker()
+	case "load":
+		load()
+	case "boundaries":
+		boundaries()
+	case "claim":
+		claim()
+	case "snapshot":
+		p := pool(true, 2)
+		defer p.Close()
+		snapshot(p)
+	case "verify":
+		p := pool(true, 2)
+		defer p.Close()
+		output(verify(p))
+	case "ambiguous":
+		ambiguous()
+	default:
+		panic("unknown mode")
+	}
+	_ = time.Second
+}

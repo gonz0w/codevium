@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/Users/cam/Codevium/.tools/spikes/B01-postgres/bootstrap.py", line 67, in <module>
+    if sys.argv[1:]==['up']:up()
+                            ~~^^
+  File "/Users/cam/Codevium/.tools/spikes/B01-postgres/bootstrap.py", line 28, in up
+    manifest=remote(['podman','manifest','inspect',owner['image']]);(HERE/'selected-manifest.json').write_text(manifest.stdout);m=json.loads(manifest.stdout);owner['compressed_layer_bytes']=sum(x['size'] for x in m['layers'])
+  File "/Users/cam/Codevium/.tools/spikes/B01-postgres/bootstrap.py", line 10, in remote
+    if check and p.returncode:raise RuntimeError('VM command failed: '+p.stderr[:1200])
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: VM command failed: Error: parsing manifest blob "{\n  \"schemaVersion\": 2,\n  \"mediaType\": \"application/vnd.oci.image.manifest.v1+json\",\n  \"config\": {\n    \"mediaType\": \"application/vnd.oci.image.config.v1+json\",\n    \"digest\": \"sha256:d7a8005067f55a2f8ea369e767545fd467b1943a4f0f1a48b7dc44f06c366109\",\n    \"size\": 8529\n  },\n  \"layers\": [\n    {\n      \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n      \"digest\": \"sha256:a9986cd6f37dbddae7862a6d4be71683472e7c2ea708e87db14f8a6393c00f00\",\n      \"size\": 4187659\n    },\n    {\n      \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n      \"digest\": \"sha256:dcef62806108b8924f352c16dc930912917662f318ddd7c660cbfe31382aa11c\",\n      \"size\": 967\n    },\n    {\n      \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n      \"digest\": \"sha256:c9878fa518440e68f156e85c856f4edf422239d0e22fa68dbec3d36d79a75507\",\n      \"size\": 853410\n    },\n    {\n      \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n      \"digest\": \"sha256:393fa0bf03a65228fb01f55ac0ae8ee3ddabc6bc2336fb0356f23da680881cf0\",\n      \"size\": 116\n    },\n    {\n      \"mediaType\": \"applica

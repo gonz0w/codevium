@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: BSD-3-Clause
+"""Run exact owned lab commands; retain failures, hashes, limits and cleanup."""
+from pathlib import Path
+import importlib.util,subprocess,shlex,json,time,hashlib,tarfile,io,threading,signal,sys,shutil
+HERE=Path(__file__).resolve().parent
+spec=importlib.util.spec_from_file_location('bootstrap',HERE/'bootstrap.py');b=importlib.util.module_from_spec(spec);spec.loader.exec_module(b)
+def remote(args,**kw):return b.remote(args,**kw)
+def record(path,v):path.write_text(json.dumps(v,indent=2)+'\n')
+def run():
+ owner=json.loads((HERE/'owner.json').read_text());assert owner['ready'];name=owner['name'];directory=owner['directory'];assert b.owned(name,owner['token'])
+ attempt=HERE/('trial-'+time.strftime('%Y%m%d-%H%M%S'));attempt.mkdir();record(attempt/'owner-public.json',owner)
+ for f in ['bootstrap.py','run.py','scope.md','image-pin.json']:shutil.copy2(HERE/f,attempt/f)
+ shutil.copytree(HERE/'module',attempt/'module'); hashes={str(p.relative_to(HERE)):hashlib.sha256(p.read_bytes()).hexdigest() for p in (HERE/'module').glob('*') if p.is_file()};hashes['probe']=hashlib.sha256((HERE/'probe').read_bytes()).hexdigest();record(attempt/'inputs.json',hashes)
+ bundle=io.BytesIO()
+ with tarfile.open(fileobj=bundle,mode='w') as t:
+  for f in ['probe','private.env']:t.add(HERE/f,arcname=f)
+ r=subprocess.run(['podman','machine','ssh','--',shlex.join(['tar','-xf','-','-C',directory])],input=bundle.getvalue(),capture_output=True,timeout=30)
+ if r.returncode:raise RuntimeError('Owned probe transfer failed')
+ remote(['chmod','700',directory+'/probe']);remote(['chmod','600',directory+'/private.env'])
+ start=time.monotonic();steps=[];samples=[];stop=threading.Event();breach=[]
+ def sample():
+  while not stop.wait(2):
+   try:
+    stats=json.loads(remote(['podman','stats','--no-stream','--format','json',name],timeout=10).stdout)
+    size=remote(['podman','exec',name,'du','-sb','/var/lib/postgresql'],timeout=10,check=False)
+    free=int(remote(['df','-Pk','/var'],timeout=10).stdout.splitlines()[-1].split()[3])*1024
+    count=int(size.stdout.split()[0]) if size.returncode==0 else None
+    samples.append({'elapsed_seconds':time.monotonic()-start,'container_stats':stats,'owned_data_bytes':count,'vm_free_bytes':free})
+    if (count is not None and count>256<<20) or free<4<<30:
+     breach.append('owned data/free disk cap exceeded');remote(['podman','stop','--time','0',name],timeout=10);return
+   except Exception as e:samples.append({'observer_error':str(e),'elapsed_seconds':time.monotonic()-start})
+ observer=threading.Thread(target=sample,daemon=True);observer.start()
+ def step(label,args,timeout=60):
+  since=time.monotonic();r=remote(args,timeout=timeout,check=False);(attempt/(label+'.stdout')).write_text(r.stdout);(attempt/(label+'.stderr')).write_text(r.stderr);steps.append({'step':label,'returncode':r.returncode,'seconds':time.monotonic()-since});record(attempt/'steps.json',steps)
+  if r.returncode:raise RuntimeError('Experiment step failed: '+label+' (outputs retained)')
+  if time.monotonic()-start>300:raise RuntimeError('Experiment total exceeded frozen 300-second cap')
+  if breach:raise RuntimeError(breach[0])
+  return r.stdout
+ try:
+  step('01-initialize',[directory+'/probe','init'])
+  step('02-two-process-load',[directory+'/probe','load'],timeout=65)
+  step('03-fault-contracts',[directory+'/probe','faults'])
+  step('04-ambiguous-commit',[directory+'/probe','ambiguous'])
+  step('05-client-crash',[directory+'/probe','client-crash'])
+  before=step('06-before-restart',[directory+'/probe','snapshot'])
+  step('07-dump',['podman','exec',name,'pg_dump','-U','codevium_lab','-d','codevium','--format=custom','--file=/tmp/b01.dump'])
+  step('08-kill-database',['podman','kill','--signal=KILL',name]);step('09-start-database',['podman','start',name])
+  for i in range(40):
+   if remote(['podman','exec',name,'pg_isready','-U','codevium_lab','-d','codevium'],check=False).returncode==0:break
+   time.sleep(.2)
+  else:raise RuntimeError('Restart readiness timed out')
+  after=step('10-after-restart',[directory+'/probe','snapshot']);assert json.loads(before)==json.loads(after),'Crash restart changed committed state'
+  step('11-create-empty-restore',['podman','exec',name,'createdb','-U','codevium_lab','codevium_restore'])
+  step('12-independent-restore',['podman','exec',name,'pg_restore','-U','codevium_lab','-d','codevium_restore','--exit-on-error','/tmp/b01.dump'])
+  restored=step('13-restored-state',[directory+'/probe','snapshot','codevium_restore']);assert json.loads(before)==json.loads(restored),'Independent restore differs'
+  step('14-actual-content-rehash',[directory+'/probe','verify'])
+  # Retrieve only sanitized workload statistics, never the private credential file.
+  for i in range(2):(attempt/f'worker-{i}.json').write_text(remote(['cat',directory+f'/worker-{i}.json']).stdout)
+  record(attempt/'result.json',{'passed':True,'measured_seconds':time.monotonic()-start,'committed_state_identical_after_crash_and_independent_restore':True,'governing_acceptance':0,'delivery':0})
+ except BaseException as e:record(attempt/'result.json',{'passed':False,'measured_seconds':time.monotonic()-start,'error':str(e)});raise
+ finally:stop.set();observer.join(timeout=12);record(attempt/'resources.json',samples);record(attempt/'steps.json',steps)
+ print('B01 bounded experiment evidence:',attempt.name)
+if __name__=='__main__':run()

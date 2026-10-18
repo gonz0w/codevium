@@ -1,0 +1,8 @@
+{"contract":"worker 0 executes every assigned client and repository","passed":true}
+{"contract":"worker 1 executes every assigned client and repository","passed":true}
+{"client_overlap":0,"client_peak_rss_bytes":42356736,"clients":2000,"completed_per_second":500.034185870521,"distinct_checkpoints":3823,"durable_replays":1508,"duration_seconds":29.997948988,"errors":0,"governing_acceptances":0,"model_calls":0,"observed_deliveries":0,"p95_ms":4.036,"p99_ms":5.154,"paid_token_cost":0,"projects":200,"reads":8908,"requests":15000,"source_conflicts_retried":27,"source_revisions":761,"topology":"2 Linux arm64 client processes, 16 connections each; direct SQL admission lab"}
+{"contract":"frozen metadata admission load budgets","passed":true}
+{"contract":"independently counted durable mutation receipts","passed":true}
+{"contract":"independently counted checkpoint effects","passed":true}
+{"contract":"no unresolved receipt reservations","passed":true}
+{"load_receipts":4584,"task_versions":5823,"verified_blobs":961}
