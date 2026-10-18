@@ -1,0 +1,12 @@
+[
+  {
+    "elapsed_seconds": 2.385844749864191,
+    "owned_data_bytes": 48419558,
+    "vm_free_bytes": 6044749824
+  },
+  {
+    "elapsed_seconds": 4.840359875001013,
+    "owned_data_bytes": 48419558,
+    "vm_free_bytes": 6044991488
+  }
+]

@@ -76,7 +76,7 @@ func leaf(t *testing.T, ca *x509.Certificate, key *ecdsa.PrivateKey, id, hostnam
 	}
 	return pair, cert, certPEM, keyPEM
 }
-func TestPostgresMultiProcessCurrentTrustReadAPI(t *testing.T) {
+func TestPostgresMultiProcessPublicationRecoveryAPI(t *testing.T) {
 	if os.Getenv("CODEVIUM_TEST_SERVER_LAB") != "owned-linux-arm64" {
 		t.Skip("requires the explicitly owned PostgreSQL/TLS server-contract lab")
 	}
@@ -228,7 +228,7 @@ func TestPostgresMultiProcessCurrentTrustReadAPI(t *testing.T) {
 	for id, cert := range map[string]*x509.Certificate{actor: certA, peer: certB} {
 		sql("INSERT INTO codevium.principals(id,class,cert_sha256,certificate,credential_epoch,revoked,not_after) VALUES($1,'agent',$2,$3,1,false,$4)", id, security.Fingerprint(cert.Raw), cert.Raw, cert.NotAfter)
 	}
-	grant := charter{Actions: []string{"content:read", "project:discover"}, Budget: 100, Deadline: time.Now().Add(time.Hour).Unix(), Paths: []string{"."}}
+	grant := charter{Actions: []string{"content:read", "content:write", "project:discover"}, Budget: 100, Deadline: time.Now().Add(time.Hour).Unix(), Paths: []string{"."}}
 	policyBody, _ := source.Canonical(grant)
 	policy := source.ID("policy", policyBody)
 	contents := map[string][]byte{a: []byte("native source in project A"), b: []byte("native source in project B"), c: []byte("foreign private source in project C")}
@@ -241,7 +241,8 @@ func TestPostgresMultiProcessCurrentTrustReadAPI(t *testing.T) {
 			who = peer
 		}
 		sql("INSERT INTO codevium.memberships(project_id,principal_id,epoch,revoked,actions) VALUES($1,$2,1,false,$3)", project, who, grant.Actions)
-		sql("INSERT INTO codevium.blobs VALUES($1,$2,$3,$4)", project, source.ID("blob", body), body, len(body))
+		sql("INSERT INTO codevium.blobs VALUES($1,$2,$3,$4)", project, oracleBlobID(body), body, len(body))
+		sql("INSERT INTO codevium.project_usage(project_id,limit_bytes,used_bytes) VALUES($1,$2,$3)", project, 512<<20, len(body))
 	}
 	certFile, keyFile := filepath.Join(dir, "api.crt"), filepath.Join(dir, "api.key")
 	if os.WriteFile(certFile, serverCert, 0600) != nil || os.WriteFile(keyFile, serverKey, 0600) != nil {
@@ -332,6 +333,8 @@ func TestPostgresMultiProcessCurrentTrustReadAPI(t *testing.T) {
 			return "", nil
 		}
 	}
+	bridgePort, loseCommit, commitObserved := commitBridge(t, deadline, database, pgCert, pgKey)
+	database.Port = bridgePort
 	first, process := startAPI(1)
 	second, _ := startAPI(2)
 	makeClient := func(cert tls.Certificate) *http.Client {
@@ -369,7 +372,7 @@ func TestPostgresMultiProcessCurrentTrustReadAPI(t *testing.T) {
 		t.Fatal("foreign catalog exposed")
 	}
 	path := func(project string) string {
-		return "/v1/projects/" + project + "/content/" + source.ID("blob", contents[project])
+		return "/v1/projects/" + project + "/content/" + oracleBlobID(contents[project])
 	}
 	for i := range 24 {
 		address := first
@@ -384,17 +387,23 @@ func TestPostgresMultiProcessCurrentTrustReadAPI(t *testing.T) {
 	get(agentA, first, "/v1/projects?limit=1&limit=2", 400)
 	get(agentA, first, "/v1/projects?limit=%zz", 400)
 	get(agentA, first, "/v1/projects/"+a+"/content/"+strings.Repeat("0", 64), 404)
+	publicationContracts(t, deadline, admin, agentA, agentB, first, second, a, b, c, actor, peer, incarnation, loseCommit, commitObserved)
+	publicationCrashContract(t, deadline, admin, agentA, first, second, a, actor, incarnation, process)
+	restarted, _ := startAPI(3)
+	first = restarted
+	get(agentA, first, path(b), 200)
 	// Read the actual maximum incompressible object through the native API.
 	large := make([]byte, 32<<20)
 	if _, e = rand.Read(large); e != nil {
 		t.Fatal(e)
 	}
-	largeID := source.ID("blob", large)
-	sql("INSERT INTO codevium.blobs VALUES($1,$2,$3,$4)", b, largeID, large, len(large))
+	largeID := oracleBlobID(large)
+	uploadRequest(t, agentA, first, b, largeID, strings.Repeat("f", 32), incarnation, time.Now().Add(45*time.Second).Unix(), large, 200)
 	largePath := "/v1/projects/" + b + "/content/" + largeID
 	if !bytes.Equal(get(agentA, second, largePath, 200), large) {
 		t.Fatal("maximum binary transfer differs")
 	}
+	canceledUploadContract(t, deadline, admin, agentA, first, b, largeID, incarnation)
 	// A client that stops reading holds its one maximum-object reservation. A
 	// second transfer must fail bounded admission; cancel then prove reclamation.
 	stalled, err := agentA.Get(second + largePath)
@@ -493,7 +502,7 @@ func TestPostgresMultiProcessCurrentTrustReadAPI(t *testing.T) {
 	get(agentNew, second, "/v1/projects", 503)
 	sql("UPDATE codevium_anchor.runtime SET instance_nonce=$1", nonce)
 	sql("ALTER TABLE codevium.blobs DISABLE TRIGGER USER")
-	sql("UPDATE codevium.blobs SET body=$1 WHERE project_id=$2", bytes.Repeat([]byte("z"), len(contents[a])), a)
+	sql("UPDATE codevium.blobs SET body=$1 WHERE project_id=$2 AND id=$3", bytes.Repeat([]byte("z"), len(contents[a])), a, oracleBlobID(contents[a]))
 	sql("ALTER TABLE codevium.blobs ENABLE TRIGGER USER")
 	badResponse := get(agentNew, first, path(a), 503)
 	if bytes.Contains(badResponse, []byte("zzzz")) {
@@ -508,10 +517,7 @@ func TestPostgresMultiProcessCurrentTrustReadAPI(t *testing.T) {
 		t.Fatal("expired charter broke authorized pagination")
 	}
 	get(agentNew, first, path(a), 403)
-	if process.Process.Kill() != nil {
-		t.Fatal("API crash injection failed")
-	}
-	restarted, _ := startAPI(3)
-	get(agentNew, restarted, path(b), 200)
-	t.Logf("actual PostgreSQL TLS, two independent API processes plus restart, project/charter isolation, current cert/root revocation, binary integrity and fresh-anchor denial passed in %.3fs", time.Since(started).Seconds())
+	get(agentNew, first, path(b), 200)
+	get(agentNew, first, "/v1/projects/"+a+"/receipts/"+strings.Repeat("3", 32), 403)
+	t.Logf("actual PostgreSQL TLS, two independent API processes plus restart, durable publication/receipts and server-confirmed lost COMMIT acknowledgment, project/charter isolation, current cert/root revocation, binary integrity and fresh-anchor denial passed in %.3fs", time.Since(started).Seconds())
 }

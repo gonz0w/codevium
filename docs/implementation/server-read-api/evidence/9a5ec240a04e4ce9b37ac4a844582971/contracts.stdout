@@ -1,0 +1,48 @@
+=== RUN   TestPostgresMultiProcessCurrentTrustReadAPI
+    integration_test.go:390: publication oracle: one cross-replica receipt/effect, independent write, actor/action isolation, quota rollback, actual lost COMMIT, expired/incarnation replay passed
+    integration_test.go:500: owned fixture statement failed (*pgconn.PgError)
+    integration_test.go:94: Linux control kernel high-water RSS bytes: 183205888
+    integration_test.go:310: Linux API process 2 kernel high-water RSS bytes: 146780160
+    integration_test.go:310: Linux API process 1 kernel high-water RSS bytes: 192184320
+    integration_test.go:258: conservative sum of all API process high-water RSS bytes (including restart): 338964480
+    integration_test.go:260: API resource evidence incomplete
+--- FAIL: TestPostgresMultiProcessCurrentTrustReadAPI (8.33s)
+=== RUN   TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation
+=== RUN   TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/chunked
+=== RUN   TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/oversized
+=== RUN   TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/missing-key
+=== RUN   TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/duplicate-key
+=== RUN   TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/duplicate-incarnation
+=== RUN   TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/duplicate-expiry
+=== RUN   TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/wrong-type
+=== RUN   TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/parameters
+=== RUN   TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/short-incarnation
+=== RUN   TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/alias-expiry
+=== RUN   TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/duplicate-type
+=== RUN   TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/uppercase-key
+=== RUN   TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/overflow-expiry
+=== RUN   TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/unknown-length
+--- PASS: TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation (0.00s)
+    --- PASS: TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/chunked (0.00s)
+    --- PASS: TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/oversized (0.00s)
+    --- PASS: TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/missing-key (0.00s)
+    --- PASS: TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/duplicate-key (0.00s)
+    --- PASS: TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/duplicate-incarnation (0.00s)
+    --- PASS: TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/duplicate-expiry (0.00s)
+    --- PASS: TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/wrong-type (0.00s)
+    --- PASS: TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/parameters (0.00s)
+    --- PASS: TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/short-incarnation (0.00s)
+    --- PASS: TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/alias-expiry (0.00s)
+    --- PASS: TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/duplicate-type (0.00s)
+    --- PASS: TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/uppercase-key (0.00s)
+    --- PASS: TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/overflow-expiry (0.00s)
+    --- PASS: TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation/unknown-length (0.00s)
+=== RUN   TestExplicitDatabaseTransportRejectsAmbientRoutingAndTLS
+--- PASS: TestExplicitDatabaseTransportRejectsAmbientRoutingAndTLS (0.00s)
+=== RUN   TestAdmissionBoundsAndByteReservations
+--- PASS: TestAdmissionBoundsAndByteReservations (0.00s)
+=== RUN   TestPlaintextRequestCannotSupplyIdentityHeaders
+--- PASS: TestPlaintextRequestCannotSupplyIdentityHeaders (0.00s)
+=== RUN   TestHandshakeAdmissionPrecedesDatabaseWait
+--- PASS: TestHandshakeAdmissionPrecedesDatabaseWait (0.00s)
+FAIL

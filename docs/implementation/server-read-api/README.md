@@ -1,14 +1,16 @@
-# Source-bound read-API implementation evidence
+# Source-bound server API implementation evidence
 
 B02, October 18, 2026. [Capability and limits](../production-server.md).
 The retained actual Linux ARM64/PostgreSQL TLS runs exercise two independent
-API processes and a replacement. Their scope is read capability and component
-security/resource behavior, not the complete production factory or CV-T17 load.
+API processes and a replacement. The historical directory name is retained for links. Later runs add binary
+publication, durable receipts and lost-COMMIT/API-death recovery. Their scope is
+content capability and component security/resource behavior, not the complete production factory or CV-T17 load.
 
 Each run binds exact source bytes/hashes, built binaries, pinned compiler/
 module/image inputs, native stdout/stderr, cgroup/disk samples and owned cleanup.
-`sources.json` reconstructs each input from signed runtime commit `cfc1808` plus
-ordered line edits with exact old bytes, avoiding repeated copies of unchanged
+`sources.json` reconstructs each input from merged main commit `1ce25fe` plus
+ordered line edits with exact old bytes (new files explicitly prove absence at
+that base and apply one insertion into empty bytes), avoiding repeated copies of unchanged
 source. The checker reconstructs every variant and verifies its pre-execution
 SHA-256; current Go/SQL/module inputs must match the primary native run. Private configuration, keys, certificates, passwords,
 DB dumps and live provider state are excluded.
@@ -27,3 +29,18 @@ records the failure and fresh-cache reproduction. Bootstrap now fetches only the
 frozen complete runtime graph, checks both artifact and module-metadata sums, and
 proves offline verification without editing tracked pins. Runtime checks remain
 offline; their executable input hashes are unchanged.
+
+The publication extension retains three rejected development attempts: the first
+asserted a decoded JSON null RawMessage was a nil slice; the second corruption
+fixture overwrote every newly published blob with a different length; the third
+let a competing maximum GET win admission before a stalled PUT. Corrections use
+an explicit null oracle, an exact corrupted-row predicate and observed HTTP
+100-continue synchronization. These are failed fixture runs, not passing evidence.
+The primary passing run binds the corrected implementation and independent byte,
+SQL, wire and process oracles. Per-connection retained-buffer stress, operational
+restore and full production load remain open.
+
+After PR #53 was squash-merged and its branch deleted, archive indexes were
+rebased onto merged main commit `1ce25fe`. Reconstructed executed bytes and
+SHA-256 inputs remain identical; the base is now reachable in a fresh clone.
+This avoids depending on local objects from a deleted integration branch.

@@ -124,7 +124,7 @@ func (s *Server) TLSConfig(certificate tls.Certificate) *tls.Config {
 		defer s.release("")
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
-		tx, _, e := s.authenticate(ctx, state.PeerCertificates, "")
+		tx, _, e := s.authenticate(ctx, state.PeerCertificates, "", "")
 		if e != nil {
 			return errors.New("client identity denied")
 		}

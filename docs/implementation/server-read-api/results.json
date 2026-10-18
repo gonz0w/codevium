@@ -1,8 +1,8 @@
 {
   "schema": "codevium.server-read-evidence/v1",
   "date": "2026-10-18",
-  "source_archive_base": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
-  "primary_run": "b29d1b1ba3f1412b902d987847d52fa6",
+  "source_archive_base": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
+  "primary_run": "078dd37e31d64a28bdade7c4b97820a0",
   "runs": [
     {
       "run": "223ed25ed11f410fa7c94b3514cc6977",
@@ -119,6 +119,156 @@
         },
         "control_kernel_high_water_bytes": 237637632,
         "conservative_api_peak_sum_bytes": 401616896
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "7c08e38544c44e7995a6de9f1b2ab722",
+      "result": {
+        "passed": false,
+        "scope": "actual Linux ARM64 PostgreSQL TLS and read API; not full BS-T01..10/CV-T17",
+        "returncode": 1,
+        "measured_seconds": 6.751492832787335,
+        "final_owned_data_bytes": 50316006,
+        "database_cgroup_peak_bytes": 108789760,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "error": "actual server contract failed or exceeded its frozen budget"
+      },
+      "resource_evidence_accepted": false,
+      "resource_review": "missing or duplicate native process resource evidence"
+    },
+    {
+      "run": "9a5ec240a04e4ce9b37ac4a844582971",
+      "result": {
+        "passed": false,
+        "scope": "actual Linux ARM64 PostgreSQL TLS and read API; not full BS-T01..10/CV-T17",
+        "returncode": 1,
+        "measured_seconds": 9.385950041934848,
+        "final_owned_data_bytes": 135496518,
+        "database_cgroup_peak_bytes": 299675648,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "error": "actual server contract failed or exceeded its frozen budget"
+      },
+      "resource_evidence_accepted": false,
+      "resource_review": "missing or duplicate native process resource evidence"
+    },
+    {
+      "run": "90b278c20a3b48ab829e9c76d3444c58",
+      "result": {
+        "passed": false,
+        "scope": "actual Linux ARM64 PostgreSQL TLS and read API; not full BS-T01..10/CV-T17",
+        "returncode": 1,
+        "measured_seconds": 9.75151920877397,
+        "final_owned_data_bytes": 135496518,
+        "database_cgroup_peak_bytes": 328642560,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "error": "actual server contract failed or exceeded its frozen budget"
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 245956608,
+          "2": 80379904,
+          "1": 16748544
+        },
+        "control_kernel_high_water_bytes": 185118720,
+        "conservative_api_peak_sum_bytes": 343085056
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "591432e7021e426fb5998c30b60cd32f",
+      "result": {
+        "passed": true,
+        "scope": "actual Linux ARM64 PostgreSQL TLS and read API; not full BS-T01..10/CV-T17",
+        "returncode": 0,
+        "measured_seconds": 9.350244290661067,
+        "final_owned_data_bytes": 135496518,
+        "database_cgroup_peak_bytes": 302870528,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 224423936,
+            "2": 148668416,
+            "1": 16793600
+          },
+          "control_kernel_high_water_bytes": 185126912,
+          "conservative_api_peak_sum_bytes": 389885952
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 224423936,
+          "2": 148668416,
+          "1": 16793600
+        },
+        "control_kernel_high_water_bytes": 185126912,
+        "conservative_api_peak_sum_bytes": 389885952
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "078dd37e31d64a28bdade7c4b97820a0",
+      "result": {
+        "passed": true,
+        "scope": "actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17",
+        "returncode": 0,
+        "measured_seconds": 9.740777750033885,
+        "final_owned_data_bytes": 135496518,
+        "database_cgroup_peak_bytes": 328941568,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 224821248,
+            "2": 148545536,
+            "1": 16244736
+          },
+          "control_kernel_high_water_bytes": 185253888,
+          "conservative_api_peak_sum_bytes": 389611520
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 224821248,
+          "2": 148545536,
+          "1": 16244736
+        },
+        "control_kernel_high_water_bytes": 185253888,
+        "conservative_api_peak_sum_bytes": 389611520
       },
       "resource_evidence_accepted": true
     }

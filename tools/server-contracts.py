@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-3-Clause
-"""Run the bounded actual PostgreSQL/TLS read-API contract on the owned Linux lab."""
+"""Run the bounded actual PostgreSQL/TLS publication/recovery contract on the owned Linux lab."""
 from pathlib import Path
 import hashlib
 import importlib.util
@@ -77,7 +77,7 @@ def main():
     stop = threading.Event()
     observer = None
     measured = None
-    result = {'passed': False, 'scope': 'actual Linux ARM64 PostgreSQL TLS and read API; not full BS-T01..10/CV-T17'}
+    result = {'passed': False, 'scope': 'actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17'}
     try:
         # Setup has the inherited 600s/512MiB compressed download cap; it neither
         # restarts the existing VM nor changes any unrelated workload.
@@ -157,7 +157,7 @@ def main():
         finally:
             (directory / 'private.env').unlink(missing_ok=True)
         print('Server contract evidence:', directory)
-    print('Actual PostgreSQL TLS and two-process read API passed; full production qualification remains open.')
+    print('Actual PostgreSQL TLS and two-process publication/recovery API passed; full production qualification remains open.')
 
 
 if __name__ == '__main__':

@@ -33,6 +33,7 @@ type Server struct {
 type session struct {
 	actor, incarnation string
 	now                time.Time
+	actions            []string
 }
 type charter struct {
 	Actions  []string `json:"actions"`
@@ -84,7 +85,7 @@ func (s *Server) reserve(n int64) bool {
 }
 func (s *Server) unreserve(n int64) { s.mu.Lock(); defer s.mu.Unlock(); s.reserved -= n * 8 }
 
-func (s *Server) authenticate(ctx context.Context, certs []*x509.Certificate, project string) (pgx.Tx, session, error) {
+func (s *Server) authenticate(ctx context.Context, certs []*x509.Certificate, project, action string) (pgx.Tx, session, error) {
 	var state session
 	if len(certs) == 0 {
 		return nil, state, fault(401, "identity-rejected")
@@ -169,7 +170,7 @@ func (s *Server) authenticate(ctx context.Context, certs []*x509.Certificate, pr
 		var actions []string
 		var membershipEpoch int64
 		e = tx.QueryRow(ctx, "SELECT actions,epoch,revoked FROM codevium.memberships WHERE project_id=$1 AND principal_id=$2 FOR SHARE", project, actor).Scan(&actions, &membershipEpoch, &revoked)
-		if e != nil || revoked || membershipEpoch < 1 || !slices.Contains(actions, "content:read") {
+		if e != nil || revoked || membershipEpoch < 1 || action != "" && !slices.Contains(actions, action) {
 			return nil, state, fault(403, "scope-rejected")
 		}
 		_, e = tx.Exec(ctx, "SELECT set_config('codevium.project',$1,true)", project)
@@ -182,8 +183,20 @@ func (s *Server) authenticate(ctx context.Context, certs []*x509.Certificate, pr
 		if e != nil {
 			return nil, state, fault(403, "scope-rejected")
 		}
-		if e = checkCharter(policy, body, state.now, "content:read"); e != nil {
+		if e = checkCharter(policy, body, state.now, action); e != nil {
 			return nil, state, e
+		}
+		var grant charter
+		if source.DecodeCanonical(body, &grant) != nil {
+			return nil, state, fault(503, "recovering")
+		}
+		for _, a := range actions {
+			if slices.Contains(grant.Actions, a) {
+				state.actions = append(state.actions, a)
+			}
+		}
+		if len(state.actions) == 0 {
+			return nil, state, fault(403, "scope-rejected")
 		}
 	}
 	valid = true
@@ -194,7 +207,7 @@ func checkCharter(id string, body []byte, now time.Time, action string) error {
 	if source.ID("policy", body) != id || source.DecodeCanonical(body, &grant) != nil || grant.Budget < 0 || grant.Deadline < 1 || grant.Actions == nil || grant.Paths == nil || !slices.IsSorted(grant.Actions) || len(slices.Compact(slices.Clone(grant.Actions))) != len(grant.Actions) {
 		return fault(503, "recovering")
 	}
-	if !slices.Contains(grant.Actions, action) || now.Unix() >= grant.Deadline {
+	if action != "" && !slices.Contains(grant.Actions, action) || now.Unix() >= grant.Deadline {
 		return fault(403, "scope-rejected")
 	}
 	return nil
@@ -240,7 +253,7 @@ func (s *Server) discover(ctx context.Context, certs []*x509.Certificate, r *htt
 			return nil, "", fault(400, "invalid-envelope")
 		}
 	}
-	tx, state, e := s.authenticate(ctx, certs, "")
+	tx, state, e := s.authenticate(ctx, certs, "", "")
 	if e != nil {
 		return nil, "", e
 	}
@@ -286,7 +299,7 @@ func (s *Server) discover(ctx context.Context, certs []*x509.Certificate, r *htt
 	return body, state.incarnation, e
 }
 func (s *Server) content(ctx context.Context, certs []*x509.Certificate, project, id string) ([]byte, string, error) {
-	tx, state, e := s.authenticate(ctx, certs, project)
+	tx, state, e := s.authenticate(ctx, certs, project, "content:read")
 	if e != nil {
 		return nil, "", e
 	}
@@ -304,7 +317,7 @@ func (s *Server) content(ctx context.Context, certs []*x509.Certificate, project
 	}
 	// Reservation is released by the caller after its bounded network write.
 	var body []byte
-	e = tx.QueryRow(ctx, "SELECT body FROM codevium.blobs WHERE project_id=$1 AND id=$2", project, id).Scan(&body)
+	e = tx.QueryRow(ctx, "SELECT body FROM codevium.blobs WHERE project_id=$1 AND id=$2 AND byte_length=$3", project, id, length).Scan(&body)
 	if e != nil || int64(len(body)) != length || source.ID("blob", body) != id {
 		s.unreserve(length)
 		return nil, "", fault(503, "recovering")
@@ -334,23 +347,31 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		writeFault(w, fault(401, "identity-rejected"))
 		return
 	}
-	if r.Method != http.MethodGet {
+	if r.Method != http.MethodGet && r.Method != http.MethodPut {
 		writeFault(w, fault(405, "unsupported-action"))
 		return
 	}
-	if r.URL.RawPath != "" || r.URL.EscapedPath() != r.URL.Path || strings.Contains(r.URL.Path, "//") || r.ContentLength > 0 || len(r.TransferEncoding) > 0 {
+	if r.URL.RawPath != "" || r.URL.EscapedPath() != r.URL.Path || strings.Contains(r.URL.Path, "//") || strings.Contains(r.URL.Path, "/./") || strings.Contains(r.URL.Path, "/../") {
 		writeFault(w, fault(400, "invalid-envelope"))
 		return
 	}
-	project, id := "", ""
-	discovery := r.URL.Path == "/v1/projects"
+	if r.Method == http.MethodGet && (r.ContentLength != 0 || len(r.TransferEncoding) > 0) {
+		writeFault(w, fault(400, "invalid-envelope"))
+		return
+	}
+	project, id, route := "", "", ""
+	discovery := r.URL.Path == "/v1/projects" && r.Method == http.MethodGet
 	if !discovery {
 		parts := strings.Split(r.URL.Path, "/")
-		if len(parts) != 6 || parts[1] != "v1" || parts[2] != "projects" || parts[4] != "content" || !source.ValidID(parts[3], 32) || !source.ValidID(parts[5], 64) || r.URL.RawQuery != "" {
+		if len(parts) != 6 || parts[1] != "v1" || parts[2] != "projects" || !source.ValidID(parts[3], 32) || r.URL.RawQuery != "" {
 			writeFault(w, fault(404, "not-found"))
 			return
 		}
-		project, id = parts[3], parts[5]
+		project, id, route = parts[3], parts[5], parts[4]
+		if !(route == "content" && source.ValidID(id, 64) || route == "receipts" && r.Method == http.MethodGet && source.ValidID(id, 32)) {
+			writeFault(w, fault(404, "not-found"))
+			return
+		}
 	}
 	if !s.admit(project) {
 		writeFault(w, fault(429, "overloaded"))
@@ -360,11 +381,20 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
 	_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(5 * time.Second))
+	_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(5 * time.Second))
 	var body []byte
 	var incarnation string
 	var e error
 	if discovery {
 		body, incarnation, e = s.discover(ctx, r.TLS.PeerCertificates, r)
+	} else if route == "receipts" {
+		body, incarnation, e = s.receipt(ctx, r.TLS.PeerCertificates, project, id)
+	} else if r.Method == http.MethodPut {
+		var replayed bool
+		body, incarnation, replayed, e = s.putContent(ctx, r, project, id)
+		if e == nil {
+			w.Header().Set("Codevium-Replayed", strconv.FormatBool(replayed))
+		}
 	} else {
 		body, incarnation, e = s.content(ctx, r.TLS.PeerCertificates, project, id)
 		if e == nil {
@@ -378,7 +408,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Codevium-Incarnation", incarnation)
 	w.Header().Set("Content-Length", strconv.Itoa(len(body)))
 	w.Header().Set("Cache-Control", "no-store")
-	if discovery {
+	if discovery || route == "receipts" || r.Method == http.MethodPut {
 		w.Header().Set("Content-Type", "application/json")
 	} else {
 		w.Header().Set("Content-Type", "application/octet-stream")

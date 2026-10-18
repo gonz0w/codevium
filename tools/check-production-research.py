@@ -185,7 +185,12 @@ def check_read_api():
                 raise ValueError('unsafe native source reference')
             key = (source['base_commit'], name)
             if key not in blobs:
-                blobs[key] = subprocess.check_output(['git', 'show', source['base_commit'] + ':' + name], cwd=ROOT)
+                if source.get('base_absent', False):
+                    if subprocess.check_output(['git', 'ls-tree', '--name-only', source['base_commit'], '--', name], cwd=ROOT):
+                        raise ValueError('claimed new source exists at archive base')
+                    blobs[key] = b''
+                else:
+                    blobs[key] = subprocess.check_output(['git', 'show', source['base_commit'] + ':' + name], cwd=ROOT)
             if hashlib.sha256(apply_source_edits(blobs[key], source['edits'])).hexdigest() != digest:
                 raise ValueError('archived native source differs from executed input: ' + name)
         if run['resource_evidence_accepted']:

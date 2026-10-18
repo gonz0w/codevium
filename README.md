@@ -19,9 +19,10 @@ services and checkout paths are not product prerequisites. No real provider
 support is implemented yet.
 
 **Production priority:** [B01 is admitted](docs/milestones/B-production-server/admission.md)
-under ADR 0017. [B02's first server slice](docs/implementation/production-server.md)
-provides current mTLS project discovery and verified binary content reads through
-PostgreSQL. Source/work mutations, workers and full production qualification remain
+under ADR 0017. [B02's server capability](docs/implementation/production-server.md)
+provides current mTLS project discovery, verified binary content publication/reads
+and durable receipt recovery through PostgreSQL. Revision/work mutations, workers
+and full production qualification remain
 open; the existing local implementation below is historical capability evidence.
 
 **Current stage:** K01/K02 provide a native immutable source store, a protected
@@ -60,11 +61,11 @@ active agents across hundreds of repositories. [ADR 0016](docs/adr/0016-producti
 selects PostgreSQL for server metadata and redirects work to B01/B02 production
 design, implementation and qualification. Completing or further optimizing the
 SQLite proof is not a prerequisite. Existing results remain bounded evidence;
-the production server is not implemented or qualified yet.
+the production server has bounded capability evidence and remains unqualified.
 [PostgreSQL admission research](docs/research/production-server/README.md) records
 actual concurrent receipt, fencing, content and recovery experiments, including
 failed attempts. The [production packet](docs/milestones/B-production-server/README.md)
-is Draft; metadata results do not qualify the complete factory.
+is admitted; metadata results do not qualify the complete factory.
 
 The [first kernel research batch](docs/research/kernel-contracts/README.md)
 contains executable source/authority/recovery/infrastructure fixtures and bounded
