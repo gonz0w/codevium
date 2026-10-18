@@ -1,0 +1,50 @@
+{
+  "schema": "codevium.server-admission-research/v1",
+  "date": "2026-10-18",
+  "source_base": "c1da5d393d76c578db305904bd6a02e8a5eaa1b1",
+  "primary_attempt": "evidence/attempt-20261018-082330",
+  "prior_experiment_measured_seconds": 125.734,
+  "attempts": [
+    {
+      "passed": true,
+      "measured_seconds": 3.125684875063598,
+      "prior_measured_seconds": 125.734,
+      "owned_data_bytes": 77274672,
+      "production_api_qualified": false,
+      "off_host_recovery_qualified": false,
+      "attempt": "attempt-20261018-080156"
+    },
+    {
+      "passed": true,
+      "measured_seconds": 3.255723875015974,
+      "prior_measured_seconds": 128.85968487506358,
+      "owned_data_bytes": 77528624,
+      "production_api_qualified": false,
+      "off_host_recovery_qualified": false,
+      "attempt": "attempt-20261018-080523"
+    },
+    {
+      "passed": true,
+      "measured_seconds": 3.3171439999714494,
+      "prior_measured_seconds": 132.11540875007955,
+      "owned_data_bytes": 77545008,
+      "production_api_qualified": false,
+      "off_host_recovery_qualified": false,
+      "attempt": "attempt-20261018-080839"
+    },
+    {
+      "passed": true,
+      "measured_seconds": 3.2296611252240837,
+      "prior_measured_seconds": 135.432552750051,
+      "owned_data_bytes": 77561392,
+      "production_api_qualified": false,
+      "off_host_recovery_qualified": false,
+      "attempt": "attempt-20261018-082330"
+    }
+  ],
+  "total_experiment_measured_seconds": 138.66221387527509,
+  "experiment_measured_limit_seconds": 300,
+  "production_api_qualified": false,
+  "off_host_recovery_qualified": false,
+  "initial_source_base": "e5a91f4"
+}

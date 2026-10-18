@@ -1,0 +1,3 @@
+{"contract":"security-epoch-digest-pair-and-admin-receipt-immutability","passed":true}
+{"contract":"signed-monotonic-witness-replay-conflict-failure-and-revocation","passed":true}
+{"cwd":"owned-lab","elapsed_seconds":0.025483255,"go_heap_sys_bytes":8093696,"max_rss_bytes":8790016,"mode":"revoke","passed":true}

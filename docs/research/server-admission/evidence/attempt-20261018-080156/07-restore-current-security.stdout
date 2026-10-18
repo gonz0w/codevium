@@ -1,0 +1,3 @@
+{"contract":"old-active-application-backup-denied-by-fresh-anchor","passed":true}
+{"contract":"current-security-restore-keeps-revocation-content-receipt-and-recovery-debt","passed":true}
+{"cwd":"owned-lab","elapsed_seconds":0.04097368,"go_heap_sys_bytes":3899392,"max_rss_bytes":5926912,"mode":"restore","passed":true}

@@ -156,7 +156,11 @@ func (t Tree) Index() map[string]Entry {
 
 // Validate requires complete blob content and checks every path before publication.
 func (t Tree) Validate(blobs map[string][]byte) error {
-	if t == nil || len(t) > MaxEntries {
+	return t.validate(blobs, MaxEntries, MaxFiles, MaxFileBytes)
+}
+
+func (t Tree) validate(blobs map[string][]byte, maxEntries, maxFiles, maxFileBytes int) error {
+	if t == nil || len(t) > maxEntries {
 		return errors.New("invalid tree entry count")
 	}
 	b, err := Canonical(t)
@@ -169,6 +173,7 @@ func (t Tree) Validate(blobs map[string][]byte) error {
 	entries := map[string]Entry{}
 	folded := map[string]bool{}
 	files := 0
+	sourceBytes := 0
 	previous := ""
 	for _, e := range t {
 		if !ValidPath(e.Path) || e.Path <= previous || folded[strings.ToLower(e.Path)] {
@@ -188,7 +193,7 @@ func (t Tree) Validate(blobs map[string][]byte) error {
 			}
 		} else {
 			files++
-			if files > MaxFiles {
+			if files > maxFiles {
 				return errors.New("source file count limit")
 			}
 			if e.Blob == nil || !ValidID(*e.Blob, 64) {
@@ -198,8 +203,14 @@ func (t Tree) Validate(blobs map[string][]byte) error {
 			if !ok || ID("blob", content) != *e.Blob {
 				return errors.New("missing or corrupt blob")
 			}
-			if len(content) > MaxFileBytes {
+			if len(content) > maxFileBytes {
 				return errors.New("file size limit")
+			}
+			// Count each materialized path, including deduplicated blobs and links.
+			// Hash-map cardinality is not the size of a checked-out tree.
+			sourceBytes += len(content)
+			if sourceBytes > MaxSourceBytes {
+				return errors.New("source size limit")
 			}
 			switch e.Kind {
 			case "file":

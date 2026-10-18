@@ -1,0 +1,138 @@
+{
+  ".go-version": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": ".go-version",
+    "sha256": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
+    "edits": []
+  },
+  "cmd/codevium-server/main.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "cmd/codevium-server/main.go",
+    "sha256": "065b489bb3a4d0370e9437717702b20374014a1c78efc5e06d360a7e978c00f4",
+    "edits": []
+  },
+  "docs/research/admission/experiments/pins.json": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "docs/research/admission/experiments/pins.json",
+    "sha256": "024af2a96e4da30e2359827c7c4046a16008617e24ab887057acbf747b1c8437",
+    "edits": []
+  },
+  "go.mod": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "go.mod",
+    "sha256": "5cbed74fc335ddd96847fc6f4c680596a7890c51d6af33d3b7c14b89de946306",
+    "edits": []
+  },
+  "go.sum": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "go.sum",
+    "sha256": "185b47c64358a48f25569a92fe47b0033caf79dd13767237b78fea3fa94d328d",
+    "edits": []
+  },
+  "internal/security/security.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/security/security.go",
+    "sha256": "12ac55c20bca7a18c9f9dd0dcb512c4f0aff198573a01c01dde6458edfeb8933",
+    "edits": []
+  },
+  "internal/security/security_test.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/security/security_test.go",
+    "sha256": "895a821d25f77492587bd7cf306f94bd8d157ca7df1fbd20f740ac7b0d390529",
+    "edits": []
+  },
+  "internal/server/config.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/server/config.go",
+    "sha256": "eb135f1c583297ad672d20d5b470758fca3b53000ef808f9083f900eff910d54",
+    "edits": []
+  },
+  "internal/server/integration_test.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/server/integration_test.go",
+    "sha256": "80c802a9daa713adda4c321813e2b81859e2c6d717177b6f220e521da3578241",
+    "edits": []
+  },
+  "internal/server/schema.sql": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/server/schema.sql",
+    "sha256": "f7320c36315585fd8fab563c5bb3bc542d534e51558b4e826b37ce8700d72772",
+    "edits": []
+  },
+  "internal/server/server.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/server/server.go",
+    "sha256": "62f5590dedbd64d4fa78063528742e01da933580ae0547a2cd4ce596282f1804",
+    "edits": []
+  },
+  "internal/server/server_test.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/server/server_test.go",
+    "sha256": "b715c3c3776441e61508cd8aa867a101cac65eb37abc7627ee163bcbde9e460d",
+    "edits": []
+  },
+  "internal/source/filesystem.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/source/filesystem.go",
+    "sha256": "bc3cc9b5c24379b9652ccfbb76e821e7928ec1dbce29bc5fde0ca73ad22deb72",
+    "edits": []
+  },
+  "internal/source/model.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/source/model.go",
+    "sha256": "c4b15a823b61c72b98283796ddf4ab6a2929c6be08e7c3f65f9a06b9bba35f17",
+    "edits": []
+  },
+  "internal/source/model_test.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/source/model_test.go",
+    "sha256": "e07431b700d1b8de68fec5e91b64f635240922e8ef8b1337a0195f66a8f5e8f7",
+    "edits": []
+  },
+  "internal/source/server_profile.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/source/server_profile.go",
+    "sha256": "7594305bd8c7fbdadb08ccc2697cf40b68dd6c934698181a07f090969594ba00",
+    "edits": []
+  },
+  "internal/source/server_profile_test.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/source/server_profile_test.go",
+    "sha256": "4c18d455bf8a6c7597beae2be4e31eacc60a0fb523923d78d23dee406464b9f5",
+    "edits": []
+  },
+  "tools/product-check.py": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "tools/product-check.py",
+    "sha256": "6697a291ebb69cf2960e3ccb02534f763e48120a09a6c0090a29bfad8db1ee80",
+    "edits": [
+      {
+        "line": 71,
+        "old": "    paths = [ROOT / 'go.mod', ROOT / 'go.sum', ROOT / '.go-version', ROOT / 'Makefile', Path(__file__).resolve(), ROOT / 'tools/scan-product.py', ROOT / 'tools/server-contracts.py', ROOT / 'tools/check-production-research.py', ROOT / 'tools/tests/test_native_resource.py', ROOT / 'tools/governed-throughput.py', ROOT / 'tools/qualification-audit.py', ROOT / 'tools/tests/test_qualification.py', ROOT / 'docs/milestones/M2-local-kernel/qualification-matrix.json', ROOT / 'docs/milestones/M2-local-kernel/qualification-blockers.json', ROOT / 'docs/research/qualification/eight-builder-ci-failure.json', ROOT / 'docs/research/qualification/publication-sampling-failure.json', PINS,\n",
+        "new": "    paths = [ROOT / 'go.mod', ROOT / 'go.sum', ROOT / '.go-version', ROOT / 'Makefile', Path(__file__).resolve(), ROOT / 'tools/scan-product.py', ROOT / 'tools/server-contracts.py', ROOT / 'tools/check-production-research.py', ROOT / 'tools/tests/test_server_contracts.py', ROOT / 'tools/tests/test_native_resource.py', ROOT / 'tools/governed-throughput.py', ROOT / 'tools/qualification-audit.py', ROOT / 'tools/tests/test_qualification.py', ROOT / 'docs/milestones/M2-local-kernel/qualification-matrix.json', ROOT / 'docs/milestones/M2-local-kernel/qualification-blockers.json', ROOT / 'docs/research/qualification/eight-builder-ci-failure.json', ROOT / 'docs/research/qualification/publication-sampling-failure.json', PINS,\n"
+      }
+    ]
+  },
+  "tools/server-contracts.py": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "tools/server-contracts.py",
+    "sha256": "1c8a465625fb5c30650ce2cb5c0cf142e88e17608deec762e5eb27a6e6324516",
+    "edits": [
+      {
+        "line": 9,
+        "old": "",
+        "new": "import re\n"
+      },
+      {
+        "line": 24,
+        "old": "",
+        "new": "\n\ndef resource_evidence(stdout):\n    \"\"\"Independent budget oracle: an exit-zero test with no emitter cannot pass.\"\"\"\n    rows = re.findall(r'Linux API process ([0-9]+) kernel high-water RSS bytes: ([0-9]+)', stdout)\n    controls = re.findall(r'Linux control kernel high-water RSS bytes: ([0-9]+)', stdout)\n    totals = re.findall(r'conservative sum of all API process high-water RSS bytes \\(including restart\\): ([0-9]+)', stdout)\n    if len(rows) != 3 or {name for name, _ in rows} != {'1', '2', '3'} or len(controls) != 1 or len(totals) != 1:\n        raise ValueError('missing or duplicate native process resource evidence')\n    peaks = {name: int(value) for name, value in rows}\n    total, control = int(totals[0]), int(controls[0])\n    if any(not 0 < value <= 512 << 20 for value in peaks.values()) or not 0 < control <= 512 << 20 or total != sum(peaks.values()) or total > 1 << 30:\n        raise ValueError('native process resources are zero, inconsistent or over budget')\n    return {'api_kernel_high_water_bytes': peaks, 'control_kernel_high_water_bytes': control,\n            'conservative_api_peak_sum_bytes': total}\n"
+      },
+      {
+        "line": 118,
+        "old": "",
+        "new": "        if ran.returncode == 0:\n            result['native_process_resources'] = resource_evidence(ran.stdout)\n"
+      }
+    ]
+  }
+}

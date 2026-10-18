@@ -38,7 +38,9 @@ and optional storage/firewall/WAF dependencies without changing core semantics.
 R13 must trace CV-T14–CV-T16 into the bounded M2 proof and identify the real-agent,
 provider and multi-host coverage deferred to later qualification milestones.
 
-The [production server packet](B-production-server/README.md) drafts B01
-requirements, design, independent tests and capacity budgets. Its
+The [production server packet](B-production-server/README.md) admits B01
+requirements, design, independent tests and capacity budgets under ADR 0017. Its
 [real PostgreSQL mechanism evidence](../research/production-server/README.md)
-is separate from full server admission and CV-024/CV-T17 qualification.
+and [security-recovery probe](../research/server-admission/README.md) support
+[design admission](B-production-server/admission.md), separately from unpassed
+CV-024/CV-T17 production qualification.

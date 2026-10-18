@@ -7,9 +7,51 @@ import os
 from pathlib import Path
 import platform
 import subprocess
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / 'docs/research/admission/experiments'
+
+
+def reviewed_downloads(raw, sums):
+    decoder, records, seen = json.JSONDecoder(), [], set()
+    while raw.strip():
+        row, end = decoder.raw_decode(raw.lstrip())
+        raw = raw.lstrip()[end:]
+        key = (row.get('Path'), row.get('Version'))
+        if row.get('Error') or key in seen or not row.get('Sum') or not row.get('GoModSum') or sums.get(key) != row['Sum'] or sums.get((key[0], key[1] + '/go.mod')) != row['GoModSum']:
+            raise ValueError('Runtime module download differs from reviewed go.sum')
+        seen.add(key)
+        records.append({name: row[name] for name in ['Path', 'Version', 'Sum', 'GoModSum']})
+    if not records:
+        raise ValueError('Runtime module download returned no integrity records')
+    return records
+
+
+def prepare_runtime_graph(root, go, env):
+    """Populate a clean CI cache before the product lane disables networking."""
+    original = {name: (root / name).read_bytes() for name in ['go.mod', 'go.sum']}
+    sums = {(path, version): digest for path, version, digest in
+            (line.split() for line in original['go.sum'].decode().splitlines())}
+    online = dict(env, GOPROXY='https://proxy.golang.org', GOSUMDB='sum.golang.org',
+                  GOFLAGS='-mod=readonly')
+    # Download in a disposable copy, so a Go command cannot rewrite tracked pins.
+    with tempfile.TemporaryDirectory(prefix='runtime-modules-', dir=root / '.tools') as directory:
+        stage = Path(directory)
+        for name, body in original.items():
+            (stage / name).write_bytes(body)
+        raw = subprocess.check_output([go, 'mod', 'download', '-json'], cwd=stage,
+                                      env=online, text=True, timeout=120)
+        records = reviewed_downloads(raw, sums)
+        if any((stage / name).read_bytes() != body for name, body in original.items()):
+            raise ValueError('Runtime module bootstrap attempted to change reviewed pins')
+    offline = dict(env, GOPROXY='off', GOSUMDB='off', GOFLAGS='-mod=readonly')
+    subprocess.run([go, 'mod', 'verify'], cwd=root, env=offline, check=True, timeout=120)
+    if any((root / name).read_bytes() != body for name, body in original.items()):
+        raise ValueError('Runtime module verification changed reviewed pins')
+    (root / '.tools/runtime-module-bootstrap.json').write_text(json.dumps(
+        {'schema': 'codevium.runtime-module-bootstrap/v1', 'modules': records}, indent=2) + '\n')
+    print('Pinned complete runtime graph verified; product execution remains offline.')
 
 
 def main():
@@ -52,6 +94,7 @@ def main():
                        cwd=FIXTURES, env=env, check=True, timeout=120)
     if not matches():
         raise SystemExit('Staticcheck does not match its reviewed module pin.')
+    prepare_runtime_graph(ROOT, go, env)
     print('Pinned SQLite driver source and native compiler/SDK profile verified.')
 
 

@@ -1,18 +1,23 @@
 # Production server engineering design
 
-Status: Draft, B01, October 16, 2026. This is a direct server implementation,
+Status: Admitted for implementation, B01, October 18, 2026. This is a direct server implementation,
 not an interchangeable SQLite/PostgreSQL storage interface.
 
 ## Transactions and project boundaries
 
 Use Go 1.27.2, PostgreSQL 18.6 and pgx/v5 v5.11.0 with pgxpool, subject to the
-research dependency review and admission. Separate migration/security-admin and
-runtime roles. Runtime must be neither owner, superuser nor BYPASSRLS. Explicit
+research dependency review and admission. The [complete format-1 DDL](schema.sql) separates migration owner, security
+Admin, API and worker roles. API/worker pools are capped at 16/4 connections per
+process; optional authenticated Admin handling uses a distinct max-2 connection
+pool per API process, never SET ROLE on an ordinary pooled connection. Installation,
+backup and migration reserve the remaining connections under the hard 96 limit.
+The public API must not use Admin credentials for ordinary data paths. Runtime must be neither owner, superuser nor BYPASSRLS. Explicit
 project predicates and composite project/object foreign keys are mandatory;
 forced row security provides defense against omitted predicates. A transaction
 sets project scope locally only after the authenticated API selects a permitted
 project. Reset by commit/rollback; never leave tenant state on pooled sessions.
-RLS is not a sandbox against an attacker holding the application's DB credential.
+Discovery has explicit own-membership/current-charter SELECT policies; it does
+not expose historical policies or other members' grants. RLS is not a sandbox against an attacker holding the application's DB credential.
 
 An API validates its mutual-TLS peer using the existing canonical identity and
 certificate contracts, then reads current principal/membership/charter rows.
@@ -20,12 +25,15 @@ Shared authorization-row locks order commands against credential revocation,
 epoch change and charter restriction. `FOR SHARE` is necessary: `FOR KEY SHARE`
 does not block non-key security updates. Grant UPDATE only on a dedicated inert
 lock column to permit locking while denying edits to authority fields. Use a
-fixed lock order: principal, memberships ordered by project, charter, task/source
-heads, resource intents. Multi-project operations are not implicitly supported;
+fixed lock order: installer anchor, application metadata, principal, memberships
+ordered by project, project authority/charter, task/source heads, resource intents.
+Read/command paths take shared authority locks; rare security operations start
+with exclusive anchor/application locks to avoid shared-to-exclusive upgrades.
+Mutable project usage and scheduler counters are separate from authorization rows. Multi-project operations are not implicitly supported;
 explicit dependency snapshots must identify every authorized input.
 
 Begin short READ COMMITTED transactions. Reserve `(project, principal, request)`
-with a unique constraint and canonical body digest. An already committed receipt
+with a unique constraint, originating action and canonical body digest. An already committed receipt
 returns the original response only after current authorization and body checks.
 Conditional updates include expected head/version and task owner/epoch. Check
 rows affected, never treat a no-op as success. Insert verified immutable content,
@@ -85,6 +93,13 @@ ready/active counts, configured weight/quota and last-claim sequence. Brief
 `FOR UPDATE SKIP LOCKED` project selection chooses eligible projects fairly;
 claim an eligible job in the same transaction and increment its attempt epoch.
 The scheduler locks a project only during claim/counter changes, not execution.
+Each successful dispatch advances its ordering ticket (not an execution fence).
+A project cannot immediately win another round ahead of eligible projects with an
+older ticket. Reserve a free one of 400 independent queue-slot rows and update its
+project ready count in the same transaction; release on claim/cancellation. There
+is no global queue-counter writer. Per-project cap is 100, active cap <=16. The
+[workload](workload.md) distinguishes 200 dispatch opportunities, one-second free-slot
+dispatch and 400-second admitted queue wait. Qualification must measure them.
 Heartbeats/checkpoints/completion require matching project/job/owner/epoch and
 unexpired database-time lease. Use database time for lease decisions; expiry
 allows replacement, and a new epoch fences the previous holder. Do not use a
@@ -124,6 +139,15 @@ a separate protected destination, not merely another DB on the same primary.
 Restore into a new database, verify row/content identity, install current trust
 and increment/reconcile incarnations and resource fences before activation.
 A restored historical security state must never silently reactivate revoked keys.
+[Recovery](recovery.md) defines the installer-owned nonportable activation anchor,
+signed monotonic current-security witness, pending security operation/receipt and
+fresh-credential restore. Security mutations are typed [Admin operations](contracts.md),
+not an agent-provided whole-registry overwrite. Their global serialization blocks
+ordinary requests only while publishing rare security changes. Public request
+reservations cannot survive without a response; pending security work intentionally
+persists as recovery debt in a separate table. API roles cannot read full global
+snapshot bodies. Project verifier keys are projected in the same security transaction.
+No agent/runner/provider private key belongs in the database or portable backup.
 Cloud IAM, HA topology, independent off-host storage and real-provider recovery
 remain qualification gates, not consequences of selecting PostgreSQL.
 
@@ -132,3 +156,18 @@ governing promotions, intent commits, provider attempts and observed deliveries.
 Record per-project pool/queue wait, tail latency, conflicts/replays, stale denials,
 active leases, retry debt, DB/WAL/storage, process CPU/RSS and execution cost.
 Never label accepted connections or metadata writes as delivered outcomes.
+
+## Installation and migration boundary
+
+The installer validates an empty destination, reviewed schema digest/version and
+separate non-owner roles before creating the private activation nonce/configuration.
+Use explicit schema-qualified queries and a fixed safe search path. Migrations
+require a dedicated maintenance lock, recovering mode and verified independently
+protected backup. Fail a newer schema version rather than starting an older writer.
+No live SQLite import is supplied. A portable dump includes only `codevium`; inspect
+its archive TOC and reject any anchor, role credential or unexpected object before
+restore. Provision the fresh `codevium_anchor` through installer-owned DDL, never
+from the dump. Validate the complete current signed security snapshot, immutable
+content/references and operation reconciliation before atomic activation. A failed
+migration remains recovering and restores to a fresh authority; it does not downgrade
+by deleting history or silently restarting an older binary.

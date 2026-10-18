@@ -1,0 +1,172 @@
+{
+  "cmd/codevium-server/main.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "cmd/codevium-server/main.go",
+    "sha256": "065b489bb3a4d0370e9437717702b20374014a1c78efc5e06d360a7e978c00f4",
+    "edits": []
+  },
+  "go.mod": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "go.mod",
+    "sha256": "5cbed74fc335ddd96847fc6f4c680596a7890c51d6af33d3b7c14b89de946306",
+    "edits": []
+  },
+  "go.sum": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "go.sum",
+    "sha256": "185b47c64358a48f25569a92fe47b0033caf79dd13767237b78fea3fa94d328d",
+    "edits": []
+  },
+  "internal/security/security.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/security/security.go",
+    "sha256": "12ac55c20bca7a18c9f9dd0dcb512c4f0aff198573a01c01dde6458edfeb8933",
+    "edits": []
+  },
+  "internal/security/security_test.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/security/security_test.go",
+    "sha256": "895a821d25f77492587bd7cf306f94bd8d157ca7df1fbd20f740ac7b0d390529",
+    "edits": []
+  },
+  "internal/server/config.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/server/config.go",
+    "sha256": "1b24f11dd2e7226e5e05d8cebc7e90bd218aa32b4d7ca04260a640a135b68ad3",
+    "edits": [
+      {
+        "line": 120,
+        "old": "\t\tif !s.admit(\"\") {\n\t\t\treturn errors.New(\"client admission unavailable\")\n\t\t}\n\t\tdefer s.release(\"\")\n",
+        "new": ""
+      },
+      {
+        "line": 130,
+        "old": "\t\tif tx.Commit(ctx) != nil {\n\t\t\treturn errors.New(\"client identity unavailable\")\n\t\t}\n\t\treturn nil\n",
+        "new": "\t\treturn tx.Commit(ctx)\n"
+      }
+    ]
+  },
+  "internal/server/integration_test.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/server/integration_test.go",
+    "sha256": "7d6d7ce6b6e0854ca9741fb4bd8a6834e5869f7609c7ac23491ed2df52587068",
+    "edits": [
+      {
+        "line": 24,
+        "old": "\t\"runtime\"\n",
+        "new": ""
+      },
+      {
+        "line": 27,
+        "old": "\t\"syscall\"\n",
+        "new": ""
+      },
+      {
+        "line": 82,
+        "old": "\tif runtime.GOOS != \"linux\" || runtime.GOARCH != \"arm64\" {\n\t\tt.Fatal(\"owned contract requires actual Linux ARM64 execution\")\n\t}\n",
+        "new": ""
+      },
+      {
+        "line": 86,
+        "old": "\tdefer func() {\n\t\tvar usage syscall.Rusage\n\t\tif syscall.Getrusage(syscall.RUSAGE_SELF, &usage) != nil {\n\t\t\tt.Error(\"control RSS unavailable\")\n\t\t\treturn\n\t\t}\n\t\trss := usage.Maxrss * 1024\n\t\tt.Logf(\"Linux control kernel high-water RSS bytes: %d\", rss)\n\t\tif rss > 512<<20 {\n\t\t\tt.Error(\"control exceeded 512-MiB budget\")\n\t\t}\n\t}()\n",
+        "new": ""
+      },
+      {
+        "line": 253,
+        "old": "\tvar totalAPIPeaks int64\n\tvar measuredAPIs int\n\tt.Cleanup(func() {\n\t\tt.Logf(\"conservative sum of all API process high-water RSS bytes (including restart): %d\", totalAPIPeaks)\n\t\tif measuredAPIs != 3 || totalAPIPeaks <= 0 {\n\t\t\tt.Error(\"API resource evidence incomplete\")\n\t\t}\n\t\tif totalAPIPeaks > 1<<30 {\n\t\t\tt.Error(\"API aggregate RSS upper bound exceeded 1 GiB\")\n\t\t}\n\t})\n",
+        "new": ""
+      },
+      {
+        "line": 292,
+        "old": "\t\tt.Cleanup(func() {\n\t\t\t_ = cmd.Process.Kill()\n\t\t\t_ = cmd.Wait()\n\t\t\t_ = log.Close()\n\t\t\tif cmd.ProcessState == nil {\n\t\t\t\tt.Error(\"API process usage unavailable\")\n\t\t\t\treturn\n\t\t\t}\n\t\t\tusage, ok := cmd.ProcessState.SysUsage().(*syscall.Rusage)\n\t\t\tif !ok || usage.Maxrss <= 0 {\n\t\t\t\tt.Error(\"API kernel RSS unavailable\")\n\t\t\t\treturn\n\t\t\t}\n\t\t\trss := usage.Maxrss * 1024\n\t\t\ttotalAPIPeaks += rss\n\t\t\tmeasuredAPIs++\n\t\t\tt.Logf(\"Linux API process %d kernel high-water RSS bytes: %d\", index, rss)\n\t\t\tif rss > 512<<20 {\n\t\t\t\tt.Error(\"API exceeded 512-MiB budget\")\n\t\t\t}\n\t\t})\n",
+        "new": "\t\tt.Cleanup(func() { _ = cmd.Process.Kill(); _ = cmd.Wait(); _ = log.Close() })\n"
+      },
+      {
+        "line": 386,
+        "old": "\t// Read the actual maximum incompressible object through the native API.\n\tlarge := make([]byte, 32<<20)\n\tif _, e = rand.Read(large); e != nil {\n\t\tt.Fatal(e)\n\t}\n\tlargeID := source.ID(\"blob\", large)\n\tsql(\"INSERT INTO codevium.blobs VALUES($1,$2,$3,$4)\", b, largeID, large, len(large))\n\tlargePath := \"/v1/projects/\" + b + \"/content/\" + largeID\n\tif !bytes.Equal(get(agentA, second, largePath, 200), large) {\n\t\tt.Fatal(\"maximum binary transfer differs\")\n\t}\n\t// A client that stops reading holds its one maximum-object reservation. A\n\t// second transfer must fail bounded admission; cancel then prove reclamation.\n\tstalled, err := agentA.Get(second + largePath)\n\tif err != nil || stalled.StatusCode != 200 {\n\t\tt.Fatal(\"stalled transfer setup failed\")\n\t}\n\tget(agentA, second, largePath, 503)\n\t_ = stalled.Body.Close()\n\treclaimed := false\n\tfor until := time.Now().Add(2 * time.Second); time.Now().Before(until); {\n\t\tresponse, err := agentA.Get(second + largePath)\n\t\tif err != nil {\n\t\t\tt.Fatal(\"canceled transfer recovery failed\")\n\t\t}\n\t\tbody, err := io.ReadAll(io.LimitReader(response.Body, (32<<20)+1))\n\t\t_ = response.Body.Close()\n\t\tif err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t\tif response.StatusCode == 200 {\n\t\t\tif !bytes.Equal(body, large) {\n\t\t\t\tt.Fatal(\"reclaimed transfer bytes differ\")\n\t\t\t}\n\t\t\treclaimed = true\n\t\t\tbreak\n\t\t}\n\t\tif response.StatusCode != 503 {\n\t\t\tt.Fatal(\"unexpected byte admission outcome\")\n\t\t}\n\t\ttime.Sleep(10 * time.Millisecond)\n\t}\n\tif !reclaimed {\n\t\tt.Fatal(\"canceled transfer retained byte reservation\")\n\t}\n",
+        "new": ""
+      }
+    ]
+  },
+  "internal/server/schema.sql": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/server/schema.sql",
+    "sha256": "f7320c36315585fd8fab563c5bb3bc542d534e51558b4e826b37ce8700d72772",
+    "edits": []
+  },
+  "internal/server/server.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/server/server.go",
+    "sha256": "62f5590dedbd64d4fa78063528742e01da933580ae0547a2cd4ce596282f1804",
+    "edits": []
+  },
+  "internal/server/server_test.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/server/server_test.go",
+    "sha256": "a9d6cfea80acebaecead3af6adc4c733afde88e9e29eacd401ba397e09eadec8",
+    "edits": [
+      {
+        "line": 8,
+        "old": "\t\"crypto/tls\"\n",
+        "new": ""
+      },
+      {
+        "line": 123,
+        "old": "\nfunc TestHandshakeAdmissionPrecedesDatabaseWait(t *testing.T) {\n\ts := newServer(nil, strings.Repeat(\"1\", 32))\n\tfor range 128 {\n\t\tif !s.admit(\"\") {\n\t\t\tt.Fatal(\"early admission rejection\")\n\t\t}\n\t}\n\tconfig := s.TLSConfig(tls.Certificate{})\n\tif e := config.VerifyConnection(tls.ConnectionState{}); e == nil || e.Error() != \"client admission unavailable\" {\n\t\tt.Fatal(\"handshake bypassed bounded admission\")\n\t}\n\tif s.active != 128 {\n\t\tt.Fatal(\"rejected handshake changed admission\")\n\t}\n}\n",
+        "new": ""
+      }
+    ]
+  },
+  "internal/source/filesystem.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/source/filesystem.go",
+    "sha256": "bc3cc9b5c24379b9652ccfbb76e821e7928ec1dbce29bc5fde0ca73ad22deb72",
+    "edits": []
+  },
+  "internal/source/model.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/source/model.go",
+    "sha256": "c4b15a823b61c72b98283796ddf4ab6a2929c6be08e7c3f65f9a06b9bba35f17",
+    "edits": []
+  },
+  "internal/source/model_test.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/source/model_test.go",
+    "sha256": "e07431b700d1b8de68fec5e91b64f635240922e8ef8b1337a0195f66a8f5e8f7",
+    "edits": []
+  },
+  "internal/source/server_profile.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/source/server_profile.go",
+    "sha256": "7594305bd8c7fbdadb08ccc2697cf40b68dd6c934698181a07f090969594ba00",
+    "edits": []
+  },
+  "internal/source/server_profile_test.go": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "internal/source/server_profile_test.go",
+    "sha256": "4c18d455bf8a6c7597beae2be4e31eacc60a0fb523923d78d23dee406464b9f5",
+    "edits": []
+  },
+  "tools/server-contracts.py": {
+    "base_commit": "cfc1808642aa84a40524e3effc9fb6f8f96546a0",
+    "path": "tools/server-contracts.py",
+    "sha256": "9c4eafb9849851ea6ef429b17ba4919f4daa33670bdfd4d9cbeb326fa91800a2",
+    "edits": [
+      {
+        "line": 46,
+        "old": "    paths = [ROOT / 'go.mod', ROOT / 'go.sum', ROOT / '.go-version', ROOT / 'tools/product-check.py', ROOT / 'docs/research/admission/experiments/pins.json', Path(__file__).resolve()]\n",
+        "new": "    paths = [ROOT / 'go.mod', ROOT / 'go.sum', Path(__file__).resolve()]\n"
+      },
+      {
+        "line": 51,
+        "old": "    for name in inputs:\n        destination = directory / 'source' / name\n        destination.parent.mkdir(parents=True, exist_ok=True)\n        shutil.copy2(ROOT / name, destination)\n    record(directory / 'candidate.json', {'base': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),\n                                         'source_bound_by': 'inputs.json and exact source/ copies; compile before execution'})\n    record(directory / 'toolchain.json', {'go': subprocess.check_output([str(ROOT / '.tools/go/bin/go'), 'version'], text=True).strip(), 'target': 'linux/arm64', 'cgo_enabled': False, 'server_build': subprocess.check_output([str(ROOT / '.tools/go/bin/go'), 'version', '-m', str(directory / 'codevium-server')], text=True).splitlines()})\n",
+        "new": ""
+      },
+      {
+        "line": 109,
+        "old": "        final_data = int(lab.remote(['podman', 'exec', owner['name'], 'du', '-sb', '/var/lib/postgresql']).stdout.split()[0])\n        memory_events = lab.remote(['podman', 'exec', owner['name'], 'cat', '/sys/fs/cgroup/memory.events']).stdout\n        memory_peak = int(lab.remote(['podman', 'exec', owner['name'], 'cat', '/sys/fs/cgroup/memory.peak']).stdout)\n        events = {line.split()[0]: int(line.split()[1]) for line in memory_events.splitlines()}\n        if final_data > 256 << 20 or events.get('oom_kill', 0) != 0 or memory_peak > 768 << 20:\n            breaches.append('final data or database memory budget exceeded')\n        result.update(returncode=ran.returncode, measured_seconds=time.monotonic() - measured,\n                      final_owned_data_bytes=final_data, database_cgroup_peak_bytes=memory_peak,\n                      database_memory_events=events)\n",
+        "new": "        result.update(returncode=ran.returncode, measured_seconds=time.monotonic() - measured)\n"
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 # Production server requirements
 
-Status: Draft, B01, October 16, 2026. Product authority: ADR 0016 and CV-024.
+Status: Admitted for implementation, B01, October 18, 2026. Product authority: ADR 0016 and CV-024.
 This replaces the single local authority as the production architecture; the M2
 packet and its incomplete results remain bounded historical evidence.
 
@@ -31,3 +31,10 @@ or Elixir runtime is necessary for this candidate. Any such addition needs a
 measured requirement and an ADR. Actual untrusted execution/native BSD/provider
 qualification remains explicit downstream work; synthetic execution results do
 not grant those capabilities.
+
+The exact [machine contract](contracts.md), [schema/role constraints](schema.sql),
+[current-trust recovery protocol](recovery.md), [executable workload](workload.md)
+and [machine budgets](budgets.json) are part of this packet. BS-08 specifically
+requires an independently initialized activation anchor and current signed security
+witness; an old application backup cannot activate itself. Admission authorizes
+implementation; the admission record identifies unpassed product/platform gates.

@@ -1,4 +1,6 @@
-.PHONY: tools check lint test secrets verify qualify hooks backlog research-tools research product
+.PHONY: tools check lint test secrets verify qualify hooks backlog research-tools research product server-contracts
+
+PRODUCT_CHECK_ARGS ?=
 
 tools:
 	python3 tools/bootstrap-tools.py
@@ -19,6 +21,7 @@ secrets:
 	.tools/bin/gitleaks dir --redact --no-banner --config .gitleaks.toml .
 
 verify: check lint test secrets research product
+	python3 tools/server-contracts.py
 
 qualify: verify
 	python3 tools/qualification-audit.py --report .tools/product-results.json --require-complete
@@ -39,4 +42,7 @@ backlog:
 	python3 tools/sync-backlog.py --apply
 
 product: research-tools
-	python3 tools/product-check.py
+	python3 tools/product-check.py $(PRODUCT_CHECK_ARGS)
+
+server-contracts: research-tools
+	python3 tools/server-contracts.py

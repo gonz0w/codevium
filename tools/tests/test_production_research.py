@@ -40,3 +40,13 @@ class StructuredSecurityReview(unittest.TestCase):
             (root / 'manifest.json').write_text(json.dumps({'sha256': {'result.json': '0' * 64}}))
             with self.assertRaisesRegex(ValueError, 'evidence differs'):
                 REVIEW.verify_manifest(root)
+
+    def test_source_edits_require_exact_original_bytes(self):
+        original = b'a\nb\nc\n'
+        edits = [{'line': 1, 'old': 'b\n', 'new': 'x\ny\n'}]
+        self.assertEqual(REVIEW.apply_source_edits(original, edits), b'a\nx\ny\nc\n')
+        for broken in [[{'line': 1, 'old': 'wrong\n', 'new': ''}],
+                       edits + [{'line': 1, 'old': 'b\n', 'new': ''}],
+                       [{'line': 99, 'old': '', 'new': 'unbounded'}]]:
+            with self.assertRaises(ValueError):
+                REVIEW.apply_source_edits(original, broken)

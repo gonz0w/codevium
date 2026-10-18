@@ -1,6 +1,6 @@
 {
   "scope": "R13 native macOS driver and loopback TLS admission research fixtures; process loss, not power-loss/native-provider qualification",
-  "source_revision": "f9327aa6fb29209b55388c044b9c17e3d60e8d02",
+  "source_revision": "083ec832a1ed131ccb5d593dfbfe6e26ebc25513",
   "fixture_worktree_clean": true,
   "toolchain": "go version go1.27.2 darwin/arm64",
   "host": "Darwin/arm64",
@@ -23,7 +23,7 @@
     "docs/research/admission/experiments/storage_test.go": "738d6e220c6519fee79da806b66a85e7841782399fe1c500198a8c1cb65cf176",
     "docs/research/admission/experiments/transport_test.go": "1cbbde2c4c3840de03751a8df0f026856478370925477358866cddf17697ad37",
     "docs/research/admission/security-review.json": "5723acb028dcb4003b5a1192fbcda85e9a03813ee17166967517a3e2b0b5d7f7",
-    "tools/bootstrap-admission.py": "3f94b2d71308b17b049b332c24bfba30a37b9a36a0ba22849ab9ec81e4d6d882",
+    "tools/bootstrap-admission.py": "0a495c25f455400fa81b4f70d309414fb24c7e47413f71bf0c9b7b7a293447b2",
     "tools/bootstrap-go.py": "888deb0b5874d223aeca313b3720f02db4ea33d3d646186fc4fad8a036266f84",
     "tools/go-artifacts.json": "dcef028a766edad9a8c702f9813330a484c6d168c5a3ec2af73645bc6ff84125",
     "tools/research-check.py": "92c2f06842881185a5fb1c4004e93fcad32679040997b107f945110ce1765edb",

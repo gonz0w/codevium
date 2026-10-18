@@ -1,0 +1,33 @@
+{
+  "schema": "codevium.assembled-capability-check/v1",
+  "date": "2026-10-18",
+  "candidate": "069a37179c39e5ed603c7c3e497c1be4912a764c",
+  "command": "make verify PRODUCT_CHECK_ARGS=--record",
+  "exit_code": 0,
+  "python_tests": 59,
+  "race_tested_packages": 12,
+  "passing_go_cases": 396,
+  "reviewed_M2_cases_covered": 40,
+  "complete_M2_qualified": false,
+  "production_server_qualified": false,
+  "required_production_tests_unpassed": [
+    "BS-T01",
+    "BS-T02",
+    "BS-T03",
+    "BS-T04",
+    "BS-T05",
+    "BS-T06",
+    "BS-T07",
+    "BS-T08",
+    "BS-T09",
+    "BS-T10",
+    "CV-T17"
+  ],
+  "report_sha256": {
+    "docs/implementation/work-results.json": "46bb9f5cb7470b50eb3f1b5777ae38cd189c01b5524aa4efe06e5079b4e0061e",
+    "docs/implementation/native-scenarios.json": "a41ee8045062708b1e3f93ac5ecbcacf8ebf7bf41186e557e8561de2b0cc2f62",
+    "docs/implementation/interrupted-scenarios.json": "0b2bcc571168b4ed6e3a57c14485aa38ccddc3380e58b7c23d3877ee56bfab12",
+    "docs/implementation/security-review.json": "a929ee2ea93f98c1ff4ff9138aa88309e7233fd83ea371f1366fe014f43f9bf2"
+  },
+  "native_read_run": "b29d1b1ba3f1412b902d987847d52fa6"
+}

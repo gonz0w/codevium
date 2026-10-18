@@ -18,6 +18,12 @@ Azure, AWS and other providers can integrate through qualified adapters. Lab
 services and checkout paths are not product prerequisites. No real provider
 support is implemented yet.
 
+**Production priority:** [B01 is admitted](docs/milestones/B-production-server/admission.md)
+under ADR 0017. [B02's first server slice](docs/implementation/production-server.md)
+provides current mTLS project discovery and verified binary content reads through
+PostgreSQL. Source/work mutations, workers and full production qualification remain
+open; the existing local implementation below is historical capability evidence.
+
 **Current stage:** K01/K02 provide a native immutable source store, a protected
 local authority and authenticated agent clients. Three deterministic agents publish
 source proposals through mutual TLS, retain checkpoints and recover across control

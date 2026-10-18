@@ -1,0 +1,21 @@
+[
+  {
+    "elapsed_seconds": 2.894118540920317,
+    "stats": [
+      {
+        "id": "2a026ab4187d",
+        "name": "codevium-b01-9c1d2da2722ea417",
+        "cpu_time": "1.569421s",
+        "cpu_percent": "1.06%",
+        "avg_cpu": "1.06%",
+        "mem_usage": "46.54MB / 805.3MB",
+        "mem_percent": "5.78%",
+        "net_io": "1.92kB / 908B",
+        "block_io": "2.367MB / 79.1MB",
+        "pids": "9"
+      }
+    ],
+    "owned_data_bytes": 77307440,
+    "vm_free_bytes": 6355271680
+  }
+]

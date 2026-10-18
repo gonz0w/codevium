@@ -5,9 +5,12 @@
 Start with B01/B02 in [the canonical backlog](docs/backlog/backlog.json), under
 [ADR 0016](docs/adr/0016-production-server-priority.md). The owner's first-release
 requirement is production operation for thousands of active agents across hundreds
-of repositories. PostgreSQL is the server metadata direction. Admit the production
-PRD/EDD/TDD using a bounded transaction/failure/load experiment, then continue
-implementation and qualification on the same integration branch/PR. K05 completion
+of repositories. PostgreSQL is the server metadata direction. The [production packet](docs/milestones/B-production-server/admission.md) is admitted
+for implementation under ADR 0017 from bounded actual PostgreSQL/security-recovery
+evidence. Continue B02 implementation and qualification on the same integration
+branch/PR. [The first read API](docs/implementation/production-server.md) is implemented
+and tested with actual PostgreSQL TLS and independent API processes; mutations/
+workers and full BS-T01..10/CV-T17 remain open. K05 completion
 is not a prerequisite. Preserve existing checks and evidence; avoid further local
 fixture optimization as a substitute for the required server. The sequence below
 describes the earlier local milestone and is subordinate to this priority.

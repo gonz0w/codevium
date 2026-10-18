@@ -1,6 +1,6 @@
 # Production server test design
 
-Status: Draft, B01, October 16, 2026. The adjacent `budgets.json` freezes the
+Status: Admitted for implementation, B01, October 18, 2026. The adjacent `budgets.json` freezes the
 candidate production workload before its measurement. Admission does not mark
 any of these product gates passing. B01's direct-SQL lab is supporting mechanism
 evidence only; B02 must execute real authenticated API and worker paths.
@@ -20,27 +20,29 @@ evidence only; B02 must execute real authenticated API and worker paths.
 
 ## Frozen production capacity procedure
 
-Create 200 authorized repositories and 2,000 distinct credentialed clients. Each
-repository begins with 128 independently generated 8-KiB files and 100 immutable
-history revisions, changing one file per revision while retaining causal parents.
-Use a recorded deterministic seed and hash all fixtures. Execute the 1,800-second
-steady window at 500 scheduled requests/s with one outstanding request per agent;
-55% reads/discovery/history, 20% checkpoints/heartbeats, 10% exact-key replay,
-10% new revision proposals, 5% validation/delivery status. Fairly distribute
-clients and verify every client/repository performs actual requests. Report
-rounding, scheduling lag, incomplete requests, denials and conflicts; do not
-silently drop delayed requests or exclude retries from latency.
+The exact fixture, route/byte mix, lease scheduling, independent oracle and queue
+semantics are normative in [workload.md](workload.md) and [budgets.json](budgets.json).
+Create 200 authorized repositories and 2,000 distinct clients with live owned tasks.
+The 1,800-second window schedules 500 agent HTTP requests/s, including the required
+200 heartbeats/s. Request intervals are independently phased; the four-second
+aggregate mean is not a uniform think time. Report all route/byte counts, lag,
+incomplete requests, denials, conflicts and retries from scheduled arrival.
 
-Half of mutations target ten hot projects with 16 same-base contenders in the
-fault phases. Repeat a 30-second 1,000-request/s burst every five minutes. Admit
-bounded work and classify every rejection; drain overload within 60 seconds and
-serve eligible quiet-project jobs within 10 seconds. Include application byte
-budgets, pool saturation and persistence failures, not just a large connection
-count. Observe CPU/RSS, IO/WAL/disk, query/queue wait and execution/model cost.
-Budgets name a candidate 4-vCPU/8-GiB PostgreSQL primary, two APIs, four worker
-controllers and independently provisioned execution capacity. That topology has
-not been provisioned or qualified; the smaller B01 VM cannot establish this gate.
-No paid resource or sibling deployment is authorized by this test design.
+Half of payload writes target ten hot projects, with 16 same-base contenders in
+fault phases. Heartbeats stay with each agent's owning project. Repeat 1,000/s
+bursts for 30 seconds every 300 seconds; account for worker/control and binary
+source/artifact traffic separately without excluding their resource/latency cost.
+Clear API backlog within 60 seconds. Fair scheduling is bounded by 200 dispatch
+opportunities and one second with a free matching slot/no prior eligible backlog;
+admitted executor queue wait/drain is at most 400 seconds, with 400 global and
+100/project queue caps. First qualify >=1.25 actual build jobs/s spare service
+capacity. Do not promise 200 build starts in ten seconds on a one-build/s service.
+
+The candidate 4-vCPU/8-GiB PostgreSQL primary, two APIs, four worker controllers and
+16-vCPU execution capacity have not been provisioned or qualified. The small B01
+VM cannot pass this gate. No paid resource or sibling deployment is authorized.
+Observe CPU/RSS, IO/WAL/disk, query/queue/pool wait, security recovery debt and
+execution/model cost, and preserve every failed attempt.
 
 The draft per-project content quota is 512 MiB: a hot project can retain about
 90 distinct 4-MiB delivery artifacts plus source/history during this window.
@@ -63,7 +65,13 @@ alone cannot pass recovery. Recover receipts/claims with exact original identiti
 verify no duplicate acceptance/effect and no stale success, and retain all unknown
 outcomes and cleanup debt. After an independently protected backup, restore a new
 instance, compare canonical rows and fresh content hashes, apply current security
-and fences, then resume clients. Off-host backup RPO is at most 300 seconds and
+and fences, then resume clients. Explicitly restore a pre-revocation backup into a fresh
+anchor: deny requests until current signed witness/floor and provider fences are
+installed, and keep the revoked identity denied afterward. Inject witness-publication
+and activation failure; pending operations must survive process replacement and
+replay without rollback or duplicate authority. Test persistent TLS connections
+across root revocation, exact request replay after original expiry/incarnation
+change, and unknown receipt queries while another request is in flight. Off-host backup RPO is at most 300 seconds and
 restore RTO at most 600 seconds; same-cluster dump/restore does not qualify that.
 
 ## Existing evidence and test reuse

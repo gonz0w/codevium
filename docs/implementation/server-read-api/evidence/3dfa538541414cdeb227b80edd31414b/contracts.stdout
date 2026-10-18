@@ -1,0 +1,17 @@
+=== RUN   TestPostgresMultiProcessCurrentTrustReadAPI
+    integration_test.go:516: actual PostgreSQL TLS, two independent API processes plus restart, project/charter isolation, current cert/root revocation, binary integrity and fresh-anchor denial passed in 6.319s
+    integration_test.go:94: Linux control kernel high-water RSS bytes: 235995136
+    integration_test.go:309: Linux API process 3 kernel high-water RSS bytes: 235995136
+    integration_test.go:309: Linux API process 2 kernel high-water RSS bytes: 147922944
+    integration_test.go:309: Linux API process 1 kernel high-water RSS bytes: 16314368
+    integration_test.go:257: conservative sum of all API process high-water RSS bytes (including restart): 400232448
+--- PASS: TestPostgresMultiProcessCurrentTrustReadAPI (6.33s)
+=== RUN   TestExplicitDatabaseTransportRejectsAmbientRoutingAndTLS
+--- PASS: TestExplicitDatabaseTransportRejectsAmbientRoutingAndTLS (0.00s)
+=== RUN   TestAdmissionBoundsAndByteReservations
+--- PASS: TestAdmissionBoundsAndByteReservations (0.00s)
+=== RUN   TestPlaintextRequestCannotSupplyIdentityHeaders
+--- PASS: TestPlaintextRequestCannotSupplyIdentityHeaders (0.00s)
+=== RUN   TestHandshakeAdmissionPrecedesDatabaseWait
+--- PASS: TestHandshakeAdmissionPrecedesDatabaseWait (0.00s)
+PASS

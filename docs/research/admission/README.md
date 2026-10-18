@@ -31,7 +31,7 @@ compiler/OS, module and advisory evidence before claiming admission.
 [Findings and dependency review](findings.md) record the selected driver, licenses,
 current versions, alternatives, observed native behavior and qualification limits.
 [Security review](security-review.json) binds dated source/binary Go advisory scans;
-[results](results.json) bind the native tests, compiler/SDK, dependency and schema.
+[current CI replay](results.json) binds the native tests, compiler/SDK, dependency and schema.
 The [M2 packet](../../milestones/M2-local-kernel/README.md) fixes the required
 PRD/EDD/TDD/schema/budget contracts. K01 is the first runtime capability after
 admission. These probes are test-only code, not an integrated factory.
@@ -47,3 +47,10 @@ The common `--explore`/commit-inputs/`--record` workflow applies. Ordinary execu
 uses cached verified dependencies with GOPROXY/GOSUMDB off; only ephemeral loopback
 TLS is used. The native lane checks the declared profile and required tests without
 skips. Its security snapshot must match the current tested source/schema inputs.
+
+The [original R13 admission result](history/results-f9327aa.json) is retained with
+its original SHA-256 and `f9327aa` source identity. The October 18 replay records
+`083ec83` after the shared bootstrap gained complete root-runtime cache preparation.
+Only `tools/bootstrap-admission.py` differs in the fixture input map; all native
+fixture code, schema, toolchain/profile and 12-test/9-subtest results are unchanged.
+The initial M2 machine admission remains a historical record of its named source.
