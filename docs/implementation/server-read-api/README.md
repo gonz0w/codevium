@@ -44,3 +44,10 @@ After PR #53 was squash-merged and its branch deleted, archive indexes were
 rebased onto merged main commit `1ce25fe`. Reconstructed executed bytes and
 SHA-256 inputs remain identical; the base is now reachable in a fresh clone.
 This avoids depending on local objects from a deleted integration branch.
+
+The [assembled publication check](publication-qualification.json) records the signed
+`089ec85` candidate: `make verify PRODUCT_CHECK_ARGS=--record` passed, including
+61 Python tests, 411 Go cases across 12 race-tested packages, three fuzz targets,
+all six interrupted and thirty normal native lifecycle scenarios, the 40-case
+reviewed audit, and the final PostgreSQL publication/recovery lab. Complete M2
+and production qualification remain false. All eleven owned attempts are cleaned.

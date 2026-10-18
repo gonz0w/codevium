@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "scope": "actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17",
+  "returncode": 0,
+  "measured_seconds": 11.813073792029172,
+  "final_owned_data_bytes": 135496518,
+  "database_cgroup_peak_bytes": 260149248,
+  "database_memory_events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "native_process_resources": {
+    "api_kernel_high_water_bytes": {
+      "3": 222748672,
+      "2": 147005440,
+      "1": 16908288
+    },
+    "control_kernel_high_water_bytes": 182382592,
+    "conservative_api_peak_sum_bytes": 386662400
+  }
+}
