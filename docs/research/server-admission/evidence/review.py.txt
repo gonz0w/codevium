@@ -1,0 +1,10 @@
+from pathlib import Path
+import subprocess,runpy,os,json,time
+root=Path.cwd();here=root/'.tools/spikes/B01-server-admission';env=runpy.run_path('tools/product-check.py')['environment']();env.update(GOOS='linux',GOARCH='arm64',CGO_ENABLED='0',GOFLAGS='-mod=readonly',GOTOOLCHAIN='local');results=[]
+commands=[('module-verify',[str(root/'.tools/go/bin/go'),'mod','verify']),('vet',[str(root/'.tools/go/bin/go'),'vet','./...']),('staticcheck',[str(root/'.tools/admission-bin/staticcheck'),'./...']),('source-security',[str(root/'.tools/admission-bin/govulncheck'),'-json','./...']),('binary-security',[str(root/'.tools/admission-bin/govulncheck'),'-json','-mode=binary',str(here/'probe')])]
+for name,args in commands:
+ start=time.monotonic();p=subprocess.run(args,cwd=here/'module',env=env,capture_output=True,timeout=120);(here/(name+'.stdout')).write_bytes(p.stdout);(here/(name+'.stderr')).write_bytes(p.stderr);results.append({'check':name,'returncode':p.returncode,'elapsed_seconds':time.monotonic()-start});(here/'review.json').write_text(json.dumps(results,indent=2)+'\n')
+ if 'security' in name:
+  summary=runpy.run_path('tools/check-production-research.py')['scan_summary'](p.stdout,p.returncode);(here/(name+'.json')).write_text(json.dumps(summary,indent=2)+'\n');assert summary['passed'],name+' findings/errors/incomplete scan'
+ else:assert p.returncode==0,name
+print('Exact-source module/vet/Staticcheck and structured source/binary security review passed')

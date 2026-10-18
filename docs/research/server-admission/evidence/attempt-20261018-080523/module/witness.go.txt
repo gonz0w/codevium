@@ -1,0 +1,210 @@
+// SPDX-License-Identifier: BSD-3-Clause
+// B01 research mechanism; not a production recovery controller.
+package main
+
+import (
+	"bytes"
+	"crypto/ed25519"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+	"syscall"
+)
+
+type snapshot struct {
+	Epoch      int64           `json:"epoch"`
+	Previous   string          `json:"previous"`
+	Operation  string          `json:"operation"`
+	BodyDigest string          `json:"body_digest"`
+	Registry   json.RawMessage `json:"registry"`
+}
+type envelope struct {
+	Snapshot  snapshot `json:"snapshot"`
+	Signature []byte   `json:"signature"`
+}
+
+func digest(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
+func canonical(v any) []byte { b, e := json.Marshal(v); must(e); return b }
+func sign(s snapshot, key ed25519.PrivateKey) envelope {
+	return envelope{s, ed25519.Sign(key, canonical(s))}
+}
+func checked(e envelope, key ed25519.PublicKey) error {
+	if e.Snapshot.Epoch < 1 || len(e.Snapshot.Operation) != 32 || len(e.Snapshot.BodyDigest) != 64 || !ed25519.Verify(key, canonical(e.Snapshot), e.Signature) {
+		return errors.New("invalid signed witness")
+	}
+	return nil
+}
+func locked(dir string, fn func() error) error {
+	info, e := os.Lstat(dir)
+	if e != nil {
+		return e
+	}
+	if !info.IsDir() || info.Mode().Perm() != 0700 {
+		return errors.New("witness directory not private")
+	}
+	f, e := os.OpenFile(filepath.Join(dir, "lock"), os.O_CREATE|os.O_RDWR|syscall.O_NOFOLLOW, 0600)
+	if e != nil {
+		return e
+	}
+	defer f.Close()
+	if e = syscall.Flock(int(f.Fd()), syscall.LOCK_EX); e != nil {
+		return e
+	}
+	defer syscall.Flock(int(f.Fd()), syscall.LOCK_UN)
+	return fn()
+}
+func syncDir(dir string) error {
+	f, e := os.Open(dir)
+	if e != nil {
+		return e
+	}
+	defer f.Close()
+	return f.Sync()
+}
+func readTip(dir string, key ed25519.PublicKey, floor int64) (envelope, error) {
+	entries, e := os.ReadDir(dir)
+	if e != nil {
+		return envelope{}, e
+	}
+	var epochs []int64
+	for _, entry := range entries {
+		n := entry.Name()
+		if strings.HasPrefix(n, "epoch-") && strings.HasSuffix(n, ".json") {
+			epoch, err := strconv.ParseInt(strings.TrimSuffix(strings.TrimPrefix(n, "epoch-"), ".json"), 10, 64)
+			if err != nil || epoch < 1 || n != fmt.Sprintf("epoch-%d.json", epoch) {
+				return envelope{}, errors.New("invalid witness filename")
+			}
+			epochs = append(epochs, epoch)
+		}
+	}
+	sort.Slice(epochs, func(i, j int) bool { return epochs[i] < epochs[j] })
+	var tip envelope
+	previous := ""
+	for i, epoch := range epochs {
+		if epoch != int64(i+1) {
+			return envelope{}, errors.New("incomplete witness chain")
+		}
+		path := filepath.Join(dir, fmt.Sprintf("epoch-%d.json", epoch))
+		info, err := os.Lstat(path)
+		if err != nil {
+			return tip, err
+		}
+		if !info.Mode().IsRegular() || info.Size() > 16<<20 || info.Mode().Perm() != 0600 {
+			return tip, errors.New("invalid witness file")
+		}
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			return tip, err
+		}
+		var next envelope
+		if err = json.Unmarshal(raw, &next); err != nil {
+			return tip, err
+		}
+		if !bytes.Equal(raw, canonical(next)) || next.Snapshot.Epoch != epoch || next.Snapshot.Previous != previous {
+			return tip, errors.New("witness chain mismatch")
+		}
+		if err = checked(next, key); err != nil {
+			return tip, err
+		}
+		tip = next
+		previous = digest(raw)
+	}
+	if tip.Snapshot.Epoch < floor {
+		return tip, errors.New("witness below trusted floor")
+	}
+	return tip, nil
+}
+
+// Never delete the lock/envelopes. An envelope fsynced before a pointer failure
+// is retained: recovery reads the highest valid chain, and exact retry completes
+// the pointer. A caller must remain recovering until this returns durable success.
+func publish(dir string, key ed25519.PublicKey, expected int64, next envelope, failBeforePointer bool) error {
+	return locked(dir, func() error {
+		if err := checked(next, key); err != nil {
+			return err
+		}
+		tip, err := readTip(dir, key, 0)
+		if err != nil {
+			return err
+		}
+		raw := canonical(next)
+		if tip.Snapshot.Epoch == next.Snapshot.Epoch && bytes.Equal(canonical(tip), raw) { // original operation replay
+		} else {
+			if tip.Snapshot.Epoch != expected || next.Snapshot.Epoch != expected+1 {
+				return errors.New("stale witness epoch")
+			}
+			previous := ""
+			if expected > 0 {
+				previous = digest(canonical(tip))
+			}
+			if next.Snapshot.Previous != previous {
+				return errors.New("wrong witness predecessor")
+			}
+			for i := int64(1); i <= expected; i++ {
+				old, e := os.ReadFile(filepath.Join(dir, fmt.Sprintf("epoch-%d.json", i)))
+				if e != nil {
+					return e
+				}
+				var item envelope
+				if e = json.Unmarshal(old, &item); e != nil {
+					return e
+				}
+				if item.Snapshot.Operation == next.Snapshot.Operation {
+					return errors.New("operation identity reused")
+				}
+			}
+			f, e := os.OpenFile(filepath.Join(dir, fmt.Sprintf("epoch-%d.json", next.Snapshot.Epoch)), os.O_CREATE|os.O_EXCL|os.O_WRONLY|syscall.O_NOFOLLOW, 0600)
+			if e != nil {
+				return e
+			}
+			_, e = f.Write(raw)
+			if e == nil {
+				e = f.Sync()
+			}
+			closeErr := f.Close()
+			if e != nil {
+				return e
+			}
+			if closeErr != nil {
+				return closeErr
+			}
+			if e = syncDir(dir); e != nil {
+				return e
+			}
+		}
+		if failBeforePointer {
+			return errors.New("injected pointer publication failure")
+		}
+		tmp, e := os.CreateTemp(dir, "pointer-")
+		if e != nil {
+			return e
+		}
+		defer os.Remove(tmp.Name())
+		pointer := canonical(struct {
+			Epoch  int64  `json:"epoch"`
+			Digest string `json:"digest"`
+		}{next.Snapshot.Epoch, digest(raw)})
+		_, e = tmp.Write(pointer)
+		if e == nil {
+			e = tmp.Sync()
+		}
+		closeErr := tmp.Close()
+		if e != nil {
+			return e
+		}
+		if closeErr != nil {
+			return closeErr
+		}
+		if e = os.Rename(tmp.Name(), filepath.Join(dir, "current.json")); e != nil {
+			return e
+		}
+		return syncDir(dir)
+	})
+}

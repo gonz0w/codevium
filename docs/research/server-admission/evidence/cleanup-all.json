@@ -1,0 +1,20 @@
+[
+  {
+    "attempt": "attempt-20261018-080156",
+    "container_absent": true,
+    "volume_absent": true,
+    "private_directory_absent": true
+  },
+  {
+    "attempt": "attempt-20261018-080523",
+    "container_absent": true,
+    "volume_absent": true,
+    "private_directory_absent": true
+  },
+  {
+    "attempt": "attempt-20261018-080839",
+    "container_absent": true,
+    "volume_absent": true,
+    "private_directory_absent": true
+  }
+]

@@ -1,6 +1,6 @@
 {
-  "schema": "codevium.production-capacity-candidate/v1",
-  "status": "draft-not-qualified",
+  "schema": "codevium.production-capacity/v1",
+  "status": "admitted-not-qualified",
   "planning_agents": 2000,
   "repositories": 200,
   "api_processes": 2,
@@ -24,29 +24,57 @@
     "file_bytes": 8192,
     "initial_history_revisions_per_repository": 100,
     "content_object_limit_bytes": 33554432,
-    "project_quota_bytes": 536870912
+    "project_quota_bytes": 536870912,
+    "changed_files_per_revision": 2,
+    "maximum_files": 1024,
+    "maximum_entries": 4096,
+    "maximum_file_bytes": 1048576,
+    "maximum_tree_bytes": 33554432,
+    "maximum_manifest_bytes": 1048576
   },
   "artifact_bytes": 4194304,
   "steady": {
     "duration_seconds": 1800,
-    "requests_per_second": 500,
-    "think_seconds_per_agent": 4,
-    "read_percent": 55,
-    "checkpoint_percent": 20,
-    "replay_percent": 10,
-    "revision_percent": 10,
-    "validation_delivery_status_percent": 5,
-    "min_completed_requests_per_second": 450,
+    "agent_http_requests_per_second": 500,
+    "aggregate_mean_request_interval_per_agent_seconds": 4,
+    "leased_agents": 2000,
+    "agent_heartbeat_interval_seconds": 10,
+    "request_mix_per_second": {
+      "heartbeat": 200,
+      "checkpoint": 50,
+      "project_discovery": 25,
+      "inspect": 50,
+      "history": 25,
+      "receipt_replay": 50,
+      "content_upload": 50,
+      "revision_publication": 25,
+      "validation_delivery_status": 25
+    },
+    "checkpoint_bytes": 8192,
+    "read_response_limits_bytes": {
+      "project_discovery": 2048,
+      "inspect": 2048,
+      "history": 16384,
+      "heartbeat": 1024,
+      "checkpoint": 2048,
+      "receipt_replay": 2048,
+      "content_upload": 2048,
+      "revision_publication": 2048,
+      "validation_delivery_status": 2048
+    },
+    "min_completed_agent_http_requests_per_second": 450,
     "p95_ms": 250,
     "p99_ms": 1000,
-    "unclassified_error_limit": 0
+    "unclassified_error_limit": 0,
+    "schedule": "Seeded open arrivals; heartbeat every 10 seconds for every agent, independently phased. One outstanding request per agent; scheduling/pool/queue delay is included and no arrival is dropped."
   },
   "bursts": {
     "requests_per_second": 1000,
     "duration_seconds": 30,
     "repeat_every_seconds": 300,
     "max_recovery_seconds": 60,
-    "all_rejections_classified": true
+    "all_rejections_classified": true,
+    "recovery_scope": "API backlog; executor backlog drains within 400 seconds at qualified service capacity."
   },
   "contention": {
     "hot_projects": 10,
@@ -56,13 +84,29 @@
     "max_inflight_per_project_per_api": 16,
     "max_inflight_per_api": 128,
     "queue_limit_per_project": 100,
-    "max_eligible_queue_wait_seconds": 10
+    "hot_scope": "Payload-writing checkpoint/content/revision requests only; heartbeat ownership remains assigned uniformly. Hot agents have shorter request intervals; aggregate mean stays four seconds.",
+    "queue_limit_global": 400,
+    "max_dispatch_delay_with_free_slot_seconds": 1,
+    "max_competing_projects": 200,
+    "max_dispatch_opportunities_before_service": 200,
+    "max_admitted_job_queue_wait_seconds": 400
   },
   "actual_execution": {
     "go_build_and_independent_http_validation_per_second": 1,
     "governing_promotions_per_second": 1,
     "synthetic_observed_deliveries_per_second": 1,
-    "real_provider_deliveries_counted_separately": true
+    "real_provider_deliveries_counted_separately": true,
+    "min_qualified_build_service_capacity_per_second": 1.25,
+    "execution_slots": 16,
+    "max_build_wall_seconds": 10,
+    "max_build_cpu_seconds": 12,
+    "worker_control_http_requests_per_second_limit": 64,
+    "source_download_bytes_per_build": 1048576,
+    "artifact_uploads_per_second": 1,
+    "artifact_downloads_per_second": 1,
+    "artifact_transfer_bytes_per_second": 8388608,
+    "worker_source_and_artifact_http_requests_counted_separately": true,
+    "steady_governed_project_distribution": "round robin across 200 projects; hot artifact/queue scenarios separately declared"
   },
   "recovery": {
     "acknowledged_commit_loss_limit_after_process_restart": 0,
@@ -78,7 +122,9 @@
     "request_deadline_seconds": 5,
     "worker_lease_seconds": 30,
     "worker_heartbeat_seconds": 10,
-    "job_attempt_limit": 3
+    "job_attempt_limit": 3,
+    "agent_lease_seconds": 30,
+    "agent_heartbeat_seconds": 10
   },
   "cost": {
     "model_calls_in_deterministic_qualification": 0,
@@ -86,11 +132,12 @@
     "new_paid_infrastructure_authorized": false,
     "maximum_measured_qualification_seconds": 2400
   },
-  "notes": "A candidate first-server contract to admit before production measurement. The smaller B01 direct-SQL lab neither uses this topology nor qualifies it. Future real agents/providers require separate execution/token/provider cost budgets. No provision of these resources is authorized by listing them.",
+  "notes": "Admitted workload; no production measurement yet. Agent workload is 500 actual HTTP requests/s (including 50 binary PUTs), plus separately measured worker/control/source/artifact traffic. All targets remain unqualified. No new paid infrastructure is authorized.",
   "content_transfer": {
     "reserved_bytes_per_api": 268435456,
     "reservation_factor": 8,
     "max_object_bytes": 33554432,
     "qualification_required": true
-  }
+  },
+  "admin_pool_connections_per_api_process": 2
 }

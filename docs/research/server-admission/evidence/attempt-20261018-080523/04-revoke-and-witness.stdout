@@ -1,0 +1,2 @@
+{"contract":"signed-monotonic-witness-replay-conflict-failure-and-revocation","passed":true}
+{"cwd":"owned-lab","elapsed_seconds":0.023879037,"go_heap_sys_bytes":3899392,"max_rss_bytes":8523776,"mode":"revoke","passed":true}

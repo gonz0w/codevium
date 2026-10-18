@@ -39,9 +39,10 @@ tests cannot substitute for the applicable contract.
 | CV-T17 | The production server sustains the B01-admitted active-agent/multi-repository workload on real PostgreSQL with multiple API/worker processes; verify project isolation, fairness, durable publication/acceptance, stale/duplicate/ambiguous work, bounded overload and recovery/restore under load. Record rates, tail latency, resources, costs and topology; connections alone do not qualify capacity. | CV-004, CV-011, CV-012, CV-016, CV-017, CV-024 |
 
 [ADR 0016](../adr/0016-production-server-priority.md) makes CV-T17 a first-release
-gate owned by B01/B02. B01 must freeze the request mix, data/history sizes,
-contention, burst/sustained rates, SLOs, duration, resource envelope and recovery
-budgets before execution. Use 2,000 active agents across 200 repositories as initial
+gate owned by B01/B02. B01 [admits the exact workload and budgets](../milestones/B-production-server/admission.md)
+under ADR 0017, including 200/s lease heartbeats, binary/source/artifact traffic,
+feasible fair dispatch/service bounds, current-trust restore and per-route sizes.
+BS-T01..10 map to CV-T17; mechanism evidence does not pass integrated server tests. Use 2,000 active agents across 200 repositories as initial
 planning dimensions. Preserve separate command/publication/acceptance/delivery
 counts and all failures. Existing M2 evidence does not qualify this gate.
 

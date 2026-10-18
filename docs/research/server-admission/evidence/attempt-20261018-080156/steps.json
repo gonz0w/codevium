@@ -1,0 +1,42 @@
+[
+  {
+    "step": "01-contracts",
+    "returncode": 0,
+    "seconds": 0.60277716582641
+  },
+  {
+    "step": "02-old-application-backup",
+    "returncode": 0,
+    "seconds": 0.42049724981188774
+  },
+  {
+    "step": "03-backup-manifest",
+    "returncode": 0,
+    "seconds": 0.29739570897072554
+  },
+  {
+    "step": "04-revoke-and-witness",
+    "returncode": 0,
+    "seconds": 0.24150600004941225
+  },
+  {
+    "step": "05-fresh-database",
+    "returncode": 0,
+    "seconds": 0.3388136252760887
+  },
+  {
+    "step": "06-restore-old-application",
+    "returncode": 0,
+    "seconds": 0.6058532912284136
+  },
+  {
+    "step": "07-restore-current-security",
+    "returncode": 0,
+    "seconds": 0.2865736670792103
+  },
+  {
+    "step": "08-final-owned-data",
+    "returncode": 0,
+    "seconds": 0.329951582942158
+  }
+]

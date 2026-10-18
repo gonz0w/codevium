@@ -1,29 +1,19 @@
 # Production admission status
 
-Status: Draft, October 16, 2026. Authorized actor: Codevium project agent under
-the owner's continue-work instruction and ADR 0016. This is a work record, not a
-request for human approval and not a completed B01 admission.
+Status: Admitted for implementation, October 18, 2026. The authorized project
+agent recorded [B01 admission](admission.md) and
+[ADR 0017](../../adr/0017-production-server-contracts.md) from exact PostgreSQL and
+security-recovery evidence. This supersedes the October 16 Draft work record.
 
-Resolved mechanism inputs: actual pooled PostgreSQL project concurrency, shared
-authorization locks, conditional causal updates, unique durable receipts including
-lost COMMIT acknowledgment, non-owner forced RLS, DB-clock owner/epoch claims,
-colocated 32-MiB binary content with atomic references/receipts, and consistent
-process-restart/dump/restore identity. All failed attempts remain in the research
-record. The rejected x/text dependency and JSON-export OOM influenced the fixed
-candidate and memory/security checks rather than being waived.
+PRD/EDD/TDD, full DDL/grants, typed public/Admin payloads, discovery/receipt scope,
+current-trust bootstrap/restore and the executable workload/budgets are fixed in
+the source-bound [machine admission](admission.json). All earlier failures and
+superseded passing research variants remain preserved. No additional DB comparison,
+SQLite optimization, human admission or intermediate merge blocks B02.
 
-The PRD/EDD/TDD, draft public/Admin machine contract and machine budgets make the candidate production behavior
-reviewable. Continue B01 directly by finalizing the exact typed public/Admin payloads and discovery policy, complete versioned production DDL/role grants, current-trust bootstrap
-and restore activation protocol, and executable fixture/profile definition for
-the actual authenticated server/worker capacity test. Record those choices and
-prerequisite ADRs with packet hashes before product implementation. The experiment's
-small task/head schema is evidence for transaction primitives, not a production
-schema to promote unchanged.
-
-No further database comparison or SQLite optimization is a prerequisite. No
-routine human admission/merge is required. Once the remaining decisions are
-explicit, the authorized project agent may admit the packet and continue B02 on
-this integration branch. B02's multi-process actual APIs/workers, source/governing/
-delivery lifecycle and full CV-024/CV-T17 qualification are not complete. The
-candidate hardware and off-host recovery environment have not been provisioned;
-listing their budgets grants no authority to create paid infrastructure.
+Continue direct Go/PostgreSQL server implementation and actual API/worker tests on
+the same integration branch/PR. The owner already merged prior PR #52 before this
+continuation; the new branch carries admission and dependent implementation together.
+BS-T01..10/CV-T17 production, off-host recovery and actual provider/platform gates
+remain unpassed. Candidate hardware has not been provisioned; budgets authorize no
+paid infrastructure or sibling project mutation.

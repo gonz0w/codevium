@@ -1,0 +1,11 @@
+{"contract":"complete-ddl-and-nonowner-logins","passed":true}
+{"contract":"own-membership-discovery-and-no-unscoped-content","passed":true}
+{"contract":"actor-specific-receipts-and-foreign-write-denial","passed":true}
+{"contract":"composite-foreign-key-and-tree-rollback","passed":true}
+{"contract":"receipt-commit-completeness-and-immutability","passed":true}
+{"contract":"authorization-grants-lock-order-and-separate-usage","passed":true}
+{"contract":"both-pooled-connections-reset-actor-and-scope","passed":true}
+{"contract":"immutable-content-and-quota-constraint","passed":true}
+{"contract":"orphan-intent-and-receipt-rollback","passed":true}
+{"contract":"acceptance-source-and-exact-intent-count-at-commit","passed":true}
+{"cwd":"owned-lab","elapsed_seconds":0.368323163,"go_heap_sys_bytes":3866624,"max_rss_bytes":9441280,"mode":"init","passed":true}

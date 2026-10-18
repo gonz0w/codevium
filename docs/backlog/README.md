@@ -18,8 +18,7 @@ outcome-level placeholders and must be decomposed at their milestone start.
 
 Current priority under [ADR 0016](../adr/0016-production-server-priority.md):
 B01 admits the PostgreSQL production server and first-release capacity contract;
-B02 implements and qualifies it in the same integration outcome. They are new
-local canonical contracts, not yet published GitHub issues. K05 stays open with
+B02 implements and qualifies it in the same integration outcome. Their published issues are #50 and #51. B01 is admitted under ADR 0017; B02 is ready. K05 stays open with
 its evidence intact, but no longer blocks production work. Earlier queue wording
 that says K05 is next is superseded by this priority.
 
@@ -101,6 +100,6 @@ and admission criteria establish whether dependent work is actually ready.
 
 B01 transaction/content/claim research is recorded in the
 [PostgreSQL evidence batch](../research/production-server/README.md). The
-[production packet](../milestones/B-production-server/README.md) remains Draft
-until its remaining admission decisions are explicit. B01/B02 stay on the same
+[production packet](../milestones/B-production-server/README.md) is admitted for
+implementation under [ADR 0017](../adr/0017-production-server-contracts.md). B01/B02 stay on the same
 integration branch; no merge checkpoint is requested for the experiment.

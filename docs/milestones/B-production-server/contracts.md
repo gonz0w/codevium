@@ -1,90 +1,192 @@
-# Draft server machine contract
+# Server machine contract
 
-Status: Draft B01 design, October 16, 2026. No endpoint below is implemented or
-admitted by this document. It defines the concrete next server contract; the local
-M2 endpoint and qualification limits retain their existing behavior.
+Admitted for implementation, B01, October 18, 2026. These are normative implementation
+contracts, not a statement that the endpoints exist. Existing local M2 behavior
+and its qualification limits remain unchanged.
 
-## Identity, project selection and requests
+## Identity and project selection
 
-Every public and Admin request uses mutual TLS 1.3 with a verified current client
-certificate. Reuse canonical `security.Identity`/fingerprint/expiry checks; bind
-the peer to current database principal, credential epoch and project membership.
-Agents receive no database credentials. An authenticated controller capability,
-not a routine human approval, authorizes project provisioning and grant changes.
-The installer alone bootstraps the first trust/admin binding and schema; later
-console/CLI/controller actions use the documented API boundary.
+Every public/Admin request uses TLS 1.3 and a verified current client certificate.
+Reuse `security.Identity`, canonical fingerprints and expiry checks. Bind the peer
+to current DB principal/credential epoch and project membership/charter. Agents
+never have DB credentials. Check anchor/application activation, current identity
+and operation authority before returning data or a historical receipt.
 
-| Route | Contract |
+The trusted API sets transaction-local actor from the verified certificate and
+project from the normalized route only after authorization. Never accept either
+SQL setting from a body/header. Discovery uses only the actor and its own current
+membership rows, without an unrestricted tenant scope. API/worker roles are
+non-owner, NOSUPERUSER, NOBYPASSRLS and cannot change authority columns. RLS backs
+up explicit predicates; it does not sandbox a stolen application DB credential.
+Project-scoped public verifier keys are an atomic projection of the security
+snapshot; peer grant actions are not exposed to other principals. Snapshot bodies
+are Admin-only; API roles can read only their epoch/digest/operation/signature.
+
+| Route | Semantics |
 |---|---|
-| `POST /v1/projects/{project}/commands` | Execute the existing strictly decoded native command envelope in the selected project. Objective/task/revision/evidence IDs, dependency snapshots and receipts must all belong to that authorized project. Unsupported actions fail explicitly. |
-| `GET /v1/projects` | Return a bounded, cursor-based list of currently authorized projects only. Discovery must not require enumerating unauthorized project IDs or setting an unrestricted tenant scope on an ordinary pooled connection. |
-| `GET /v1/projects/{project}/content/{digest}` | Return one complete bounded binary object after current authorization and fresh byte/hash verification. No JSON/base64 expansion or per-network-chunk full reload. Integrity failure returns no content. |
-| `PUT /v1/projects/{project}/content/{digest}` | Publish bounded raw bytes with a required content length and scoped request key. Compute the existing canonical blob identity, verify it against the path and publish content/receipt atomically. This does not publish/accept a source revision. |
-| `POST /v1/admin/projects` | Controller with current `server:projects:create` authority creates a project and its charter/quota/initial memberships with one durable receipt. Request payload selects the intended new project ID; never return arbitrary existing project details on ID collision. |
-| `POST /v1/admin/projects/{project}/authority` | Current authorized security controller updates project grants/charter/epochs with expected versions. Restriction/revocation waits for in-flight shared locks and fences subsequent requests. Preserve durable security-change/export debt until independently recoverable. |
+| `POST /v1/projects/{project}/commands` | Strict native command envelope; project-scoped IDs, dependency snapshots, current preconditions and durable receipt. Unsupported actions explicitly reject. |
+| `GET /v1/projects?limit=N&after=ID` | Authorized projects ordered by ID; limit 1..32, default 16, optional last returned 32-hex ID. Exact response: `{schema:"codevium.projects/v1",projects:[{id,name,source_profile}],next_cursor:ID-or-null}`. No total/global catalog or foreign names. |
+| `GET /v1/projects/{project}/receipts/{request}` | Current authorization and originating principal only. Exact response: `{schema:"codevium.receipt-query/v1",request_id,state,response,status}`. `state` is `committed` with immutable decoded response/status, or `unknown` with null response/status. Unknown means no committed receipt observed, not proof of rollback; another transaction may still be in flight. |
+| `GET /v1/projects/{project}/content/{digest}` | Verify complete bounded binary object against canonical blob ID before exposing bytes; current `content:read` capability. `Content-Type: application/octet-stream`, exact Content-Length, quoted digest ETag. |
+| `PUT /v1/projects/{project}/content/{digest}` | Publish actual raw bytes with canonical blob identity and durable receipt, without publishing/accepting a revision. Requires `content:write`. |
+| `POST /v1/admin/projects` | Current controller `server:projects:create`; create project, charter/quota and initial memberships with one durable operation/receipt. An ID collision reveals no existing project details. |
+| `POST /v1/admin/projects/{project}/authority` | Current scoped `project:authority` controller; expected global security epoch and project version; update precisely named grants/charter/quota via the current-security witness protocol. |
+| `POST /v1/admin/principals` | Current controller `server:principals:manage`; bind/rotate/revoke one explicitly identified principal and its public certificate/key under the current-security witness protocol. |
+| `POST /v1/admin/roots` | Current controller `server:trust:manage`; explicitly add/revoke one public trust root under that same protocol. Root changes do not automatically grant a principal capabilities. |
 
-Project IDs use the existing opaque ID format; content/revision IDs preserve the
-existing canonical source hashing and object format. Server paths add an access
-boundary without rewriting immutable identities. The exact typed Admin payloads,
-SQL grants/discovery policy and independently recoverable trust protocol are
-remaining admission inputs; these routes cannot ship as permissive placeholders.
-No cross-project composition is inferred from possession of an object digest.
+Project/request/principal/task/operation IDs are lowercase 32-hex. Canonical
+content/tree/revision/policy IDs and the existing wire resource incarnation are
+lowercase 64-hex. A fresh installer anchor/activation nonce is 32-hex, a distinct
+concept from resource incarnation. No cross-project composition follows from
+knowing an object digest. No multi-project mutation is implicit.
 
-The command body retains `wire.Command`'s bounded schema/field validation and
-explicit nulls; select the project in the URL, never from an agent-controlled SQL
-scope. Include method, normalized route/project, principal and canonical command
-body in the receipt digest. The same request ID in another project is a distinct
-scope, never a way to retrieve a foreign response. Body changes under the same
-project/principal/request key conflict. Revalidate current security before replay.
-No successful response precedes durable COMMIT; a lost acknowledgement is an
-unresolved request to query/replay with its original key.
+## Commands and durable replay
 
-The server incarnation lives in durable server authority state. Ordinary API
-process restart does not rotate it or invalidate every other process's claims.
-Independent restore/recovery activation advances the recovery generation and
-reconciles current trust/resource fences before agents can mutate again. Lease
-expiry and claim replacement use database time and owner/attempt epochs. A local
-API clock or hostname never identifies authority.
+Reuse all exact `wire.Command` fields, schema `codevium.commands/v1`, strict
+integer-only JSON decoding, duplicate/case-alias/unknown-field rejection and
+explicit null references. Preserve canonical source/payload semantics from the
+K01–K04 contracts; never forward a request into the SQLite store. The direct
+PostgreSQL implementation must reject each not-yet-implemented action explicitly.
 
-## Content and overload boundaries
+Add server `heartbeat` with payload `{}`, required task ID/owner epoch, null
+objective/base references and expected_version=0. It extends only the matching
+unexpired owner lease using DB time, without changing task version/checkpoint;
+it cannot revive an expired claim. A checkpoint changes its own causal version
+under the existing ownership contract. Agent and executor claims have separate
+30-second leases/10-second heartbeat schedules in the frozen workload.
 
-Keep the metadata command cap at 65,536 bytes and response cap at 1 MiB; binary
-content uses the separate route and a 32-MiB object cap. The server profile's
-128-file capacity fixture needs its own explicit validation and execution profile;
-M2's fixed 50-file verifier is not automatically widened. Canonical identities,
-causal references and independent HTTP oracle expectations remain test contracts.
+The receipt digest binds the method, normalized route (including project and
+content digest), authenticated principal, request key and canonical full body.
+Equivalent JSON object key order has one normalized body. Reject extra path
+segments, encoded separators, dot traversal and unsupported query parameters
+before route/digest selection. The body cannot select another project's scope.
+A request key is scoped to `(project, principal, request)`; same key/changed body
+conflicts. A completed response is immutable; an uncompleted reservation must
+roll back rather than survive COMMIT. Never send success before durable COMMIT.
+A commit transport error is unresolved, not proof of rollback.
 
-Require known length before allocating an upload. Acquire both project/request
-admission and an aggregate per-API byte reservation before reading or querying
-large content. The candidate reservation is eight times uncompressed object size,
-with a 256-MiB aggregate reservation per API; only one maximum-size object fits
-at a time. This includes allowance for driver/decoder/hash/transient copies observed
-in the lab, rather than pretending a 32-MiB object consumes only 32 MiB of RSS.
-Keep a separate 512-MiB observed total API RSS budget. Measure actual concurrent
-transfers in BS-T05 and revise an unproved copy factor through a recorded decision,
-not by silently admitting more memory. Release reservations on every exit path.
+After current security/body validation, return an existing exact receipt before
+checking new-mutation expiry/incarnation/stale preconditions. Otherwise a lost
+COMMIT could become impossible to resolve once its original deadline passes.
+New mutations require the current incarnation, valid expected versions/epochs
+and `expires_unix` in `(DB now, DB now+60s]`. GET receipt query resolves an old
+request without manufacturing another operation ID. Replay remains subject to
+current action authority, so revocation may deny historical results. Preserve
+original response bytes/status, including their historical incarnation; return
+current activation in `Codevium-Incarnation` and `Codevium-Replayed: true|false`.
+Ordinary API restart never rotates DB authority or resource incarnation.
 
-Use database metadata for content length before reserving a read. Reject inconsistent
-stored lengths/digests before exposure; the database must constrain length to the
-admitted maximum. Quota exhaustion and count/byte/pool admission failures are
-classified 413/429/503 outcomes with bounded retry hints and no success receipt.
-A canceled client cannot leave unbounded body readers, held SQL transactions or
-per-project reservations. Stream verified output with deadlines and release the
-owned buffer even if the peer disconnects. A future range/chunk protocol requires
-its own integrity and memory contract rather than repeating the local fixture's
-full-blob load for every chunk.
+Binary PUT requires `Content-Type: application/octet-stream`, a known
+Content-Length 0..33,554,432, and exactly one each of `Codevium-Request-ID`,
+`Codevium-Expires-Unix`, `Codevium-Incarnation`. Reject chunked/unknown-length,
+duplicate control headers and nonempty query. Bind key, expiry, incarnation,
+length and actual recomputed canonical blob ID to the receipt digest. Read/hash
+the bounded body even for exact replay; a claimed path digest is not evidence of
+actual bytes. Return canonical `wire.Response` with `{id,byte_length}` data;
+existing equal content uses no additional project quota. Different bytes under
+the same request reject. GET never exposes corrupted/partially verified content.
 
-## Response and error ownership
+## Typed Admin payloads and standing authority
 
-Reuse canonical machine response categories and durable response serialization.
-Return only safe categories for identity/scope/stale-base/claim/body conflicts,
-limits, recovery and transient availability; keep SQL, credentials, unrelated IDs
-and stack traces out of public errors. An internal commit error cannot assert a
-negative effect outcome. A read with no scope must not become a global catalog.
-The console renders these same outcomes through the control API.
+All fields below are required (including explicitly nullable fields), strictly
+decoded with a 65,536-byte cap. Common fields: `schema`, `request_id` (32-hex),
+`expires_unix`, `expected_security_epoch` (positive int64). Admin request digests
+also bind method/route/principal. Use the same current-authority exact replay and
+ambiguous-operation rules; while recovering, only the matching authorized recovery
+controller may reconcile pending security debt. Public agent commands stay denied.
+Admin receipt identity is the globally unique operation ID bound to controller
+principal/method/route/body in `security_operations` and the signed witness; it cannot be reused by another Admin route/body.
 
-The TDD must execute these routes across multiple real API processes, including
-current certificate changes, authorized discovery, foreign IDs, pool reuse,
-ambiguous commit, streamed content cancellation and overload. The direct-SQL lab
-has not passed those tests. This document narrows the remaining design work and
-does not substitute a proposed wire contract for an admitted implementation.
+`codevium.admin.project-create/v1` adds `project_id`, `name` (1..128 UTF-8 bytes),
+`source_profile` (exactly `codevium.server-source/v1`), `quota_bytes` (positive,
+within controller standing ceiling), `charter` and `memberships`. Charter is the exact K02 grant shape
+`{actions,budget,deadline,paths}`: sorted known action strings, nonnegative int64
+budget, future Unix deadline, and sorted canonical source paths (`.` means all paths; empty means no
+source path authority). Actions include the native command action names plus
+`heartbeat`, `content:read`, `content:write`, `project:discover`, `project:authority`.
+Project discovery requires `project:discover`; raw content access intentionally
+covers any blob in that project. Source publication/acceptance still needs its
+own action and path authority; uploading bytes grants neither. K03 provider grants
+remain separately verified typed infrastructure policy, not an arbitrary Admin
+charter field. Unsupported fields/adapter capabilities reject. Membership array
+has 1..32 unique entries `{principal_id,expected_credential_epoch,actions}`;
+actions are a sorted unique array of known native capabilities (1..32).
+References must identify already-bound, current nonrevoked principals. Creation
+starts project authority version/policy epoch at 1 and queue active limit at the
+admitted installation default (<=16). Queue/global quotas cannot be exceeded by
+a project creation body. The controller's charter caps delegated authority;
+neither creation nor an agent-authored charter can grant beyond its issuer.
+
+`codevium.admin.project-authority/v1` adds `expected_project_version` (positive),
+`charter` (canonical replacement or null), `quota_bytes` (positive or null), and
+`memberships` (0..32 explicit patches). Each patch is
+`{principal_id,expected_membership_epoch,expected_credential_epoch,revoked,actions}`.
+Epoch 0 means absent membership; never overwrite an unknown current grant.
+Revoked entries retain identity/epoch/history; an empty patch list never erases
+unmentioned members. At least one field changes. Restrictions bump policy and
+membership epochs as appropriate and project version; reject quota below current
+used+reserved bytes. Credential/key changes project their public key status into
+all affected `project_keys` rows in the same authority-activation transaction.
+
+`codevium.admin.principal/v1` adds `principal_id`, `expected_credential_epoch`
+(0 only for creation), `class` (`agent|runner|verifier|controller`), `certificate_pem`
+(single X.509 leaf), `evidence_public_key` (base64 32-byte Ed25519 key or null),
+`revoked`, `global_actions` (sorted unique known controller capabilities, or `[]`),
+`controller_charter` (null unless class=controller). A controller charter is exactly
+`{schema,delegable_global_actions,project_actions,max_project_quota_bytes,max_total_projects,deadline}`
+with schema `codevium.controller-charter/v1`, sorted known action arrays, positive
+int64 quota/project ceilings and future Unix deadline. Global actions are only
+`server:projects:create`, `server:principals:manage`, `server:trust:manage`,
+`server:recover`; delegated actions must be held and delegable by the issuer.
+Project actions/ceilings/deadline cannot exceed the issuer's standing charter.
+Serialized project creation checks total project count against this standing
+ceiling; the body cannot increase it. Current memberships are additionally bounded
+by their project charter. No optional arbitrary permission namespace is inferred.
+Certificate identity/class must match canonical URI, verify under current trust,
+be unexpired and match the supplied public evidence key when applicable.
+Revocation increments the credential epoch; rotation preserves principal identity,
+uses the new certificate fingerprint, increments epoch and revokes old binding.
+No agent private key/certificate minting endpoint is implied. Controller capabilities
+are bounded by the issuer; the installer alone bootstraps the first controller.
+Never delete the last recovery-capable controller/root set without an independently
+verified replacement and retained recovery capability.
+
+`codevium.admin.root/v1` adds `root_id` (canonical certificate fingerprint),
+`expected_root_epoch` (0 for creation), `certificate_pem`, `revoked`.
+Validate an actual CA certificate, fingerprint and bounded 16-KiB DER size;
+root status/epoch changes use the witness before acknowledgment. Rotation/revocation
+checks current chains again on requests, including persistent TLS connections;
+a connection established before a root change cannot bypass current authority.
+
+The server constructs the next full public registry from current SQL state and
+these bounded mutations; it never accepts an arbitrary agent-supplied registry
+that could erase unknown rights. Persist pending security operation/body/controller
+and planned snapshot before leaving the initial transaction, so a replacement
+controller can finish the same operation. The independent witness protocol,
+minimum recovery floor, locking and fail-closed activation are normative in
+[recovery](recovery.md). A privileged restore command is a documented maintenance
+boundary using fresh credentials; it cannot skip current security, full content
+verification or unresolved-resource reconciliation. It is not a public agent API.
+
+## Content, overload and errors
+
+Metadata command cap 65,536 bytes; response cap 1 MiB. The separately admitted
+server source profile permits 1,024 files, 4,096 entries, 1 MiB/file, 32 MiB/tree,
+1 MiB canonical manifest. The trusted 128-file Go/HTTP execution profile is
+[specified independently](workload.md); M2's 50-file execution allowlist stays fixed.
+
+Before reading/querying large content, acquire project/request admission and an
+aggregate byte reservation: eight times object length against 256 MiB per API.
+Only one maximum object fits. Use stored length metadata before a GET allocation;
+verify stored length and fresh hash before output. Release counts, reservations,
+owned buffers and SQL transactions on every exit/cancellation. Hash once per
+transfer; do not JSON/base64 expand binary data, sort full objects, or repeatedly
+reload a blob for network chunks. Set request/SQL/write deadlines. Separately gate
+observed total API RSS at 512 MiB; BS-T05 must measure actual driver copies.
+
+Queue/pool/byte/quota admission yields classified 413/429/503 with bounded retry
+hints and no success receipt. Use safe identity/scope/stale/claim/body/limit/
+recovery/unavailable categories; never expose raw SQL, another tenant's IDs,
+credentials or stack traces. Do not label an unresolved commit as rejected.
+The console renders these same API responses. BS-T01..10 must verify actual
+multiple processes and faults; the direct-SQL probe does not pass those gates.

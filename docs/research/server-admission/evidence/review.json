@@ -1,0 +1,27 @@
+[
+  {
+    "check": "module-verify",
+    "returncode": 0,
+    "elapsed_seconds": 0.4393422920256853
+  },
+  {
+    "check": "vet",
+    "returncode": 0,
+    "elapsed_seconds": 0.32136787520721555
+  },
+  {
+    "check": "staticcheck",
+    "returncode": 0,
+    "elapsed_seconds": 0.5600447501055896
+  },
+  {
+    "check": "source-security",
+    "returncode": 0,
+    "elapsed_seconds": 1.7876593749970198
+  },
+  {
+    "check": "binary-security",
+    "returncode": 0,
+    "elapsed_seconds": 0.6571617498993874
+  }
+]
