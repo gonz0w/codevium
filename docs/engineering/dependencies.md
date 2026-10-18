@@ -35,3 +35,9 @@ with an owned pinned PostgreSQL image and cleanup/resource limits. It does not a
 Podman to the production server's runtime or qualify that image for production.
 `make verify` requires the existing lab VM; it cannot silently skip actual database
 checks or create/reconfigure a machine.
+
+`bootstrap-admission.py` also populates the exact root runtime graph before the
+offline lane. It verifies both module and metadata hashes against reviewed `go.sum`
+in a disposable copy, refuses pin rewrites and runs offline module verification.
+A clean CI cache must work; a developer's populated research cache is not a
+bootstrap prerequisite.

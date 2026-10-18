@@ -20,3 +20,10 @@ are retained; it is not a resource pass. The corrected run requires three positi
 kernel high-water measurements, per-process/aggregate caps, final owned DB size
 and cgroup memory/OOM checks. Final candidate evidence is recorded in [results.json](results.json);
 no broader platform, capacity, provider or off-host-recovery claim follows.
+
+The first CI attempt failed before runtime execution because its isolated cache
+contained only the historical SQLite graph. [The retained review](ci-cache-review.json)
+records the failure and fresh-cache reproduction. Bootstrap now fetches only the
+frozen complete runtime graph, checks both artifact and module-metadata sums, and
+proves offline verification without editing tracked pins. Runtime checks remain
+offline; their executable input hashes are unchanged.

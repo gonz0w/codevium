@@ -1,0 +1,17 @@
+{
+  "schema": "codevium.ci-dependency-bootstrap-review/v1",
+  "failed_run_url": "https://github.com/gonz0w/codevium/actions/runs/39139694448",
+  "candidate": "a1c48146da171a1927b89867877931db24612fe3",
+  "failure_stage": "go mod verify, before runtime tests",
+  "diagnostic": "github.com/jackc/pgpassfile@v1.0.0: module lookup disabled by GOPROXY=off",
+  "cause": "Local PostgreSQL research had populated the developer cache; isolated CI bootstrapped only the earlier SQLite graph.",
+  "correction": "Download the frozen complete runtime graph in a disposable module-file copy, require both reviewed artifact/metadata sums, then verify offline without changing tracked pins. Runtime checks retain GOPROXY=off.",
+  "cold_cache_probe_passed": true,
+  "cold_cache_checks": [
+    "fresh isolated GOMODCACHE",
+    "offline go mod verify",
+    "offline go test -race ./internal/server ./internal/source"
+  ],
+  "bootstrap_source_sha256": "0a495c25f455400fa81b4f70d309414fb24c7e47413f71bf0c9b7b7a293447b2",
+  "runtime_execution_inputs_unchanged": true
+}
