@@ -2,26 +2,26 @@
   {
     "check": "module-verify",
     "returncode": 0,
-    "elapsed_seconds": 0.4393422920256853
+    "elapsed_seconds": 0.4736960423178971
   },
   {
     "check": "vet",
     "returncode": 0,
-    "elapsed_seconds": 0.32136787520721555
+    "elapsed_seconds": 0.30495029175654054
   },
   {
     "check": "staticcheck",
     "returncode": 0,
-    "elapsed_seconds": 0.5600447501055896
+    "elapsed_seconds": 0.49897533329203725
   },
   {
     "check": "source-security",
     "returncode": 0,
-    "elapsed_seconds": 1.7876593749970198
+    "elapsed_seconds": 1.7697982504032552
   },
   {
     "check": "binary-security",
     "returncode": 0,
-    "elapsed_seconds": 0.6571617498993874
+    "elapsed_seconds": 0.6823128750547767
   }
 ]

@@ -14,5 +14,5 @@ for name in ['cleanup-all.json','review.json','source-security.json','binary-sec
 for p in here.glob('bootstrap*.log'):shutil.copy2(p,evidence/p.name)
 for name in ['review.py','export.py']:shutil.copy2(here/name,evidence/(name+'.txt'))
 attempts=[json.loads((p/'result.json').read_text())|{'attempt':p.name} for p in sorted(here.glob('attempt-*'))]
-result={'schema':'codevium.server-admission-research/v1','date':'2026-10-18','source_base':'e5a91f4','primary_attempt':'evidence/attempt-20261018-080839','prior_experiment_measured_seconds':125.734,'attempts':attempts,'total_experiment_measured_seconds':125.734+sum(a['measured_seconds'] for a in attempts),'experiment_measured_limit_seconds':300,'production_api_qualified':False,'off_host_recovery_qualified':False}
+result={'schema':'codevium.server-admission-research/v1','date':'2026-10-18','source_base':'e5a91f4','primary_attempt':'evidence/attempt-20261018-082330','prior_experiment_measured_seconds':125.734,'attempts':attempts,'total_experiment_measured_seconds':125.734+sum(a['measured_seconds'] for a in attempts),'experiment_measured_limit_seconds':300,'production_api_qualified':False,'off_host_recovery_qualified':False}
 (out/'results.json').write_text(json.dumps(result,indent=2)+'\n')

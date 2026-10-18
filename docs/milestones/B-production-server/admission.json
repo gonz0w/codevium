@@ -10,7 +10,7 @@
     "ADR 0016"
   ],
   "scope": "B02 direct Go/PostgreSQL multi-project server; product qualification remains required",
-  "source_base": "e5a91f4509272b54ff1c654789058899fd4bc8ef",
+  "source_base": "c1da5d393d76c578db305904bd6a02e8a5eaa1b1",
   "prerequisite_decisions": [
     "ADR 0003",
     "ADR 0004",
@@ -21,18 +21,18 @@
   ],
   "packet_sha256": {
     "docs/milestones/B-production-server/PRD.md": "4c3339e87df71152b8268a8b4503a5474b9956d2730abd6454b1443857316f25",
-    "docs/milestones/B-production-server/EDD.md": "0b4e4e8488c6fc9032a39a58433878b327a96b6ee9889687e954b50eb57fa743",
+    "docs/milestones/B-production-server/EDD.md": "528fbd340b449c94930d8acf0363556a21db112473ea66348ebca5e220eccace",
     "docs/milestones/B-production-server/TDD.md": "072cb9229d4f06a130f477d9fa3b1ef020177fc538fecd52f94fe5805e6733ce",
-    "docs/milestones/B-production-server/contracts.md": "2e45bdedd0837990ff0633622bed85b481e27d1fbfc548e6410495c272f30895",
-    "docs/milestones/B-production-server/schema.sql": "635e246efb76ba606ce8936d5e01e9db22870810295512155da4545febf3a700",
+    "docs/milestones/B-production-server/contracts.md": "d086568fc13f97a3f1e350f29cff2f97f36fc644519e92a8eb3edc5a0423616e",
+    "docs/milestones/B-production-server/schema.sql": "f7320c36315585fd8fab563c5bb3bc542d534e51558b4e826b37ce8700d72772",
     "docs/milestones/B-production-server/budgets.json": "3ee66b9b1f36de4f8782f68de1fe440839bb48e7020cea6ebe58589856aa39c7",
     "docs/milestones/B-production-server/workload.md": "52f38148810af77a116236b93701e54e15e186a91c334382385645ec97e2bdad",
     "docs/milestones/B-production-server/recovery.md": "3a27697d684efe7f7626597f902fbb0253a82477dbaf48a943526e68e71d2d79",
-    "docs/adr/0017-production-server-contracts.md": "077da97e4912cd8a8bba13b71d04eb141c06c0db0f14da620db6eaa2dbff6179"
+    "docs/adr/0017-production-server-contracts.md": "0b010ff2a4f4c42100a1021cdf9eab676f7ea23a32436cf714f6f8637703d8a5"
   },
   "evidence_manifest_sha256": {
     "docs/research/production-server/manifest.json": "025f6fd064fb45bf2e6c7cb2691bd9c42706215a7b27316fadcd06daf0c74d57",
-    "docs/research/server-admission/manifest.json": "12422b7e07ed7271a40a51b379768b59cd2c73efa1110aec7c13b7ec8407ea67"
+    "docs/research/server-admission/manifest.json": "2920f6cfa8889f3a358f35a20ea6956f3a87e0d00d64b8ac97907a59333b5491"
   },
   "required_unpassed_tests": [
     "BS-T01",
@@ -54,5 +54,7 @@
     "real provider/FWS delivery",
     "complete forge replacement"
   ],
-  "new_paid_infrastructure_authorized": false
+  "new_paid_infrastructure_authorized": false,
+  "supersedes_admission_commit": "c1da5d3",
+  "amendment": "Persist originating receipt action and permit authorized current-charter discovery; actual fourth DDL/role/restore probe passed before use."
 }

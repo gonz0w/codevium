@@ -44,7 +44,10 @@ under ADR 0017, including 200/s lease heartbeats, binary/source/artifact traffic
 feasible fair dispatch/service bounds, current-trust restore and per-route sizes.
 BS-T01..10 map to CV-T17; mechanism evidence does not pass integrated server tests. Use 2,000 active agents across 200 repositories as initial
 planning dimensions. Preserve separate command/publication/acceptance/delivery
-counts and all failures. Existing M2 evidence does not qualify this gate.
+counts and all failures. [B02 component evidence](../implementation/production-server.md)
+adds actual PostgreSQL TLS and two-process read API/security/maximum-content checks.
+They do not complete any integrated BS-T01..10/CV-T17 gate. Existing M2 evidence
+does not qualify this gate.
 
 R10 records [composition measurements and the integrated failure/budget matrix](../research/qualification/budgets-and-failures.md),
 including reproducible seeds, timing controls and proposed numerical targets.

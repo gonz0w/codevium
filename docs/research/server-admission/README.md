@@ -10,12 +10,12 @@ mechanisms under the original experiment's remaining budget. It follows the
 - [Adopted decision](../../adr/0017-production-server-contracts.md)
 - [Implementation admission](../../milestones/B-production-server/admission.md)
 
-All three schema variants and their exact executed Go/module/DDL/orchestration
+All four schema variants and their exact executed Go/module/DDL/orchestration
 sources are retained with `.txt` suffixes under `evidence/attempt-*`, including
 stdout/stderr, backup TOC, input/probe hashes, cgroup samples and resource results.
 There are no private credential/key files, dumps or live provider state. Source
 hashes bind the bytes, not a claim that these disposable fixtures were product APIs.
-The final full schema has 15 passing named mechanism assertions.
+The final amended full schema has 15 passing named mechanism assertions.
 
 To reproduce, copy one attempt's scripts/module/DDL into ignored
 `.tools/spikes/B01-server-admission/`, remove `.txt` suffixes, place the declared
@@ -34,3 +34,8 @@ ordering/replay/failure primitives and fresh-anchor denial. It does not implemen
 an HTTP security controller, complete public registry, production installer,
 shared-filesystem or independently protected off-host recovery. The full typed
 registry and actual API/worker qualification remain B02 work.
+
+[The pre-execution implementation amendment](amendment-scope.md) records current
+charter discovery and receipt action metadata. The fourth attempt uses initial
+admission commit `c1da5d3` as its working base; earlier attempts use `e5a91f4`.
+The previous signed admission and evidence remain in Git history.

@@ -18,7 +18,8 @@ outcome-level placeholders and must be decomposed at their milestone start.
 
 Current priority under [ADR 0016](../adr/0016-production-server-priority.md):
 B01 admits the PostgreSQL production server and first-release capacity contract;
-B02 implements and qualifies it in the same integration outcome. Their published issues are #50 and #51. B01 is admitted under ADR 0017; B02 is ready. K05 stays open with
+B02 implements and qualifies it in the same integration outcome. Their published issues are #50 and #51. B01 is admitted under ADR 0017; B02 is implementing the [first read API](../implementation/production-server.md);
+its full source/work/worker and production qualification scope stays open. K05 stays open with
 its evidence intact, but no longer blocks production work. Earlier queue wording
 that says K05 is next is superseded by this priority.
 

@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: BSD-3-Clause
+"""Run the bounded actual PostgreSQL/TLS read-API contract on the owned Linux lab."""
+from pathlib import Path
+import hashlib
+import importlib.util
+import io
+import json
+import os
+import runpy
+import shlex
+import shutil
+import subprocess
+import tarfile
+import threading
+import time
+import uuid
+
+ROOT = Path(__file__).resolve().parents[1]
+TEMPLATE = ROOT / 'docs/research/server-admission/evidence/attempt-20261018-082330'
+
+
+def record(path, value):
+    path.write_text(json.dumps(value, indent=2) + '\n')
+
+
+def main():
+    directory = ROOT / '.tools/server-contracts' / uuid.uuid4().hex
+    directory.mkdir(parents=True, mode=0o700)
+    bootstrap = (TEMPLATE / 'bootstrap.py.txt').read_text().replace('io.codevium.b01.owner', 'io.codevium.b02.owner').replace('codevium-b01-', 'codevium-b02-')
+    (directory / 'bootstrap.py').write_text(bootstrap)
+    shutil.copy2(TEMPLATE / 'image-pin.json', directory / 'image-pin.json')
+    spec = importlib.util.spec_from_file_location('owned_server_lab', directory / 'bootstrap.py')
+    lab = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(lab)
+    env = runpy.run_path(str(ROOT / 'tools/product-check.py'))['environment']()
+    env.update(GOOS='linux', GOARCH='arm64', CGO_ENABLED='0')
+    # Compile before the measured lane. No new dependency version is selected.
+    for label, args in [
+            ('build-api', ['build', '-trimpath', '-o', str(directory / 'codevium-server'), './cmd/codevium-server']),
+            ('build-tests', ['test', '-c', '-trimpath', '-o', str(directory / 'server-tests'), './internal/server'])]:
+        result = subprocess.run([str(ROOT / '.tools/go/bin/go'), *args], cwd=ROOT, env=env, capture_output=True, timeout=120)
+        (directory / (label + '.stdout')).write_bytes(result.stdout)
+        (directory / (label + '.stderr')).write_bytes(result.stderr)
+        if result.returncode:
+            raise SystemExit(f'{label} failed; private evidence in {directory}')
+    paths = [ROOT / 'go.mod', ROOT / 'go.sum', ROOT / '.go-version', ROOT / 'tools/product-check.py', ROOT / 'docs/research/admission/experiments/pins.json', Path(__file__).resolve()]
+    for package in ['internal/source', 'internal/security', 'internal/server', 'cmd/codevium-server']:
+        paths.extend(p for p in (ROOT / package).rglob('*') if p.is_file())
+    inputs = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(paths)}
+    record(directory / 'inputs.json', inputs)
+    for name in inputs:
+        destination = directory / 'source' / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / name, destination)
+    record(directory / 'candidate.json', {'base': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
+                                         'source_bound_by': 'inputs.json and exact source/ copies; compile before execution'})
+    record(directory / 'toolchain.json', {'go': subprocess.check_output([str(ROOT / '.tools/go/bin/go'), 'version'], text=True).strip(), 'target': 'linux/arm64', 'cgo_enabled': False, 'server_build': subprocess.check_output([str(ROOT / '.tools/go/bin/go'), 'version', '-m', str(directory / 'codevium-server')], text=True).splitlines()})
+    record(directory / 'binaries.json', {name: hashlib.sha256((directory / name).read_bytes()).hexdigest() for name in ['codevium-server', 'server-tests']})
+    samples, breaches = [], []
+    stop = threading.Event()
+    observer = None
+    measured = None
+    result = {'passed': False, 'scope': 'actual Linux ARM64 PostgreSQL TLS and read API; not full BS-T01..10/CV-T17'}
+    try:
+        # Setup has the inherited 600s/512MiB compressed download cap; it neither
+        # restarts the existing VM nor changes any unrelated workload.
+        with (directory / 'setup.stdout').open('w') as out, (directory / 'setup.stderr').open('w') as err:
+            setup = subprocess.run(['python3', str(directory / 'bootstrap.py'), 'up'], cwd=ROOT, stdout=out, stderr=err, timeout=610)
+        if setup.returncode:
+            raise RuntimeError('owned PostgreSQL setup failed')
+        owner = json.loads((directory / 'owner.json').read_text())
+        assert lab.owned(owner['name'], owner['token'])
+        bundle = io.BytesIO()
+        with tarfile.open(fileobj=bundle, mode='w') as archive:
+            for name in ['codevium-server', 'server-tests', 'private.env', 'owner.json']:
+                archive.add(directory / name, arcname=name)
+        transfer = subprocess.run(['podman', 'machine', 'ssh', '--', shlex.join(['tar', '-xf', '-', '-C', owner['directory']])], input=bundle.getvalue(), capture_output=True, timeout=30)
+        if transfer.returncode:
+            raise RuntimeError('owned binary transfer failed')
+        lab.remote(['chmod', '700', owner['directory'] + '/codevium-server', owner['directory'] + '/server-tests'])
+        lab.remote(['mkdir', '-m', '700', owner['directory'] + '/tmp'])
+        measured = time.monotonic()
+
+        def observe():
+            while not stop.wait(2):
+                try:
+                    size = int(lab.remote(['podman', 'exec', owner['name'], 'du', '-sb', '/var/lib/postgresql'], timeout=10).stdout.split()[0])
+                    free = int(lab.remote(['df', '-Pk', '/var'], timeout=10).stdout.splitlines()[-1].split()[3]) * 1024
+                    samples.append({'elapsed_seconds': time.monotonic() - measured, 'owned_data_bytes': size, 'vm_free_bytes': free})
+                    if size > 256 << 20 or free < 4 << 30:
+                        breaches.append('data/free disk budget exceeded')
+                        lab.remote(['podman', 'stop', '--time', '0', owner['name']], timeout=10)
+                        return
+                except Exception as error:
+                    samples.append({'observer_error': type(error).__name__})
+
+        observer = threading.Thread(target=observe, daemon=True)
+        observer.start()
+        # GNU timeout owns a fresh process group, including API children. Even a
+        # killed test cannot leave those private-config processes running forever.
+        command = 'cd ' + shlex.quote(owner['directory']) + ' && exec env ' + shlex.join([
+            'GOMAXPROCS=4', 'TMPDIR=' + owner['directory'] + '/tmp',
+            'CODEVIUM_TEST_SERVER_LAB=owned-linux-arm64',
+            'CODEVIUM_TEST_SERVER_BINARY=./codevium-server',
+            'timeout', '--signal=TERM', '--kill-after=5s', '120s', './server-tests', '-test.v', '-test.count=1'])
+        ran = lab.remote(['sh', '-c', command], timeout=140, check=False)
+        (directory / 'contracts.stdout').write_text(ran.stdout)
+        (directory / 'contracts.stderr').write_text(ran.stderr)
+        final_data = int(lab.remote(['podman', 'exec', owner['name'], 'du', '-sb', '/var/lib/postgresql']).stdout.split()[0])
+        memory_events = lab.remote(['podman', 'exec', owner['name'], 'cat', '/sys/fs/cgroup/memory.events']).stdout
+        memory_peak = int(lab.remote(['podman', 'exec', owner['name'], 'cat', '/sys/fs/cgroup/memory.peak']).stdout)
+        events = {line.split()[0]: int(line.split()[1]) for line in memory_events.splitlines()}
+        if final_data > 256 << 20 or events.get('oom_kill', 0) != 0 or memory_peak > 768 << 20:
+            breaches.append('final data or database memory budget exceeded')
+        result.update(returncode=ran.returncode, measured_seconds=time.monotonic() - measured,
+                      final_owned_data_bytes=final_data, database_cgroup_peak_bytes=memory_peak,
+                      database_memory_events=events)
+        if ran.returncode or breaches or result['measured_seconds'] > 180:
+            raise RuntimeError('actual server contract failed or exceeded its frozen budget')
+        # Candidate edits during the run invalidate the evidence, even if tests pass.
+        if any(hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest for name, digest in inputs.items()):
+            raise RuntimeError('server contract source changed during execution')
+        result['passed'] = True
+    except BaseException as error:
+        result['error'] = str(error)
+        raise
+    finally:
+        stop.set()
+        if observer:
+            observer.join(timeout=15)
+        if measured is not None:
+            result.setdefault('measured_seconds', time.monotonic() - measured)
+        record(directory / 'resources.json', samples)
+        record(directory / 'result.json', result)
+        try:
+            if (directory / 'owner.json').exists():
+                lab.down()
+        finally:
+            (directory / 'private.env').unlink(missing_ok=True)
+        print('Server contract evidence:', directory)
+    print('Actual PostgreSQL TLS and two-process read API passed; full production qualification remains open.')
+
+
+if __name__ == '__main__':
+    main()

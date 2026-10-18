@@ -23,7 +23,9 @@ full DDL with real non-owner logins and 15 passing mechanism assertions, includi
 fresh-anchor denial of a pre-revocation application backup and current signed
 security restoration without reviving the revoked identity. Exact source/module/
 DDL/binary hashes, all variants, advisory reports, limits and cleanup are retained.
-Cumulative measured research remains within its original 300-second cap. Source
+Cumulative measured research is 138.662/300 seconds. The fourth exact-DDL
+attempt tightens current-charter discovery and persists receipt action metadata
+identified during first API wiring; initial admission remains in signed `c1da5d3`. Source
 hashes identify executed disposable inputs atop base `e5a91f4`; they are not a
 claim that the product server was implemented in that base.
 

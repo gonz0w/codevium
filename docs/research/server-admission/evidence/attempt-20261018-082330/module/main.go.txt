@@ -1,0 +1,429 @@
+// SPDX-License-Identifier: BSD-3-Clause
+package main
+
+import (
+	"bytes"
+	"context"
+	"crypto/ed25519"
+	"crypto/rand"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+var ctx = context.Background()
+var a = strings.Repeat("a", 32)
+var b = strings.Repeat("b", 32)
+var actor = strings.Repeat("1", 32)
+var peer = strings.Repeat("2", 32)
+var ids = func() map[string]string {
+	m := map[string]string{}
+	for i, n := range []string{"policy", "blob", "tree", "revision", "composition", "evidence", "plan", "revision2"} {
+		m[n] = fmt.Sprintf("%064x", i+1)
+	}
+	return m
+}()
+
+func id(n int) string { return fmt.Sprintf("%032x", n) }
+func must(e error) {
+	if e != nil {
+		panic(e)
+	}
+}
+func require(ok bool, msg string) {
+	if !ok {
+		panic(msg)
+	}
+}
+func exec(q interface {
+	Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
+}, sql string, args ...any) {
+	_, e := q.Exec(ctx, sql, args...)
+	must(e)
+}
+func count(q interface {
+	QueryRow(context.Context, string, ...any) pgx.Row
+}, sql string, args ...any) int {
+	var n int
+	must(q.QueryRow(ctx, sql, args...).Scan(&n))
+	return n
+}
+func errorCode(e error, code string) {
+	var p *pgconn.PgError
+	require(errors.As(e, &p) && p.Code == code, "unexpected database result: wanted "+code)
+}
+func report(name string) {
+	out := map[string]any{"contract": name, "passed": true}
+	must(json.NewEncoder(os.Stdout).Encode(out))
+}
+func env() map[string]string {
+	raw, e := os.ReadFile("private.env")
+	must(e)
+	m := map[string]string{}
+	for _, line := range strings.Split(string(raw), "\n") {
+		k, v, ok := strings.Cut(line, "=")
+		if ok {
+			m[k] = v
+		}
+	}
+	return m
+}
+func connection(database, user, password string) *pgx.Conn {
+	cfg, e := pgx.ParseConfig("")
+	must(e)
+	cfg.Host = "127.0.0.1"
+	cfg.Port = uint16(parse(env()["B01_PG_PORT"]))
+	cfg.Database = database
+	cfg.User = user
+	cfg.Password = password
+	cfg.TLSConfig = nil
+	cfg.RuntimeParams = map[string]string{"application_name": "codevium-b01-admission", "statement_timeout": "2000", "lock_timeout": "1000"}
+	c, e := pgx.ConnectConfig(ctx, cfg)
+	must(e)
+	return c
+}
+func parse(v string) int { n, e := strconv.Atoi(v); must(e); return n }
+func admin(database string) *pgx.Conn {
+	return connection(database, "codevium_lab", env()["B01_PG_PASSWORD"])
+}
+func runtimePool(database string) *pgxpool.Pool {
+	cfg, e := pgxpool.ParseConfig("")
+	must(e)
+	base := connection(database, "codevium_api", env()["B01_PG_PASSWORD"])
+	cfg.ConnConfig = base.Config().Copy()
+	must(base.Close(ctx))
+	cfg.MinConns = 0
+	cfg.MaxConns = 2
+	p, e := pgxpool.NewWithConfig(ctx, cfg)
+	must(e)
+	return p
+}
+func begin(p *pgxpool.Pool, project string) pgx.Tx {
+	tx, e := p.Begin(ctx)
+	must(e)
+	exec(tx, "SELECT set_config('codevium.actor',$1,true),set_config('codevium.project',$2,true)", actor, project)
+	return tx
+}
+func active(q interface {
+	QueryRow(context.Context, string, ...any) pgx.Row
+}, nonce string) bool {
+	return count(q, `SELECT count(*) FROM codevium.server_meta m JOIN codevium_anchor.runtime r ON r.singleton=m.singleton WHERE r.active AND m.mode='active' AND r.instance_nonce=$1 AND m.activation_nonce=r.instance_nonce AND m.security_epoch=r.security_epoch AND m.snapshot_digest=r.snapshot_digest`, nonce) == 1
+}
+func authorized(q interface {
+	QueryRow(context.Context, string, ...any) pgx.Row
+}) bool {
+	return count(q, `SELECT count(*) FROM codevium.principals p JOIN codevium.memberships m ON m.principal_id=p.id WHERE p.id=$1 AND m.project_id=$2 AND NOT p.revoked AND NOT m.revoked AND p.not_after>clock_timestamp()`, actor, a) == 1
+}
+func keypair() (ed25519.PublicKey, ed25519.PrivateKey) {
+	key, e := os.ReadFile("witness-key")
+	if e == nil {
+		return ed25519.PrivateKey(key).Public().(ed25519.PublicKey), ed25519.PrivateKey(key)
+	}
+	pub, private, e := ed25519.GenerateKey(rand.Reader)
+	must(e)
+	must(os.WriteFile("witness-key", private, 0600))
+	return pub, private
+}
+func candidate(epoch int64, previous string, key ed25519.PrivateKey, revoked bool) envelope {
+	body := canonical(struct {
+		Principal string `json:"principal"`
+		Revoked   bool   `json:"revoked"`
+	}{actor, revoked})
+	return sign(snapshot{Epoch: epoch, Previous: previous, Operation: id(100 + int(epoch)), BodyDigest: digest(body), Registry: body}, key)
+}
+func initial(c *pgx.Conn) {
+	for _, role := range []string{"codevium_api", "codevium_worker", "codevium_admin"} {
+		exec(c, "CREATE ROLE "+role+" LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS")
+		var sql string
+		must(c.QueryRow(ctx, "SELECT format('ALTER ROLE %I PASSWORD %L',$1::text,$2::text)", role, env()["B01_PG_PASSWORD"]).Scan(&sql))
+		exec(c, sql)
+	}
+	charter := canonical(map[string]any{"actions": []string{"content:read", "content:write", "project:discover"}, "budget": 100, "deadline": time.Now().Add(time.Hour).Unix(), "paths": []string{"."}})
+	ids["policy"] = digest(append([]byte("codevium/policy/v1\x00"), charter...))
+	raw, e := os.ReadFile("schema.sql")
+	must(e)
+	exec(c, string(raw))
+	pub, key := keypair()
+	must(os.Mkdir("witness", 0700))
+	one := candidate(1, "", key, false)
+	must(publish("witness", pub, 0, one, false))
+	raw = canonical(one.Snapshot)
+	d := digest(raw)
+	exec(c, "INSERT INTO codevium.authority_snapshots VALUES(1,$1,$2,$3,$4)", d, one.Snapshot.Operation, raw, one.Signature)
+	exec(c, "INSERT INTO codevium_anchor.runtime(singleton,instance_nonce,security_epoch,snapshot_digest,active) VALUES(true,$1,1,$2,true)", id(900), d)
+	exec(c, "INSERT INTO codevium.server_meta VALUES(true,1,$1,$2,1,$3,'active',NULL,false)", id(900), fmt.Sprintf("%064x", 901), d)
+	for i, p := range []string{actor, peer} {
+		exec(c, "INSERT INTO codevium.principals(id,class,cert_sha256,certificate,credential_epoch,revoked,not_after) VALUES($1,'agent',$2,$3,1,false,clock_timestamp()+interval '1 hour')", p, fmt.Sprintf("%064x", i+200), []byte("lab fixture, not a certificate"))
+	}
+	for _, p := range []string{a, b} {
+		exec(c, "INSERT INTO codevium.projects VALUES($1,$1,'codevium.server-source/v1')", p)
+		exec(c, "INSERT INTO codevium.policies VALUES($1,$2,$3)", p, ids["policy"], charter)
+		exec(c, "INSERT INTO codevium.project_authority(project_id,version,policy_epoch,charter_id) VALUES($1,1,1,$2)", p, ids["policy"])
+		exec(c, "INSERT INTO codevium.project_usage(project_id,limit_bytes) VALUES($1,1000000)", p)
+		exec(c, "INSERT INTO codevium.project_queue(project_id,active_limit) VALUES($1,2)", p)
+	}
+	exec(c, "INSERT INTO codevium.memberships(project_id,principal_id,epoch,revoked,actions) VALUES($1,$2,1,false,ARRAY['content:read','content:write','project:discover']),($3,$4,1,false,ARRAY['content:read','content:write','project:discover'])", a, actor, b, peer)
+	exec(c, "INSERT INTO codevium.blobs VALUES($1,$2,$3,4)", b, ids["blob"], []byte("data"))
+	exec(c, "INSERT INTO codevium.requests(action,project_id,principal_id,request_id,body_digest,response,status) VALUES('content:write',$1,$2,$3,$4,$5,200)", a, peer, id(700), digest([]byte("peer")), []byte("private peer receipt"))
+	require(active(c, id(900)), "fresh fixture must be active")
+	report("complete-ddl-and-nonowner-logins")
+}
+func contracts(c *pgx.Conn, p *pgxpool.Pool) {
+	tx := begin(p, "")
+	require(count(tx, "SELECT count(*) FROM codevium.projects") == 1, "discovery leaked project")
+	require(count(tx, "SELECT count(*) FROM codevium.projects p JOIN codevium.project_authority pa ON pa.project_id=p.id JOIN codevium.policies policy ON policy.project_id=pa.project_id AND policy.id=pa.charter_id") == 1, "current charter discovery denied or leaked")
+	require(count(tx, "SELECT count(*) FROM codevium.policies") == 1, "discovery leaked another project policy")
+	require(count(tx, "SELECT count(*) FROM codevium.blobs") == 0, "missing scope exposed content")
+	require(count(tx, "SELECT count(*) FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND NOT rolbypassrls AND NOT rolcreatedb AND NOT rolcreaterole") == 1, "runtime role is privileged")
+	must(tx.Commit(ctx))
+	report("own-membership-discovery-and-no-unscoped-content")
+	tx = begin(p, a)
+	require(count(tx, "SELECT count(*) FROM codevium.requests") == 0, "peer receipt visible")
+	_, e := tx.Exec(ctx, "INSERT INTO codevium.requests(action,project_id,principal_id,request_id,body_digest,response,status) VALUES('content:write',$1,$2,$3,$4,$5,200)", a, peer, id(701), ids["blob"], []byte("bad"))
+	errorCode(e, "42501")
+	must(tx.Rollback(ctx))
+	tx = begin(p, a)
+	_, e = tx.Exec(ctx, "INSERT INTO codevium.blobs VALUES($1,$2,$3,4)", b, ids["blob"], []byte("data"))
+	errorCode(e, "42501")
+	must(tx.Rollback(ctx))
+	tx = begin(p, a)
+	_, e = tx.Exec(ctx, "SELECT body FROM codevium.authority_snapshots")
+	errorCode(e, "42501")
+	must(tx.Rollback(ctx))
+	tx = begin(p, a)
+	_, e = tx.Exec(ctx, "SELECT * FROM codevium.security_operations")
+	errorCode(e, "42501")
+	must(tx.Rollback(ctx))
+	report("global-security-body-and-admin-debt-are-not-runtime-readable")
+	report("actor-specific-receipts-and-foreign-write-denial")
+	tx = begin(p, a)
+	exec(tx, "INSERT INTO codevium.trees VALUES($1,$2,$3)", a, ids["tree"], []byte("{}"))
+	_, e = tx.Exec(ctx, "INSERT INTO codevium.tree_entries VALUES($1,$2,'x','file',420,$3)", a, ids["tree"], ids["blob"])
+	errorCode(e, "23503")
+	must(tx.Rollback(ctx))
+	report("composite-foreign-key-and-tree-rollback")
+	tx = begin(p, a)
+	exec(tx, "INSERT INTO codevium.requests(action,project_id,principal_id,request_id,body_digest) VALUES('content:write',$1,$2,$3,$4)", a, actor, id(702), ids["blob"])
+	errorCode(tx.Commit(ctx), "23514")
+	require(count(c, "SELECT count(*) FROM codevium.requests WHERE request_id=$1", id(702)) == 0, "incomplete receipt survived COMMIT")
+	tx = begin(p, a)
+	exec(tx, "INSERT INTO codevium.requests(action,project_id,principal_id,request_id,body_digest) VALUES('content:write',$1,$2,$3,$4)", a, actor, id(703), ids["blob"])
+	exec(tx, "UPDATE codevium.requests SET response=$1,status=200 WHERE request_id=$2", []byte("committed"), id(703))
+	must(tx.Commit(ctx))
+	tx = begin(p, a)
+	_, e = tx.Exec(ctx, "UPDATE codevium.requests SET response=$1 WHERE request_id=$2", []byte("changed"), id(703))
+	errorCode(e, "23514")
+	must(tx.Rollback(ctx))
+	report("receipt-commit-completeness-and-immutability")
+	tx = begin(p, a)
+	_, e = tx.Exec(ctx, "UPDATE codevium.principals SET revoked=true WHERE id=$1", actor)
+	errorCode(e, "42501")
+	must(tx.Rollback(ctx))
+	tx = begin(p, a)
+	exec(tx, "SELECT id FROM codevium.principals WHERE id=$1 FOR SHARE", actor)
+	exec(tx, "SELECT principal_id FROM codevium.memberships WHERE project_id=$1 FOR SHARE", a)
+	exec(c, "SET lock_timeout='100ms'")
+	_, e = c.Exec(ctx, "UPDATE codevium.principals SET revoked=true WHERE id=$1", actor)
+	errorCode(e, "55P03")
+	exec(c, "SET lock_timeout='1000ms'")
+	since := time.Now()
+	exec(c, "UPDATE codevium.project_usage SET used_bytes=used_bytes+1 WHERE project_id=$1", a)
+	exec(c, "UPDATE codevium.project_usage SET used_bytes=used_bytes+1 WHERE project_id=$1", b)
+	require(time.Since(since) < time.Second, "shared authority blocked independent usage")
+	must(tx.Commit(ctx))
+	exec(c, "UPDATE codevium.principals SET revoked=true WHERE id=$1", actor)
+	tx = begin(p, a)
+	require(!authorized(tx), "revoked principal authorized")
+	must(tx.Commit(ctx))
+	exec(c, "UPDATE codevium.principals SET revoked=false WHERE id=$1", actor)
+	report("authorization-grants-lock-order-and-separate-usage")
+	// Both underlying pooled connections must be clean outside an admitted scope.
+	con1, e := p.Acquire(ctx)
+	must(e)
+	con2, e := p.Acquire(ctx)
+	must(e)
+	for _, conn := range []*pgxpool.Conn{con1, con2} {
+		require(count(conn, "SELECT count(*) FROM codevium.blobs") == 0, "pooled scope survived transaction")
+		require(count(conn, "SELECT count(*) FROM codevium.projects") == 0, "pooled actor survived transaction")
+	}
+	con2.Release()
+	con1.Release()
+	report("both-pooled-connections-reset-actor-and-scope")
+	_, e = c.Exec(ctx, "UPDATE codevium.blobs SET body='oops' WHERE project_id=$1", b)
+	errorCode(e, "23514")
+	tx = begin(p, a)
+	_, e = tx.Exec(ctx, "UPDATE codevium.project_usage SET used_bytes=1000001 WHERE project_id=$1", a)
+	errorCode(e, "23514")
+	must(tx.Rollback(ctx))
+	report("immutable-content-and-quota-constraint")
+}
+func publication(c *pgx.Conn, p *pgxpool.Pool) {
+	tx := begin(p, a)
+	exec(tx, "INSERT INTO codevium.blobs VALUES($1,$2,$3,4)", a, ids["blob"], []byte("data"))
+	exec(tx, "INSERT INTO codevium.trees VALUES($1,$2,$3)", a, ids["tree"], []byte("{}"))
+	exec(tx, "INSERT INTO codevium.tree_entries VALUES($1,$2,'x','file',420,$3)", a, ids["tree"], ids["blob"])
+	exec(tx, "INSERT INTO codevium.objectives(project_id,id,version,state,charter_id,budget_limit,deadline) VALUES($1,$2,1,'validating',$3,100,clock_timestamp()+interval '1 hour')", a, id(10), ids["policy"])
+	exec(tx, "INSERT INTO codevium.changes VALUES($1,$2,$3,'fixture')", a, id(11), id(10))
+	for _, r := range []string{ids["revision"], ids["revision2"]} {
+		exec(tx, "INSERT INTO codevium.revisions VALUES($1,$2,$3,$4,NULL,$5)", a, r, id(11), ids["tree"], []byte("fixture revision"))
+	}
+	exec(tx, "INSERT INTO codevium.compositions VALUES($1,$2,$3,$4,$5,$6)", a, ids["composition"], id(10), ids["revision"], ids["tree"], []byte("fixture composition"))
+	exec(tx, "INSERT INTO codevium.evidence VALUES($1,$2,$3,$4,$5,1,1,1,clock_timestamp(),clock_timestamp()+interval '1 hour',$6,$7)", a, ids["evidence"], ids["composition"], ids["blob"], actor, []byte("fixture predicate, not a real attestation"), make([]byte, 64))
+	exec(tx, "INSERT INTO codevium.plans VALUES($1,$2,$3,$4,1)", a, ids["plan"], id(10), []byte("fixture plan"))
+	must(tx.Commit(ctx))
+	tx = begin(p, a)
+	exec(tx, "INSERT INTO codevium.intent_batches VALUES($1,$2,$3,$4,0)", a, id(12), ids["plan"], ids["revision"])
+	exec(tx, "INSERT INTO codevium.requests(action,project_id,principal_id,request_id,body_digest,response,status) VALUES('content:write',$1,$2,$3,$4,$5,200)", a, actor, id(704), ids["blob"], []byte("must roll back"))
+	errorCode(tx.Commit(ctx), "23514")
+	require(count(c, "SELECT count(*) FROM codevium.intent_batches") == 0, "orphan intent batch committed")
+	require(count(c, "SELECT count(*) FROM codevium.requests WHERE request_id=$1", id(704)) == 0, "failed promotion kept receipt")
+	report("orphan-intent-and-receipt-rollback")
+	for _, test := range []struct {
+		n        int
+		revision string
+		count    int
+		ok       bool
+	}{{20, ids["revision2"], 1, false}, {30, ids["revision"], 2, false}, {40, ids["revision"], 1, true}} {
+		tx = begin(p, a)
+		exec(tx, "INSERT INTO codevium.intent_batches VALUES($1,$2,$3,$4,$5)", a, id(test.n), ids["plan"], ids["revision"], test.count)
+		exec(tx, "INSERT INTO codevium.acceptances VALUES($1,$2,$3,$4,$5,$6)", a, id(test.n+1), id(10), test.revision, ids["evidence"], id(test.n))
+		exec(tx, "INSERT INTO codevium.operations(project_id,id,batch_id,adapter_id,logical_id,action,params_digest,params,state,reserved_units) VALUES($1,$2,$3,'synthetic','fixture','create',$4,$5,'intent',1)", a, id(test.n+2), id(test.n), ids["blob"], []byte("{}"))
+		e := tx.Commit(ctx)
+		if test.ok {
+			must(e)
+		} else {
+			errorCode(e, "23514")
+		}
+	}
+	require(count(c, "SELECT count(*) FROM codevium.acceptances") == 1 && count(c, "SELECT count(*) FROM codevium.operations") == 1, "partial promotion persisted")
+	report("acceptance-source-and-exact-intent-count-at-commit")
+}
+func revoke(c *pgx.Conn) {
+	pub, key := keypair()
+	one, e := readTip("witness", pub, 1)
+	must(e)
+	two := candidate(2, digest(canonical(one)), key, true)
+	exec(c, "INSERT INTO codevium.security_operations(id,principal_id,method,route,body_digest,body,expected_epoch,planned_snapshot,state) VALUES($1,$2,'POST','/v1/admin/principals',$3,$4,1,$5,'pending')", two.Snapshot.Operation, actor, two.Snapshot.BodyDigest, []byte("public fixture mutation"), canonical(two.Snapshot))
+	exec(c, "UPDATE codevium.server_meta SET mode='recovering',pending_security_operation=$1", two.Snapshot.Operation)
+	e = publish("witness", pub, 1, two, true)
+	require(e != nil, "failure injection did not fail")
+	require(!active(c, id(900)), "publication failure activated database")
+	tip, e := readTip("witness", pub, 2)
+	must(e)
+	require(bytes.Equal(canonical(tip), canonical(two)), "new immutable witness not recovered")
+	must(publish("witness", pub, 1, two, false))
+	must(publish("witness", pub, 1, two, false))
+	conflict := candidate(2, digest(canonical(one)), key, false)
+	require(publish("witness", pub, 1, conflict, false) != nil, "conflicting epoch accepted")
+	require(publish("witness", pub, 0, one, false) != nil, "old epoch accepted")
+	_, e = readTip("witness", pub, 3)
+	require(e != nil, "minimum recovery floor ignored")
+	tampered := two
+	tampered.Signature = append([]byte(nil), two.Signature...)
+	tampered.Signature[0] ^= 1
+	require(publish("witness", pub, 2, tampered, false) != nil, "invalid signature published")
+	raw := canonical(two.Snapshot)
+	d := digest(raw)
+	tx, e := c.Begin(ctx)
+	must(e)
+	exec(tx, "INSERT INTO codevium.authority_snapshots VALUES(2,$1,$2,$3,$4)", d, two.Snapshot.Operation, raw, two.Signature)
+	exec(tx, "UPDATE codevium.principals SET revoked=true,credential_epoch=2 WHERE id=$1", actor)
+	exec(tx, "UPDATE codevium.server_meta SET security_epoch=2,snapshot_digest=$1,mode='active',pending_security_operation=NULL", d)
+	exec(tx, "UPDATE codevium_anchor.runtime SET security_epoch=2,snapshot_digest=$1", d)
+	exec(tx, "UPDATE codevium.security_operations SET state='complete',response=$1,status=200 WHERE id=$2", []byte("security applied"), two.Snapshot.Operation)
+	must(tx.Commit(ctx))
+	_, e = c.Exec(ctx, "UPDATE codevium.server_meta SET security_epoch=1")
+	errorCode(e, "23503")
+	_, e = c.Exec(ctx, "UPDATE codevium.security_operations SET response=$1 WHERE id=$2", []byte("changed"), two.Snapshot.Operation)
+	errorCode(e, "23514")
+	report("security-epoch-digest-pair-and-admin-receipt-immutability")
+	report("signed-monotonic-witness-replay-conflict-failure-and-revocation")
+}
+func restored() {
+	c := admin("codevium_restore")
+	defer c.Close(ctx)
+	raw, e := os.ReadFile("schema.sql")
+	must(e)
+	prefix, _, ok := strings.Cut(string(raw), "CREATE TABLE codevium.authority_snapshots")
+	require(ok, "anchor DDL delimiter missing")
+	prefix = strings.Replace(prefix, "CREATE SCHEMA codevium;", "", 1)
+	exec(c, prefix)
+	exec(c, "GRANT USAGE ON SCHEMA codevium_anchor TO codevium_api; GRANT SELECT ON codevium_anchor.runtime TO codevium_api; GRANT UPDATE(lock_pad) ON codevium_anchor.runtime TO codevium_api;")
+	exec(c, "INSERT INTO codevium_anchor.runtime(singleton,instance_nonce) VALUES(true,$1)", id(950))
+	p := runtimePool("codevium_restore")
+	defer p.Close()
+	tx := begin(p, a)
+	require(!active(tx, id(950)), "old active backup bypassed fresh anchor")
+	require(authorized(tx), "backup did not actually contain the old unrevoked identity")
+	must(tx.Commit(ctx))
+	report("old-active-application-backup-denied-by-fresh-anchor")
+	pub, _ := keypair()
+	tip, e := readTip("witness", pub, 2)
+	must(e)
+	var state struct {
+		Principal string `json:"principal"`
+		Revoked   bool   `json:"revoked"`
+	}
+	must(json.Unmarshal(tip.Snapshot.Registry, &state))
+	require(state.Principal == actor && state.Revoked, "current independent witness not revoked")
+	tx, e = c.Begin(ctx)
+	must(e)
+	current := canonical(tip.Snapshot)
+	d := digest(current)
+	exec(tx, "INSERT INTO codevium.authority_snapshots VALUES(2,$1,$2,$3,$4)", d, tip.Snapshot.Operation, current, tip.Signature)
+	exec(tx, "UPDATE codevium.principals SET revoked=true,credential_epoch=2 WHERE id=$1", state.Principal)
+	exec(tx, "UPDATE codevium.operations SET state='blocked',block_reason='restore-reconciliation-required' WHERE state='intent'")
+	exec(tx, "UPDATE codevium.server_meta SET activation_nonce=$1,resource_incarnation=$2,security_epoch=2,snapshot_digest=$3,mode='active',pending_security_operation=NULL", id(950), fmt.Sprintf("%064x", 951), d)
+	exec(tx, "UPDATE codevium_anchor.runtime SET security_epoch=2,snapshot_digest=$1,active=true", d)
+	must(tx.Commit(ctx))
+	tx = begin(p, a)
+	require(active(tx, id(950)), "reconciled fresh activation denied")
+	require(!authorized(tx), "restore resurrected revoked principal")
+	must(tx.Commit(ctx))
+	require(count(c, "SELECT count(*) FROM codevium.operations WHERE state='blocked' AND block_reason='restore-reconciliation-required'") == 1, "restore erased unresolved work")
+	var body []byte
+	must(c.QueryRow(ctx, "SELECT body FROM codevium.blobs WHERE project_id=$1 AND id=$2", a, ids["blob"]).Scan(&body))
+	require(digest(body) == digest([]byte("data")), "restored content hash mismatch")
+	require(count(c, "SELECT count(*) FROM codevium.requests WHERE request_id=$1 AND response=$2", id(703), []byte("committed")) == 1, "restored receipt mismatch")
+	report("current-security-restore-keeps-revocation-content-receipt-and-recovery-debt")
+}
+func main() {
+	runtime.GOMAXPROCS(4)
+	require(len(os.Args) == 2, "expected init, revoke or restore")
+	start := time.Now()
+	switch os.Args[1] {
+	case "init":
+		c := admin("codevium")
+		defer c.Close(ctx)
+		initial(c)
+		p := runtimePool("codevium")
+		defer p.Close()
+		contracts(c, p)
+		publication(c, p)
+	case "revoke":
+		c := admin("codevium")
+		defer c.Close(ctx)
+		revoke(c)
+	case "restore":
+		restored()
+	default:
+		panic("unknown mode")
+	}
+	var usage syscall.Rusage
+	must(syscall.Getrusage(syscall.RUSAGE_SELF, &usage))
+	require(usage.Maxrss*1024 <= 512<<20, "probe exceeded 512 MiB RSS")
+	var memory runtime.MemStats
+	runtime.ReadMemStats(&memory)
+	must(json.NewEncoder(os.Stdout).Encode(map[string]any{"mode": os.Args[1], "passed": true, "elapsed_seconds": time.Since(start).Seconds(), "go_heap_sys_bytes": memory.HeapSys, "max_rss_bytes": usage.Maxrss * 1024, "cwd": filepath.Base("owned-lab")}))
+}

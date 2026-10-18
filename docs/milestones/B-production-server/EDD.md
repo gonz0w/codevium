@@ -16,7 +16,8 @@ project predicates and composite project/object foreign keys are mandatory;
 forced row security provides defense against omitted predicates. A transaction
 sets project scope locally only after the authenticated API selects a permitted
 project. Reset by commit/rollback; never leave tenant state on pooled sessions.
-RLS is not a sandbox against an attacker holding the application's DB credential.
+Discovery has explicit own-membership/current-charter SELECT policies; it does
+not expose historical policies or other members' grants. RLS is not a sandbox against an attacker holding the application's DB credential.
 
 An API validates its mutual-TLS peer using the existing canonical identity and
 certificate contracts, then reads current principal/membership/charter rows.
@@ -32,7 +33,7 @@ Mutable project usage and scheduler counters are separate from authorization row
 explicit dependency snapshots must identify every authorized input.
 
 Begin short READ COMMITTED transactions. Reserve `(project, principal, request)`
-with a unique constraint and canonical body digest. An already committed receipt
+with a unique constraint, originating action and canonical body digest. An already committed receipt
 returns the original response only after current authorization and body checks.
 Conditional updates include expected head/version and task owner/epoch. Check
 rows affected, never treat a no-op as success. Insert verified immutable content,

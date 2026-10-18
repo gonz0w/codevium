@@ -61,7 +61,8 @@ Equivalent JSON object key order has one normalized body. Reject extra path
 segments, encoded separators, dot traversal and unsupported query parameters
 before route/digest selection. The body cannot select another project's scope.
 A request key is scoped to `(project, principal, request)`; same key/changed body
-conflicts. A completed response is immutable; an uncompleted reservation must
+conflicts. Persist the originating action with each receipt so receipt-query authorization
+checks that same action. A completed response is immutable; an uncompleted reservation must
 roll back rather than survive COMMIT. Never send success before durable COMMIT.
 A commit transport error is unresolved, not proof of rollback.
 
@@ -142,7 +143,8 @@ Project actions/ceilings/deadline cannot exceed the issuer's standing charter.
 Serialized project creation checks total project count against this standing
 ceiling; the body cannot increase it. Current memberships are additionally bounded
 by their project charter. No optional arbitrary permission namespace is inferred.
-Certificate identity/class must match canonical URI, verify under current trust,
+Certificate identity must match the canonical URI; class is bound by the current
+signed registry, never inferred from certificate display text. Verify under current trust,
 be unexpired and match the supplied public evidence key when applicable.
 Revocation increments the credential epoch; rotation preserves principal identity,
 uses the new certificate fingerprint, increments epoch and revokes old binding.

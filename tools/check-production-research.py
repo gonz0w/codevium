@@ -136,6 +136,8 @@ def check_server_admission():
             raise ValueError(f'admitted contract input differs: {name}')
     if hashlib.sha256((ROOT / 'docs/milestones/B-production-server/schema.sql').read_bytes()).hexdigest() != json.loads((primary / 'inputs.json').read_text())['schema.sql']:
         raise ValueError('admitted schema differs from executed DDL')
+    if (ROOT / 'internal/server/schema.sql').read_bytes() != (ROOT / 'docs/milestones/B-production-server/schema.sql').read_bytes():
+        raise ValueError('embedded server schema differs from admitted executed DDL')
     budget = json.loads((ROOT / 'docs/milestones/B-production-server/budgets.json').read_text())
     mix = budget['steady']['request_mix_per_second']
     if sum(mix.values()) != budget['steady']['agent_http_requests_per_second'] or mix['heartbeat'] * budget['steady']['agent_heartbeat_interval_seconds'] != budget['steady']['leased_agents']:

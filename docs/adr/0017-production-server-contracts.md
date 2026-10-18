@@ -25,7 +25,7 @@ receipts, scoped FKs, immutable/completed-receipt and deferred acceptance/intent
 constraints, separate quota/auth locking, signed monotonic witness publication,
 pending-security failure and old-backup/fresh-anchor denial/current revocation.
 All variants/results, sources, limits, advisory reports and cleanup are retained.
-Cumulative measured research used 135.433 of the original 300 seconds.
+Cumulative measured research used 138.662 of the original 300 seconds.
 
 Adopt short READ COMMITTED project-scoped transactions, explicit predicates and
 forced RLS; use transaction-local certificate-derived actor/project scope. Current
@@ -97,3 +97,10 @@ provider or FWS delivery. Those require the recorded actual server/worker/platfo
 provider tests. Preserve prior failures and incomplete M2 gates. Keep this work
 and dependent implementation on one integration PR; the owner's merge of prior
 PR #52 is the existing branch boundary, not a reason for another research-only PR.
+
+October 18 implementation clarification: first API wiring identified the need to
+read the current authorized charter during discovery and retain originating action
+for receipt-query authorization. The fourth full-DDL attempt passes those explicit
+SELECT policies and receipt metadata under the original remaining experiment budget.
+The amended machine record supersedes the initial admission in signed `c1da5d3`;
+no data has been deployed and no live schema migration is claimed.

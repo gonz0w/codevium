@@ -8,7 +8,9 @@ requirement is production operation for thousands of active agents across hundre
 of repositories. PostgreSQL is the server metadata direction. The [production packet](docs/milestones/B-production-server/admission.md) is admitted
 for implementation under ADR 0017 from bounded actual PostgreSQL/security-recovery
 evidence. Continue B02 implementation and qualification on the same integration
-branch/PR. BS-T01..10/CV-T17 remain unpassed. K05 completion
+branch/PR. [The first read API](docs/implementation/production-server.md) is implemented
+and tested with actual PostgreSQL TLS and independent API processes; mutations/
+workers and full BS-T01..10/CV-T17 remain open. K05 completion
 is not a prerequisite. Preserve existing checks and evidence; avoid further local
 fixture optimization as a substitute for the required server. The sequence below
 describes the earlier local milestone and is subordinate to this priority.

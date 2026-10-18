@@ -1,6 +1,6 @@
 # Remaining B01 admission findings
 
-October 18, 2026. Authorized Codevium project agent; source base `e5a91f4`, exact
+October 18, 2026. Authorized Codevium project agent; initial source base `e5a91f4` / amended admission `c1da5d3`, exact
 executed input hashes in each retained attempt. Scope was published before
 execution in [B01](https://github.com/gonz0w/codevium/issues/50#issuecomment-6250780588).
 All runs used new, labelled disposable resources in the existing Linux ARM64 VM.
@@ -50,15 +50,16 @@ reconciliation-required debt. Actual HTTP identity, full registry, resource-fenc
 reconciliation, lost filesystem writes, shared storage and off-host RPO/RTO are
 separate unpassed B02 gates.
 
-All three attempts passed their declared assertions. Review superseded the first
+All four attempts passed their declared assertions. Review superseded the first
 schema's 32-hex resource incarnation with the existing 64-hex wire contract; the
-second introduced durable pending security operations. The final schema additionally
-bounds controller standing charters. Earlier passing variants remain retained,
-not substituted for final-source evidence. New measured runs totaled 9.699 seconds;
-combined with the earlier 125.734, the original experiment spent 135.433/300 seconds.
-The final owned DB data was 77,545,008 bytes; final probe modes peaked at 9,441,280
+second introduced durable pending security operations. The third schema additionally bounds controller standing charters. First API
+wiring then identified current-charter discovery and receipt action metadata; the
+fourth full-DDL attempt passes those tightened policies/records. Earlier passing variants remain retained,
+not substituted for final-source evidence. New measured runs totaled 12.928 seconds;
+combined with the earlier 125.734, the original experiment spent 138.662/300 seconds.
+The final owned DB data was 77,561,392 bytes; final probe modes peaked at 9,371,648
 bytes process RSS (kernel high-water mark). These small-fixture values are not
-production resource/capacity measurements. All three owned containers, volumes and
+production resource/capacity measurements. All four owned containers, volumes and
 private directories were independently checked absent; the pinned image remains.
 
 Pinned module verification, vet, Staticcheck and structured source/binary

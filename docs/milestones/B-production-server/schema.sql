@@ -247,6 +247,7 @@ CREATE TABLE codevium.bindings (
 );
 CREATE TABLE codevium.requests (
  project_id text REFERENCES codevium.projects(id), principal_id text REFERENCES codevium.principals(id),
+ action text NOT NULL CHECK(octet_length(action) BETWEEN 1 AND 64),
  request_id text CHECK(request_id ~ '^[0-9a-f]{32}$'), body_digest text NOT NULL CHECK(body_digest ~ '^[0-9a-f]{64}$'),
  response bytea CHECK(octet_length(response)<=1048576), status integer CHECK(status BETWEEN 200 AND 599),
  created timestamptz NOT NULL DEFAULT clock_timestamp(),
@@ -299,6 +300,12 @@ CREATE POLICY own_membership ON codevium.memberships TO codevium_api,codevium_wo
  USING(principal_id=codevium.actor()) WITH CHECK(principal_id=codevium.actor() AND project_id=codevium.scope());
 CREATE POLICY authorized_projects ON codevium.projects TO codevium_api,codevium_worker
  USING(EXISTS(SELECT 1 FROM codevium.memberships m WHERE m.project_id=id AND m.principal_id=codevium.actor() AND NOT m.revoked));
+-- Bounded discovery can read the current charter for its own discoverable
+-- memberships, never an unrestricted tenant scope or another member's grants.
+CREATE POLICY discovery_authority ON codevium.project_authority FOR SELECT TO codevium_api,codevium_worker
+ USING(EXISTS(SELECT 1 FROM codevium.memberships m WHERE m.project_id=project_authority.project_id AND m.principal_id=codevium.actor() AND NOT m.revoked AND 'project:discover'=ANY(m.actions)));
+CREATE POLICY discovery_charter ON codevium.policies FOR SELECT TO codevium_api,codevium_worker
+ USING(EXISTS(SELECT 1 FROM codevium.project_authority pa JOIN codevium.memberships m ON m.project_id=pa.project_id WHERE pa.project_id=policies.project_id AND pa.charter_id=policies.id AND m.principal_id=codevium.actor() AND NOT m.revoked AND 'project:discover'=ANY(m.actions)));
 CREATE POLICY authority_status ON codevium.server_meta TO codevium_api,codevium_worker USING(true) WITH CHECK(true);
 CREATE POLICY snapshot_status ON codevium.authority_snapshots TO codevium_api,codevium_worker USING(true);
 CREATE POLICY public_roots ON codevium.trust_roots TO codevium_api,codevium_worker USING(true);
