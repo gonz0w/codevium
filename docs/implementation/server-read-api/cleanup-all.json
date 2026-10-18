@@ -18,6 +18,12 @@
     "private_directory_absent": true
   },
   {
+    "run": "b29d1b1ba3f1412b902d987847d52fa6",
+    "container_absent": true,
+    "volume_absent": true,
+    "private_directory_absent": true
+  },
+  {
     "run": "e80ea54679294da5b04d4862b6ecf127",
     "container_absent": true,
     "volume_absent": true,
