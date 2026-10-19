@@ -20,6 +20,10 @@ activates no Actions job and changes no current gate below. Its
 provenance and separately admitted workflow/publication/native actions. Data-check
 success is not source acceptance, required `repo-hygiene` or native success.
 
+[ADR 0018](../adr/0018-bsd-lab-platform-profiles.md) separates BSD lab services
+from host tooling and external clients. Its proposed BSD fixtures do not change
+existing runner selection, evidence or required checks.
+
 ## Active gates
 
 PRs require actual `repo-hygiene`, `pr-title` and `dco` results from GitHub Actions.
