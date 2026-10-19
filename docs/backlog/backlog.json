@@ -77,7 +77,8 @@
         "Durable content-addressed publication, evidence/artifact references and recovery-safe retention; exact composition/authority checks, atomic governing acceptance and operation intent, with external work outside transactions.",
         "Integrate independent validation, worker replacement/cancellation and provider execution boundaries with qualified capabilities; track N01/G01/G02/I01/D01/O02/O01/S01 gaps explicitly instead of presenting a metadata benchmark as a finished production factory.",
         "Actual PostgreSQL multi-process regression/load/fault/restore evidence for CV-024/CV-T17 at the B01-admitted workload, tail latency, contention, resource/cost and operational budgets. Preserve rejected stale work, ambiguous results and cleanup debt.",
-        "Deployment/upgrade/backup/restore and supported-platform documentation with exact tested topology; replace SQLite runtime assumptions directly without building dual-backend abstractions by default."
+        "Deployment/upgrade/backup/restore and supported-platform documentation with exact tested topology; replace SQLite runtime assumptions directly without building dual-backend abstractions by default.",
+        "Apply ADR 0018 and docs/research/bsd-lab/server-fixture.md: migrate lab server qualification from the recorded Linux/Podman profile to an admitted BSD profile without changing assertions, numeric budgets or current CI. Keep component evidence separate from BS-T01..10/CV-T17 and the 200-repository/2,000-client capacity contract; missing native memory/lifetime metrics block qualification."
       ],
       "acceptance": [
         "Independent projects progress concurrently; revoked/stale/cross-project work is denied, retries do not duplicate committed mutations, and crashes/restore preserve authoritative identities and recovery records.",
@@ -570,7 +571,8 @@
         "Apply ADR 0013: evaluate current complete verification independently of historical failed attempts; retain original failures and expose private same-input history. Keep known unresolved observations in an input-bound portable blocker inventory so clean caches or source edits cannot qualify M2. Every current resource/cadence/correctness gate still applies; full qualification additionally requires evidence-backed historical disposition and the unchanged numeric throughput target.",
         "Apply ADR 0014 bounded batched source reads: complete canonical identity, every referenced byte and tree/mirror semantics remain checked on every read, without cross-request caches or authority reuse. Retain deterministic SQL-call and exploratory CPU/allocation evidence separately from full native qualification; require maximum-size, fresh corruption, actual BLOB-storage and empty/deduplicated/link regressions. No numeric gate or historical qualification blocker changes.",
         "Apply ADR 0015: construct only the selected validation profile and reuse at most 32 successful exact-full-byte credential fingerprint derivations per Store. Every call still performs bounded fresh private-file reads and full hashes; current authority, rotation/revocation and COMMIT guards remain uncached. Preserve canonical legacy/wide policy bytes and IDs; require warm-tamper, same-size/mtime, rollback, retention and race contracts plus complete native/CI evidence. Private nested profiles are not overall speedup or qualification evidence; preserve all numeric and historical gates.",
-        "ADR 0016 redirects immediate work to B01/B02. Preserve these open gates and all failed evidence; K05 completion is no longer a prerequisite for production server, runner or project design. Do not spend further fixture-optimization batches as a substitute for production capacity."
+        "ADR 0016 redirects immediate work to B01/B02. Preserve these open gates and all failed evidence; K05 completion is no longer a prerequisite for production server, runner or project design. Do not spend further fixture-optimization batches as a substitute for production capacity.",
+        "ADR 0018 preserves this historical Mac local-native profile, tests, budgets, failures and open qualification. It is separate existing scope, not a BSD lab beta prerequisite. Do not delete tests, relabel receipts as BSD, weaken current gates or reuse a consumed native approval."
       ],
       "acceptance": [
         "No human approval event occurs during normal execution.",
@@ -595,7 +597,8 @@
       "deliverables": [
         "Just-in-time M3 PRD/EDD/TDD, implementation issues, and actual BSD evidence.",
         "Evaluate sparse source hydration and optional immutable-object reuse under docs/research/2026-10-15-scion.md; record cold/warm transfer/startup cost and corruption/miss recovery, with G02 enforcing credential/cache isolation and current authorization before reuse.",
-        "Apply ADR 0016 and B01 production admission; retain existing native/isolation/provider gates while replacing dependence on SQLite proof completion with the production server contract."
+        "Apply ADR 0016 and B01 production admission; retain existing native/isolation/provider gates while replacing dependence on SQLite proof completion with the production server contract.",
+        "Use ADR 0018 and docs/research/bsd-lab/vm-ownership.md for the source-only thin VM ownership/failure design. Resolve owner-before-release, sole waits, abrupt owner loss, native metric coverage and original-deadline closure before any executable profile or separately authorized VM experiment. Preserve external Mac execution/client scope separately; it is not a BSD lab beta gate."
       ],
       "acceptance": [
         "Demonstrate process isolation, credential boundaries, cancellation, worker replacement, and cleanup.",

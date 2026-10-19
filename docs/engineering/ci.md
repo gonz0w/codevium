@@ -1,5 +1,13 @@
 # Continuous integration
 
+[ADR 0018](../adr/0018-bsd-lab-platform-profiles.md) separates BSD lab services
+from host tooling and external clients. Its BSD fixture/observer/VM design is
+source-only. Existing Mac/Linux lanes, runner selection and required gates below
+remain unchanged until a reviewed replacement is actually qualified. The current
+workflow has no docs-only exception: required `repo-hygiene` runs `make verify`
+including native lanes. If execution is excluded, the PR stays blocked; do not
+use an admin bypass, synthesize passing statuses or remove the required checks.
+
 The bootstrap CI follows FWS's private local-runner model. GitHub remains the
 temporary development control plane while Codevium's native execution engine
 is researched. Foundation checks do not establish product execution guarantees.
