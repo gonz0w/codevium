@@ -21,7 +21,9 @@ support is implemented yet.
 **Production priority:** [B01 is admitted](docs/milestones/B-production-server/admission.md)
 under ADR 0017. [B02's server capability](docs/implementation/production-server.md)
 provides current mTLS project discovery, verified binary content publication/reads
-and durable receipt recovery through PostgreSQL. Revision/work mutations, workers
+and durable receipt recovery through PostgreSQL. The local PR54 assembly also
+includes DB-time heartbeat renewal and its receipt recovery; its portable checks
+do not qualify the assembled PostgreSQL/platform behavior. Revision/work publication, workers
 and full production qualification remain
 open; the existing local implementation below is historical capability evidence.
 The [private revision transaction](docs/implementation/production-server.md#private-revision-transaction-increment)

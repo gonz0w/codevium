@@ -121,7 +121,7 @@ func (s *Server) publicationTransaction(ctx context.Context, tx pgx.Tx, state se
 		if !validUploadReceipt(response, status, u.RequestID) {
 			return nil, "", false, fault(503, "recovering")
 		}
-		if e = currentContentCharter(ctx, tx, state); e != nil {
+		if e = currentReceiptCharter(ctx, tx, state); e != nil {
 			return nil, "", false, e
 		}
 		// No mutation is performed. Rollback releases current authority locks before IO.
@@ -186,7 +186,7 @@ func (s *Server) publicationTransaction(ctx context.Context, tx pgx.Tx, state se
 // Shared authority locks prevent edits, not wall expiry during a database wait.
 // Historical replay/query never rechecks the original mutation's expiry or
 // incarnation, but still needs a current project charter at this observation.
-func currentContentCharter(ctx context.Context, tx pgx.Tx, state session) error {
+func currentReceiptCharter(ctx context.Context, tx pgx.Tx, state session) error {
 	var now time.Time
 	if err := tx.QueryRow(ctx, "SELECT clock_timestamp()").Scan(&now); err != nil {
 		return fault(503, "unavailable")
@@ -234,14 +234,14 @@ func (s *Server) receiptTransaction(ctx context.Context, tx pgx.Tx, state sessio
 		if !slices.Contains(state.actions, action) {
 			return nil, "", fault(403, "scope-rejected")
 		}
-		if !(action == "content:write" && validUploadReceipt(response, status, key) || action == "publish-revision" && validRevisionReceipt(response, status, key)) {
+		if !validCommandReceipt(action, response, status, key) {
 			return nil, "", fault(503, "recovering")
 		}
 		result.State, result.Response, result.Status = "committed", response, &status
 	} else if !errors.Is(e, pgx.ErrNoRows) {
 		return nil, "", fault(503, "unavailable")
 	}
-	if e = currentContentCharter(ctx, tx, state); e != nil {
+	if e = currentReceiptCharter(ctx, tx, state); e != nil {
 		return nil, "", e
 	}
 	if e = tx.Commit(ctx); e != nil {

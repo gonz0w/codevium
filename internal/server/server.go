@@ -349,7 +349,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		writeFault(w, fault(401, "identity-rejected"))
 		return
 	}
-	if r.Method != http.MethodGet && r.Method != http.MethodPut {
+	if r.Method != http.MethodGet && r.Method != http.MethodPut && r.Method != http.MethodPost {
 		writeFault(w, fault(405, "unsupported-action"))
 		return
 	}
@@ -365,12 +365,15 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	discovery := r.URL.Path == "/v1/projects" && r.Method == http.MethodGet
 	if !discovery {
 		parts := strings.Split(r.URL.Path, "/")
-		if len(parts) != 6 || parts[1] != "v1" || parts[2] != "projects" || !source.ValidID(parts[3], 32) || r.URL.RawQuery != "" {
+		if (len(parts) != 5 && len(parts) != 6) || parts[1] != "v1" || parts[2] != "projects" || !source.ValidID(parts[3], 32) || r.URL.RawQuery != "" {
 			writeFault(w, fault(404, "not-found"))
 			return
 		}
-		project, id, route = parts[3], parts[5], parts[4]
-		if !(route == "content" && source.ValidID(id, 64) || route == "receipts" && r.Method == http.MethodGet && source.ValidID(id, 32)) {
+		project, route = parts[3], parts[4]
+		if len(parts) == 6 {
+			id = parts[5]
+		}
+		if !(len(parts) == 5 && route == "commands" && r.Method == http.MethodPost || len(parts) == 6 && (route == "content" && (r.Method == http.MethodGet || r.Method == http.MethodPut) && source.ValidID(id, 64) || route == "receipts" && r.Method == http.MethodGet && source.ValidID(id, 32))) {
 			writeFault(w, fault(404, "not-found"))
 			return
 		}
@@ -391,6 +394,12 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		body, incarnation, e = s.discover(ctx, r.TLS.PeerCertificates, r)
 	} else if route == "receipts" {
 		body, incarnation, e = s.receipt(ctx, r.TLS.PeerCertificates, project, id)
+	} else if route == "commands" {
+		var replayed bool
+		body, incarnation, replayed, e = s.command(ctx, r, project)
+		if e == nil {
+			w.Header().Set("Codevium-Replayed", strconv.FormatBool(replayed))
+		}
 	} else if r.Method == http.MethodPut {
 		var replayed bool
 		body, incarnation, replayed, e = s.putContent(ctx, r, project, id)
@@ -410,7 +419,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Codevium-Incarnation", incarnation)
 	w.Header().Set("Content-Length", strconv.Itoa(len(body)))
 	w.Header().Set("Cache-Control", "no-store")
-	if discovery || route == "receipts" || r.Method == http.MethodPut {
+	if discovery || route == "receipts" || route == "commands" || r.Method == http.MethodPut {
 		w.Header().Set("Content-Type", "application/json")
 	} else {
 		w.Header().Set("Content-Type", "application/octet-stream")

@@ -15,6 +15,9 @@ not include the historical SQLite store. It currently implements:
   key and atomic content/quota/response commit. Equal content adds no quota charge.
 - `GET /v1/projects/{project}/receipts/{request}`: originating principal and current
   stored-action authority; original committed response/status, or explicit unknown.
+- `POST /v1/projects/{project}/commands`: the selected heartbeat implementation
+  renews a current task owner's lease using database time. Revision publication
+  and every other command remain unsupported over HTTP.
 
 All supported routes require real TLS 1.3 client certificates and current DB identity/root state
 on every supported request, including persistent connections. Ordinary process
@@ -50,12 +53,44 @@ path. Path/case/mode/link/hash/canonicality guards are shared with the old valid
 M2's default 50-file limit and fixed execution allowlist stay unchanged. This
 validator grants no execution capability.
 
+## Local PR54 assembly: heartbeat and receipt compatibility
+
+This candidate selects the reviewed heartbeat server source and unit/integration
+test source from `c9d3ee7` alongside the private revision and content receipt fixes.
+It does not import that branch's native harness changes or evidence summaries,
+or the separate broad local-kernel/native-lifecycle work through `644c77c`.
+Those lineages and their original evidence remain preserved independently.
+Existing native reports qualify only their recorded inputs; this assembly has no
+new PostgreSQL, native resource, BSD or full-production qualification. No existing
+workflow, Makefile, native harness or required gate is changed by assembly.
+
+Heartbeat keeps the admitted strict empty-payload envelope, project/principal
+request identity, objective-before-task lock ordering, current owner/epoch,
+uncancelled state and database-time lease/deadline predicates. Its task version
+and checkpoint do not change. One shared authenticated `session.grant` supplies
+the charter deadline to both heartbeat and revision/content code.
+
+Receipt queries dispatch by stored action before checking its typed canonical
+result: content `{id,byte_length}`, revision `{change_id,revision_id,tree_id}`, or
+heartbeat `{task_id,owner_epoch,lease_until_unix}` plus a positive task version.
+No action's valid result can substitute for another. Exact heartbeat replay
+returns the original bytes only after a fresh database-time charter check; it
+does not reapply the old request expiry, incarnation or task mutation conditions.
+The private pgx transaction extraction exists to check this production path
+without creating credentials, listeners or a database fixture.
+
+`command_assembly_test.go` checks cross-action receipts, corrupt heartbeat data,
+replay immediately before/at/after charter expiry, failed clock reads, unchanged
+historical responses, current action-scoped receipt queries and ambiguous COMMIT.
+The selected native integration test source is retained for future qualification;
+portable execution does not exercise it or establish SQL/RLS/TLS behavior.
+
 ## Private revision transaction increment
 
 `internal/server/revision_publication.go` adds a reusable authenticated PostgreSQL
 transaction for `publish-revision`. It is deliberately not connected to HTTP:
-`POST /v1/projects/{project}/commands` still returns 405, and every other command
-remains unsupported. This is B02/#51 source implementation, not a passing
+the public command parser accepts only heartbeat and still returns 405 for
+`publish-revision` and every other command. This is B02/#51 source implementation, not a passing
 BS-T01/02/03 gate or a completed server publication capability.
 
 The component reuses current certificate/anchor/principal/membership/charter
@@ -126,7 +161,7 @@ This slice expects an installer-initialized PostgreSQL authority; the production
 installer, complete security witness/controller and activation workflow are not
 implemented. The API never creates roles, migrates schema, imports old SQLite or
 activates a restore. The embedded DDL must byte-match the exact admitted/executed
-schema. Native command/Admin/worker routes remain explicitly unsupported. Binary content
+schema. Command actions other than heartbeat, Admin and worker routes remain explicitly unsupported. Binary content
 publication cannot publish or accept a revision, validate code or deploy an outcome.
 
 Start the binary with `codevium-server --config PRIVATE_FILE`. The strict JSON

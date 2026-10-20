@@ -11,7 +11,11 @@ evidence. Continue B02 implementation and qualification on the same integration
 branch/PR. [The source content API](docs/implementation/production-server.md) is implemented
 and tested with actual PostgreSQL TLS and independent API processes. Binary
 publication and durable actor/action-scoped receipts have actual COMMIT-loss/
-API-death recovery tests. Revision/work mutations, workers and
+API-death recovery tests. The local PR54 assembly reconciles DB-time heartbeat
+renewal with strict content/revision/heartbeat receipt validation and fresh
+charter checks on replay. Existing native reports qualify only their recorded
+inputs; the assembled source still needs actual PostgreSQL/platform checks.
+Revision/work publication, workers and
 full BS-T01..10/CV-T17 remain open. K05 completion
 is not a prerequisite. Preserve existing checks and evidence; avoid further local
 fixture optimization as a substitute for the required server. The sequence below

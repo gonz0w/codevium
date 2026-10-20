@@ -228,7 +228,7 @@ func TestPostgresMultiProcessPublicationRecoveryAPI(t *testing.T) {
 	for id, cert := range map[string]*x509.Certificate{actor: certA, peer: certB} {
 		sql("INSERT INTO codevium.principals(id,class,cert_sha256,certificate,credential_epoch,revoked,not_after) VALUES($1,'agent',$2,$3,1,false,$4)", id, security.Fingerprint(cert.Raw), cert.Raw, cert.NotAfter)
 	}
-	grant := charter{Actions: []string{"content:read", "content:write", "project:discover"}, Budget: 100, Deadline: time.Now().Add(time.Hour).Unix(), Paths: []string{"."}}
+	grant := charter{Actions: []string{"content:read", "content:write", "heartbeat", "project:discover"}, Budget: 100, Deadline: time.Now().Add(time.Hour).Unix(), Paths: []string{"."}}
 	policyBody, _ := source.Canonical(grant)
 	policy := source.ID("policy", policyBody)
 	contents := map[string][]byte{a: []byte("native source in project A"), b: []byte("native source in project B"), c: []byte("foreign private source in project C")}
@@ -387,6 +387,7 @@ func TestPostgresMultiProcessPublicationRecoveryAPI(t *testing.T) {
 	get(agentA, first, "/v1/projects?limit=1&limit=2", 400)
 	get(agentA, first, "/v1/projects?limit=%zz", 400)
 	get(agentA, first, "/v1/projects/"+a+"/content/"+strings.Repeat("0", 64), 404)
+	heartbeatContracts(t, deadline, admin, agentA, agentB, first, second, a, b, c, actor, peer, incarnation, loseCommit, commitObserved)
 	publicationContracts(t, deadline, admin, agentA, agentB, first, second, a, b, c, actor, peer, incarnation, loseCommit, commitObserved)
 	publicationCrashContract(t, deadline, admin, agentA, first, second, a, actor, incarnation, process)
 	restarted, _ := startAPI(3)

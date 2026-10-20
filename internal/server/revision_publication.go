@@ -21,7 +21,8 @@ type publishedRevision struct {
 	TreeID     string `json:"tree_id"`
 }
 
-// Private implementation increment: ServeHTTP deliberately keeps POST405.
+// Private implementation increment: the public command parser permits only
+// heartbeat; revision publication deliberately remains unsupported over HTTP.
 // Native PostgreSQL/mTLS, contention, cancellation and COMMIT-loss qualification
 // are required before wiring this operation to the public command route.
 func (s *Server) publishRevision(ctx context.Context, certs []*x509.Certificate, project string, c wire.Command) ([]byte, string, bool, error) {
