@@ -257,7 +257,8 @@ func TestRevisionTransactionReplayPrecedesExpiryIncarnationTaskAndAllocation(t *
 	data := []byte(fmt.Sprintf(`{"change_id":%q,"revision_id":%q,"tree_id":%q}`, strings.Repeat("e", 32), f.revisionID, f.treeID))
 	body, _ := source.Canonical(wire.Response{Schema: "codevium.responses/v1", Category: "ok", RequestID: f.c.RequestID, Incarnation: old, Data: data})
 	tx := f.tx(t, []revisionSQL{{kind: "exec", fragment: "INSERT INTO codevium.requests", affected: 0},
-		{kind: "row", fragment: "FROM codevium.requests", values: []any{"publish-revision", revisionRequestDigest(f.project, f.state.actor, f.c), body, 200}}})
+		{kind: "row", fragment: "FROM codevium.requests", values: []any{"publish-revision", revisionRequestDigest(f.project, f.state.actor, f.c), body, 200}},
+		{kind: "row", fragment: "SELECT clock_timestamp()", values: []any{f.now}}})
 	s := newServer(nil, "unused")
 	if !s.reserve(source.MaxSourceBytes) {
 		t.Fatal("fixture slot")
@@ -270,6 +271,59 @@ func TestRevisionTransactionReplayPrecedesExpiryIncarnationTaskAndAllocation(t *
 		t.Fatal("replay touched another request's reservation")
 	}
 	tx.done()
+}
+
+func TestRevisionReplayRechecksCharterExpiryAfterReceiptWait(t *testing.T) {
+	for _, which := range []string{"before-deadline", "at-deadline", "after-deadline", "clock-unavailable"} {
+		t.Run(which, func(t *testing.T) {
+			f := publicationInput()
+			// These historical mutation preconditions must never prevent replay.
+			f.c.ExpiresUnix = 1
+			old := strings.Repeat("0", 64)
+			f.c.Incarnation = &old
+			task := strings.Repeat("2", 32)
+			f.c.TaskID = &task
+			f.c.ExpectedVersion = 999
+			data := []byte(fmt.Sprintf(`{"change_id":%q,"revision_id":%q,"tree_id":%q}`, strings.Repeat("e", 32), f.revisionID, f.treeID))
+			body, _ := source.Canonical(wire.Response{Schema: "codevium.responses/v1", Category: "ok", RequestID: f.c.RequestID, Incarnation: old, Data: data})
+			now := time.Unix(f.state.grant.Deadline, 0)
+			clock := revisionSQL{kind: "row", fragment: "SELECT clock_timestamp()"}
+			switch which {
+			case "before-deadline":
+				now = now.Add(-time.Nanosecond)
+			case "after-deadline":
+				now = now.Add(time.Second)
+			case "clock-unavailable":
+				clock.err = context.DeadlineExceeded
+			}
+			clock.values = []any{now}
+			tx := f.tx(t, []revisionSQL{
+				{kind: "exec", fragment: "INSERT INTO codevium.requests", affected: 0},
+				{kind: "row", fragment: "FROM codevium.requests", values: []any{"publish-revision", revisionRequestDigest(f.project, f.state.actor, f.c), body, 200}},
+				clock,
+			})
+			s := newServer(nil, "unused")
+			got, inc, replayed, err := s.revisionTransaction(context.Background(), tx, f.state, f.project, f.c)
+			if which == "before-deadline" {
+				if err != nil || !replayed || !bytes.Equal(got, body) || inc != f.state.incarnation {
+					t.Fatal("current authority could not resolve historical receipt", err)
+				}
+			} else {
+				category := "scope-rejected"
+				if which == "clock-unavailable" {
+					category = "unavailable"
+				}
+				revisionFault(t, err, category)
+				if got != nil || inc != "" || replayed {
+					t.Fatal("expired or unobserved authority exposed receipt")
+				}
+			}
+			if tx.commits != 0 || tx.rollbacks != 1 || s.reserved != 0 {
+				t.Fatal("replay changed writes or leaked admission")
+			}
+			tx.done() // No task/objective/content query or new-mutation expiry check.
+		})
+	}
 }
 
 func TestRevisionTransactionChangedReplayAndCurrentAuthorityDeny(t *testing.T) {

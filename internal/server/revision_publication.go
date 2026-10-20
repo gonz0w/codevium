@@ -252,6 +252,17 @@ func (s *Server) writeRevision(ctx context.Context, tx pgx.Tx, state session, pr
 		if !validRevisionReceipt(body, status, c.RequestID) {
 			return nil, false, fault(503, "recovering")
 		}
+		// A duplicate reservation can wait for another transaction to finish.
+		// Authority rows remain locked, but wall expiry is not blocked by locks.
+		// Revalidate only current authority, never the original request deadline
+		// or task state: an authorized caller must still resolve a lost COMMIT.
+		var now time.Time
+		if err = tx.QueryRow(ctx, `SELECT clock_timestamp()`).Scan(&now); err != nil {
+			return nil, false, fault(503, "unavailable")
+		}
+		if now.Unix() >= state.grant.Deadline {
+			return nil, false, fault(403, "scope-rejected")
+		}
 		return body, true, nil
 	}
 	var now time.Time

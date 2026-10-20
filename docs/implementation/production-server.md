@@ -51,6 +51,15 @@ current project charter, including unused paths; an outdated wider checkpoint
 does not silently become a valid narrower delegation. Exact replay still precedes
 these new-mutation task preconditions.
 
+Exact replay rechecks the current project charter's deadline against database
+time after the duplicate reservation and receipt lookup, since a SQL wait can
+outlive the time observed during authentication. Expired authority denies the
+historical response; unavailable database time fails unavailable. This does not
+recheck the original request expiry, incarnation or task state. Portable scripted
+transaction coverage includes the instant before, at and after charter expiry,
+clock failure and preservation of the exact old response. Actual contended SQL
+and native qualification remain required before public command activation.
+
 All blob/tree/parent/dependency/change lookups carry explicit project predicates;
 revision references additionally belong to this objective. Actual bounded bytes
 are hashed and canonical source/preimage semantics are checked. Parent and current
