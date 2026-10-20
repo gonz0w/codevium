@@ -13,7 +13,8 @@ import (
 // This private source preparation component does not publish, authorize or query
 // a database. Its transaction caller resolves every input in the authenticated
 // project, checks current authority/ownership/accepted-base versions and commits
-// its receipt and writes atomically. Public HTTP POST remains405 and unqualified.
+// its receipt and writes atomically. Public publish-revision remains unsupported
+// and unqualified; heartbeat uses the separately selected command path.
 type revisionPublicationPayload struct {
 	ChangeID         string  `json:"change_id"`
 	DependenciesBlob string  `json:"dependencies_blob"`

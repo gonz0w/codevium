@@ -89,6 +89,7 @@ func TestRevisionPreparationCanonicalBytesAndNoPublication(t *testing.T) {
 	// Preparation never enables a command or reaches a database transaction.
 	body, _ := source.Canonical(f.c)
 	r := httptest.NewRequest(http.MethodPost, "/v1/projects/"+strings.Repeat("f", 32)+"/commands", bytes.NewReader(body))
+	r.Header.Set("Content-Type", "application/json")
 	r.TLS = &tls.ConnectionState{Version: tls.VersionTLS13, PeerCertificates: []*x509.Certificate{{}}}
 	w := httptest.NewRecorder()
 	newServer(nil, strings.Repeat("a", 32)).ServeHTTP(w, r)
