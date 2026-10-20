@@ -198,7 +198,12 @@ func currentContentCharter(ctx context.Context, tx pgx.Tx, state session) error 
 }
 func validUploadReceipt(body []byte, status int, key string) bool {
 	var response wire.Response
-	return status == 200 && source.DecodeCanonical(body, &response) == nil && response.Schema == "codevium.responses/v1" && response.RequestID == key && response.Category == "ok"
+	var data struct {
+		ID     string `json:"id"`
+		Length int64  `json:"byte_length"`
+	}
+	return status == 200 && source.DecodeCanonical(body, &response) == nil && response.Schema == "codevium.responses/v1" && response.RequestID == key && response.Category == "ok" &&
+		source.ValidID(response.Incarnation, 64) && source.DecodeCanonical(response.Data, &data) == nil && source.ValidID(data.ID, 64) && data.Length >= 0 && data.Length <= 32<<20
 }
 
 type receiptQuery struct {

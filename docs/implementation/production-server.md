@@ -35,6 +35,15 @@ remain required before publication of this source follow-up. Certificate-chain
 expiry across authentication waits remains a separate gap; this change does not
 claim that every current-security timing boundary is qualified.
 
+The BS-01/BS-06 stored-upload receipt validator also checks the documented canonical
+`{id,byte_length}` result, 64-hex content/incarnation identities and the original
+0..32-MiB upload bound. A malformed stored result fails recovering before replay
+or receipt-query exposure. Historical valid incarnations remain accepted as data;
+current authorization is still checked separately. Pure corruption regressions
+preserve the zero/max-size boundaries and reject absent, duplicate, unknown,
+mistyped or out-of-bound result fields. These checks validate response shape, not
+cryptographic authenticity or an independent reconstruction of a lost request.
+
 The production source validator separately admits 1,024 files/4,096 entries,
 1 MiB/file and 32 MiB materialized tree. Reused blobs count at every materialized
 path. Path/case/mode/link/hash/canonicality guards are shared with the old validator;

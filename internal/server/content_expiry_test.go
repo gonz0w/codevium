@@ -161,12 +161,15 @@ func historicalContentResponse(f publicationFixture, u upload, id string) []byte
 }
 
 func TestContentExpiryReplayKeepsHistoricalResponseOnlyUnderCurrentCharter(t *testing.T) {
-	for _, which := range []string{"before", "at", "after", "clock-error", "changed-digest"} {
+	for _, which := range []string{"before", "at", "after", "clock-error", "changed-digest", "corrupt-result"} {
 		t.Run(which, func(t *testing.T) {
 			f, u, id, data := contentExpiryInput()
 			u.ExpiresUnix = 1
 			u.Incarnation = strings.Repeat("0", 64)
 			response := historicalContentResponse(f, u, id)
+			if which == "corrupt-result" {
+				response = bytes.Replace(response, []byte(id), []byte("invalid"), 1)
+			}
 			digest := uploadDigest(f.project, id, f.state.actor, u)
 			if which == "changed-digest" {
 				digest = "different"
@@ -179,7 +182,7 @@ func TestContentExpiryReplayKeepsHistoricalResponseOnlyUnderCurrentCharter(t *te
 			} else if which == "after" {
 				now = now.Add(time.Second)
 			}
-			if which != "changed-digest" {
+			if which != "changed-digest" && which != "corrupt-result" {
 				clock := revisionSQL{kind: "row", fragment: "SELECT clock_timestamp()", values: []any{now}}
 				if which == "clock-error" {
 					clock.err = context.DeadlineExceeded
@@ -198,6 +201,8 @@ func TestContentExpiryReplayKeepsHistoricalResponseOnlyUnderCurrentCharter(t *te
 					category = "unavailable"
 				} else if which == "changed-digest" {
 					category = "body-conflict"
+				} else if which == "corrupt-result" {
+					category = "recovering"
 				}
 				revisionFault(t, err, category)
 				if body != nil || inc != "" || replayed {
@@ -214,10 +219,16 @@ func TestContentExpiryReplayKeepsHistoricalResponseOnlyUnderCurrentCharter(t *te
 
 func TestContentExpiryReceiptQueryGuardsCommittedAndUnknownResults(t *testing.T) {
 	for _, committed := range []bool{false, true} {
-		for _, which := range []string{"before", "at", "after", "clock-error", "commit-error"} {
+		for _, which := range []string{"before", "at", "after", "clock-error", "commit-error", "corrupt-result"} {
+			if !committed && which == "corrupt-result" {
+				continue // No committed response exists to corrupt.
+			}
 			t.Run(fmt.Sprintf("committed=%t/%s", committed, which), func(t *testing.T) {
 				f, u, id, _ := contentExpiryInput()
 				response := historicalContentResponse(f, u, id)
+				if which == "corrupt-result" {
+					response = bytes.Replace(response, []byte(id), []byte("invalid"), 1)
+				}
 				lookup := revisionSQL{kind: "row", fragment: "FROM codevium.requests", err: pgx.ErrNoRows, check: func(args []any) {
 					if args[1] != f.state.actor || args[2] != u.RequestID {
 						panic("receipt escaped originating principal/key")
@@ -237,7 +248,11 @@ func TestContentExpiryReceiptQueryGuardsCommittedAndUnknownResults(t *testing.T)
 				if which == "clock-error" {
 					clock.err = context.DeadlineExceeded
 				}
-				tx := f.tx(t, []revisionSQL{lookup, clock})
+				steps := []revisionSQL{lookup}
+				if which != "corrupt-result" {
+					steps = append(steps, clock)
+				}
+				tx := f.tx(t, steps)
 				if which == "commit-error" {
 					tx.commitErr = context.DeadlineExceeded
 				}
@@ -258,6 +273,8 @@ func TestContentExpiryReceiptQueryGuardsCommittedAndUnknownResults(t *testing.T)
 					category := "scope-rejected"
 					if which == "clock-error" || which == "commit-error" {
 						category = "unavailable"
+					} else if which == "corrupt-result" {
+						category = "recovering"
 					}
 					revisionFault(t, err, category)
 					if body != nil || inc != "" {
