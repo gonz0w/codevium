@@ -194,7 +194,7 @@ func (s *Server) receipt(ctx context.Context, certs []*x509.Certificate, project
 		if !slices.Contains(state.actions, action) {
 			return nil, "", fault(403, "scope-rejected")
 		}
-		if action != "content:write" || !validUploadReceipt(response, status, key) {
+		if !(action == "content:write" && validUploadReceipt(response, status, key) || action == "publish-revision" && validRevisionReceipt(response, status, key)) {
 			return nil, "", fault(503, "recovering")
 		}
 		result.State, result.Response, result.Status = "committed", response, &status

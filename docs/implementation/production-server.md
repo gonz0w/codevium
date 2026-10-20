@@ -29,6 +29,67 @@ path. Path/case/mode/link/hash/canonicality guards are shared with the old valid
 M2's default 50-file limit and fixed execution allowlist stay unchanged. This
 validator grants no execution capability.
 
+## Private revision transaction increment
+
+`internal/server/revision_publication.go` adds a reusable authenticated PostgreSQL
+transaction for `publish-revision`. It is deliberately not connected to HTTP:
+`POST /v1/projects/{project}/commands` still returns 405, and every other command
+remains unsupported. This is B02/#51 source implementation, not a passing
+BS-T01/02/03 gate or a completed server publication capability.
+
+The component reuses current certificate/anchor/principal/membership/charter
+authentication and retains the current principal class and project charter.
+The actor/project request digest binds POST, the normalized project route and
+the complete strict command. An exact committed receipt returns before new
+expiry, incarnation, objective, task or content-allocation preconditions. New
+publication locks the objective's accepted base and, where present, the task's
+source/version/owner/epoch/DB-clock lease, cancellation lineage and narrowed
+checkpoint grants. A controller without a task uses the objective version.
+Project, objective and task grants bound every declared source read/write path.
+For a new task publication, every leaf grant path must also remain within the
+current project charter, including unused paths; an outdated wider checkpoint
+does not silently become a valid narrower delegation. Exact replay still precedes
+these new-mutation task preconditions.
+
+All blob/tree/parent/dependency/change lookups carry explicit project predicates;
+revision references additionally belong to this objective. Actual bounded bytes
+are hashed and canonical source/preimage semantics are checked. Parent and current
+content are verified in separate stages, explicitly clearing each owned content
+map before the next stage. Each tree keeps the admitted 1,024-file/4,096-entry,
+1 MiB/file and 32 MiB materialized limits; the local 50-file profile is unchanged.
+One existing 32 MiB/eightfold aggregate reservation serializes this private
+publication's content processing per API. Canonical manifest/dependency/parent
+metadata is bounded independently. Driver-copy/GC/RSS behavior and throughput
+still require real PostgreSQL measurement; these source bounds do not claim the
+512 MiB RSS gate passed. Lineage metadata work is bounded at 4,096 nodes and by
+the five-second operation deadline; exhaustion fails unavailable rather than
+silently treating a partial ancestry as authorized.
+
+Immutable change/tree/entry/revision/dependency writes, new stored tree/revision
+byte charges and the complete response share one transaction. Existing publication targets
+must match their actual bytes, normalized entries and dependency edges, and add
+no repeated charge. An existing change cannot acquire another objective or
+intent. DB-time request/authority validity is checked again after all row waits
+before completing the receipt. Errors roll back; a COMMIT transport failure
+returns `unresolved-request` without retrying under a new identity. Receipt-query
+validation recognizes this action while retaining current originating-action
+authority and actor/project scope.
+
+Publication changes no accepted source, task completion or provider state.
+The existing K01/K02 parent/base semantics permit a new change to parent an
+accepted revision from another change. No new change-head version field or
+mutable `change_heads` semantics are invented by this slice.
+
+`revision_preparation_test.go` uses literal canonical bytes and independent
+SHA-256 domain preimages. `revision_publication_test.go` scripts the actual pgx
+transaction boundary to check ordering, scope, replay, stale/cancelled claims,
+path restrictions, corruption, quota, post-wait expiry and ambiguous COMMIT.
+Its maximum-tree driver generates 32 distinct 1 MiB objects for each stage without
+retaining a 64 MiB caller input map. No mock establishes SQL syntax/constraints,
+RLS, actual mTLS/revocation ordering, multi-replica contention or crash recovery.
+Those exact authenticated PostgreSQL tests are required before enabling the
+public command route. No new native campaign is run by this source increment.
+
 ## Bootstrap and configuration boundary
 
 This slice expects an installer-initialized PostgreSQL authority; the production

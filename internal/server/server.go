@@ -31,9 +31,10 @@ type Server struct {
 	reserved int64
 }
 type session struct {
-	actor, incarnation string
-	now                time.Time
-	actions            []string
+	actor, incarnation, class string
+	now                       time.Time
+	actions                   []string
+	grant                     charter
 }
 type charter struct {
 	Actions  []string `json:"actions"`
@@ -161,7 +162,7 @@ func (s *Server) authenticate(ctx context.Context, certs []*x509.Certificate, pr
 	var revoked bool
 	var notAfter time.Time
 	var credentialEpoch int64
-	e = tx.QueryRow(ctx, "SELECT cert_sha256,certificate,credential_epoch,revoked,not_after FROM codevium.principals WHERE id=$1 FOR SHARE", actor).Scan(&fingerprint, &der, &credentialEpoch, &revoked, &notAfter)
+	e = tx.QueryRow(ctx, "SELECT cert_sha256,certificate,credential_epoch,revoked,not_after,class FROM codevium.principals WHERE id=$1 FOR SHARE", actor).Scan(&fingerprint, &der, &credentialEpoch, &revoked, &notAfter, &state.class)
 	if e != nil || revoked || credentialEpoch < 1 || !notAfter.Equal(certs[0].NotAfter) || !notAfter.After(state.now) || fingerprint != security.Fingerprint(certs[0].Raw) || !bytes.Equal(der, certs[0].Raw) {
 		return nil, state, fault(401, "identity-rejected")
 	}
@@ -190,6 +191,7 @@ func (s *Server) authenticate(ctx context.Context, certs []*x509.Certificate, pr
 		if source.DecodeCanonical(body, &grant) != nil {
 			return nil, state, fault(503, "recovering")
 		}
+		state.grant = grant
 		for _, a := range actions {
 			if slices.Contains(grant.Actions, a) {
 				state.actions = append(state.actions, a)

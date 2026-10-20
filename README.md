@@ -24,6 +24,9 @@ provides current mTLS project discovery, verified binary content publication/rea
 and durable receipt recovery through PostgreSQL. Revision/work mutations, workers
 and full production qualification remain
 open; the existing local implementation below is historical capability evidence.
+The [private revision transaction](docs/implementation/production-server.md#private-revision-transaction-increment)
+now supplies staged source verification and atomic PostgreSQL publication/receipt
+source; its public command route remains unsupported pending actual qualification.
 
 **Current stage:** K01/K02 provide a native immutable source store, a protected
 local authority and authenticated agent clients. Three deterministic agents publish
