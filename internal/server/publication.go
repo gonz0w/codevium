@@ -93,6 +93,12 @@ func (s *Server) publish(ctx context.Context, certs []*x509.Certificate, project
 	if e != nil {
 		return nil, "", false, e
 	}
+	return s.publicationTransaction(ctx, tx, state, project, id, u, body)
+}
+
+// tx/state come only from current content:write authentication in production.
+// This remains the direct PostgreSQL transaction, not an alternate API/backend.
+func (s *Server) publicationTransaction(ctx context.Context, tx pgx.Tx, state session, project, id string, u upload, body []byte) ([]byte, string, bool, error) {
 	defer rollback(tx)
 	digest := uploadDigest(project, id, state.actor, u)
 	// The unique key waits for an in-flight duplicate. A subsequent READ COMMITTED
@@ -114,6 +120,9 @@ func (s *Server) publish(ctx context.Context, certs []*x509.Certificate, project
 		}
 		if !validUploadReceipt(response, status, u.RequestID) {
 			return nil, "", false, fault(503, "recovering")
+		}
+		if e = currentContentCharter(ctx, tx, state); e != nil {
+			return nil, "", false, e
 		}
 		// No mutation is performed. Rollback releases current authority locks before IO.
 		return response, state.incarnation, true, nil
@@ -156,8 +165,15 @@ func (s *Server) publish(ctx context.Context, certs []*x509.Certificate, project
 		Length int64  `json:"byte_length"`
 	}{id, u.Length})
 	response, _ := source.Canonical(wire.Response{Schema: "codevium.responses/v1", Category: "ok", RequestID: u.RequestID, Incarnation: state.incarnation, Data: data})
-	if _, e = tx.Exec(ctx, `UPDATE codevium.requests SET response=$4,status=200 WHERE project_id=$1 AND principal_id=$2 AND request_id=$3`, project, state.actor, u.RequestID, response); e != nil {
+	// Quota/content writes may have waited after the initial time check. Complete
+	// the receipt only while BOTH this new request and current charter remain
+	// valid; otherwise all staged bytes/quota/reservation roll back together.
+	tag, e = tx.Exec(ctx, `UPDATE codevium.requests SET response=$4,status=200 WHERE project_id=$1 AND principal_id=$2 AND request_id=$3 AND to_timestamp($5::double precision)>clock_timestamp() AND to_timestamp($5::double precision)<=clock_timestamp()+interval '60 seconds' AND to_timestamp($6::double precision)>clock_timestamp()`, project, state.actor, u.RequestID, response, u.ExpiresUnix, state.grant.Deadline)
+	if e != nil {
 		return nil, "", false, e
+	}
+	if tag.RowsAffected() != 1 {
+		return nil, "", false, fault(409, "expired-authority")
 	}
 	// Even a transport error after a server-side COMMIT is unresolved. Never retry
 	// here or tell a caller to manufacture another operation identity.
@@ -165,6 +181,20 @@ func (s *Server) publish(ctx context.Context, certs []*x509.Certificate, project
 		return nil, "", false, fault(503, "unresolved-request")
 	}
 	return response, state.incarnation, false, nil
+}
+
+// Shared authority locks prevent edits, not wall expiry during a database wait.
+// Historical replay/query never rechecks the original mutation's expiry or
+// incarnation, but still needs a current project charter at this observation.
+func currentContentCharter(ctx context.Context, tx pgx.Tx, state session) error {
+	var now time.Time
+	if err := tx.QueryRow(ctx, "SELECT clock_timestamp()").Scan(&now); err != nil {
+		return fault(503, "unavailable")
+	}
+	if now.Unix() >= state.grant.Deadline {
+		return fault(403, "scope-rejected")
+	}
+	return nil
 }
 func validUploadReceipt(body []byte, status int, key string) bool {
 	var response wire.Response
@@ -184,12 +214,17 @@ func (s *Server) receipt(ctx context.Context, certs []*x509.Certificate, project
 	if e != nil {
 		return nil, "", e
 	}
+	return s.receiptTransaction(ctx, tx, state, project, key)
+}
+
+// The production caller supplies authenticate's current actor/project session.
+func (s *Server) receiptTransaction(ctx context.Context, tx pgx.Tx, state session, project, key string) ([]byte, string, error) {
 	defer rollback(tx)
 	result := receiptQuery{Schema: "codevium.receipt-query/v1", RequestID: key, State: "unknown"}
 	var action string
 	var response []byte
 	var status int
-	e = tx.QueryRow(ctx, `SELECT action,response,status FROM codevium.requests WHERE project_id=$1 AND principal_id=$2 AND request_id=$3`, project, state.actor, key).Scan(&action, &response, &status)
+	e := tx.QueryRow(ctx, `SELECT action,response,status FROM codevium.requests WHERE project_id=$1 AND principal_id=$2 AND request_id=$3`, project, state.actor, key).Scan(&action, &response, &status)
 	if e == nil {
 		if !slices.Contains(state.actions, action) {
 			return nil, "", fault(403, "scope-rejected")
@@ -200,6 +235,9 @@ func (s *Server) receipt(ctx context.Context, certs []*x509.Certificate, project
 		result.State, result.Response, result.Status = "committed", response, &status
 	} else if !errors.Is(e, pgx.ErrNoRows) {
 		return nil, "", fault(503, "unavailable")
+	}
+	if e = currentContentCharter(ctx, tx, state); e != nil {
+		return nil, "", e
 	}
 	if e = tx.Commit(ctx); e != nil {
 		return nil, "", fault(503, "unavailable")

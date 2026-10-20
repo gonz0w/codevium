@@ -23,6 +23,18 @@ requests. Pooled transactions use shared authority locks and transaction-local
 certificate-derived actor/project scope; a held project does not lock unrelated
 projects. Immutable content, source identities and honest denials remain required.
 
+The source follow-up for content publication guards receipt completion with fresh
+database time after quota/content row waits. Both the new request expiry (including
+its original 60-second ceiling) and current project-charter deadline must still
+hold; a zero-row completion rejects and rolls back staged content, quota and
+reservation. Exact content replay and committed/unknown receipt queries recheck
+the charter after lookup, without reapplying historical request expiry or
+incarnation. Scripted PostgreSQL-boundary regressions cover these guards and
+unchanged lost-COMMIT classification. Actual PostgreSQL contention/native checks
+remain required before publication of this source follow-up. Certificate-chain
+expiry across authentication waits remains a separate gap; this change does not
+claim that every current-security timing boundary is qualified.
+
 The production source validator separately admits 1,024 files/4,096 entries,
 1 MiB/file and 32 MiB materialized tree. Reused blobs count at every materialized
 path. Path/case/mode/link/hash/canonicality guards are shared with the old validator;
