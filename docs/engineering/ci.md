@@ -4,6 +4,13 @@ The bootstrap CI follows FWS's private local-runner model. GitHub remains the
 temporary development control plane while Codevium's native execution engine
 is researched. Foundation checks do not establish product execution guarantees.
 
+The owner-approved [C01 separation](../adr/0019-source-review-and-explicit-qualification.md)
+has a finite local candidate-data checker and inert portable/native plan. It
+activates no Actions job and changes no current gate below. Its
+[migration contract](source-review-migration.md) requires protected verifier/result
+provenance and separately admitted workflow/publication/native actions. Data-check
+success is not source acceptance, required `repo-hygiene` or native success.
+
 ## Active gates
 
 Every main push and PR runs `repo-hygiene`: required files, local doc links,

@@ -36,6 +36,25 @@
   ],
   "issues": [
     {
+      "id": "C01",
+      "title": "chore(ci): separate candidate data review and explicit qualification",
+      "milestone": "M0 Foundation",
+      "labels": ["area/architecture"],
+      "dependencies": [],
+      "objective": "Implement the approved finite local source/design boundary for source review, portable execution and explicitly scheduled native qualification, preserving applicable merge/release gates.",
+      "deliverables": [
+        "Bounded trusted Git-object data inspection and isolated trusted snapshot checker with full-tree change inventory and no native exemptions.",
+        "Inert exact-input portable/native plan and schedule-request contracts; no native dispatcher, evidence acceptance or live CI change.",
+        "Record protected controller/result provenance, publication-trigger preflight, remaining action-time authority and fail-closed migration/rollback."
+      ],
+      "acceptance": [
+        "Adversarial candidate execution/path/config/identity/bounds/status tests pass; data success cannot satisfy source acceptance or native-bearing required checks.",
+        "Actual controller, signature/DCO/secret/dependency/evidence gates, workflow/status transition and native action-time admission remain explicit prerequisites."
+      ],
+      "timebox": "Finite local source/design implementation under approved design; activation and native execution separately scoped.",
+      "state": "open"
+    },
+    {
       "id": "B01",
       "title": "research(server): admit the production PostgreSQL server and capacity contract",
       "milestone": "Production server baseline",
