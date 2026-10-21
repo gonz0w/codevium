@@ -371,6 +371,11 @@ func writeFault(w http.ResponseWriter, e error) {
 	_, _ = w.Write(body)
 }
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	// Production has one fixed command dispatcher. Qualification may exercise
+	// the staged implementation from a test binary without a product flag.
+	s.serveHTTP(w, r, s.command)
+}
+func (s *Server) serveHTTP(w http.ResponseWriter, r *http.Request, command func(context.Context, *http.Request, string) ([]byte, string, bool, error)) {
 	if r.TLS == nil || r.TLS.Version != tls.VersionTLS13 || len(r.TLS.PeerCertificates) == 0 {
 		writeFault(w, fault(401, "identity-rejected"))
 		return
@@ -422,7 +427,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		body, incarnation, e = s.receipt(ctx, r.TLS.PeerCertificates, project, id)
 	} else if route == "commands" {
 		var replayed bool
-		body, incarnation, replayed, e = s.command(ctx, r, project)
+		body, incarnation, replayed, e = command(ctx, r, project)
 		if e == nil {
 			w.Header().Set("Codevium-Replayed", strconv.FormatBool(replayed))
 		}

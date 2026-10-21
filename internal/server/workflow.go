@@ -114,6 +114,13 @@ func workflowEnvelope(c wire.Command) (wire.Command, error) {
 		return c, fault(400, "invalid-envelope")
 	}
 	switch c.Action {
+	case "heartbeat":
+		if c.TaskID == nil || c.WorkerEpoch < 1 || c.ExpectedVersion != 0 || c.ObjectiveID != nil || c.BaseRevision != nil {
+			return c, fault(400, "invalid-envelope")
+		}
+		if _, e := wire.Payload[struct{}](c); e != nil {
+			return c, e
+		}
 	case "create-objective":
 		p, e := parseCreateWorkflow(c)
 		if e != nil || c.ObjectiveID == nil || c.TaskID != nil || c.BaseRevision != nil || c.ExpectedVersion != 0 || c.WorkerEpoch != 0 ||
@@ -186,6 +193,9 @@ func (s *Server) workflowCommand(ctx context.Context, certs []*x509.Certificate,
 // tx/state are supplied only by current project/action authentication in the
 // application. Tests use the same transaction code through pgx's boundary.
 func (s *Server) workflowTransaction(ctx context.Context, tx pgx.Tx, state session, project string, c wire.Command) ([]byte, string, bool, error) {
+	if c.Action == "heartbeat" {
+		return s.heartbeatTransaction(ctx, tx, state, project, c)
+	}
 	if c.Action == "publish-revision" {
 		return s.revisionTransaction(ctx, tx, state, project, c)
 	}

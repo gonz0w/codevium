@@ -77,6 +77,12 @@ func leaf(t *testing.T, ca *x509.Certificate, key *ecdsa.PrivateKey, id, hostnam
 	return pair, cert, certPEM, keyPEM
 }
 func TestPostgresMultiProcessPublicationRecoveryAPI(t *testing.T) {
+	runPostgresContract(t, false)
+}
+func TestPostgresFirstWorkflowRecoveryAPI(t *testing.T) {
+	runPostgresContract(t, true)
+}
+func runPostgresContract(t *testing.T, firstWorkflow bool) {
 	if os.Getenv("CODEVIUM_TEST_SERVER_LAB") != "owned-linux-arm64" {
 		t.Skip("requires the explicitly owned PostgreSQL/TLS server-contract lab")
 	}
@@ -162,7 +168,17 @@ func TestPostgresMultiProcessPublicationRecoveryAPI(t *testing.T) {
 		t.Fatal("runtime password statement unavailable")
 	}
 	sql(passwordSQL)
-	dir := t.TempDir()
+	var dir string
+	if firstWorkflow {
+		// The owned run retains private configs/TLS/logs on failure for inspection.
+		// A later separately authorized disposal can remove this private directory.
+		dir = filepath.Join(os.Getenv("TMPDIR"), "first-workflow-private")
+		if !filepath.IsAbs(dir) || os.Mkdir(dir, 0700) != nil {
+			t.Fatal("fresh private workflow directory unavailable")
+		}
+	} else {
+		dir = t.TempDir()
+	}
 	ca, caKey, caPEM := testCA(t)
 	_, _, pgCert, pgKey := leaf(t, ca, caKey, "", "postgres.codevium.test")
 	certPath := filepath.Join(dir, "postgres.crt")
@@ -279,6 +295,14 @@ func TestPostgresMultiProcessPublicationRecoveryAPI(t *testing.T) {
 			t.Fatal("private API config unavailable")
 		}
 		cmd := exec.CommandContext(deadline, binary, "--config", file)
+		if firstWorkflow {
+			self, err := os.Executable()
+			if err != nil {
+				t.Fatal("test binary unavailable")
+			}
+			cmd = exec.CommandContext(deadline, self, "-test.run=^TestPostgresFirstWorkflowAPIChild$", "-test.v=false", "-test.timeout=110s")
+			cmd.Env = append(os.Environ(), "CODEVIUM_TEST_FIRST_WORKFLOW_CONFIG="+file)
+		}
 		stdout, err := cmd.StdoutPipe()
 		if err != nil {
 			t.Fatal(err)
@@ -360,6 +384,10 @@ func TestPostgresMultiProcessPublicationRecoveryAPI(t *testing.T) {
 			t.Fatal("authority incarnation changed")
 		}
 		return body
+	}
+	if firstWorkflow {
+		firstWorkflowContracts(t, deadline, admin, agentA, agentB, first, second, c, actor, peer, incarnation, loseCommit, commitObserved, process, startAPI, makeClient, ca, caKey, database)
+		return
 	}
 	var page projectPage
 	if json.Unmarshal(get(agentA, first, "/v1/projects?limit=1", 200), &page) != nil || len(page.Projects) != 1 || page.Projects[0].ID != a || page.NextCursor == nil || *page.NextCursor != a {

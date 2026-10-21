@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Run the bounded actual PostgreSQL/TLS publication/recovery contract on the owned Linux lab."""
 from pathlib import Path
+import argparse
 import hashlib
 import importlib.util
 import io
@@ -40,10 +41,41 @@ def resource_evidence(stdout):
             'conservative_api_peak_sum_bytes': total}
 
 
+def first_workflow_bootstrap(template):
+    """Reuse owned setup with the already-present pinned image; never pull it."""
+    begin = template.index("  token_url=")
+    end = template.index("  password=", begin)
+    adapted = template[:begin] + "  local=json.loads(remote(['podman','image','inspect',owner['image']]).stdout)\n  if len(local)!=1 or owner['image'] not in local[0].get('RepoDigests',[]) or local[0].get('Architecture')!='arm64' or local[0].get('Os')!='linux':raise RuntimeError('Existing exact local image unavailable; no pull or cache substitution permitted')\n  owner['image_inspect']=local[0]['Id'];owner['image_acquisition']='existing exact local RepoDigest only; no registry contact/pull';owner['compressed_layer_bytes']=0\n" + template[end:]
+    old_run = "command=['podman','run','-d'"
+    if adapted.count(old_run) != 1:
+        raise ValueError('owned setup run boundary changed; stop for review')
+    return adapted.replace(old_run, "command=['podman','run','--pull=never','-d'", 1)
+
+
+def stop_first_workflow(lab, owner):
+    """Stop only this recorded immutable container ID; retain every owned byte."""
+    identifier = owner.get('container_id', '')
+    if not re.fullmatch(r'[0-9a-f]{64}', identifier):
+        raise RuntimeError('Recorded container identity unavailable; retain UNKNOWN')
+    before = json.loads(lab.remote(['podman', 'container', 'inspect', identifier]).stdout)
+    if len(before) != 1 or before[0].get('Id') != identifier or before[0].get('Name') != owner['name'] or before[0].get('Config', {}).get('Labels', {}).get('io.codevium.b02.owner') != owner['token']:
+        raise RuntimeError('Recorded container identity changed; no stop permitted')
+    lab.remote(['podman', 'stop', '--time', '5', identifier], timeout=15)
+    after = json.loads(lab.remote(['podman', 'container', 'inspect', identifier]).stdout)
+    if len(after) != 1 or after[0].get('Id') != identifier or after[0].get('State', {}).get('Running') is not False:
+        raise RuntimeError('Recorded container stop unconfirmed; retain UNKNOWN')
+    return {'container_id': identifier, 'container_stopped': True, 'container_volume_private_directory_image_retained': True, 'private_credentials_retained_0600': True, 'disposal': 'not performed; separately authorized inspection/disposal required'}
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--first-workflow', action='store_true', help='explicit staged first-workflow case; local exact image only, retain owned data after stop; separate native admission required')
+    args = parser.parse_args()
     directory = ROOT / '.tools/server-contracts' / uuid.uuid4().hex
     directory.mkdir(parents=True, mode=0o700)
     bootstrap = (TEMPLATE / 'bootstrap.py.txt').read_text().replace('io.codevium.b01.owner', 'io.codevium.b02.owner').replace('codevium-b01-', 'codevium-b02-')
+    if args.first_workflow:
+        bootstrap = first_workflow_bootstrap(bootstrap)
     (directory / 'bootstrap.py').write_text(bootstrap)
     shutil.copy2(TEMPLATE / 'image-pin.json', directory / 'image-pin.json')
     spec = importlib.util.spec_from_file_location('owned_server_lab', directory / 'bootstrap.py')
@@ -52,15 +84,15 @@ def main():
     env = runpy.run_path(str(ROOT / 'tools/product-check.py'))['environment']()
     env.update(GOOS='linux', GOARCH='arm64', CGO_ENABLED='0')
     # Compile before the measured lane. No new dependency version is selected.
-    for label, args in [
+    for label, build_args in [
             ('build-api', ['build', '-trimpath', '-o', str(directory / 'codevium-server'), './cmd/codevium-server']),
             ('build-tests', ['test', '-c', '-trimpath', '-o', str(directory / 'server-tests'), './internal/server'])]:
-        result = subprocess.run([str(ROOT / '.tools/go/bin/go'), *args], cwd=ROOT, env=env, capture_output=True, timeout=120)
+        result = subprocess.run([str(ROOT / '.tools/go/bin/go'), *build_args], cwd=ROOT, env=env, capture_output=True, timeout=120)
         (directory / (label + '.stdout')).write_bytes(result.stdout)
         (directory / (label + '.stderr')).write_bytes(result.stderr)
         if result.returncode:
             raise SystemExit(f'{label} failed; private evidence in {directory}')
-    paths = [ROOT / 'go.mod', ROOT / 'go.sum', ROOT / '.go-version', ROOT / 'tools/product-check.py', ROOT / 'docs/research/admission/experiments/pins.json', Path(__file__).resolve()]
+    paths = [ROOT / 'go.mod', ROOT / 'go.sum', ROOT / '.go-version', ROOT / 'tools/product-check.py', ROOT / 'docs/research/admission/experiments/pins.json', TEMPLATE / 'bootstrap.py.txt', TEMPLATE / 'image-pin.json', Path(__file__).resolve()]
     for package in ['internal/source', 'internal/security', 'internal/server', 'cmd/codevium-server']:
         paths.extend(p for p in (ROOT / package).rglob('*') if p.is_file())
     inputs = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(paths)}
@@ -77,7 +109,7 @@ def main():
     stop = threading.Event()
     observer = None
     measured = None
-    result = {'passed': False, 'scope': 'actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17'}
+    result = {'passed': False, 'scope': ('staged first-workflow actual Linux ARM64 PostgreSQL/RLS/mTLS/COMMIT-loss/restart; public activation and BSD qualification remain held' if args.first_workflow else 'actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17')}
     try:
         # Setup has the inherited 600s/512MiB compressed download cap; it neither
         # restarts the existing VM nor changes any unrelated workload.
@@ -106,10 +138,16 @@ def main():
                     samples.append({'elapsed_seconds': time.monotonic() - measured, 'owned_data_bytes': size, 'vm_free_bytes': free})
                     if size > 256 << 20 or free < 4 << 30:
                         breaches.append('data/free disk budget exceeded')
-                        lab.remote(['podman', 'stop', '--time', '0', owner['name']], timeout=10)
+                        if args.first_workflow:
+                            stop_first_workflow(lab, owner)
+                        else:
+                            lab.remote(['podman', 'stop', '--time', '0', owner['name']], timeout=10)
                         return
                 except Exception as error:
                     samples.append({'observer_error': type(error).__name__})
+                    if args.first_workflow:
+                        breaches.append('mandatory resource observation failed')
+                        return
 
         observer = threading.Thread(target=observe, daemon=True)
         observer.start()
@@ -119,7 +157,7 @@ def main():
             'GOMAXPROCS=4', 'TMPDIR=' + owner['directory'] + '/tmp',
             'CODEVIUM_TEST_SERVER_LAB=owned-linux-arm64',
             'CODEVIUM_TEST_SERVER_BINARY=./codevium-server',
-            'timeout', '--signal=TERM', '--kill-after=5s', '120s', './server-tests', '-test.v', '-test.count=1'])
+            'timeout', '--signal=TERM', '--kill-after=5s', '120s', './server-tests', '-test.v', '-test.count=1', '-test.run=' + ('^TestPostgresFirstWorkflowRecoveryAPI$' if args.first_workflow else '^TestPostgresMultiProcessPublicationRecoveryAPI$')])
         ran = lab.remote(['sh', '-c', command], timeout=140, check=False)
         (directory / 'contracts.stdout').write_text(ran.stdout)
         (directory / 'contracts.stderr').write_text(ran.stderr)
@@ -147,17 +185,36 @@ def main():
         stop.set()
         if observer:
             observer.join(timeout=15)
+            if observer.is_alive():
+                breaches.append('observer did not quiesce; custody UNKNOWN')
+        if args.first_workflow and (breaches or (measured is not None and not samples)):
+            result['passed'] = False
+            result['resource_breaches'] = list(breaches) or ['mandatory resource observations missing']
         if measured is not None:
             result.setdefault('measured_seconds', time.monotonic() - measured)
         record(directory / 'resources.json', samples)
-        record(directory / 'result.json', result)
         try:
             if (directory / 'owner.json').exists():
-                lab.down()
+                if args.first_workflow:
+                    if observer and observer.is_alive():
+                        raise RuntimeError('Observer remains unresolved; no concurrent cleanup permitted')
+                    owner = json.loads((directory / 'owner.json').read_text())
+                    record(directory / 'cleanup.json', stop_first_workflow(lab, owner))
+                else:
+                    lab.down()
+        except BaseException as cleanup_error:
+            result['passed'] = False
+            result['cleanup_error'] = type(cleanup_error).__name__
+            result['ownership'] = 'UNKNOWN; retain all evidence; no automatic retry or disposal'
+            raise
         finally:
-            (directory / 'private.env').unlink(missing_ok=True)
+            if not args.first_workflow:
+                (directory / 'private.env').unlink(missing_ok=True)
+            record(directory / 'result.json', result)
         print('Server contract evidence:', directory)
-    print('Actual PostgreSQL TLS and two-process publication/recovery API passed; full production qualification remains open.')
+    if not result['passed']:
+        raise RuntimeError('Selected contract has unresolved resource/cleanup evidence; see ' + str(directory))
+    print('Selected actual PostgreSQL/TLS contract passed; full production, BSD qualification and public first-workflow activation remain open.')
 
 
 if __name__ == '__main__':

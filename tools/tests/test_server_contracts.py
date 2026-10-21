@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Independent evidence cannot accept exit-zero with a missing/zero RSS emitter."""
 import importlib.util
+import ast
+import json
+from types import SimpleNamespace
 from pathlib import Path
 import unittest
 
@@ -32,3 +35,54 @@ class NativeServerEvidence(unittest.TestCase):
                     output(control=0), output(control=536870913)]:
             with self.subTest(raw=raw), self.assertRaises(ValueError):
                 SERVER.resource_evidence(raw)
+
+
+class FirstWorkflowDriver(unittest.TestCase):
+    def test_existing_setup_is_reused_without_registry_or_pull(self):
+        template = (SERVER.TEMPLATE / 'bootstrap.py.txt').read_text()
+        adapted = SERVER.first_workflow_bootstrap(template)
+        parsed = ast.parse(adapted)
+        setup = next(n for n in parsed.body if isinstance(n, ast.FunctionDef) and n.name == 'up')
+        calls = [n for n in ast.walk(setup) if isinstance(n, ast.Call)]
+        self.assertFalse(any(isinstance(n.func, ast.Attribute) and n.func.attr == 'urlopen' for n in calls))
+        self.assertFalse(any(isinstance(n.func, ast.Name) and n.func.id == 'remote' and n.args and isinstance(n.args[0], ast.List) and len(n.args[0].elts) > 1 and isinstance(n.args[0].elts[1], ast.Constant) and n.args[0].elts[1].value == 'pull' for n in calls))
+        self.assertIn("command=['podman','run','--pull=never','-d'", adapted)
+        self.assertIn("owner['image'] not in local[0].get('RepoDigests',[])", adapted)
+        self.assertIn("local[0].get('Architecture')!='arm64'", adapted)
+        self.assertIn("local[0].get('Os')!='linux'", adapted)
+        self.assertEqual(template, (SERVER.TEMPLATE / 'bootstrap.py.txt').read_text())
+
+    def test_option_namespace_is_not_replaced_by_build_loop(self):
+        parsed = ast.parse((Path(SERVER.__file__)).read_text())
+        main = next(n for n in parsed.body if isinstance(n, ast.FunctionDef) and n.name == 'main')
+        assignment = next(n for n in ast.walk(main) if isinstance(n, ast.Assign) and isinstance(n.value, ast.Call) and isinstance(n.value.func, ast.Attribute) and n.value.func.attr == 'parse_args')
+        namespace = assignment.targets[0].id
+        for loop in (n for n in ast.walk(main) if isinstance(n, (ast.For, ast.comprehension))):
+            self.assertFalse(any(isinstance(n, ast.Name) and n.id == namespace for n in ast.walk(loop.target)), 'build/iteration replaced the parsed option namespace')
+
+    def test_retained_stop_binds_immutable_container_identity(self):
+        owner = {'container_id': 'a' * 64, 'name': 'codevium-b02-test', 'token': 'owner'}
+        for failure in ('none', 'before-id', 'before-owner', 'after-id', 'still-running'):
+            with self.subTest(failure=failure):
+                calls = []
+                def remote(argv, **kwargs):
+                    calls.append(argv)
+                    if argv[1] == 'stop':
+                        return SimpleNamespace(stdout='')
+                    row = {'Id': owner['container_id'], 'Name': owner['name'], 'Config': {'Labels': {'io.codevium.b02.owner': owner['token']}}, 'State': {'Running': len(calls) == 1}}
+                    if failure == 'before-id' and len(calls) == 1 or failure == 'after-id' and len(calls) > 1:
+                        row['Id'] = 'b' * 64
+                    if failure == 'before-owner':
+                        row['Config']['Labels']['io.codevium.b02.owner'] = 'different'
+                    if failure == 'still-running':
+                        row['State']['Running'] = True
+                    return SimpleNamespace(stdout=json.dumps([row]))
+                lab = SimpleNamespace(remote=remote)
+                if failure == 'none':
+                    self.assertTrue(SERVER.stop_first_workflow(lab, owner)['container_stopped'])
+                else:
+                    with self.assertRaises(RuntimeError):
+                        SERVER.stop_first_workflow(lab, owner)
+                stops = [argv for argv in calls if argv[1] == 'stop']
+                self.assertEqual(len(stops), 0 if failure.startswith('before-') else 1)
+                self.assertTrue(all(argv[-1] == owner['container_id'] for argv in calls))

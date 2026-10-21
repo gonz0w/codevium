@@ -571,3 +571,21 @@ func TestWorkflowNestedCreationFieldsStayExact(t *testing.T) {
 		})
 	}
 }
+
+func TestWorkflowStagedHeartbeatRetainsTheExistingEnvelope(t *testing.T) {
+	c := heartbeatCommand()
+	body, _ := source.Canonical(c)
+	if _, err := parseWorkflowCommand(commandRequest(body)); err != nil {
+		t.Fatal("staged heartbeat lost existing contract", err)
+	}
+	for _, change := range []func(*wire.Command){
+		func(c *wire.Command) { c.TaskID = nil }, func(c *wire.Command) { c.WorkerEpoch = 0 }, func(c *wire.Command) { c.ExpectedVersion = 1 }, func(c *wire.Command) { c.ObjectiveID = c.TaskID }, func(c *wire.Command) { c.BaseRevision = c.Incarnation }, func(c *wire.Command) { c.Payload = json.RawMessage(`{"lease":60}`) },
+	} {
+		changed := c
+		change(&changed)
+		body, _ := source.Canonical(changed)
+		if _, err := parseWorkflowCommand(commandRequest(body)); err == nil {
+			t.Fatal("staged heartbeat widened the public contract")
+		}
+	}
+}

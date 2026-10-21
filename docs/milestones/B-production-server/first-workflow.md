@@ -45,8 +45,11 @@ New mutations use the current incarnation and `(DB now, DB now+60s]` expiry.
   base are required. Payload remains `{context}`. Preserve role/grant/reads and
   candidate; replace only canonical context, charge any new immutable blob, and
   increment the task version atomically with the receipt. It cannot renew a lease,
-  widen authority or promote a proposal. Context may record a publication request
-  key before submission and the returned revision ID afterwards for recovery.
+  widen authority or promote a proposal. Context records a publication request key and the deterministically computed
+  expected revision ID before submission when another principal must resume.
+  Receipts remain private to the original principal; a replacement uses the
+  checkpoint's expected ID to inspect a committed proposal, never another actor's
+  receipt. Missing inspection is unresolved, not proof that publication failed.
 - `publish-revision`: reuse the existing verified private PostgreSQL transaction.
   It publishes a proposal, never an accepted revision. The task's accepted base
   remains unchanged. Lost response is resolved by the existing receipt query.
@@ -81,3 +84,40 @@ No configuration flag, alternate public endpoint or environment variable activat
 the new actions. Public activation waits for the separately admitted native
 qualification and review. Main freeze25500336 and disabled Foundation384656092
 remain intact; no issuer/App/credential or deployment authority is added here.
+
+## Focused actual integration driver (not executed)
+
+`python3 tools/server-contracts.py --first-workflow` selects only
+`TestPostgresFirstWorkflowRecoveryAPI`. It reuses the existing owned PostgreSQL
+setup, verified DB TLS/non-owner role, actual mTLS, protocol COMMIT-loss bridge,
+two API processes and one replacement. A test-executable-only child mounts the
+staged dispatcher through the same private HTTP router; `codevium-server` keeps
+its fixed heartbeat-only production dispatcher and gains no activation option.
+
+The case independently counts committed work/capacity/quota, checks meaningful
+unscoped/scoped/pooled RLS after creation, races claims, checkpoints the expected
+proposal identity, uploads real source/metadata, loses a backend-confirmed COMMIT
+acknowledgment, kills an API at an observed pre-COMMIT quota wait, restarts, waits
+for actual DB lease expiry, and resumes as a different principal. The replacement
+reads the persisted expected revision ID and verifies revision/source bytes;
+original-principal receipts remain private. Quota failure rolls back partial work,
+and current certificate revocation denies old-owner receipt recovery.
+
+This option requires an already available, independently admitted exact local
+Linux ARM64 PostgreSQL image and uses `--pull=never`; it cannot fetch an image or
+create/start/reconfigure a VM. It stops only the freshly verified recorded
+container ID, then retains the container, volume, image, private credentials and
+run files. Observation failure, unresolved observer or container identity/stop
+makes the result fail closed. Destructive disposal is a later explicit action.
+Default invocation selects only the original native test, so adding this case
+does not widen existing campaigns implicitly.
+
+The driver is source, not native admission. Historical OPEN/UNKNOWN ownership,
+unaccepted caches and consumed attempts remain blocking, including when a new
+lab name is proposed. Source compilation, pure driver tests and a clean review do
+not authorize executing the option. Linux component results cannot qualify
+FreeBSD/OpenBSD or activate the supported public route.
+
+The [single proposed execution](first-workflow-execution.md) records exact scope,
+limits, temporary effects and retained-data cleanup. It remains blocked by
+original custody and exact environment/cache admission; it grants no execution.

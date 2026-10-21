@@ -107,3 +107,13 @@ concurrency, database durability, process restart, mTLS or COMMIT ambiguity.
 The actual two-API PostgreSQL/fault/native acceptance for the new first-work
 inputs remains NOT RUN, and the public dispatcher stays heartbeat-only. No
 existing native result, failed attempt, capacity budget or BS gate is replaced.
+
+The focused actual case is now implemented in
+`internal/server/workflow_integration_test.go` and selected only by the separately
+admitted `--first-workflow` option of the existing driver. It exercises actual
+PostgreSQL/RLS, mTLS, concurrent claims, ambiguous COMMIT, pre-COMMIT process death,
+restart and different-principal resume; see the frozen first-work contract above.
+Its execution remains NOT RUN. The test-only child uses the same HTTP router;
+production command activation remains held. Omitted-scope RLS is checked only
+after independently counted durable task creation, with an authenticated scoped
+positive control and a post-COMMIT unscoped pool check.

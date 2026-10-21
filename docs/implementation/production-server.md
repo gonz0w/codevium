@@ -302,3 +302,11 @@ PostgreSQL concurrency/RLS, mTLS, COMMIT-loss and restart qualification followed
 by independently reviewed activation under the unchanged native gates. Project
 and identity installation, scheduling, governing acceptance and provider delivery
 remain separate open production work.
+
+The [focused integration driver](../milestones/B-production-server/first-workflow.md#focused-actual-integration-driver-not-executed)
+now supplies the missing whole-workflow case using the existing PostgreSQL/TLS,
+COMMIT bridge and process fixture. It is explicit opt-in, uses only an admitted
+already-local pinned image with `--pull=never`, and stops/retains its exact owned
+container instead of deleting data. It has not executed. The historical
+ownership/cache/consumed-attempt holds must be reconciled independently before any
+new campaign; changing a run name does not satisfy that precondition.
