@@ -51,3 +51,9 @@
     justify their operating cost. Define workload and latency, throughput,
     resource, conflict/repair and recovery budgets before performance or scale
     claims; qualify actual providers and platforms independently.
+
+## Task context
+
+Use the [local task context](docs/engineering/agent-tasks.md) for the compact shared
+packet and repository command/path index. Existing instructions, required reviews
+and source/native execution and acceptance gates remain authoritative.
