@@ -201,9 +201,35 @@ func (s *Server) authenticate(ctx context.Context, certs []*x509.Certificate, pr
 			return nil, state, fault(403, "scope-rejected")
 		}
 	}
+	if e = refreshAuthentication(ctx, tx, &state, certs[0], roots, intermediates, project != ""); e != nil {
+		return nil, state, e
+	}
 	valid = true
 	return tx, state, nil
 }
+
+// Principal/membership/charter locks may wait after the initial certificate
+// verification. Complete authentication against fresh database time, including
+// every certificate in the selected current chain. This does not replace the
+// command's later effect-time authority checks.
+func refreshAuthentication(ctx context.Context, tx pgx.Tx, state *session, leaf *x509.Certificate, roots, intermediates *x509.CertPool, projectScoped bool) error {
+	var now time.Time
+	if err := tx.QueryRow(ctx, "SELECT clock_timestamp()").Scan(&now); err != nil {
+		return fault(503, "unavailable")
+	}
+	if !leaf.NotAfter.After(now) {
+		return fault(401, "identity-rejected")
+	}
+	if _, err := leaf.Verify(x509.VerifyOptions{Roots: roots, Intermediates: intermediates, CurrentTime: now, KeyUsages: []x509.ExtKeyUsage{x509.ExtKeyUsageClientAuth}}); err != nil {
+		return fault(401, "identity-rejected")
+	}
+	if projectScoped && now.Unix() >= state.grant.Deadline {
+		return fault(403, "scope-rejected")
+	}
+	state.now = now
+	return nil
+}
+
 func checkCharter(id string, body []byte, now time.Time, action string) error {
 	var grant charter
 	if source.ID("policy", body) != id || source.DecodeCanonical(body, &grant) != nil || grant.Budget < 0 || grant.Deadline < 1 || grant.Actions == nil || grant.Paths == nil || !slices.IsSorted(grant.Actions) || len(slices.Compact(slices.Clone(grant.Actions))) != len(grant.Actions) {

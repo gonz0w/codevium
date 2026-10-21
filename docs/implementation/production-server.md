@@ -34,9 +34,18 @@ reservation. Exact content replay and committed/unknown receipt queries recheck
 the charter after lookup, without reapplying historical request expiry or
 incarnation. Scripted PostgreSQL-boundary regressions cover these guards and
 unchanged lost-COMMIT classification. Actual PostgreSQL contention/native checks
-remain required before publication of this source follow-up. Certificate-chain
-expiry across authentication waits remains a separate gap; this change does not
-claim that every current-security timing boundary is qualified.
+remain required before publication of this source follow-up.
+
+The BS-01 authentication follow-up reads fresh database time after the principal,
+membership and charter lock waits, then re-verifies the client certificate and
+its current chain and checks the project charter deadline before returning an
+authenticated transaction. Leaf expiry at its exact deadline is rejected, as in
+the principal binding check. Discovery refreshes certificate validity without
+requiring a project charter. A failed clock read denies authentication. The
+scripted transaction and disposable in-memory certificate regressions cover
+these completion-time boundaries; they do not qualify actual PostgreSQL waits,
+revocation ordering, or certificate/charter expiry during later operation waits.
+Those effect-time and native acceptance gates remain open.
 
 The BS-01/BS-06 stored-upload receipt validator also checks the documented canonical
 `{id,byte_length}` result, 64-hex content/incarnation identities and the original
