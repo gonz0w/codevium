@@ -74,8 +74,10 @@ Retain existing bounds: DB 2 CPUs/768 MiB/256 PIDs/64 connections, 256-MiB owned
 PostgreSQL data cap and at least 4 GiB VM free space. API lifetime RSS <=512 MiB
 each, conservative sum of all three <=1 GiB; control <=512 MiB. Four Go processors
 maximum; offline compilation <=120 seconds per binary. Setup <=600 seconds,
-selected test <=120 seconds, measured lane <=180 seconds. Mandatory observation
-is every two seconds; a failed/missing sample or unquiesced observer prevents PASS.
+selected test <=120 seconds, measured lane <=180 seconds. Observation rounds
+wait two seconds between rounds; each remote sampling command may take up to ten
+seconds. This is not a guaranteed two-second completed-sample cadence. A failed/
+missing sample or unquiesced observer prevents PASS.
 Proposed outer guardian: at most 1,500 seconds work plus 120 seconds cleanup,
 then hard stop at 1,620 seconds. This outer guardian is an admission requirement,
 not an implemented or currently running authority in this source driver.
