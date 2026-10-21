@@ -50,7 +50,7 @@ func (tx *revisionTx) take(kind, sql string, args []any) revisionSQL {
 	if next.kind != kind || !strings.Contains(sql, next.fragment) {
 		tx.t.Fatalf("got %s %s; expected %s %s", kind, sql, next.kind, next.fragment)
 	}
-	if !strings.Contains(sql, "clock_timestamp()") || strings.Contains(sql, "UPDATE codevium.requests") {
+	if sql != `SELECT slot FROM codevium.queue_slots WHERE project_id IS NULL ORDER BY slot LIMIT 1 FOR UPDATE SKIP LOCKED` && (!strings.Contains(sql, "clock_timestamp()") || strings.Contains(sql, "UPDATE codevium.requests")) {
 		if len(args) == 0 || args[0] != tx.project {
 			tx.t.Fatal("missing certificate-selected project predicate", sql, args)
 		}

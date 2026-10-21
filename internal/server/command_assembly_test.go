@@ -141,6 +141,11 @@ func TestAssembledHeartbeatMutationUsesSharedCharterDeadlineAndAtomicReceipt(t *
 	for _, commitFailure := range []bool{false, true} {
 		t.Run(fmt.Sprint(commitFailure), func(t *testing.T) {
 			f := publicationInput()
+			f.state.class = "agent"
+			f.state.actions = []string{"heartbeat"}
+			f.state.grant.Actions = []string{"heartbeat"}
+			f.policy = []byte(`{"actions":["heartbeat"],"budget":100,"deadline":1900000050,"paths":["."]}`)
+			f.policyID = revisionOracleID("policy", f.policy)
 			c := heartbeatCommand()
 			c.Incarnation = &f.state.incarnation
 			lease := f.now.Add(20 * time.Second)
@@ -148,7 +153,7 @@ func TestAssembledHeartbeatMutationUsesSharedCharterDeadlineAndAtomicReceipt(t *
 				{kind: "exec", fragment: "INSERT INTO codevium.requests", affected: 1},
 				{kind: "row", fragment: "SELECT clock_timestamp()", values: []any{f.now}},
 				{kind: "row", fragment: "FOR SHARE OF o", values: []any{strings.Repeat("e", 32), f.now.Add(time.Minute)}},
-				{kind: "row", fragment: "FOR UPDATE", values: []any{*c.TaskID}},
+				{kind: "row", fragment: "FOR UPDATE", values: []any{*c.TaskID, int64(4), (*string)(nil)}},
 				{kind: "row", fragment: "SELECT clock_timestamp()", values: []any{f.now}},
 				{kind: "row", fragment: "UPDATE codevium.tasks", values: []any{lease, int64(4)}, check: func(args []any) {
 					if len(args) != 7 || args[1] != *c.TaskID || args[2] != f.state.actor || args[3] != c.WorkerEpoch || args[5] != f.state.grant.Deadline || args[6] != c.ExpiresUnix {
@@ -156,6 +161,21 @@ func TestAssembledHeartbeatMutationUsesSharedCharterDeadlineAndAtomicReceipt(t *
 					}
 				}},
 				{kind: "exec", fragment: "UPDATE codevium.requests", affected: 1},
+			}
+			cp := []byte(`{"candidate":null,"context":{},"grant":{"actions":["heartbeat"],"budget":100,"deadline":1900000010,"paths":["."]},"reads":[],"role":"source","schema":"codevium.checkpoint/v1"}`)
+			cpID, owner := revisionOracleID("blob", cp), f.state.actor
+			oldLease := f.now.Add(5 * time.Second)
+			extra := []revisionSQL{
+				{kind: "row", fragment: "FROM codevium.objectives o", values: []any{int64(1), "running", f.now.Add(time.Minute), f.policyID, (*string)(nil)}},
+				{kind: "row", fragment: "FROM codevium.policies", values: []any{f.policy}},
+				{kind: "row", fragment: "FROM codevium.tasks", values: []any{(*string)(nil), "agent", "owned", &owner, int64(1), int64(4), &oldLease, (*string)(nil), &cpID, false}},
+			}
+			extra = append(extra, blobSQL(cpID, cp)...)
+			steps = append(steps[:5], append(extra, steps[5:]...)...)
+			steps[len(steps)-2].check = func(args []any) {
+				if args[4] != time.Unix(1900000010, 0) || args[5] != f.state.grant.Deadline {
+					t.Fatal("heartbeat widened checkpoint deadline", args)
+				}
 			}
 			tx := f.tx(t, steps)
 			if commitFailure {

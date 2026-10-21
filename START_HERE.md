@@ -15,8 +15,10 @@ API-death recovery tests. The local PR54 assembly reconciles DB-time heartbeat
 renewal with strict content/revision/heartbeat receipt validation and fresh
 charter checks on replay. Existing native reports qualify only their recorded
 inputs; the assembled source still needs actual PostgreSQL/platform checks.
-Revision/work publication, workers and
-full BS-T01..10/CV-T17 remain open. K05 completion
+The [first-work workflow](docs/milestones/B-production-server/first-workflow.md)
+connects atomic creation, claim, checkpoint, private publication and retrieval in
+staged PostgreSQL source. Its public activation and actual database/mTLS/restart
+qualification, workers and full BS-T01..10/CV-T17 remain open. K05 completion
 is not a prerequisite. Preserve existing checks and evidence; avoid further local
 fixture optimization as a substitute for the required server. The sequence below
 describes the earlier local milestone and is subordinate to this priority.

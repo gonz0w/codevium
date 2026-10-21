@@ -17,7 +17,7 @@ import (
 
 // parseCommand bounds metadata independently of binary transfers. It deliberately
 // does not add heartbeat to the historical SQLite command/action namespace.
-func parseCommand(r *http.Request) (wire.Command, error) {
+func readCommand(r *http.Request) (wire.Command, error) {
 	if len(r.Header.Values("Content-Type")) != 1 || r.Header.Get("Content-Type") != "application/json" {
 		return wire.Command{}, fault(400, "invalid-envelope")
 	}
@@ -28,7 +28,10 @@ func parseCommand(r *http.Request) (wire.Command, error) {
 	if e != nil {
 		return wire.Command{}, fault(400, "invalid-body")
 	}
-	c, e := wire.Parse(body)
+	return wire.Parse(body)
+}
+func parseCommand(r *http.Request) (wire.Command, error) {
+	c, e := readCommand(r)
 	if e != nil {
 		return c, e
 	}
@@ -76,6 +79,8 @@ type heartbeatResult struct {
 
 func validCommandReceipt(action string, body []byte, status int, key string) bool {
 	switch action {
+	case "create-objective", "claim", "checkpoint":
+		return validWorkflowReceipt(action, body, status, key)
 	case "content:write":
 		return validUploadReceipt(body, status, key)
 	case "publish-revision":
@@ -153,7 +158,9 @@ func (s *Server) heartbeatTransaction(ctx context.Context, tx pgx.Tx, state sess
 	// unchanged locked row; they are not proof that the deadline was checked
 	// after that wait. Preserve objective-before-task ordering.
 	var locked string
-	e = tx.QueryRow(ctx, `SELECT id FROM codevium.tasks WHERE project_id=$1 AND id=$2 FOR UPDATE`, project, *c.TaskID).Scan(&locked)
+	var taskVersion int64
+	var taskBase *string
+	e = tx.QueryRow(ctx, `SELECT id,version,source_revision FROM codevium.tasks WHERE project_id=$1 AND id=$2 FOR UPDATE`, project, *c.TaskID).Scan(&locked, &taskVersion, &taskBase)
 	if errors.Is(e, pgx.ErrNoRows) {
 		return nil, "", false, fault(409, "stale-owner")
 	}
@@ -166,6 +173,30 @@ func (s *Server) heartbeatTransaction(ctx context.Context, tx pgx.Tx, state sess
 	if c.ExpiresUnix <= now.Unix() || c.ExpiresUnix > now.Unix()+60 {
 		return nil, "", false, fault(409, "expired-request")
 	}
+	// Renewal uses the immutable objective/checkpoint authority too. Public
+	// heartbeat has no causal fields, so read those from the locked task only;
+	// ownership still comes exclusively from the authenticated actor/request.
+	if state.class != "agent" {
+		return nil, "", false, fault(403, "scope-rejected")
+	}
+	o, err := readWorkflowObjective(ctx, tx, state, project, objective, "heartbeat")
+	if err != nil {
+		return nil, "", false, err
+	}
+	authority := c
+	authority.ObjectiveID, authority.ExpectedVersion, authority.BaseRevision = &objective, taskVersion, taskBase
+	until := earlier(deadline, time.Unix(state.grant.Deadline, 0))
+	until = earlier(until, time.Unix(o.grant.Deadline, 0))
+	paths, _, until, err := revisionTaskAuthority(ctx, tx, project, authority, state.actor, o.grant, until, now)
+	if err != nil {
+		return nil, "", false, err
+	}
+	for _, path := range paths {
+		if !revisionPathAllowed(state.grant.Paths, path) {
+			return nil, "", false, fault(403, "scope-rejected")
+		}
+	}
+	deadline = until
 	var lease time.Time
 	var version int64
 	// This transaction already owns the task row, so deadline predicates cannot

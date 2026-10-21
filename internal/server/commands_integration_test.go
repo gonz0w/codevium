@@ -59,9 +59,25 @@ func heartbeatContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, agen
 		}
 	}
 	task, objective := strings.Repeat("d", 32), strings.Repeat("e", 32)
+	expectedCheckpoints := map[string]string{}
 	for _, project := range []string{a, b} {
 		sql(`INSERT INTO codevium.objectives(project_id,id,version,state,charter_id,budget_limit,deadline) SELECT project_id,$2,1,'running',charter_id,100,clock_timestamp()+interval '20 seconds' FROM codevium.project_authority WHERE project_id=$1`, project, objective)
-		sql(`INSERT INTO codevium.tasks(project_id,id,objective_id,kind,state,owner,owner_epoch,version,lease_until) VALUES($1,$2,$3,'agent','owned',$4,1,7,clock_timestamp()+interval '2 seconds')`, project, task, objective, actor)
+		var policy []byte
+		if e := admin.QueryRow(ctx, `SELECT p.body FROM codevium.policies p JOIN codevium.project_authority a ON a.project_id=p.project_id AND a.charter_id=p.id WHERE p.project_id=$1`, project).Scan(&policy); e != nil {
+			t.Fatal(e)
+		}
+		var grant charter
+		if source.DecodeCanonical(policy, &grant) != nil {
+			t.Fatal("invalid heartbeat fixture charter")
+		}
+		cp, e := source.Canonical(revisionCheckpoint{Candidate: nil, Context: json.RawMessage(`{}`), Grant: grant, Reads: []source.Read{}, Role: "heartbeat", Schema: "codevium.checkpoint/v1"})
+		if e != nil {
+			t.Fatal(e)
+		}
+		cpID := source.ID("blob", cp)
+		expectedCheckpoints[project] = cpID
+		sql(`INSERT INTO codevium.blobs(project_id,id,body,byte_length) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING`, project, cpID, cp, len(cp))
+		sql(`INSERT INTO codevium.tasks(project_id,id,objective_id,kind,state,owner,owner_epoch,version,lease_until,checkpoint_id,attempts) VALUES($1,$2,$3,'agent','owned',$4,1,7,clock_timestamp()+interval '2 seconds',$5,1)`, project, task, objective, actor, cpID)
 	}
 	command := heartbeatCommand()
 	command.TaskID = &task
@@ -96,7 +112,7 @@ func heartbeatContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, agen
 	if e := admin.QueryRow(ctx, `SELECT count(*) FROM codevium.requests WHERE project_id=$1 AND principal_id=$2 AND request_id=$3`, a, actor, command.RequestID).Scan(&count); e != nil {
 		t.Fatal(e)
 	}
-	if version != 7 || epoch != 1 || checkpoint != nil || !lease.Equal(deadline) || count != 1 {
+	if version != 7 || epoch != 1 || checkpoint == nil || *checkpoint != expectedCheckpoints[a] || !lease.Equal(deadline) || count != 1 {
 		t.Fatal("heartbeat changed causal state, exceeded grant deadline or duplicated receipt")
 	}
 	var response wire.Response

@@ -42,6 +42,10 @@ knowing an object digest. No multi-project mutation is implicit.
 
 ## Commands and durable replay
 
+The owner-approved [first-work contract](first-workflow.md) fixes the initial
+controller creation and root-agent claim/checkpoint/retrieval payloads. Its staged
+implementation is not public route activation or native acceptance.
+
 Reuse all exact `wire.Command` fields, schema `codevium.commands/v1`, strict
 integer-only JSON decoding, duplicate/case-alias/unknown-field rejection and
 explicit null references. Preserve canonical source/payload semantics from the
@@ -51,7 +55,9 @@ PostgreSQL implementation must reject each not-yet-implemented action explicitly
 Add server `heartbeat` with payload `{}`, required task ID/owner epoch, null
 objective/base references and expected_version=0. It extends only the matching
 unexpired owner lease using DB time, without changing task version/checkpoint;
-it cannot revive an expired claim. A checkpoint changes its own causal version
+it cannot revive an expired claim. Renewal also validates the current immutable
+objective policy and checkpoint lineage, including the heartbeat capability,
+path narrowing and all grant deadlines; renewal cannot widen a task grant. A checkpoint changes its own causal version
 under the existing ownership contract. Agent and executor claims have separate
 30-second leases/10-second heartbeat schedules in the frozen workload.
 

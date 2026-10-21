@@ -89,3 +89,21 @@ Evidence binds executable inputs, compiler/modules/image/schema, exact topology,
 fixture/observer configuration, outcomes and all failed attempts. A candidate can
 be admitted for implementation while these product tests remain unpassed. No
 full production or scale claim follows from the B01 metadata result.
+
+## First-work implementation increment
+
+The owner-approved [frozen first-work contract](first-workflow.md) is traced to
+BS-T01/02/03/04/08. `internal/server/workflow_test.go` exercises the actual staged
+transaction functions through the existing pgx boundary: atomic controller
+creation and quota/queue/ID rollback, nested exact payload fields, durable receipt
+recovery, claim capacity and owner fencing, context-only checkpoints, task-backed
+private publication, verified revision retrieval and checkpoint recovery through
+a new API object. `command_assembly_test.go` also caps heartbeat at the narrowed
+checkpoint deadline; the opt-in native heartbeat fixture now supplies a real
+immutable checkpoint rather than a NULL checkpoint.
+
+These are source/ordering regressions. Scripted rows do not qualify SQL/RLS,
+concurrency, database durability, process restart, mTLS or COMMIT ambiguity.
+The actual two-API PostgreSQL/fault/native acceptance for the new first-work
+inputs remains NOT RUN, and the public dispatcher stays heartbeat-only. No
+existing native result, failed attempt, capacity budget or BS gate is replaced.

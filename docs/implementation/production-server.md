@@ -280,3 +280,25 @@ validation/atomic governing delivery and BS-T09/CV-T17's real 2,000-agent worklo
 remain B02 work on this same integration PR. Real providers, BSD/untrusted execution,
 FWS and complete forge replacement keep their dependent gates. No capacity claim
 or paid infrastructure follows from this bounded read fixture.
+
+## Staged first-work workflow
+
+The [owner-approved contract](../milestones/B-production-server/first-workflow.md)
+now connects controller-only atomic objective/explicit initial task creation to
+root-agent claim, durable context checkpoint, private revision publication and
+verified task/revision inspection. Queue slots, ready/active counters, immutable
+policy/checkpoint bytes, quota and mutation receipts use the existing PostgreSQL
+schema and transaction boundary. Reclaim advances the owner epoch; exact receipt
+replay resolves the original request without repeating queue or quota effects.
+Heartbeat validates the checkpoint lineage and cannot renew beyond its grant.
+
+`workflow` is a staged application entry point using actual current certificate
+authentication and transaction functions. It is deliberately not called by
+`ServeHTTP`; no flag or alternate public route activates it. The public API can
+still run only the previously exposed discovery/content/receipt/heartbeat
+capabilities at their recorded qualification limits. The new workflow cannot yet
+be run end to end through a supported HTTP command route. It needs actual
+PostgreSQL concurrency/RLS, mTLS, COMMIT-loss and restart qualification followed
+by independently reviewed activation under the unchanged native gates. Project
+and identity installation, scheduling, governing acceptance and provider delivery
+remain separate open production work.

@@ -473,7 +473,9 @@ func revisionTaskAuthority(ctx context.Context, tx pgx.Tx, project string, c wir
 			if !sameRevision(base, c.BaseRevision) {
 				return nil, 0, until, fault(409, "stale-base")
 			}
-			if lease.Before(until) {
+			// Heartbeat may renew an unexpired lease, bounded by every immutable
+			// grant above. Publications remain bounded by the existing lease.
+			if c.Action != "heartbeat" && lease.Before(until) {
 				until = *lease
 			}
 			leafPaths, leafVersion = record.Grant.Paths, version
