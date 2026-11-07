@@ -209,9 +209,9 @@ def _inert(repository, name, entry, contract):
         value = tomllib.loads(text)
     except ValueError:
         return False
-    return (set(value) == ROLE_FIELDS and value.get("name") in ROLES and
-            value.get("name") == Path(name).stem and
-            all(isinstance(value.get(key), str) and value[key].strip() for key in ROLE_FIELDS))
+    return (set(value) == ROLE_FIELDS and
+            all(isinstance(value.get(key), str) and value[key].strip() for key in ROLE_FIELDS) and
+            value["name"] in ROLES and value["name"] == Path(name).stem)
 
 
 def inspect(repository, context, policy_revision, policy_path):

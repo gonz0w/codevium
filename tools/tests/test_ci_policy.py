@@ -227,6 +227,16 @@ class PolicyFixture(unittest.TestCase):
     def test_reviewed_role_is_inert_source(self):
         self.assertEqual(self.candidate({".codex/agents/temper_workflow.toml": ROLE})["route"], "SOURCE_ONLY")
 
+    def test_role_contract_rejects_non_string_name_without_crashing(self):
+        key = ".codex/agents/temper_workflow.toml"
+        for value in [b'["temper_workflow"]', b'{ value = "temper_workflow" }']:
+            with self.subTest(value=value):
+                bad = ROLE.replace(b'name = "temper_workflow"', b'name = ' + value)
+                self.policy["contracts"][key]["sha256"] = self.sha(bad)
+                self.base_policy()
+                self.assertEqual(self.candidate({key: bad})["route"], "POLICY_REVIEW")
+                self.git("reset", "--hard", self.base)
+
     def test_stale_and_boolean_numeric_bindings_are_rejected(self):
         result = self.candidate()
         for key, value in [("head", "f" * 40), ("repository_id", True), ("policy_revision", "f" * 40),
