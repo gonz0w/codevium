@@ -1,5 +1,17 @@
 # Continuous integration
 
+## Approved C01 offline increment — 2026-11-07
+
+The owner approved the separately reviewed C01 source/native policy and bounded
+offline implementation in [issue #56](https://github.com/gonz0w/codevium/issues/56).
+The [offline policy helper](ci-policy.md) separates reviewed source mechanics,
+native qualification and execution admission without activating a new CI route.
+This supersedes proposal-only sequencing for that offline increment only.
+The workflow and gates described below remain active and unchanged; publication,
+runner admission, check transition and the existing freeze require their later
+exact-source/control review and authority. Do not use an offline result as a
+replacement for an existing required check or native qualification.
+
 The bootstrap CI follows FWS's private local-runner model. GitHub remains the
 temporary development control plane while Codevium's native execution engine
 is researched. Foundation checks do not establish product execution guarantees.

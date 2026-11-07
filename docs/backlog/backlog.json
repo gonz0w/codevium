@@ -861,6 +861,29 @@
       ],
       "timebox": "Qualify after the prerequisite capabilities; use one integrated outcome PR rather than PRs per test or document.",
       "state": "open"
+    },
+    {
+      "id": "C01",
+      "title": "chore(ci): design separate hygiene and platform qualification gates",
+      "milestone": "M0 Foundation",
+      "labels": [
+        "foundation",
+        "research"
+      ],
+      "dependencies": [],
+      "objective": "Deliver the reviewed source/native CI policy and its owner-selected bounded offline mechanics while preserving the existing native qualification and publication controls.",
+      "deliverables": [
+        "Reviewed policy, trust/source binding, independent negative scenarios and staged activation/rollback design in existing issue56.",
+        "Owner-selected manual standard-library classifier, mechanical result propagation, exact-author guard, fictional Git regression evidence and reference documentation; no active workflow, Makefile, hook, runner, product or historical-evidence change.",
+        "Any later actual adoption dossier, native execution, check/protection/freeze transition and publication requires its own exact reviewed source, authority and check evidence; the offline increment grants none."
+      ],
+      "acceptance": [
+        "Review the source/native policy and adversarial design scenarios without treating documentation as executed implementation or native qualification.",
+        "The selected offline increment has meaningful observed red/green, applicable permitted source checks and separate exact-source review; synthetic authority/results are not live enforcement or qualification.",
+        "Keep existing required gates and holds; separately record any later implementation/activation scope and actual check results. No forged status, bypass, automatic native dispatch, new initial adoption or closed unmet product acceptance."
+      ],
+      "timebox": "One bounded offline preparation and existing source gates/review after the reviewed design; stop on drift or unavailable gates. Native/model runs, installation, source publication, activation and freeze changes remain unselected.",
+      "state": "open"
     }
   ]
 }
