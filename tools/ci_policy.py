@@ -161,13 +161,18 @@ def _blob(repository, entry):
     return data
 
 
-def _policy(repository, revision, path):
+def _policy(repository, revision, path, document=None):
     if _git(repository, "cat-file", "-t", _oid(revision)).strip() != b"commit":
         raise PolicyError("policy revision must be a commit")
     tree = _tree(repository, revision)
-    if path not in tree:
-        raise PolicyError("trusted policy is absent")
-    raw = _blob(repository, tree[path])
+    if document is None:
+        if path not in tree:
+            raise PolicyError("trusted policy is absent")
+        raw = _blob(repository, tree[path])
+    else:
+        if not isinstance(document, bytes) or len(document) > MAX_BLOB:
+            raise PolicyError("invalid external policy document")
+        raw = document
     value = _json(raw)
     if (not isinstance(value, dict) or set(value) !=
             {"schema", "repository_id", "owner_id", "target_ref", "contracts"} or
@@ -214,7 +219,7 @@ def _inert(repository, name, entry, contract):
             value["name"] in ROLES and value["name"] == Path(name).stem)
 
 
-def inspect(repository, context, policy_revision, policy_path):
+def inspect(repository, context, policy_revision, policy_path, *, policy_document=None):
     """Inspect immutable objects using a caller-admitted policy, without execution."""
     if os.name != "posix":
         raise PolicyError("offline Git reader requires POSIX process-group cleanup")
@@ -223,7 +228,7 @@ def inspect(repository, context, policy_revision, policy_path):
     _oid(policy_revision)
     if not isinstance(context, dict) or set(context) != CONTEXT_FIELDS:
         raise PolicyError("invalid context fields")
-    policy, policy_digest, policy_tree = _policy(repository, policy_revision, policy_path)
+    policy, policy_digest, policy_tree = _policy(repository, policy_revision, policy_path, policy_document)
     for key in ["repository_id", "head_repository_id", "author_id"]:
         if type(context[key]) is not int:
             raise PolicyError("invalid provider numeric identity")

@@ -141,7 +141,12 @@ no actual product/native suite, provider, model, runner or CI. Initial scaffold 
 and substantive copy/role/helper regressions preceded their fixes; actual commands,
 results and final source/review identity belong in the C01 issue, not this manual.
 
-Live provider authentication, push/dispatch handling, an admitted actual adoption
+The unpublished [activation candidate](ci-activation.md) adds an independently
+admitted external policy port and a source-only Actions adapter. The original
+manual helper still reports `UNWIRED` / `NOT_ESTABLISHED`; the new adapter is not
+live. It turns no fixture result into authentication or native authority.
+
+Live provider enforcement, push/dispatch qualification, an admitted actual adoption
 dossier, native/observer qualification, full merge-attribution proof, source-only
 bootstrap/control transition, freeze updates and runtime enforcement remain
 unperformed. Existing native failures, budgets, protections and original PRs are

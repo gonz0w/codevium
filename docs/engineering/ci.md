@@ -1,5 +1,14 @@
 # Continuous integration
 
+## Prepared activation patch — not live
+
+The owner selected an unpublished [exact workflow/rollback candidate](ci-activation.md)
+after the offline increment. It proposes a real source-only gate with an external
+admitted verifier root, a separately named exact bootstrap check, and held
+native/observer execution. This is source for review, not live policy. Main's
+current workflow, required contexts and freeze remain authoritative until a
+separately authorized transition.
+
 ## Approved C01 offline increment — 2026-11-07
 
 The owner approved the separately reviewed C01 source/native policy and bounded
