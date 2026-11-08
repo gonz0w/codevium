@@ -265,6 +265,27 @@ class SourceRunnerSelection(unittest.TestCase):
                 self.assertTrue(requested <= (self.source_labels | self.native_labels))
 
 
+class AttachedCacheHygiene(unittest.TestCase):
+    def test_attached_root_cache_is_clean_but_unrelated_input_still_blocks(self):
+        fixture = fixtures.PolicyFixture(methodName="runTest")
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        fixture.write(".gitignore", (ROOT / ".gitignore").read_bytes())
+        fixture.write(".python-version", (ROOT / ".python-version").read_bytes())
+        fixture.commit()
+        spec = importlib.util.spec_from_file_location("fixture_cache", ROOT / "tools/ci-cache.py")
+        cache = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cache)
+        with tempfile.TemporaryDirectory(prefix="c01-cache-") as temporary:
+            cache.attach(fixture.repo, Path(temporary), "gonz0w/codevium")
+            self.assertTrue((fixture.repo / ".tools").is_symlink())
+            self.assertEqual(ACTIONS.POLICY._git(fixture.repo, "ls-files", "--others", "--exclude-standard"), b"")
+            ACTIONS.clean(fixture.repo)
+            fixture.write("unreviewed.py", b"# unexpected input\n")
+            with self.assertRaisesRegex(ValueError, "untracked checkout input"):
+                ACTIONS.clean(fixture.repo)
+
+
 class ExternalDossier(unittest.TestCase):
     def test_dossier_must_be_external_owner_only_regular_json_without_duplicates(self):
         with tempfile.TemporaryDirectory(prefix="c01-dossier-") as temporary:

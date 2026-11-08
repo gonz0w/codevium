@@ -12,6 +12,11 @@ title/DCO rules and full product commands in the Makefile. Add no dependency,
 hosted runner, model/API call or status writer. Source jobs reuse existing pinned
 tools; missing tools fail instead of installing them.
 
+The scoped cache is attached as the generated root `.tools` symlink. The exact
+`/.tools` ignore rule covers that link and an ordinary cache directory. Checkout
+hygiene still rejects unrelated untracked input; do not add a broad exemption to
+make an unexpected file disappear.
+
 ## Source selector decision — preparation only
 
 On 2026-11-07 the owner [selected bounded isolation fix preparation](https://github.com/gonz0w/codevium/issues/56#issuecomment-6715900160).
