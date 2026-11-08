@@ -115,8 +115,10 @@ ordinary hygiene nor native qualification. Manual fixture output is not live CI.
 C01 used a distinct temporary required context for one exact approved squash,
 restored the freeze first, verified full canonical author/trailer/signature/tree
 and sole parent, then qualified standing hygiene before restoring ordinary gates
-and retiring the freeze. Full attribution parity was established before main
-publication; canonical readback was a consistency check, not first discovery.
+and retiring the freeze. Before main publication, the owner explicitly accepted
+the observed canary attribution and its listed target/message/source differences;
+this was not a provider guarantee. Canonical readback was a consistency check,
+not first discovery of the author's identity.
 
 Future verifier/workflow, required-check, permission, freeze, selector or merge
 changes need actual authority and reviewed transition/rollback. A content dossier

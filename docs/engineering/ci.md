@@ -137,7 +137,7 @@ change requires reviewed pins and native evidence, rather than skipping the lane
 `python3 tools/scan-admission.py` is an explicit networked security-review action,
 separate from ordinary CI. It records source and actual-linked-binary SBOM/Go
 advisory results and exact input hashes. The binary scan must include the cgo
-driver. CI binds the dated record; it does not silently turn it into a current
+driver. The admitted native lane binds that dated record without making it a current
 scan or claim that Go analysis covers bundled C. Product qualification repeats
 that scan against implemented runtime code.
 
@@ -162,7 +162,7 @@ candidate and all input hashes. `--explore` permits dirty local development with
 writing tracked evidence. After committing inputs, explicitly run
 `python3 tools/scan-product.py`, then `python3 tools/product-check.py --record`.
 The separate networked security scan covers source/tests and the actual linked CLI;
-ordinary CI validates that dated record's complete input inventory offline.
+the admitted native verification lane validates that dated record's complete input inventory offline.
 See [scope and test traceability](../implementation/source-store.md) for shared M2
 gates still owned by K02–K05. The lane executes the admitted fixed Go source
 fixtures and local synthetic providers. Arbitrary source execution and real
