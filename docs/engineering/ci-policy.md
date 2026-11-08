@@ -147,7 +147,7 @@ manual helper still reports `UNWIRED` / `NOT_ESTABLISHED`; the new adapter is no
 live. It turns no fixture result into authentication or native authority.
 
 Live provider enforcement, push/dispatch qualification, an admitted actual adoption
-dossier, native/observer qualification, full merge-attribution proof, source-only
+dossier, native/observer qualification, accepted main-attribution parity, source-only
 bootstrap/control transition, freeze updates and runtime enforcement remain
 unperformed. Existing native failures, budgets, protections and original PRs are
 not satisfied or renewed by this helper. No speed or cost savings are measured.

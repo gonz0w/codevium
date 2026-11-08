@@ -9,6 +9,12 @@ native/observer execution. This is source for review, not live policy. Main's
 current workflow, required contexts and freeze remain authoritative until a
 separately authorized transition.
 
+The owner selected the candidate's source-selector isolation fix for preparation:
+same registered executor, proposed `codevium-c01-source` replacing native custom
+label eligibility during source admission. The [decision and controlled order](ci-activation.md)
+supersede the earlier fixed-label preparation. This is not a live runner-label
+change or a new trial allowance; the published/active source and holds remain.
+
 ## Approved C01 offline increment — 2026-11-07
 
 The owner approved the separately reviewed C01 source/native policy and bounded

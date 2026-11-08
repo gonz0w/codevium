@@ -235,6 +235,36 @@ class ActionsFixture(unittest.TestCase):
             self.assertNotEqual(run().returncode, 0)
 
 
+class SourceRunnerSelection(unittest.TestCase):
+    source_labels = {"self-hosted", "macos", "arm64", "codevium-c01-source"}
+    native_labels = {"self-hosted", "macos", "arm64", "codevium-local"}
+
+    def test_every_candidate_job_requires_and_fits_the_source_selector(self):
+        import yaml
+        workflow = yaml.safe_load((ROOT / ".github/workflows/repository.yml").read_text())
+        self.assertEqual(set(workflow["jobs"]), {"hygiene", "pr-title", "dco", "c01-bootstrap"})
+        for name, job in workflow["jobs"].items():
+            with self.subTest(job=name):
+                requested = {label.casefold() for label in job["runs-on"]}
+                self.assertTrue(requested <= self.source_labels)
+                self.assertFalse(requested <= self.native_labels)
+
+    def test_frozen_legacy_jobs_are_excluded_only_after_old_label_removal(self):
+        import yaml
+        # Read the actual frozen legacy workflow as data; execute none of its jobs.
+        frozen = ACTIONS.POLICY._git(ROOT, "show",
+                                    "1ce25fee139c7042cdc4cc175a1621ce7424eee9:.github/workflows/repository.yml")
+        legacy = yaml.safe_load(frozen)
+        self.assertTrue(any(step.get("run") == "make verify" for job in legacy["jobs"].values()
+                            for step in job["steps"]))
+        for name, job in legacy["jobs"].items():
+            with self.subTest(job=name):
+                requested = {label.casefold() for label in job["runs-on"]}
+                self.assertFalse(requested <= self.source_labels)
+                # A positive control proves why adding a label alone cannot isolate.
+                self.assertTrue(requested <= (self.source_labels | self.native_labels))
+
+
 class ExternalDossier(unittest.TestCase):
     def test_dossier_must_be_external_owner_only_regular_json_without_duplicates(self):
         with tempfile.TemporaryDirectory(prefix="c01-dossier-") as temporary:
