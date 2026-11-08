@@ -102,7 +102,11 @@ and writable payloads. Subject to separate owner authority and fresh checks:
    Read its assigned PR/merge identities; complete and separately review the exact
    short-lived external admission. Do not change the reviewed source.
 4. With no older runnable jobs, enable the existing workflow and admit the existing
-   runner for bounded source checks. Ordinary hygiene truthfully fails this
+   runner for bounded source checks. Close and reopen only the exact bootstrap PR
+   at the unchanged head to generate the existing `pull_request: reopened` event;
+   enabling a workflow alone does not replay an event from its disabled interval.
+   Recheck the same PR/base/head/tree. Do not use a new commit or held manual
+   dispatch as a substitute. Ordinary hygiene truthfully fails this
    policy patch. Require actual bootstrap/title/DCO checks from Actions app15368;
    prove a bad candidate fails before opening the publication window.
 5. While frozen, replace only hygiene's required context in main ruleset25105730
