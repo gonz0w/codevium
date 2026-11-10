@@ -1,10 +1,11 @@
-# Offline source and qualification policy
+# Source and qualification policy mechanics
 
 The owner approved the reviewed [C01 design](https://github.com/gonz0w/codevium/issues/56#issuecomment-6714168665)
-and bounded offline implementation on 2026-11-07. This replaces C01's proposal-only
-sequencing for this increment. The active [CI contract](ci.md), workflow, runner,
-required checks and publication freeze remain unchanged. No current PR has been
-admitted to a new source-only route.
+and bounded offline implementation on 2026-11-07. The subsequent owner-selected
+[activation](https://github.com/gonz0w/codevium/issues/56#issuecomment-6716523368)
+integrated the Actions adapter and qualified ordinary source hygiene separately
+from native execution. The [CI contract](ci.md) and [admission procedure](ci-activation.md)
+describe standing policy; issue56 owns actual transition evidence and limits.
 
 [tools/ci_policy.py](../../tools/ci_policy.py) implements manual policy mechanics.
 It reads immutable Git objects, selects a route and propagates supplied results.
@@ -28,8 +29,9 @@ development Python remains pinned by `.python-version`. The caller supplies:
 Repository/actor IDs must be integers, not JSON booleans. Only `pull_request` is
 implemented. Push and manual-dispatch adapters remain unavailable and fail closed;
 there is no guessed base or automatic retry. Provider identity, policy admission,
-toolchain identity and observed execution must be authenticated by a future trusted
-adapter. Numbers, digests, supplied JSON and account names alone prove no authority.
+toolchain identity and observed execution must be authenticated outside this
+manual helper. The Actions adapter supplies its separately admitted boundary;
+numbers, digests, supplied JSON and account names alone prove no authority.
 
 The inspector requires complete non-shallow SHA-1 history, current base ancestry
 in the head, and a synthetic merge with ordered base/head parents whose tree is
@@ -141,13 +143,14 @@ no actual product/native suite, provider, model, runner or CI. Initial scaffold 
 and substantive copy/role/helper regressions preceded their fixes; actual commands,
 results and final source/review identity belong in the C01 issue, not this manual.
 
-The unpublished [activation candidate](ci-activation.md) adds an independently
-admitted external policy port and a source-only Actions adapter. The original
-manual helper still reports `UNWIRED` / `NOT_ESTABLISHED`; the new adapter is not
-live. It turns no fixture result into authentication or native authority.
+The integrated [Actions adapter](ci-activation.md) uses an independently admitted
+external policy port and runs actual source checks. The original manual helper
+still reports `UNWIRED` / `NOT_ESTABLISHED`; those are its own result limits, not a
+claim that the adapter remains unpublished. Fixtures never provide authentication
+or native authority.
 
-Live provider enforcement, push/dispatch qualification, an admitted actual adoption
-dossier, native/observer qualification, accepted main-attribution parity, source-only
-bootstrap/control transition, freeze updates and runtime enforcement remain
-unperformed. Existing native failures, budgets, protections and original PRs are
+The C01 transition has actual main-attribution, bootstrap and standing
+positive/negative evidence. It is not a dossier for another PR. Push/manual/observer
+execution remains held; product/native and runtime qualification remain separate
+and unmet where their issues say so. Existing failures, budgets and other PRs are
 not satisfied or renewed by this helper. No speed or cost savings are measured.

@@ -1,51 +1,44 @@
 # Continuous integration
 
-## Prepared activation patch — not live
+## Source CI and native qualification
 
-The owner selected an unpublished [exact workflow/rollback candidate](ci-activation.md)
-after the offline increment. It proposes a real source-only gate with an external
-admitted verifier root, a separately named exact bootstrap check, and held
-native/observer execution. This is source for review, not live policy. Main's
-current workflow, required contexts and freeze remain authoritative until a
-separately authorized transition.
+The owner-approved [C01 activation](https://github.com/gonz0w/codevium/issues/56#issuecomment-6716523368)
+integrated the source-only adapter through [PR67](https://github.com/gonz0w/codevium/pull/67).
+Ordinary source hygiene and applicable native qualification are separate results.
+Use [source admission and recovery](ci-activation.md) for the standing procedure;
+[issue #56](https://github.com/gonz0w/codevium/issues/56) owns the actual transition
+evidence and remaining documentation acceptance.
 
-The owner selected the candidate's source-selector isolation fix for preparation:
-same registered executor, proposed `codevium-c01-source` replacing native custom
-label eligibility during source admission. The [decision and controlled order](ci-activation.md)
-supersede the earlier fixed-label preparation. This is not a live runner-label
-change or a new trial allowance; the published/active source and holds remain.
-
-## Approved C01 offline increment — 2026-11-07
-
-The owner approved the separately reviewed C01 source/native policy and bounded
-offline implementation in [issue #56](https://github.com/gonz0w/codevium/issues/56).
-The [offline policy helper](ci-policy.md) separates reviewed source mechanics,
-native qualification and execution admission without activating a new CI route.
-This supersedes proposal-only sequencing for that offline increment only.
-The workflow and gates described below remain active and unchanged; publication,
-runner admission, check transition and the existing freeze require their later
-exact-source/control review and authority. Do not use an offline result as a
-replacement for an existing required check or native qualification.
-
-The bootstrap CI follows FWS's private local-runner model. GitHub remains the
-temporary development control plane while Codevium's native execution engine
-is researched. Foundation checks do not establish product execution guarantees.
+GitHub remains the bootstrap development control plane. Jobs reuse the existing
+private macOS ARM64 runner and pinned tools. A source result establishes no product
+execution guarantee, native qualification, platform support or measured savings.
 
 ## Active gates
 
-Every main push and PR runs `repo-hygiene`: required files, local doc links,
-strict configuration parsing, immutable action pins, whitespace, source/secret
-patterns, backlog contracts, workflow/shell lint, foundation regressions, and
-Gitleaks. PRs also require `pr-title` and `dco`. There are no path-filtered
-required jobs or passing skipped validation gates.
+PRs require actual `repo-hygiene`, `pr-title` and `dco` results from GitHub Actions.
+Hygiene uses an independently admitted verifier root, exact content contracts,
+current provider/source identities and existing tool digests. It executes source,
+link/configuration/backlog, lint, secret and selected regression checks; it accepts
+only admitted `SOURCE_ONLY` work. There are no path-filtered required jobs or
+passing skipped validation gates.
 
-An explicit manual dispatch with `observer_diagnostics=true` instead runs
-[bounded observer research](../research/qualification/observer-delay.md). That
-dispatch uses the distinct `observer-diagnostics` check name and emits no required
-`repo-hygiene` result. It cannot clear a retained qualification failure. Ordinary
-PRs, main pushes and default dispatches always run the full verification lane.
+`FULL_REQUIRED` work retains its native hold and fails acceptance while required
+native evidence is unavailable. `POLICY_REVIEW` cannot approve its own workflow,
+tool or verifier change. This adapter has no native-allow input. Main push and
+manual/observer dispatch are held before checkout; the observer input is not
+execution authority or an alternative qualification path.
 
-The same local entry point is `make verify`. Its research lane installs the
+The distinct `c01-bootstrap-source` job remains for exact bootstrap admission.
+With ordinary `bootstrap: null` admission it fails, and it is not an ordinary
+required context. A workflow can therefore have that expected bootstrap failure
+while all three ordinary required checks pass. Never describe it as native success.
+
+## Native commands and qualification
+
+The full local entry point remains `make verify`, under its separate native
+authority and budgets. The source adapter does not run it or `make qualify`.
+The native lanes below describe their unchanged contracts and historical evidence,
+not a routine source-CI execution allowance. The research lane installs the
 suite-pinned Go archive, checks formatting/vet, verifies recorded fixture input
 digests, and runs the isolated standard-library fixtures with the race detector
 and test cache disabled. The earlier experiments have no provider/network calls. This is a
@@ -62,25 +55,33 @@ not bypass that gate or establish native BSD database support.
 
 ## Runner trust and operation
 
-Jobs require `self-hosted`, `macOS`, `ARM64`, and `codevium-local`. A fixed
+Source jobs require `self-hosted`, `macOS`, `ARM64`, and `codevium-c01-source`.
+The same registered runner retains only that custom source label; the old
+`codevium-local` custom label is absent, so legacy native selectors cannot match.
+Adding the source label while retaining native eligibility is insufficient. A fixed
 metadata guard permits only the repository owner's same-repository PRs before
 checkout. Other candidates fail visibly and require a separately trusted workflow.
 Workflow permissions default to read-only; checkout credentials are not persisted;
 actions use immutable SHAs inherited from the reviewed suite foundation.
 
 ```sh
-python3 tools/local-runner.py install
-python3 tools/local-runner.py start
 python3 tools/local-runner.py status
+python3 tools/local-runner.py start
 python3 tools/local-runner.py stop
 ```
 
 The runner is registered only to `gonz0w/codevium`. State, credentials, logs, and
 workspaces stay under ignored owner-only `.tools/local-runner/`. Installation
-verifies a pinned macOS ARM64 archive. The runner's own updater stays enabled.
-The listener is a background process, not a login item or system service. Start
-it after reboot; an offline runner leaves checks queued, with no hosted fallback.
-Stop after active jobs finish. GitHub runner status is the connectivity authority.
+verifies a pinned macOS ARM64 archive and is a separate provisioning action, not
+routine source admission. Do not register a new runner or change labels merely
+because a check is queued. The runner's own updater stays enabled.
+
+Before starting, admit the actual source/content dossier, finite work-item budget
+and complete queue under the standing procedure. The listener is a bounded
+background process, not a login item or system service; leave it offline between
+batches. An offline runner leaves checks queued, with no hosted fallback. Stop
+owned work within its budget and prove process cleanup. GitHub runner status is
+the connectivity authority; a removed PID file alone is insufficient.
 
 AWS/GitHub credential environment variables and the SSH agent socket are removed
 from job launch. Jobs still execute as the maintainer and are not OS-sandboxed.
@@ -89,15 +90,19 @@ isolation research and native qualification.
 
 The hygiene checkout attaches a repository, platform, architecture, and Python
 version scoped cache under `RUNNER_TOOL_CACHE`. Checkout cleanup removes only
-the `.tools` link. Bootstrap still verifies artifact markers/digests and pinned
-Python package hashes; no GitHub-hosted cache storage is used.
+the `.tools` link. Source admission verifies existing binary digests, artifact
+markers, Python/PyYAML versions and pin-file digests. Missing tools fail without
+installation. No GitHub-hosted cache storage is used.
 
 ## Repository protections
 
-After the bootstrap push, apply the checked-in main and release-tag rulesets.
-Required checks are `repo-hygiene`, `pr-title`, and `dco`; main is linear, signed,
-and protected from deletion and force pushes. GitHub plan support must be checked;
-an unavailable API is recorded as a limitation, never as a passing protection.
+Required checks are `repo-hygiene`, `pr-title`, and `dco` from Actions app15368;
+main remains linear, signed, and protected from deletion and force pushes, with
+resolved conversations. The owner authorized retirement of the separate bootstrap
+update freeze only after actual canonical/standing proof and final control review.
+Other protections and each PR's merge-authorization requirement remain intact.
+Read current controls before consequential actions; unavailable evidence is not a
+passing protection. Source admission grants neither merge nor release authority.
 
 ## Future native execution
 
@@ -132,7 +137,7 @@ change requires reviewed pins and native evidence, rather than skipping the lane
 `python3 tools/scan-admission.py` is an explicit networked security-review action,
 separate from ordinary CI. It records source and actual-linked-binary SBOM/Go
 advisory results and exact input hashes. The binary scan must include the cgo
-driver. CI binds the dated record; it does not silently turn it into a current
+driver. The admitted native lane binds that dated record without making it a current
 scan or claim that Go analysis covers bundled C. Product qualification repeats
 that scan against implemented runtime code.
 
@@ -157,7 +162,7 @@ candidate and all input hashes. `--explore` permits dirty local development with
 writing tracked evidence. After committing inputs, explicitly run
 `python3 tools/scan-product.py`, then `python3 tools/product-check.py --record`.
 The separate networked security scan covers source/tests and the actual linked CLI;
-ordinary CI validates that dated record's complete input inventory offline.
+the admitted native verification lane validates that dated record's complete input inventory offline.
 See [scope and test traceability](../implementation/source-store.md) for shared M2
 gates still owned by K02–K05. The lane executes the admitted fixed Go source
 fixtures and local synthetic providers. Arbitrary source execution and real
@@ -172,8 +177,9 @@ See [the resource method](../implementation/native-resources.md) and
 [ADR 0008](../adr/0008-native-sampling-and-terminal-accounting.md) for native
 sampling cadence, terminal visibility, conservative CPU bounds, complete traces
 and preserved failures. Interrupted-compiler CPU and governed throughput remain
-separate gates. The 30-minute CI job watchdog includes this serial matrix; avoid
-running another Codevium qualification matrix concurrently on the same host.
+separate gates. The earlier full-native CI job's 30-minute watchdog included this
+serial matrix; avoid concurrent admitted qualification matrices on the same host.
+The source adapter does not execute this matrix.
 The product harness verifies temporary native idle/system sleep assertions owned
 by its guard PID. The native host must use AC power. Assertions end with the
 qualification process, including failure, without changing persistent power
@@ -181,10 +187,10 @@ settings. Forced sleep still fails the sampling gate; preserve that failed run.
 
 The signed `684812b` product recording passed in approximately 20m44s measured
 from recording-log creation to final write, before the other foundation/research
-steps. It cannot fit the earlier 20-minute job watchdog. The 30-minute overall
-job timeout accommodates the complete serial suite; it does not change any
-individual scenario, compiler, resource, cadence or throughput budget. Manual
-observer research retains its separate five-minute step timeout.
+steps. It could not fit the earlier 20-minute job watchdog. The historical
+30-minute full-native timeout accommodated the complete serial suite without
+changing scenario, compiler, resource, cadence or throughput budgets. The observer's
+five-minute step bound grants no current dispatch authority; that entry point is held.
 The test observer requests verified native user-interactive thread QoS and records
 sampling work/wait durations. This is an explicit measurement profile, not a
 real-time scheduling guarantee; actual 50-ms coverage remains required.
@@ -194,8 +200,9 @@ The product lane also measures all six existing interruption schedules under
 input/digest-bound report retains full samples and every outcome, including
 failures; same-input retries cannot erase an unresolved failure. The CPU gate
 uses whole-host capacity through proved interrupted-session retirement plus all
-available compiler waits. Exact aborted CPU is not inferred. CI independently
-reruns these six schedules and the 30 normal-wait scenarios at one candidate.
+available compiler waits. Exact aborted CPU is not inferred. The admitted native
+lane independently reruns these six schedules and the 30 normal-wait scenarios at
+one candidate; source CI does not rerun them.
 
 Under [ADR 0010](../adr/0010-governed-throughput-and-qualification-audit.md), the
 same product execution audits the reviewed failure/measurement catalog against
@@ -205,8 +212,9 @@ unproved retirement fail capability CI. Each normal lifecycle retains full
 first-proposal-to-observed-governing-promotion timing and actual dimensions.
 The resulting work-results separates failure coverage from `m2_qualified`.
 `make qualify` additionally requires complete M2; it must fail while the admitted
-governed workload/rate remains unqualified. Required CI stays fully enabled.
+governed workload/rate remains unqualified. Native requirements remain intact;
+source-only acceptance does not run or clear them.
 
 ## Current checks and qualification history
 
-Under [ADR 0013](../adr/0013-current-verification-and-qualification-history.md), required CI evaluates every current check against the unchanged bounds. Historical same-input failures are retained and reported separately instead of making `all_runs_passed=false` when every current schedule passed. Known unresolved evidence is tracked in the input-bound M2 blocker inventory and prevents `make qualify` from succeeding, including on a clean runner cache. Clearing that history requires evidence-backed disposition, never a cache reset or an override flag.
+Under [ADR 0013](../adr/0013-current-verification-and-qualification-history.md), full native verification evaluates each current native check against unchanged bounds. Historical same-input failures are retained and reported separately instead of making `all_runs_passed=false` when every current schedule passed. Source CI checks archived evidence integrity without turning it into fresh native execution. Known unresolved evidence is tracked in the input-bound M2 blocker inventory and prevents `make qualify` from succeeding, including on a clean runner cache. Clearing that history requires evidence-backed disposition, never a cache reset or an override flag.
