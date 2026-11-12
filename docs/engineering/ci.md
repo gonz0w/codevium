@@ -218,3 +218,35 @@ source-only acceptance does not run or clear them.
 ## Current checks and qualification history
 
 Under [ADR 0013](../adr/0013-current-verification-and-qualification-history.md), full native verification evaluates each current native check against unchanged bounds. Historical same-input failures are retained and reported separately instead of making `all_runs_passed=false` when every current schedule passed. Source CI checks archived evidence integrity without turning it into fresh native execution. Known unresolved evidence is tracked in the input-bound M2 blocker inventory and prevents `make qualify` from succeeding, including on a clean runner cache. Clearing that history requires evidence-backed disposition, never a cache reset or an override flag.
+
+## Bounded runner storage
+
+Storage prevention C02 uses the optional Agent Temper guard from reviewed revision
+`1c9e9fb7e5e1152691dbc669d5f7222a7c0c377d`, copied as
+`tools/storage_guard.py` with local attribution. This is separate from any pinned
+method bundle; it does not claim a new Temper adoption or activate a runner.
+
+Before linking the scoped cache, `tools/ci-cache.py` checks its actual external
+location. Local defaults are 20 GB allocated retained output, 2 GB additional peak
+allocation and 200 GB host free-space reserve, all decimal bytes. The reserve must
+still remain after that peak. The check repeats even when the cache link already
+exists. Exceeding a limit stops attachment; changing a limit requires reviewed
+local policy, not a retry that disables the guard. This snapshot does not reserve
+space: concurrent jobs need combined peak accounting and further substantial
+stages must preflight their own external output roots. It does not bound every
+native workload or prevent all writers on the host.
+
+Keep downloaded pinned tools distinct from compiler caches and owned run output.
+Keep source, necessary small reproducers, compact text results and unresolved
+failure evidence. Use one verified reusable input per identity instead of dated
+full copies. Disposable runs must clean only their own explicitly disposable
+outputs on success, failure and interruption, preserving required diagnostics.
+Never purge an entire cache tree: it can contain tool releases, source, fuzz seeds
+and retained products. VM backing dependencies and active holds remain protected.
+Record retained bytes and host free space at handoff, including output outside
+the repository. No automatic retrospective cleanup is authorized by this rule.
+
+The guard can also inspect staged or current-tree Git blobs. That optional command
+is not yet wired into Codevium's admission path. The changed cache helper requires
+current C01 exact-source admission and all existing checks before actual use;
+source tests alone do not establish live enforcement or native qualification.

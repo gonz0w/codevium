@@ -51,3 +51,11 @@
     justify their operating cost. Define workload and latency, throughput,
     resource, conflict/repair and recovery budgets before performance or scale
     claims; qualify actual providers and platforms independently.
+
+## Storage at handoff
+
+Follow the [bounded runner storage policy](docs/engineering/ci.md#bounded-runner-storage).
+Account for external tool caches and task workspaces, not only the checkout.
+Retain source and compact useful evidence; do not keep full per-run output by
+habit. Exceeding a budget stops new generation, not preservation of active work.
+Existing cleanup approval and source/native admission boundaries remain binding.

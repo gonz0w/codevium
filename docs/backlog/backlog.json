@@ -888,6 +888,26 @@
       ],
       "timebox": "One bounded isolation fix preparation after the unavailable paused-dispatch source stage, with scoped local gates, normal hooks and separate final review. No live workflow/label mutation, source push, fresh CI trial, native/model execution, install or main transition is selected; stop at the tested signed candidate and concrete next decision.",
       "state": "open"
+    },
+    {
+      "id": "C02",
+      "title": "chore(storage): preflight retained runner output before tool allocation",
+      "milestone": "M0 Foundation",
+      "labels": [
+        "foundation"
+      ],
+      "dependencies": [],
+      "objective": "Prevent repeated local runner cache growth with explicit read-only capacity gates while preserving source, required evidence and current execution holds.",
+      "deliverables": [
+        "Scoped cache preflight before attachment, including external runner output and documented20GB budget,2GB peak and200GB host reserve.",
+        "Portable storage guard pinned to reviewed Agent Temper source, local lifecycle instructions and offline failure tests."
+      ],
+      "acceptance": [
+        "Offline positive and failure regressions pass; actual source review distinguishes source preparation from admitted runner execution.",
+        "No data deletion, native/product campaign, security change or automatic runner activation; existing C01 admission and mandatory checks remain binding."
+      ],
+      "timebox": "One isolated source candidate, small standard-library tests and independent review. Stop before live execution/publication that needs current exact-source admission.",
+      "state": "open"
     }
   ]
 }

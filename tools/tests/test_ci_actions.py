@@ -277,7 +277,8 @@ class AttachedCacheHygiene(unittest.TestCase):
         cache = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cache)
         with tempfile.TemporaryDirectory(prefix="c01-cache-") as temporary:
-            cache.attach(fixture.repo, Path(temporary), "gonz0w/codevium")
+            with mock.patch.object(cache, "preflight"):
+                cache.attach(fixture.repo, Path(temporary), "gonz0w/codevium")
             self.assertTrue((fixture.repo / ".tools").is_symlink())
             self.assertEqual(ACTIONS.POLICY._git(fixture.repo, "ls-files", "--others", "--exclude-standard"), b"")
             ACTIONS.clean(fixture.repo)
