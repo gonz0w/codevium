@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -39,7 +40,7 @@ class CacheGuards(unittest.TestCase):
             (root / '.python-version').write_text(platform.python_version() + '\n')
             (root / '.tools').mkdir()
             (root / '.tools/keep').write_text('existing workspace state\n')
-            with self.assertRaisesRegex(ValueError, 'checkout must clean'):
+            with mock.patch.object(CACHE, 'preflight'), self.assertRaisesRegex(ValueError, 'checkout must clean'):
                 CACHE.attach(root, root / 'cache', 'gonz0w/codevium')
             self.assertTrue((root / '.tools/keep').is_file())
 

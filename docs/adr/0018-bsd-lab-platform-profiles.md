@@ -43,10 +43,9 @@ choices, not product prerequisites.
   profile, including native RSS/sleep/QoS controls. Those controls describe that
   recorded profile. BSD needs proved native units, coverage, cadence and terminal
   accounting. Preserve all Mac tests, budgets, failed history and open observations.
-- [Current CI](../engineering/ci.md) selects a trusted self-hosted Mac runner.
-  Required `repo-hygiene` runs `make verify`, including native research/product/
-  server lanes. There is no docs-only exception. No workflow, required check,
-  novelty veto or runner setting changes here.
+- [Current CI](../engineering/ci.md) separates admitted source checks from
+  [local product verification](../engineering/local-product-ci.md). Neither
+  provides BSD evidence. This decision changes no runner or gate.
 - The local October 19 refresh consumed its one-attempt authority and failed an
   unknown-current-UID veto before native stages. It stays failed; no attribution,
   retry or old-evidence rebinding follows from this ADR. The proposed Apple-specific
@@ -92,12 +91,8 @@ focused source changes; independently review exact inputs and bounded effects;
 qualify BSD under separate execution authority; only then propose required-CI/
 profile transitions. Authorized agents may admit designs through the existing
 document lifecycle; no routine product human approval stage is introduced.
-This turn's native/VM restrictions remain in force.
-
-If existing CI cannot pass without prohibited native execution, leave the docs PR
-blocked. GitHub's documented commit-message skip can prevent that execution while
-required checks remain pending and prohibit merge. Do not fabricate statuses,
-use an admin bypass, remove gates or run the skipped native lane manually.
+This design grants no native execution authority. Preserve required checks
+and leave affected work blocked when an applicable gate cannot run.
 
 ## Alternatives and revisit triggers
 
