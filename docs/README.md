@@ -49,6 +49,7 @@
 - [Coding standards](engineering/standards.md)
 - [Dependencies](engineering/dependencies.md)
 - [CI](engineering/ci.md)
+- [Offline source/native policy mechanics](engineering/ci-policy.md)
 - [Git and releases](engineering/git-and-releases.md)
 - [Bootstrap status](engineering/bootstrap-status.md)
 - [Design templates](templates/README.md)
