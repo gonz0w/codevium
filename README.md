@@ -1,5 +1,8 @@
 # Codevium
 
+[Agent Temper project policy and routing](PROJECT.md) index the pinned method
+and existing contribution, verification and authority rules.
+
 Codevium is an agent-first software factory intended for public use. Give it an
 outcome, resources, and operating boundaries; local or cloud agents coordinate
 source changes, validation, infrastructure, delivery, and maintenance through one

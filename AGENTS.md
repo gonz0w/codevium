@@ -51,3 +51,13 @@
     justify their operating cost. Define workload and latency, throughput,
     resource, conflict/repair and recovery budgets before performance or scale
     claims; qualify actual providers and platforms independently.
+
+## Agent Temper routing
+
+Apply the pinned [method](.agent-temper/METHOD.md), the selected
+[Codex profile](.agent-temper/profiles/codex.md) and [project policy](PROJECT.md)
+alongside all existing instructions. Only when delegation is already authorized,
+use the policy's bounded role routing, explicit fallback and default serial limit.
+The lead owns tracker updates and integration and verifies returned evidence;
+final review must be separate from authorship. Routing grants no permissions,
+concurrency or native authority, and source parsing does not prove runtime use.
