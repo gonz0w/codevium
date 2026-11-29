@@ -1,5 +1,8 @@
 # Codevium
 
+[Agent Temper project policy and routing](PROJECT.md) index the pinned method
+and existing contribution, verification and authority rules.
+
 Codevium is an agent-first software factory intended for public use. Give it an
 outcome, resources, and operating boundaries; local or cloud agents coordinate
 source changes, validation, infrastructure, delivery, and maintenance through one
@@ -17,6 +20,10 @@ NAS and EdgeWall illustrate optional dependent systems a delivery might configur
 Azure, AWS and other providers can integrate through qualified adapters. Lab
 services and checkout paths are not product prerequisites. No real provider
 support is implemented yet.
+
+**Local deployment:** [Install Codevium and run two agents on a Go repository](docs/implementation/local-deployment.md).
+The local workflow includes independent VM validation, signed acceptance, and
+retrieval of the accepted revision after restart.
 
 **Production priority:** [B01 is admitted](docs/milestones/B-production-server/admission.md)
 under ADR 0017. [B02's server capability](docs/implementation/production-server.md)

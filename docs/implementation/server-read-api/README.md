@@ -8,7 +8,7 @@ content capability and component security/resource behavior, not the complete pr
 
 Each run binds exact source bytes/hashes, built binaries, pinned compiler/
 module/image inputs, native stdout/stderr, cgroup/disk samples and owned cleanup.
-`sources.json` reconstructs each input from merged main commit `1ce25fe` plus
+`sources.json` reconstructs each input from its recorded base commit plus
 ordered line edits with exact old bytes (new files explicitly prove absence at
 that base and apply one insertion into empty bytes), avoiding repeated copies of unchanged
 source. The checker reconstructs every variant and verifies its pre-execution
@@ -51,3 +51,5 @@ The [assembled publication check](publication-qualification.json) records the si
 all six interrupted and thirty normal native lifecycle scenarios, the 40-case
 reviewed audit, and the final PostgreSQL publication/recovery lab. Complete M2
 and production qualification remain false. All eleven owned attempts are cleaned.
+
+Run `cc15eab680ba4c32b7f6aed0e2965450` on November 29, 2026 exercised the integrated source tree `5b8c870187b617643528178bbfb180f3d0535894` against PostgreSQL 18.6 on Linux ARM64. Its 185 captured files use PR head `1b325c93d76a59d72a485f0efec6c2259e72d4c0` as their reconstruction base. Container and volume lookup returned absent, and a separate guest check confirmed removal of the private directory. Earlier run records retain their original bases and results.

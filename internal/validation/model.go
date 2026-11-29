@@ -80,6 +80,7 @@ func Raw(b []byte) string { sum := sha256.Sum256(b); return hex.EncodeToString(s
 
 type Tool struct {
 	Argv     []string          `json:"argv"`
+	Packages []string          `json:"packages,omitempty"`
 	Binary   string            `json:"binary"`
 	Files    map[string]string `json:"files"`
 	Platform string            `json:"platform"`
@@ -111,18 +112,19 @@ func Environment() []string {
 }
 
 type Manifest struct {
-	CapabilityIDs []string `json:"capability_ids"`
-	Environment   []string `json:"environment"`
-	Issuer        string   `json:"issuer"`
-	Oracle        string   `json:"oracle"`
-	Profile       string   `json:"profile,omitempty"`
-	PublicKey     []byte   `json:"public_key"`
-	Required      []string `json:"required"`
-	Schema        string   `json:"schema"`
-	Scope         string   `json:"scope"`
-	TargetTrees   []string `json:"target_trees"`
-	Tool          Tool     `json:"tool"`
-	Trees         []string `json:"trees"`
+	CapabilityIDs []string    `json:"capability_ids"`
+	Environment   []string    `json:"environment"`
+	Issuer        string      `json:"issuer"`
+	Oracle        string      `json:"oracle"`
+	Profile       string      `json:"profile,omitempty"`
+	PublicKey     []byte      `json:"public_key"`
+	Required      []string    `json:"required"`
+	Schema        string      `json:"schema"`
+	Scope         string      `json:"scope"`
+	TargetTrees   []string    `json:"target_trees"`
+	Tool          Tool        `json:"tool"`
+	Trees         []string    `json:"trees"`
+	HTTPChecks    []HTTPCheck `json:"http_checks,omitempty"`
 }
 
 func NewManifest(tool Tool, issuer, scope string, key ed25519.PublicKey, caps []string) Manifest {
@@ -140,13 +142,26 @@ func (m Manifest) Check() error {
 	var expected Manifest
 	if m.Profile == WorkloadProfile {
 		expected = NewWorkloadManifest(m.Tool, m.Issuer, m.Scope, m.PublicKey, m.CapabilityIDs)
+	} else if m.Profile == GoHTTPProfile {
+		var err error
+		expected, err = NewGoHTTPManifest(m.Tool, m.Issuer, m.Scope, m.PublicKey, m.CapabilityIDs, m.HTTPChecks)
+		if err != nil {
+			return err
+		}
+	} else if m.Profile == FirstServiceProfile {
+		expected = NewFirstServiceManifest(m.Tool, m.Issuer, m.Scope, m.PublicKey, m.CapabilityIDs)
 	} else {
 		expected = NewManifest(m.Tool, m.Issuer, m.Scope, m.PublicKey, m.CapabilityIDs)
 	}
-	if !reflect.DeepEqual(m, expected) || len(m.PublicKey) != ed25519.PublicKeySize || !source.ValidID(m.Issuer, 32) || !source.ValidID(m.Scope, 32) || len(m.CapabilityIDs) != 2 || !slices.IsSorted(m.CapabilityIDs) || m.CapabilityIDs[0] == m.CapabilityIDs[1] || !filepath.IsAbs(m.Tool.Binary) || m.Tool.Version != "go1.27.2" || m.Tool.Platform != runtime.GOOS+"/"+runtime.GOARCH {
+	if !reflect.DeepEqual(m, expected) || len(m.PublicKey) != ed25519.PublicKeySize || !source.ValidID(m.Issuer, 32) || !source.ValidID(m.Scope, 32) || len(m.CapabilityIDs) != 2 || !slices.IsSorted(m.CapabilityIDs) || m.CapabilityIDs[0] == m.CapabilityIDs[1] || !filepath.IsAbs(m.Tool.Binary) || m.Tool.Version != "go1.27.2" || !toolPlatform(m) {
 		return errors.New("invalid governed fixture manifest")
 	}
 	return nil
+}
+
+func toolPlatform(m Manifest) bool {
+	return m.Tool.Platform == runtime.GOOS+"/"+runtime.GOARCH ||
+		(m.Profile == GoHTTPProfile && m.Tool.Platform == "linux/arm64")
 }
 
 type Predicate struct {
@@ -225,7 +240,7 @@ func Verify(e Envelope, m Manifest, c source.Composition, id string, artifact []
 	want.Expires = p.Expires
 	want.Passed = p.Passed
 	want.Failures = p.Failures
-	if !reflect.DeepEqual(p, want) || p.Issued < 0 || p.Issued > now || p.Expires <= now || p.Expires <= p.Issued || p.Expires > p.Issued+60 || !slices.Contains(m.TargetTrees, c.TreeID) || c.ObjectiveID != m.Scope || !slices.IsSorted(p.Failures) || p.Failures == nil || len(p.Failures) > len(m.Required) || p.Passed != (len(p.Failures) == 0) {
+	if !reflect.DeepEqual(p, want) || p.Issued < 0 || p.Issued > now || p.Expires <= now || p.Expires <= p.Issued || p.Expires > p.Issued+60 || !m.AllowsComposition(c.TreeID) || c.ObjectiveID != m.Scope || !slices.IsSorted(p.Failures) || p.Failures == nil || len(p.Failures) > len(m.Required) || p.Passed != (len(p.Failures) == 0) {
 		return p, errors.New("evidence bindings rejected")
 	}
 	if executionFailure {

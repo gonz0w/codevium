@@ -15,5 +15,22 @@ const (
 // Callers must bound manifest and total content allocations before loading blobs.
 // Identity, path, mode, symlink and canonical-manifest rules match Validate.
 func (t Tree) ValidateServer(blobs map[string][]byte) error {
-	return t.validate(blobs, ServerMaxEntries, ServerMaxFiles, ServerMaxFileBytes)
+	return ServerBounds(false).Validate(t, blobs)
+}
+
+// Bounds keeps the local development distribution distinct from the server
+// qualification profile. Both use the same canonical tree and blob identities.
+type Bounds struct {
+	Entries, Files, FileBytes, SourceBytes int
+}
+
+func ServerBounds(local bool) Bounds {
+	if local {
+		return Bounds{ServerMaxEntries, 2048, 8 << 20, 64 << 20}
+	}
+	return Bounds{ServerMaxEntries, ServerMaxFiles, ServerMaxFileBytes, MaxSourceBytes}
+}
+
+func (b Bounds) Validate(t Tree, blobs map[string][]byte) error {
+	return t.validate(blobs, b.Entries, b.Files, b.FileBytes, b.SourceBytes)
 }

@@ -20,6 +20,13 @@ import (
 // withholds a backend-confirmed COMMIT, rather than guessing from client timing.
 // It is never linked into the product binary or exposed as a fault-injection API.
 func commitBridge(t *testing.T, ctx context.Context, database DatabaseConfig, certPEM, keyPEM []byte) (uint16, *atomic.Bool, <-chan struct{}) {
+	return commitBridgeTarget(t, ctx, database, certPEM, keyPEM, "")
+}
+
+// A selected SQL marker prevents Admin TLS authentication COMMITs from consuming
+// a fault intended for the later security-activation transaction. Empty marker
+// preserves every existing publication/installation bridge assertion.
+func commitBridgeTarget(t *testing.T, ctx context.Context, database DatabaseConfig, certPEM, keyPEM []byte, marker string) (uint16, *atomic.Bool, <-chan struct{}) {
 	t.Helper()
 	pair, e := tls.X509KeyPair(certPEM, keyPEM)
 	if e != nil {
@@ -100,6 +107,7 @@ func commitBridge(t *testing.T, ctx context.Context, database DatabaseConfig, ce
 				var drop atomic.Bool
 				sent := make(chan struct{})
 				go func() {
+					target := contractCommitTarget{}
 					defer close(sent)
 					defer upstream.Close()
 					for {
@@ -107,7 +115,7 @@ func commitBridge(t *testing.T, ctx context.Context, database DatabaseConfig, ce
 						if err != nil {
 							return
 						}
-						if frame[0] == 'Q' && bytes.Equal(frame[5:], []byte("commit\x00")) && armed.CompareAndSwap(true, false) {
+						if contractCommitFault(frame, marker, &target, &armed) {
 							drop.Store(true)
 						}
 						if _, err = backend.Write(frame); err != nil {
@@ -163,4 +171,109 @@ func pgFrame(reader io.Reader) ([]byte, error) {
 	copy(frame, header[:])
 	_, e := io.ReadFull(reader, frame[5:])
 	return frame, e
+}
+
+// Connection-local identity for the fixture's explicit transactions. Named
+// prepared statements survive COMMIT/ROLLBACK; bound portals do not. This only
+// selects a fault: the existing backend COMMIT response remains its proof.
+type contractCommitTarget struct {
+	seen       bool
+	statements map[string]bool
+	portals    map[string]string
+}
+
+// Pure frontend selection; no SQL values, credentials or prepared query bodies
+// are retained. Parse identifies a statement, Bind identifies its portal, and
+// Execute establishes that the marker was used, including pgx cached Bind reuse.
+func contractCommitFault(frame []byte, marker string, target *contractCommitTarget, armed *atomic.Bool) bool {
+	if len(frame) < 5 || uint64(binary.BigEndian.Uint32(frame[1:5])) != uint64(len(frame)-1) {
+		return false
+	}
+	body := frame[5:]
+	switch frame[0] {
+	case 'P':
+		name, rest, ok := bytes.Cut(body, []byte{0})
+		if !ok {
+			return false
+		}
+		sql, types, ok := bytes.Cut(rest, []byte{0})
+		if !ok || len(types) < 2 || len(types) != 2+4*int(binary.BigEndian.Uint16(types[:2])) {
+			return false
+		}
+		key := string(name)
+		if marker != "" && bytes.Contains(sql, []byte(marker)) {
+			if target.statements == nil {
+				target.statements = map[string]bool{}
+			}
+			target.statements[key] = true
+		} else {
+			delete(target.statements, key)
+		}
+	case 'B':
+		portal, rest, ok := bytes.Cut(body, []byte{0})
+		if !ok {
+			return false
+		}
+		statement, tail, ok := bytes.Cut(rest, []byte{0})
+		if !ok || len(tail) < 6 {
+			return false
+		}
+		if target.statements[string(statement)] {
+			if target.portals == nil {
+				target.portals = map[string]string{}
+			}
+			target.portals[string(portal)] = string(statement)
+		} else {
+			delete(target.portals, string(portal))
+		}
+	case 'E':
+		portal, tail, ok := bytes.Cut(body, []byte{0})
+		if !ok || len(tail) != 4 {
+			return false
+		}
+		if _, ok := target.portals[string(portal)]; ok {
+			target.seen = true
+		}
+	case 'C':
+		if len(body) < 2 {
+			return false
+		}
+		name, tail, ok := bytes.Cut(body[1:], []byte{0})
+		if !ok || len(tail) != 0 {
+			return false
+		}
+		if body[0] == 'S' {
+			delete(target.statements, string(name))
+			for portal, statement := range target.portals {
+				if statement == string(name) {
+					delete(target.portals, portal)
+				}
+			}
+		} else if body[0] == 'P' {
+			delete(target.portals, string(name))
+		}
+	case 'Q':
+		sql, tail, ok := bytes.Cut(body, []byte{0})
+		if !ok || len(tail) != 0 {
+			return false
+		}
+		// A simple Query destroys the unnamed statement and unnamed portal, while
+		// preserving named prepared statements for later transactions on this socket.
+		delete(target.statements, "")
+		delete(target.portals, "")
+		if marker != "" && bytes.Contains(sql, []byte(marker)) {
+			target.seen = true
+		}
+		if bytes.EqualFold(sql, []byte("rollback")) {
+			target.seen = false
+			clear(target.portals)
+		}
+		if bytes.EqualFold(sql, []byte("commit")) {
+			selected := marker == "" || target.seen
+			target.seen = false
+			clear(target.portals)
+			return selected && armed.CompareAndSwap(true, false)
+		}
+	}
+	return false
 }

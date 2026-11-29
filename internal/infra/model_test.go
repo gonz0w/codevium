@@ -142,3 +142,124 @@ func TestImportAndReverseDependencyCleanup(t *testing.T) {
 		t.Fatal(p, e)
 	}
 }
+
+func TestBuildOwnsPlanInputs(t *testing.T) {
+	mutations := map[string]func(Desired, []View, []Binding, Grant, map[string]string){
+		"desired resource": func(d Desired, _ []View, _ []Binding, _ Grant, _ map[string]string) {
+			d.Resources[0].LogicalID = "changed"
+		},
+		"desired dependencies": func(d Desired, _ []View, _ []Binding, _ Grant, _ map[string]string) {
+			d.Resources[1].DependsOn[0] = "alpha/changed"
+		},
+		"desired inputs": func(d Desired, _ []View, _ []Binding, _ Grant, _ map[string]string) {
+			d.Resources[1].Inputs[0].Field = "changed"
+		},
+		"desired property pointer": func(d Desired, _ []View, _ []Binding, _ Grant, _ map[string]string) {
+			*d.Resources[0].Properties[0].String = strings.Repeat("c", 64)
+		},
+		"desired integer pointer": func(d Desired, _ []View, _ []Binding, _ Grant, _ map[string]string) {
+			*d.Resources[0].Properties[1].Integer = 2
+		},
+		"capability actions": func(_ Desired, v []View, _ []Binding, _ Grant, _ map[string]string) {
+			v[0].Capability.Actions[0] = "changed"
+		},
+		"capability fields": func(_ Desired, v []View, _ []Binding, _ Grant, _ map[string]string) {
+			v[0].Capability.Fields[0] = "changed"
+		},
+		"capability mutable": func(_ Desired, v []View, _ []Binding, _ Grant, _ map[string]string) {
+			v[0].Capability.Mutable[0] = "changed"
+		},
+		"observed resource": func(_ Desired, v []View, _ []Binding, _ Grant, _ map[string]string) {
+			v[0].Resources[0].Ready = false
+		},
+		"observed dependencies": func(_ Desired, v []View, _ []Binding, _ Grant, _ map[string]string) {
+			v[0].Resources[0].DependsOn[0] = "legacy/changed"
+		},
+		"binding resource": func(_ Desired, _ []View, b []Binding, _ Grant, _ map[string]string) {
+			b[0].Resource.Ready = false
+		},
+		"grant actions": func(_ Desired, _ []View, _ []Binding, g Grant, _ map[string]string) {
+			g.Actions[0] = "changed"
+		},
+		"grant adapters": func(_ Desired, _ []View, _ []Binding, g Grant, _ map[string]string) {
+			g.Adapters[0] = "changed"
+		},
+		"imports": func(_ Desired, _ []View, _ []Binding, _ Grant, imports map[string]string) {
+			imports["alpha/base"] = owner
+		},
+	}
+	for name, mutate := range mutations {
+		t.Run(name, func(t *testing.T) {
+			d, views, grant := fixture()
+			a, b := spec("alpha", "base"), spec("beta", "downstream")
+			b.DependsOn = []string{"alpha/base"}
+			b.Inputs = []Input{{Field: "endpoint", ResourceID: "alpha/base"}}
+			d.Resources = []Resource{a, b}
+			params, _ := a.Parameters()
+			live := Observed{AdapterID: "alpha", DependsOn: []string{"legacy/base"}, Endpoint: "synthetic://alpha/" + owner, Generation: 1, ID: owner, LogicalID: "base", Owner: owner, Parameters: params, Ready: true, Scope: "fixture"}
+			views[0].Generation = 1
+			views[0].Resources = []Observed{live}
+			bindings := []Binding{{DependsOn: []string{}, Resource: live, Retiring: []Observed{}}}
+			imports := map[string]string{}
+			plan, err := Build(d, views, bindings, grant, imports, 1, 1)
+			if err != nil || len(plan.Effects) != 1 || plan.Effects[0].LogicalID != "downstream" {
+				t.Fatalf("invalid fixture: %v %v", plan, err)
+			}
+			before, err := source.Canonical(plan)
+			if err != nil {
+				t.Fatal(err)
+			}
+			id, _ := plan.ID()
+			mutate(d, views, bindings, grant, imports)
+			after, err := source.Canonical(plan)
+			newID, _ := plan.ID()
+			if err != nil || string(before) != string(after) || id != newID {
+				t.Fatal("caller mutation changed built plan")
+			}
+		})
+	}
+}
+
+func TestBuildOwnsReplacementWaitInputs(t *testing.T) {
+	d, views, grant := fixture()
+	params, _ := d.Resources[0].Parameters()
+	live := Observed{AdapterID: "alpha", DependsOn: []string{"legacy/base"}, Endpoint: "synthetic://alpha/" + owner, Generation: 1, ID: owner, LogicalID: "api", Owner: owner, Parameters: params, Ready: false, Scope: "fixture"}
+	views[0].Generation = 1
+	views[0].Resources = []Observed{live}
+	pending := live
+	bindings := []Binding{{DependsOn: []string{}, Pending: &pending, Resource: live, Retiring: []Observed{live}}}
+	plan, err := Build(d, views, bindings, grant, map[string]string{}, 1, 1)
+	if err != nil || plan.Wait != "replacement-readiness" || len(plan.Effects) != 0 {
+		t.Fatalf("invalid wait fixture: %v %v", plan, err)
+	}
+	before, _ := source.Canonical(plan)
+	pending.Ready = true
+	pending.DependsOn[0] = "legacy/changed"
+	bindings[0].Retiring[0].ID = strings.Repeat("c", 32)
+	after, _ := source.Canonical(plan)
+	if string(before) != string(after) {
+		t.Fatal("caller mutation changed replacement wait plan")
+	}
+}
+
+func TestBuildSnapshotPreservesCanonicalPlan(t *testing.T) {
+	d, views, grant := fixture()
+	bindings := []Binding{}
+	imports := map[string]string{}
+	params, err := d.Resources[0].Parameters()
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, err := Build(d, views, bindings, grant, imports, 1, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := Plan{
+		Bindings: bindings, Desired: d, Grant: grant, Imports: imports, Observations: views,
+		PolicyEpoch: 1, Schema: "codevium.plan/v1", TrustEpoch: 2,
+		Effects: []Effect{{Action: "create", AdapterID: "alpha", DependsOn: []string{}, LogicalID: "api", Owner: owner, Parameters: params, Phase: "bind", Scope: "fixture"}},
+	}
+	if !Same(plan, want) {
+		t.Fatal("input ownership changed canonical plan bytes")
+	}
+}

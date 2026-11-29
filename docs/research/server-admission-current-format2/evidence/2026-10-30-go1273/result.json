@@ -1,0 +1,73 @@
+{
+  "schema": "codevium.server-admission-component/v1",
+  "date": "2026-10-30",
+  "issues": [
+    "B02/#51",
+    "B03/#59"
+  ],
+  "scope": "current format2 fifteen SQL/storage/witness mechanisms; owned Mac component only",
+  "execution_bundle_sha256": "f9695d40521745e2a1adb95dfbd5014e99712a7790f1252dc5b1523bd98a995b",
+  "executed_source_manifest_sha256": "b71d4c4bfcf0214b60a6f831dd5f5afa05438874b73899a9c12eb5b775cc005d",
+  "probe_sha256": "b42ded94dad380d104a0f21bfa1815ebe87e9e85907895b256d31ecd57e51e78",
+  "executed_ddl_sha256": "ffd9dfa82641ae9fa82140d9ca0eeb20bbf38e4acf2b69e9ac5898f25596b606",
+  "private_result_sha256": "1303a262f5eb986fe82195c30e6361aee7922902bf3984e08032da64e38b1505",
+  "passed": true,
+  "contracts": [
+    "complete-ddl-and-nonowner-logins",
+    "own-membership-discovery-and-no-unscoped-content",
+    "global-security-body-and-admin-debt-are-not-runtime-readable",
+    "actor-specific-receipts-and-foreign-write-denial",
+    "composite-foreign-key-and-tree-rollback",
+    "receipt-commit-completeness-and-immutability",
+    "authorization-grants-lock-order-and-separate-usage",
+    "both-pooled-connections-reset-actor-and-scope",
+    "immutable-content-and-quota-constraint",
+    "orphan-intent-and-receipt-rollback",
+    "acceptance-source-and-exact-intent-count-at-commit",
+    "security-epoch-digest-pair-and-admin-receipt-immutability",
+    "signed-monotonic-witness-replay-conflict-failure-and-revocation",
+    "old-active-application-backup-denied-by-fresh-anchor",
+    "current-security-restore-keeps-revocation-content-receipt-and-recovery-debt"
+  ],
+  "prior_measured_seconds": 139.83704479231125,
+  "measured_seconds": 1.0885310000157915,
+  "cumulative_measured_seconds": 140.92557579232704,
+  "total_attempt_seconds": 3.685602958954405,
+  "probe_high_water_bytes": {
+    "init": 14581760,
+    "revoke": 13795328,
+    "restore": 14155776
+  },
+  "max_cluster_and_extra_allocated_bytes": 92745728,
+  "dump_sha256": "8b1523ba75c03f3a7c90eb29cbe048055d28af79196d5f51b680dc4e02ea63ec",
+  "dump_bytes": 156356,
+  "fixture_login_count": 2,
+  "login_expiry_verified_within_one_hour": true,
+  "capability_roles_nologin": [
+    "codevium_worker",
+    "codevium_admin"
+  ],
+  "test_signer_intrinsic_expiry": false,
+  "private_root_mode": "0700",
+  "retained_sensitive_file_modes": "0600",
+  "retirement": {
+    "owned_groups_checked": 121,
+    "owned_groups_absent": true,
+    "loopback_listener_absent": true,
+    "private_bytes_retained": true,
+    "disposal": "not performed"
+  },
+  "independent_result_review": "CLEAR",
+  "current_probe_source_binary_advisory_renewal": "PASS",
+  "current_source_native_read_resource_qualification": false,
+  "global_native_containment_qualified": false,
+  "production_api_qualified": false,
+  "off_host_recovery_qualified": false,
+  "worker_qualified": false,
+  "capacity_qualified": false,
+  "activation_qualified": false,
+  "required_repository_gate_passed": false,
+  "earlier_failed_unknown_evidence_preserved": true,
+  "executed_go_version": "go1.27.3",
+  "post_execution_changes": "checker, checker tests, current-format2 README and new public evidence only; updated full tree was not executed"
+}

@@ -80,10 +80,26 @@ failures, ownership debt or consumed attempts.
 
 The staged workflow parser/dispatcher may connect the real transaction functions,
 but `ServeHTTP` continues to dispatch the existing heartbeat-only command path.
-No configuration flag, alternate public endpoint or environment variable activates
-the new actions. Public activation waits for the separately admitted native
-qualification and review. Main freeze25500336 and disabled Foundation384656092
-remain intact; no issuer/App/credential or deployment authority is added here.
+No production configuration flag, alternate public endpoint or environment
+variable activates the new actions. Production activation waits for the separately
+admitted native qualification and review. Main freeze25500336 and disabled
+Foundation384656092 remain intact.
+
+The current owner-directed local Mac POC is a narrow explicit source exception:
+`codevium-server --local-poc --config PRIVATE_FILE` selects the real application
+workflow through a six-action handler (create-objective, claim, checkpoint,
+publish-revision, inspect and heartbeat), retaining existing project/content/
+receipt routes. All worker/provider/Admin actions remain unavailable. Startup
+rejects non-Darwin/arm64 before reading config, then requires a literal 127.0.0.1
+listener, database host 127.0.0.1, database codevium_poc and user codevium_api
+before reading separate TLS credential files, opening DB or binding a listener.
+The private config must be read to obtain that scope, including its inline DB
+password. Its schema is unchanged. A fixed 300-second parent-bound context covers
+startup and requests, followed by the existing bounded shutdown handling; there
+is no installed/background-service mode. Default startup and `ServeHTTP` remain
+heartbeat-only. This local mode is source-implemented, NOT STARTED or qualified;
+actual runtime requires a fresh finite action-time approval. It grants no issuer,
+credential-generation, worker, native, C01, production or deployment authority.
 
 ## Focused actual integration driver (not executed)
 
@@ -92,7 +108,8 @@ remain intact; no issuer/App/credential or deployment authority is added here.
 setup, verified DB TLS/non-owner role, actual mTLS, protocol COMMIT-loss bridge,
 two API processes and one replacement. A test-executable-only child mounts the
 staged dispatcher through the same private HTTP router; `codevium-server` keeps
-its fixed heartbeat-only production dispatcher and gains no activation option.
+its fixed heartbeat-only default production dispatcher. The explicit local POC
+mode above is separate and grants no permission to execute this fixture.
 
 The case independently counts committed work/capacity/quota, checks meaningful
 unscoped/scoped/pooled RLS after creation, races claims, checkpoints the expected
@@ -121,3 +138,26 @@ FreeBSD/OpenBSD or activate the supported public route.
 The [single proposed execution](first-workflow-execution.md) records exact scope,
 limits, temporary effects and retained-data cleanup. It remains blocked by
 original custody and exact environment/cache admission; it grants no execution.
+
+## Explicit production client — source continuation
+
+`serverclient.WorkflowCommand` and `codevium-client workflow --command-file` now
+provide the ordinary client path for this existing command envelope. This closes
+a source integration gap without changing the heartbeat-only server router.
+The caller retains the private canonical file and original identities; the client
+allows only these first-workflow actions plus heartbeat, verifies the bounded
+response envelope, and never changes expiry or automatically resubmits uncertainty.
+Mutation recovery uses the existing original-principal receipt read. Inspect
+creates no mutation receipt and is never accepted as a replay. These reads and
+acknowledgments cannot grant execution or promote source.
+
+Expected source regressions cover exact method/route/body, disabled replay,
+malformed/noncanonical/oversized/unrelated local commands before dispatch, wrong
+request/incarnation/schema/framing/replay/versions after dispatch, unknown without
+retry or diagnostics leakage, historical/current incarnation separation, and
+private file/symlink/FIFO/size/parser refusal. They are authored, NOT RUN: the
+current Mac/Linux execution prohibition prevents reproduction or red/green runs.
+Independent exact-source review supplies alternative source evidence only. Actual
+FreeBSD integration, native equality, capacity, issuer, activation and publication
+acceptance stay open. Default production dispatch and historical results remain
+unchanged; the explicit local POC source mode has no runtime acceptance yet.

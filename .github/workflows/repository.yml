@@ -21,12 +21,12 @@ concurrency:
 jobs:
   hygiene:
     name: ${{ github.event_name == 'workflow_dispatch' && inputs.observer_diagnostics && 'observer-diagnostics' || 'repo-hygiene' }}
-    runs-on: [self-hosted, macOS, ARM64, codevium-local]
+    runs-on: [self-hosted, macOS, ARM64, codevium-c01-source]
     timeout-minutes: 30
     steps:
       - name: Require trusted maintainer candidate
         env:
-          TRUSTED_CANDIDATE: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner) }}
+          TRUSTED_CANDIDATE: ${{ github.event_name == 'pull_request' && github.repository_id == '1419631179' && github.repository_owner_id == '15675079' && github.event.pull_request.head.repo.id == 1419631179 && github.event.pull_request.user.id == 15675079 }}
         run: |
           test "$TRUSTED_CANDIDATE" = true || {
             echo 'Candidate is not eligible for trusted local execution.' >&2
@@ -37,27 +37,62 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Verify independently admitted source before helpers
+        run: |
+          python3 - <<'PY'
+          import json, os, re, stat, subprocess
+          from pathlib import Path
+          root = Path.cwd().resolve()
+          path = Path(os.environ['RUNNER_TOOL_CACHE']) / 'codevium/c01/admission.json'
+          if not path.is_absolute() or path.is_symlink() or path.resolve().is_relative_to(root):
+              raise SystemExit('C01 admission must be outside the checkout.')
+          info, parent = path.stat(), path.parent.stat()
+          if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077 or
+                  parent.st_uid != os.getuid() or parent.st_mode & 0o077 or info.st_size > 1048576):
+              raise SystemExit('C01 admission is not owner-only and bounded.')
+          def pairs(items):
+              result = {}
+              for key, value in items:
+                  if key in result:
+                      raise ValueError('duplicate admission field')
+                  result[key] = value
+              return result
+          admission = json.loads(path.read_bytes(), object_pairs_hook=pairs)
+          revision = admission['trusted_revision']
+          if not isinstance(revision, str) or not re.fullmatch('[0-9a-f]{40}', revision):
+              raise SystemExit('C01 verifier revision is unavailable.')
+          env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
+          env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull,
+                     GIT_NO_REPLACE_OBJECTS='1', GIT_NO_LAZY_FETCH='1', GIT_OPTIONAL_LOCKS='0',
+                     GIT_TERMINAL_PROMPT='0')
+          git = ['git', '--no-pager', '--no-replace-objects', '-c', 'core.fsmonitor=false']
+          def check(*args):
+              subprocess.run(git + list(args), env=env, check=True, timeout=15)
+          check('diff', '--exit-code', '--no-ext-diff', '--no-textconv', revision, 'HEAD', '--',
+                '.github', '.githooks', 'tools', 'Makefile', '.python-version', '.gitleaks.toml',
+                '.ci/source-policy.json')
+          check('diff', '--exit-code', '--no-ext-diff', '--no-textconv', 'HEAD', '--')
+          unknown = subprocess.check_output(git + ['ls-files', '--others', '--exclude-standard'],
+                                            env=env, timeout=15)
+          if unknown:
+              raise SystemExit('Untracked checkout input is not admitted.')
+          PY
       - name: Attach scoped local tool cache
         run: python3 tools/ci-cache.py
-      - name: Install pinned development tools
-        run: make tools
-      - name: Verify repository
-        if: github.event_name != 'workflow_dispatch' || !inputs.observer_diagnostics
-        run: make verify
-      - name: Diagnose native observer (unqualified research)
-        if: github.event_name == 'workflow_dispatch' && inputs.observer_diagnostics
-        timeout-minutes: 5
-        run: python3 tools/observer-diagnostics.py
+      - name: Execute source checks and truthful route acceptance
+        run: |
+          PATH="$PWD/.tools/venv/bin:$PATH" .tools/venv/bin/python3 tools/ci_actions.py \
+            --mode standing --dossier "$RUNNER_TOOL_CACHE/codevium/c01/admission.json"
 
   pr-title:
     name: pr-title
     if: github.event_name == 'pull_request'
-    runs-on: [self-hosted, macOS, ARM64, codevium-local]
+    runs-on: [self-hosted, macOS, ARM64, codevium-c01-source]
     timeout-minutes: 5
     steps:
       - name: Require trusted maintainer candidate
         env:
-          TRUSTED_CANDIDATE: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner }}
+          TRUSTED_CANDIDATE: ${{ github.repository_id == '1419631179' && github.repository_owner_id == '15675079' && github.event.pull_request.head.repo.id == 1419631179 && github.event.pull_request.user.id == 15675079 }}
         run: test "$TRUSTED_CANDIDATE" = true
       - name: Validate title
         env:
@@ -68,12 +103,12 @@ jobs:
   dco:
     name: dco
     if: github.event_name == 'pull_request'
-    runs-on: [self-hosted, macOS, ARM64, codevium-local]
+    runs-on: [self-hosted, macOS, ARM64, codevium-c01-source]
     timeout-minutes: 5
     steps:
       - name: Require trusted maintainer candidate
         env:
-          TRUSTED_CANDIDATE: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner }}
+          TRUSTED_CANDIDATE: ${{ github.repository_id == '1419631179' && github.repository_owner_id == '15675079' && github.event.pull_request.head.repo.id == 1419631179 && github.event.pull_request.user.id == 15675079 }}
         run: test "$TRUSTED_CANDIDATE" = true
       - name: Checkout contributor history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # suite pin v7.0.1
@@ -81,8 +116,110 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha }}
+      - name: Verify independently admitted source before helpers
+        run: |
+          python3 - <<'PY'
+          import json, os, re, stat, subprocess
+          from pathlib import Path
+          root = Path.cwd().resolve()
+          path = Path(os.environ['RUNNER_TOOL_CACHE']) / 'codevium/c01/admission.json'
+          if not path.is_absolute() or path.is_symlink() or path.resolve().is_relative_to(root):
+              raise SystemExit('C01 admission must be outside the checkout.')
+          info, parent = path.stat(), path.parent.stat()
+          if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077 or
+                  parent.st_uid != os.getuid() or parent.st_mode & 0o077 or info.st_size > 1048576):
+              raise SystemExit('C01 admission is not owner-only and bounded.')
+          def pairs(items):
+              result = {}
+              for key, value in items:
+                  if key in result:
+                      raise ValueError('duplicate admission field')
+                  result[key] = value
+              return result
+          admission = json.loads(path.read_bytes(), object_pairs_hook=pairs)
+          revision = admission['trusted_revision']
+          if not isinstance(revision, str) or not re.fullmatch('[0-9a-f]{40}', revision):
+              raise SystemExit('C01 verifier revision is unavailable.')
+          env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
+          env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull,
+                     GIT_NO_REPLACE_OBJECTS='1', GIT_NO_LAZY_FETCH='1', GIT_OPTIONAL_LOCKS='0',
+                     GIT_TERMINAL_PROMPT='0')
+          git = ['git', '--no-pager', '--no-replace-objects', '-c', 'core.fsmonitor=false']
+          def check(*args):
+              subprocess.run(git + list(args), env=env, check=True, timeout=15)
+          check('diff', '--exit-code', '--no-ext-diff', '--no-textconv', revision, 'HEAD', '--',
+                '.github', '.githooks', 'tools', 'Makefile', '.python-version', '.gitleaks.toml',
+                '.ci/source-policy.json')
+          check('diff', '--exit-code', '--no-ext-diff', '--no-textconv', 'HEAD', '--')
+          unknown = subprocess.check_output(git + ['ls-files', '--others', '--exclude-standard'],
+                                            env=env, timeout=15)
+          if unknown:
+              raise SystemExit('Untracked checkout input is not admitted.')
+          PY
       - name: Verify author sign-offs
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: python3 tools/check-dco.py "$BASE_SHA" "$HEAD_SHA"
+
+  c01-bootstrap:
+    name: c01-bootstrap-source
+    if: github.event_name == 'pull_request'
+    runs-on: [self-hosted, macOS, ARM64, codevium-c01-source]
+    timeout-minutes: 15
+    steps:
+      - name: Require trusted maintainer candidate
+        env:
+          TRUSTED_CANDIDATE: ${{ github.repository_id == '1419631179' && github.repository_owner_id == '15675079' && github.event.pull_request.head.repo.id == 1419631179 && github.event.pull_request.user.id == 15675079 }}
+        run: test "$TRUSTED_CANDIDATE" = true
+      - name: Checkout exact bootstrap candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # suite pin v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify independently admitted source before helpers
+        run: |
+          python3 - <<'PY'
+          import json, os, re, stat, subprocess
+          from pathlib import Path
+          root = Path.cwd().resolve()
+          path = Path(os.environ['RUNNER_TOOL_CACHE']) / 'codevium/c01/admission.json'
+          if not path.is_absolute() or path.is_symlink() or path.resolve().is_relative_to(root):
+              raise SystemExit('C01 admission must be outside the checkout.')
+          info, parent = path.stat(), path.parent.stat()
+          if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077 or
+                  parent.st_uid != os.getuid() or parent.st_mode & 0o077 or info.st_size > 1048576):
+              raise SystemExit('C01 admission is not owner-only and bounded.')
+          def pairs(items):
+              result = {}
+              for key, value in items:
+                  if key in result:
+                      raise ValueError('duplicate admission field')
+                  result[key] = value
+              return result
+          admission = json.loads(path.read_bytes(), object_pairs_hook=pairs)
+          revision = admission['trusted_revision']
+          if not isinstance(revision, str) or not re.fullmatch('[0-9a-f]{40}', revision):
+              raise SystemExit('C01 verifier revision is unavailable.')
+          env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
+          env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull,
+                     GIT_NO_REPLACE_OBJECTS='1', GIT_NO_LAZY_FETCH='1', GIT_OPTIONAL_LOCKS='0',
+                     GIT_TERMINAL_PROMPT='0')
+          git = ['git', '--no-pager', '--no-replace-objects', '-c', 'core.fsmonitor=false']
+          def check(*args):
+              subprocess.run(git + list(args), env=env, check=True, timeout=15)
+          check('diff', '--exit-code', '--no-ext-diff', '--no-textconv', revision, 'HEAD', '--',
+                '.github', '.githooks', 'tools', 'Makefile', '.python-version', '.gitleaks.toml',
+                '.ci/source-policy.json')
+          check('diff', '--exit-code', '--no-ext-diff', '--no-textconv', 'HEAD', '--')
+          unknown = subprocess.check_output(git + ['ls-files', '--others', '--exclude-standard'],
+                                            env=env, timeout=15)
+          if unknown:
+              raise SystemExit('Untracked checkout input is not admitted.')
+          PY
+      - name: Attach scoped local tool cache
+        run: python3 tools/ci-cache.py
+      - name: Execute separately admitted bootstrap source checks
+        run: |
+          PATH="$PWD/.tools/venv/bin:$PATH" .tools/venv/bin/python3 tools/ci_actions.py \
+            --mode bootstrap --dossier "$RUNNER_TOOL_CACHE/codevium/c01/admission.json"

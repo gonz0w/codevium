@@ -3,6 +3,7 @@
 package infra
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"slices"
@@ -246,7 +247,24 @@ func Order(resources map[string][]string) ([]string, error) {
 
 // Build preflights the entire DAG, then binds a single ready frontier effect to
 // exact observations. Every following effect requires a fresh immutable plan.
-func Build(d Desired, views []View, bindings []Binding, grant Grant, imports map[string]string, policy, trust int64) (Plan, error) {
+func Build(d Desired, views []View, bindings []Binding, grant Grant, imports map[string]string, policy, trust int64) (result Plan, err error) {
+	defer func() {
+		if err != nil {
+			return
+		}
+		// The successful plan owns the complete input snapshot. Decoding into a
+		// fresh value also detaches nested slices, maps and optional pointers.
+		body, encodeErr := source.Canonical(result)
+		if encodeErr != nil {
+			err = encodeErr
+			return
+		}
+		var snapshot Plan
+		err = json.Unmarshal(body, &snapshot)
+		if err == nil {
+			result = snapshot
+		}
+	}()
 	p := Plan{bindings, d, []Effect{}, grant, imports, views, policy, "codevium.plan/v1", trust, ""}
 	if d.Schema != "codevium.resources/v1" || d.Resources == nil || len(d.Resources) > 16 || len(views) != 2 || bindings == nil || imports == nil || policy < 1 || trust < 1 || !source.ValidID(grant.Owner, 32) || !Label(grant.Scope) || !sortedUnique(grant.Actions) || !sortedUnique(grant.Adapters) {
 		return p, errors.New("invalid desired envelope")

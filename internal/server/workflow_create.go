@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/gonz0w/codevium/internal/source"
@@ -19,20 +20,57 @@ func createWorkflow(ctx context.Context, tx pgx.Tx, state session, project strin
 		return empty, now, fault(503, "recovering")
 	}
 	policy := charter{Actions: slices.Clone(state.actions), Paths: slices.Clone(state.grant.Paths), Budget: p.Budget, Deadline: p.Deadline}
-	cp := p.InitialTask.Checkpoint
-	if !narrowedRevisionGrant(policy, state.grant) || !narrowedRevisionGrant(cp.Grant, policy) ||
-		p.Deadline <= now.Unix() || cp.Grant.Deadline <= now.Unix() {
+	if !narrowedRevisionGrant(policy, state.grant) || p.Deadline <= now.Unix() {
 		return empty, now, fault(403, "scope-rejected")
+	}
+	tasks := []initialWorkflowTask{p.InitialTask}
+	if p.SecondTask != nil {
+		tasks = append(tasks, *p.SecondTask)
+	}
+	type preparedTask struct {
+		taskID, checkpointID string
+		body                 []byte
+	}
+	prepared := make([]preparedTask, 0, len(tasks))
+	until := time.Unix(policy.Deadline, 0)
+	for _, task := range tasks {
+		cp := task.Checkpoint
+		if !narrowedRevisionGrant(cp.Grant, policy) || cp.Grant.Deadline <= now.Unix() {
+			return empty, now, fault(403, "scope-rejected")
+		}
+		body, err := source.Canonical(cp)
+		if err != nil || len(body) > wire.MaxCommand {
+			return empty, now, fault(413, "limit-exceeded")
+		}
+		until = earlier(until, time.Unix(cp.Grant.Deadline, 0))
+		prepared = append(prepared, preparedTask{task.ID, source.ID("blob", body), body})
+	}
+	// An explicit baseline imports only immutable source already in this
+	// project. Verify bytes and controller scope before any objective rows
+	// are created. The objective gets no acceptance or operation intent.
+	if c.BaseRevision != nil {
+		_, r, err := projectRevisionRecord(ctx, tx, project, *c.BaseRevision)
+		if err != nil {
+			return empty, now, err
+		}
+		_, tree, err := storedRevisionTree(ctx, tx, project, r.TreeID)
+		if err != nil {
+			return empty, now, err
+		}
+		for _, entry := range tree {
+			if !revisionPathAllowed(policy.Paths, entry.Path) {
+				return empty, now, fault(403, "scope-rejected")
+			}
+		}
+		if err := verifyRevisionTree(ctx, tx, project, tree); err != nil {
+			return empty, now, err
+		}
 	}
 	policyBody, err := source.Canonical(policy)
 	if err != nil || len(policyBody) > wire.MaxCommand {
 		return empty, now, fault(413, "limit-exceeded")
 	}
-	cpBody, err := source.Canonical(cp)
-	if err != nil || len(cpBody) > wire.MaxCommand {
-		return empty, now, fault(413, "limit-exceeded")
-	}
-	policyID, checkpointID := source.ID("policy", policyBody), source.ID("blob", cpBody)
+	policyID := source.ID("policy", policyBody)
 	tag, err := tx.Exec(ctx, `INSERT INTO codevium.policies(project_id,id,body) VALUES($1,$2,$3) ON CONFLICT DO NOTHING`, project, policyID, policyBody)
 	if err != nil {
 		return empty, now, err
@@ -54,62 +92,60 @@ func createWorkflow(ctx context.Context, tx pgx.Tx, state session, project strin
 	}
 	// Own the new objective/task before taking usage or queue locks. The temporary
 	// NULL checkpoint is never committed: filling it and the receipt is mandatory.
-	tag, err = tx.Exec(ctx, `INSERT INTO codevium.tasks(project_id,id,objective_id,kind,state,owner_epoch,version) VALUES($1,$2,$3,'agent','ready',0,1) ON CONFLICT DO NOTHING`, project, p.InitialTask.ID, *c.ObjectiveID)
-	if err != nil {
-		return empty, now, err
-	}
-	if tag.RowsAffected() != 1 {
-		return empty, now, fault(409, "task-conflict")
+	// Insert in stable ID order so competing objective requests cannot take
+	// shared task identities in opposing orders.
+	insertOrder := slices.Clone(prepared)
+	slices.SortFunc(insertOrder, func(a, b preparedTask) int { return strings.Compare(a.taskID, b.taskID) })
+	for _, task := range insertOrder {
+		tag, err = tx.Exec(ctx, `INSERT INTO codevium.tasks(project_id,id,objective_id,kind,state,owner_epoch,version) VALUES($1,$2,$3,'agent','ready',0,1) ON CONFLICT DO NOTHING`, project, task.taskID, *c.ObjectiveID)
+		if err != nil {
+			return empty, now, err
+		}
+		if tag.RowsAffected() != 1 {
+			return empty, now, fault(409, "task-conflict")
+		}
+		if c.BaseRevision != nil {
+			tag, err = tx.Exec(ctx, `UPDATE codevium.tasks SET source_revision=$4 WHERE project_id=$1 AND objective_id=$2 AND id=$3 AND state='ready' AND source_revision IS NULL`, project, *c.ObjectiveID, task.taskID, *c.BaseRevision)
+			if err != nil {
+				return empty, now, err
+			}
+			if tag.RowsAffected() != 1 {
+				return empty, now, fault(503, "recovering")
+			}
+		}
 	}
 	if err = lockWorkflowUsage(ctx, tx, project); err != nil {
 		return empty, now, err
 	}
-	added, err := storeWorkflowCheckpoint(ctx, tx, project, checkpointID, cpBody)
-	if err != nil {
-		return empty, now, err
-	}
-	charge += added
-	tag, err = tx.Exec(ctx, `UPDATE codevium.tasks SET checkpoint_id=$3 WHERE project_id=$1 AND id=$2`, project, p.InitialTask.ID, checkpointID)
-	if err != nil || tag.RowsAffected() != 1 {
+	// Store all checkpoint blobs before taking queue locks, as in the
+	// single-task case. Identical checkpoints are charged only once.
+	for _, task := range prepared {
+		added, err := storeWorkflowCheckpoint(ctx, tx, project, task.checkpointID, task.body)
 		if err != nil {
 			return empty, now, err
 		}
-		return empty, now, fault(503, "recovering")
-	}
-	var ready int
-	if err = tx.QueryRow(ctx, `SELECT ready FROM codevium.project_queue WHERE project_id=$1 FOR UPDATE`, project).Scan(&ready); err != nil {
-		return empty, now, fault(503, "recovering")
-	}
-	if ready < 0 || ready >= 100 {
-		return empty, now, fault(429, "queue-full")
-	}
-	var slot int
-	err = tx.QueryRow(ctx, `SELECT slot FROM codevium.queue_slots WHERE project_id IS NULL ORDER BY slot LIMIT 1 FOR UPDATE SKIP LOCKED`).Scan(&slot)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return empty, now, fault(429, "queue-full")
-	}
-	if err != nil {
-		return empty, now, err
-	}
-	tag, err = tx.Exec(ctx, `UPDATE codevium.queue_slots SET project_id=$1,task_id=$2 WHERE slot=$3 AND project_id IS NULL AND task_id IS NULL`, project, p.InitialTask.ID, slot)
-	if err != nil || tag.RowsAffected() != 1 {
+		charge += added
+		tag, err = tx.Exec(ctx, `UPDATE codevium.tasks SET checkpoint_id=$3 WHERE project_id=$1 AND id=$2`, project, task.taskID, task.checkpointID)
 		if err != nil {
 			return empty, now, err
 		}
-		return empty, now, fault(503, "recovering")
+		if tag.RowsAffected() != 1 {
+			return empty, now, fault(503, "recovering")
+		}
 	}
-	tag, err = tx.Exec(ctx, `UPDATE codevium.project_queue SET ready=ready+1 WHERE project_id=$1 AND ready=$2 AND ready<100`, project, ready)
-	if err != nil || tag.RowsAffected() != 1 {
-		if err != nil {
+	for _, task := range prepared {
+		if err = enqueueWorkflowSlot(ctx, tx, project, task.taskID); err != nil {
 			return empty, now, err
 		}
-		return empty, now, fault(503, "recovering")
 	}
 	if err = chargeWorkflowBytes(ctx, tx, project, charge); err != nil {
 		return empty, now, err
 	}
-	until := earlier(time.Unix(policy.Deadline, 0), time.Unix(cp.Grant.Deadline, 0))
-	return createdWorkflow{*c.ObjectiveID, p.InitialTask.ID, checkpointID}, until, nil
+	result := createdWorkflow{ObjectiveID: *c.ObjectiveID, TaskID: prepared[0].taskID, CheckpointID: prepared[0].checkpointID}
+	if len(prepared) == 2 {
+		result.SecondTask = &createdWorkflowTask{TaskID: prepared[1].taskID, CheckpointID: prepared[1].checkpointID}
+	}
+	return result, until, nil
 }
 
 func lockWorkflowUsage(ctx context.Context, tx pgx.Tx, project string) error {
@@ -137,6 +173,39 @@ func chargeWorkflowBytes(ctx context.Context, tx pgx.Tx, project string, amount 
 	}
 	if tag.RowsAffected() != 1 {
 		return fault(429, "quota-exhausted")
+	}
+	return nil
+}
+
+func enqueueWorkflowSlot(ctx context.Context, tx pgx.Tx, project, task string) error {
+	var ready int
+	if err := tx.QueryRow(ctx, `SELECT ready FROM codevium.project_queue WHERE project_id=$1 FOR UPDATE`, project).Scan(&ready); err != nil {
+		return fault(503, "recovering")
+	}
+	if ready < 0 || ready >= 100 {
+		return fault(429, "queue-full")
+	}
+	var slot int
+	err := tx.QueryRow(ctx, `SELECT slot FROM codevium.queue_slots WHERE project_id IS NULL ORDER BY slot LIMIT 1 FOR UPDATE SKIP LOCKED`).Scan(&slot)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return fault(429, "queue-full")
+	}
+	if err != nil {
+		return err
+	}
+	tag, err := tx.Exec(ctx, `UPDATE codevium.queue_slots SET project_id=$1,task_id=$2 WHERE slot=$3 AND project_id IS NULL AND task_id IS NULL`, project, task, slot)
+	if err != nil || tag.RowsAffected() != 1 {
+		if err != nil {
+			return err
+		}
+		return fault(503, "recovering")
+	}
+	tag, err = tx.Exec(ctx, `UPDATE codevium.project_queue SET ready=ready+1 WHERE project_id=$1 AND ready=$2 AND ready<100`, project, ready)
+	if err != nil || tag.RowsAffected() != 1 {
+		if err != nil {
+			return err
+		}
+		return fault(503, "recovering")
 	}
 	return nil
 }

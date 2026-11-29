@@ -205,6 +205,9 @@ func Payload[T any](c Command) (T, error) {
 	return p, nil
 }
 func Reply(c Command, incarnation string, versions Versions, data any) (Response, error) {
+	if !source.ValidID(c.RequestID, 32) || !source.ValidID(incarnation, 64) || versions.Objective < 0 || versions.Task < 0 {
+		return Response{}, Fail(400, "invalid-envelope")
+	}
 	b, e := source.Canonical(data)
 	if e != nil {
 		return Response{}, e

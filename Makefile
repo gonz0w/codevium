@@ -46,3 +46,18 @@ product: research-tools
 
 server-contracts: research-tools
 	python3 tools/server-contracts.py
+
+.PHONY: local-build local-vm
+GO ?= go
+LOCAL_BIN ?= $(CURDIR)/.tools/local-bin
+LOCAL_VM ?= $(CURDIR)/.tools/local-vm
+
+local-build:
+	mkdir -p "$(LOCAL_BIN)"
+	$(GO) build -trimpath -o "$(LOCAL_BIN)/" ./cmd/codevium-install ./cmd/codevium-server ./cmd/codevium-client
+
+local-vm:
+	test -n "$(GO_LINUX_ARM64_ARCHIVE)"
+	mkdir -m 700 "$(LOCAL_VM)"
+	GOOS=linux GOARCH=arm64 CGO_ENABLED=0 $(GO) build -trimpath -ldflags='-s -w' -o "$(LOCAL_VM)/init" ./cmd/codevium-local-vm-init
+	python3 tools/local-vm-image.py "$(LOCAL_VM)/init" "$(GO_LINUX_ARM64_ARCHIVE)" "$(LOCAL_VM)" "$(GO_MODULE_PROXY)"

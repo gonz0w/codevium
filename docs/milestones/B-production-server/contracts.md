@@ -135,6 +135,30 @@ membership epochs as appropriate and project version; reject quota below current
 used+reserved bytes. Credential/key changes project their public key status into
 all affected `project_keys` rows in the same authority-activation transaction.
 
+The selected BS-10 project-authority source slice makes the existing patch rules
+deterministic. The target is the route's project ID, not an additional body field.
+Authorization requires the current controller's target-project membership and
+charter to permit `project:authority`, plus recovery capability; authority in
+another project or project-creation capability alone is insufficient. The
+controller's standing charter separately caps delegated actions, quota and
+deadline. These checks do not create a global project-authority capability.
+
+An absent membership with expected epoch 0 starts at epoch 1, including an
+explicit revoked tombstone. A changed existing membership advances its epoch
+once; an unchanged patch does not rewrite it. Empty action arrays explicitly
+grant no rights, while null is invalid. A nonrevoked grant cannot revive a revoked
+or expired principal and must fit the resulting project charter and the
+controller's delegation ceiling. Revocation may remove access without granting
+it. Unmentioned memberships are retained; if charter narrowing would put a
+nonrevoked membership outside the resulting charter, reject unless explicit
+patches reconcile it. Revoked entries may retain their historical actions;
+reactivation must satisfy the fresh grant checks.
+Do not silently rewrite unmentioned grants. At least one effective change is
+required. Project version advances once; policy epoch advances once for a charter
+or quota change. Exhausted counters reject. Quota checks use current locked
+used/reserved accounting and a guarded activation update, never a usage value
+from an old signed snapshot. None of these transitions resets operational state.
+
 `codevium.admin.principal/v1` adds `principal_id`, `expected_credential_epoch`
 (0 only for creation), `class` (`agent|runner|verifier|controller`), `certificate_pem`
 (single X.509 leaf), `evidence_public_key` (base64 32-byte Ed25519 key or null),

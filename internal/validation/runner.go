@@ -88,7 +88,15 @@ func Run(ctx context.Context, m Manifest, tree source.Tree, blobs map[string][]b
 // RunMeasured additionally returns actual compiler wait accounting. A killed
 // signer cannot publish a receipt; callers must treat that interval as unmeasured.
 func RunMeasured(ctx context.Context, m Manifest, tree source.Tree, blobs map[string][]byte, scratch, cache string) (artifact []byte, failures []string, usage BuildUsage, err error) {
+	return runMeasured(ctx, m, tree, blobs, scratch, cache, false)
+}
+
+func runMeasured(ctx context.Context, m Manifest, tree source.Tree, blobs map[string][]byte, scratch, cache string, reviewed bool) (artifact []byte, failures []string, usage BuildUsage, err error) {
 	if err = m.Check(); err != nil {
+		return
+	}
+	if m.Profile == GoHTTPProfile && !reviewed {
+		err = errors.New("general Go source requires an external verifier")
 		return
 	}
 	tool, e := PinTool(m.Tool.Binary)
@@ -97,7 +105,7 @@ func RunMeasured(ctx context.Context, m Manifest, tree source.Tree, blobs map[st
 		return
 	}
 	id, e := source.ObjectID("tree", tree)
-	if e != nil || !slicesContains(m.Trees, id) {
+	if e != nil || (m.Profile != GoHTTPProfile && !slicesContains(m.Trees, id)) {
 		err = errors.New("tree not allowlisted")
 		return
 	}
@@ -193,6 +201,10 @@ func RunMeasured(ctx context.Context, m Manifest, tree source.Tree, blobs map[st
 	}
 	if m.Profile == WorkloadProfile {
 		failures, err = WorkloadOracle(ctx, "http://"+address, tree)
+	} else if m.Profile == GoHTTPProfile {
+		failures, err = goHTTPOracle(ctx, "http://"+address, m.HTTPChecks)
+	} else if m.Profile == FirstServiceProfile {
+		failures, err = firstServiceOracle(ctx, "http://"+address)
 	} else {
 		failures, err = Oracle(ctx, "http://"+address, tree)
 	}

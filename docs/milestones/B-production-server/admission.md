@@ -1,5 +1,71 @@
 # Production server design admission
 
+## Current implementation amendment
+
+The next separately selected [BS-10 project-authority source batch](https://github.com/gonz0w/codevium/issues/51#issuecomment-6548454803)
+implements the typed update route already present in the admitted machine
+contract. The [reviewed project-create source record](admissions/2026-10-31-project-create.json)
+is preserved byte-for-byte. Explicit target scope, existing standing authority,
+version/epoch fencing, current quota accounting and the external witness remain
+mandatory. The recorded patch rules are deterministic interpretations of the
+existing contract, not a new capability, schema or permission policy. This
+amendment authorizes source implementation and inert checks only; actual grants,
+credentials, projects, services and runtime/native qualification remain excluded.
+
+The October 31 [selected project-creation source batch](https://github.com/gonz0w/codevium/issues/51#issuecomment-6548221617)
+extends the existing BS-10 implementation to the typed project-create contract
+already specified below. The earlier enrollment-only exclusion bounded that
+batch; it was an agent-authored scope statement, not an owner hold on project
+creation. The [exact October 29 record](admissions/2026-10-29.json) is preserved.
+The current machine record binds this new selection and its source test plan.
+It adds no schema, capability namespace, signer custody or live effects. Existing
+controller project/recovery authority, standing ceilings and external witness
+remain required; root and project-authority mutations stay outside the batch.
+Separate source review and affected inert checks precede integration. Actual
+project creation and changed-source PostgreSQL/mTLS/witness/restart qualification
+are **NOT RUN** and not authorized by this amendment.
+
+The rest of this section preserves the October 29 source-amendment rationale.
+Its statements about then-unrun execution describe that historical candidate;
+later exact-input component records do not qualify this new project-create source.
+
+The later [current-DDL mechanism record](../../research/server-admission-current-format2/evidence/2026-10-30-go1273/result.json)
+does cover the format-2 schema for its fifteen stated mechanisms. It does not
+refresh the separately enforced read-API resource/source graph or qualify this
+new Admin project path. Do not mistake the old rationale below for a current
+absence of format-2 mechanism evidence.
+
+## Preserved October 29 implementation rationale
+
+The October 29, 2026 [then-current machine record](admissions/2026-10-29.json) binds the assembled
+implementation contracts, including the approved external-signer
+[principal handoff](../../implementation/principal-admin-handoff.md). The complete
+[previous source amendment](admissions/2026-10-24.json) and
+[October 18 record](admissions/2026-10-18.json) remain byte-for-byte history.
+Their hashes and executed inputs/results are not assertions about current source.
+The changes remain within B02 and the owner's explicit first-workflow, macOS
+control/client and external-signer custody decisions. The
+[document lifecycle](../../process/document-lifecycle.md) permits this authorized
+agent amendment without a new routine human architecture gate.
+
+The amendment records source admission only. It retains the already adopted N02
+format-2 schema and FreeBSD worker design, adds no new schema or workload budget,
+and does not qualify that schema. The local macOS control/client POC demonstrated
+one earlier source revision; the newer onboarding, fetch and Admin assembly has
+not passed a real signed-successor/database recovery run. The
+[macOS 27.2 profile](../../research/admission/macos-27.2-profile.md) is an integrated
+compatibility candidate, still unqualified. No old platform or product evidence
+is rebound, and no route, service, credential or protection is activated.
+
+This repairs current **implementation-admission consistency**, not publication.
+`tools/check-production-research.py` still independently requires the assembled
+runtime Go/SQL bytes to match exact native execution inputs. The retained executed
+DDL is format 1; the current format-2 DDL differs and still blocks that check.
+Publication, protected check-issuer transition, actual
+PostgreSQL/platform/storage qualification and the main freeze remain held.
+
+## Preserved October 18 admission rationale
+
 Status: Admitted for implementation, October 18, 2026. Actor: Codevium project
 agent under the owner's repeated continue-work instruction, B01 #50, AGENTS.md,
 [document lifecycle](../../process/document-lifecycle.md) and

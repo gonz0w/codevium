@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/x509"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"slices"
@@ -22,12 +23,18 @@ type initialWorkflowTask struct {
 	Checkpoint revisionCheckpoint `json:"checkpoint"`
 }
 type createWorkflowPayload struct {
-	Budget      int64               `json:"budget"`
-	Deadline    int64               `json:"deadline"`
-	InitialTask initialWorkflowTask `json:"initial_task"`
+	Budget      int64                `json:"budget"`
+	Deadline    int64                `json:"deadline"`
+	InitialTask initialWorkflowTask  `json:"initial_task"`
+	SecondTask  *initialWorkflowTask `json:"second_task,omitempty"`
 }
 type createdWorkflow struct {
-	ObjectiveID  string `json:"objective_id"`
+	ObjectiveID  string               `json:"objective_id"`
+	TaskID       string               `json:"task_id"`
+	CheckpointID string               `json:"checkpoint_id"`
+	SecondTask   *createdWorkflowTask `json:"second_task,omitempty"`
+}
+type createdWorkflowTask struct {
 	TaskID       string `json:"task_id"`
 	CheckpointID string `json:"checkpoint_id"`
 }
@@ -45,6 +52,7 @@ type workflowTask struct {
 	Attempts       int                `json:"attempts"`
 	Cancelled      bool               `json:"cancelled"`
 	lease          *time.Time
+	kind           string
 }
 type workflowObjective struct {
 	version  int64
@@ -58,20 +66,24 @@ type workflowObjective struct {
 // This retains arbitrary context JSON while rejecting nested case aliases,
 // omitted explicit nulls and fields defaulted silently by encoding/json.
 func parseCreateWorkflow(c wire.Command) (createWorkflowPayload, error) {
-	p, err := wire.Payload[createWorkflowPayload](c)
-	if err != nil {
-		return p, err
+	var p createWorkflowPayload
+	original, inputErr := wire.Normalize(c.Payload)
+	if inputErr != nil || json.Unmarshal(original, &p) != nil {
+		return p, fault(400, "invalid-envelope")
 	}
 	encoded, err := source.Canonical(p)
 	if err != nil {
 		return p, fault(400, "invalid-envelope")
 	}
 	typed, err := wire.Normalize(encoded)
-	original, inputErr := wire.Normalize(c.Payload)
 	if err != nil || inputErr != nil || !bytes.Equal(typed, original) {
 		return p, fault(400, "invalid-envelope")
 	}
 	return p, nil
+}
+
+func validInitialTask(t initialWorkflowTask) bool {
+	return source.ValidID(t.ID, 32) && validWorkflowCheckpoint(t.Checkpoint) && t.Checkpoint.Candidate == nil && len(t.Checkpoint.Reads) == 0
 }
 
 func validWorkflowCheckpoint(cp revisionCheckpoint) bool {
@@ -114,6 +126,11 @@ func workflowEnvelope(c wire.Command) (wire.Command, error) {
 		return c, fault(400, "invalid-envelope")
 	}
 	switch c.Action {
+	case "compose", "publish-evidence":
+		return c, parseGoverning(c)
+	case workerEnqueueAction:
+		_, err = parseWorkerEnqueue(c)
+		return c, err
 	case "heartbeat":
 		if c.TaskID == nil || c.WorkerEpoch < 1 || c.ExpectedVersion != 0 || c.ObjectiveID != nil || c.BaseRevision != nil {
 			return c, fault(400, "invalid-envelope")
@@ -123,9 +140,8 @@ func workflowEnvelope(c wire.Command) (wire.Command, error) {
 		}
 	case "create-objective":
 		p, e := parseCreateWorkflow(c)
-		if e != nil || c.ObjectiveID == nil || c.TaskID != nil || c.BaseRevision != nil || c.ExpectedVersion != 0 || c.WorkerEpoch != 0 ||
-			p.Budget < 1 || p.Deadline < 1 || !source.ValidID(p.InitialTask.ID, 32) || !validWorkflowCheckpoint(p.InitialTask.Checkpoint) ||
-			p.InitialTask.Checkpoint.Candidate != nil || len(p.InitialTask.Checkpoint.Reads) != 0 {
+		if e != nil || c.ObjectiveID == nil || c.TaskID != nil || c.ExpectedVersion != 0 || c.WorkerEpoch != 0 ||
+			p.Budget < 1 || p.Deadline < 1 || !validInitialTask(p.InitialTask) || (p.SecondTask != nil && (!validInitialTask(*p.SecondTask) || p.SecondTask.ID == p.InitialTask.ID)) {
 			return c, fault(400, "invalid-envelope")
 		}
 	case "claim", "checkpoint":
@@ -144,8 +160,10 @@ func workflowEnvelope(c wire.Command) (wire.Command, error) {
 	case "inspect":
 		p, e := workflowInspection(c)
 		if e != nil || c.ObjectiveID == nil || c.TaskID != nil || c.BaseRevision != nil || c.ExpectedVersion != 0 || c.WorkerEpoch != 0 ||
-			p.Offset != 0 || (p.Kind != "task" && p.Kind != "revision") || p.ID == nil ||
-			(p.Kind == "task" && !source.ValidID(*p.ID, 32)) || (p.Kind == "revision" && !source.ValidID(*p.ID, 64)) {
+			p.Offset != 0 || (p.Kind != "task" && p.Kind != "revision" && p.Kind != "composition" && p.Kind != "objective") || p.ID == nil ||
+			((p.Kind == "task" || p.Kind == "objective") && !source.ValidID(*p.ID, 32)) ||
+			(p.Kind == "objective" && *p.ID != *c.ObjectiveID) ||
+			(p.Kind != "task" && p.Kind != "objective" && !source.ValidID(*p.ID, 64)) {
 			return c, fault(400, "invalid-envelope")
 		}
 	case "publish-revision":
@@ -159,12 +177,16 @@ func workflowEnvelope(c wire.Command) (wire.Command, error) {
 
 // This is the complete staged request path, not a simulator. It authenticates
 // the actual peer against PostgreSQL and calls the production transactions.
-// No public handler or configuration flag invokes it before native admission.
+// Normal production dispatch remains held. The explicit local POC joins this
+// path through its narrower six-action parser; it grants no native acceptance.
 func (s *Server) workflow(ctx context.Context, r *http.Request, project string) ([]byte, string, bool, error) {
+	return s.workflowRequest(ctx, r, project, parseWorkflowCommand)
+}
+func (s *Server) workflowRequest(ctx context.Context, r *http.Request, project string, parse func(*http.Request) (wire.Command, error)) ([]byte, string, bool, error) {
 	if r.TLS == nil || len(r.TLS.PeerCertificates) == 0 {
 		return nil, "", false, fault(401, "identity-rejected")
 	}
-	c, err := parseWorkflowCommand(r)
+	c, err := parse(r)
 	if err != nil {
 		return nil, "", false, err
 	}
@@ -207,8 +229,9 @@ func (s *Server) workflowTransaction(ctx context.Context, tx pgx.Tx, state sessi
 		body, err := s.inspectWorkflow(ctx, tx, state, project, c)
 		return body, state.incarnation, false, err
 	}
-	if (c.Action == "create-objective" && state.class != "controller") ||
-		((c.Action == "claim" || c.Action == "checkpoint") && state.class != "agent") {
+	if ((c.Action == "create-objective" || c.Action == workerEnqueueAction || c.Action == "compose") && state.class != "controller") ||
+		(c.Action == "publish-evidence" && state.class != "verifier") ||
+		((c.Action == "claim" || c.Action == "checkpoint") && state.class != "agent" && state.class != "runner") {
 		return nil, "", false, fault(403, "scope-rejected")
 	}
 	tag, err := tx.Exec(ctx, `INSERT INTO codevium.requests(project_id,principal_id,action,request_id,body_digest) VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING`, project, state.actor, c.Action, c.RequestID, commandDigest(project, state.actor, c))
@@ -228,7 +251,12 @@ func (s *Server) workflowTransaction(ctx context.Context, tx pgx.Tx, state sessi
 		if !validWorkflowReceipt(action, body, status, c.RequestID) {
 			return nil, "", false, fault(503, "recovering")
 		}
-		if err = currentReceiptCharter(ctx, tx, state); err != nil {
+		if c.Action == workerEnqueueAction {
+			err = currentWorkerAuthority(ctx, tx, state)
+		} else {
+			err = currentReceiptCharter(ctx, tx, state)
+		}
+		if err != nil {
 			return nil, "", false, err
 		}
 		return body, state.incarnation, true, nil
@@ -241,7 +269,36 @@ func (s *Server) workflowTransaction(ctx context.Context, tx pgx.Tx, state sessi
 	var versions wire.Versions
 	var until time.Time
 	switch c.Action {
+	case "compose", "publish-evidence":
+		releaseSource, ok := s.reserveRevision(ctx)
+		if !ok {
+			return nil, "", false, fault(503, "content-unavailable")
+		}
+		defer releaseSource()
+		var version int64
+		if c.Action == "compose" {
+			data, version, until, err = governingCompose(ctx, tx, state, project, c)
+		} else {
+			data, version, until, err = governingEvidence(ctx, tx, state, project, c)
+		}
+		versions = wire.Versions{Objective: version, Task: 1}
+	case workerEnqueueAction:
+		if !s.reserve(2 << 20) {
+			return nil, "", false, fault(503, "content-unavailable")
+		}
+		defer s.unreserve(2 << 20)
+		var task workflowTask
+		var version int64
+		task, version, until, err = enqueueWorker(ctx, tx, state, project, c)
+		data, versions = task, wire.Versions{Objective: version, Task: 1}
 	case "create-objective":
+		if c.BaseRevision != nil {
+			releaseSource, ok := s.reserveRevision(ctx)
+			if !ok {
+				return nil, "", false, fault(503, "content-unavailable")
+			}
+			defer releaseSource()
+		}
 		data, until, err = createWorkflow(ctx, tx, state, project, c, now)
 		versions = wire.Versions{Objective: 1, Task: 1}
 	case "claim", "checkpoint":
@@ -263,7 +320,7 @@ func (s *Server) workflowTransaction(ctx context.Context, tx pgx.Tx, state sessi
 	if err != nil || len(body) > wire.MaxResponse {
 		return nil, "", false, fault(413, "limit-exceeded")
 	}
-	tag, err = tx.Exec(ctx, `UPDATE codevium.requests SET response=$4,status=200 WHERE project_id=$1 AND principal_id=$2 AND request_id=$3 AND to_timestamp($5::double precision)>clock_timestamp() AND to_timestamp($5::double precision)<=clock_timestamp()+interval '60 seconds' AND $6::timestamptz>clock_timestamp()`, project, state.actor, c.RequestID, body, c.ExpiresUnix, until)
+	tag, err = tx.Exec(ctx, `UPDATE codevium.requests SET response=$4,status=200 WHERE project_id=$1 AND principal_id=$2 AND request_id=$3 AND to_timestamp($5::double precision)>clock_timestamp() AND to_timestamp($5::double precision)<=clock_timestamp()+interval '60 seconds' AND $6::timestamptz>clock_timestamp()`, project, state.actor, c.RequestID, body, c.ExpiresUnix, earlier(until, state.validUntil))
 	if err != nil {
 		return nil, "", false, err
 	}
@@ -281,7 +338,7 @@ func workflowTime(ctx context.Context, tx pgx.Tx, state session, c wire.Command)
 	if err := tx.QueryRow(ctx, "SELECT clock_timestamp()").Scan(&now); err != nil {
 		return now, fault(503, "unavailable")
 	}
-	if now.Unix() >= state.grant.Deadline {
+	if state.validUntil.IsZero() || !state.validUntil.After(now) || now.Unix() >= state.grant.Deadline {
 		return now, fault(403, "scope-rejected")
 	}
 	if c.ExpiresUnix <= now.Unix() || c.ExpiresUnix > now.Unix()+60 {
@@ -305,11 +362,34 @@ func validWorkflowReceipt(action string, body []byte, status int, key string) bo
 	}
 	if action == "create-objective" {
 		var data createdWorkflow
-		return source.DecodeCanonical(response.Data, &data) == nil && source.ValidID(data.ObjectiveID, 32) && source.ValidID(data.TaskID, 32) && source.ValidID(data.CheckpointID, 64) && response.Versions.Objective == 1 && response.Versions.Task == 1
+		return source.DecodeCanonical(response.Data, &data) == nil && source.ValidID(data.ObjectiveID, 32) && source.ValidID(data.TaskID, 32) && source.ValidID(data.CheckpointID, 64) &&
+			(data.SecondTask == nil || (data.SecondTask.TaskID != data.TaskID && source.ValidID(data.SecondTask.TaskID, 32) && source.ValidID(data.SecondTask.CheckpointID, 64))) && response.Versions.Objective == 1 && response.Versions.Task == 1
 	}
-	if action != "claim" && action != "checkpoint" {
+	if action == "compose" || action == "publish-evidence" {
+		var data governingResult
+		if source.DecodeCanonical(response.Data, &data) != nil || response.Versions.Task != 1 {
+			return false
+		}
+		if action == "compose" && (data.Conflict == "overlapping-writes" || data.Conflict == "changed-read") {
+			return source.ValidID(data.Repair, 32) && data.Composition == "" && data.Evidence == "" && data.Revision == ""
+		}
+		if data.Conflict != "" || !source.ValidID(data.Composition, 64) {
+			return false
+		}
+		if action == "compose" {
+			return data.Evidence == "" && data.Repair == "" && data.Revision == ""
+		}
+		return source.ValidID(data.Evidence, 64) && (data.Repair == "" || source.ValidID(data.Repair, 32)) && (data.Revision == "" || source.ValidID(data.Revision, 64)) && (data.Repair == "" || data.Revision == "")
+	}
+	if action != "claim" && action != "checkpoint" && action != workerEnqueueAction {
 		return false
 	}
 	var task workflowTask
-	return source.DecodeCanonical(response.Data, &task) == nil && validWorkflowTask(task) && task.State == "owned" && task.Owner != nil && task.OwnerEpoch > 0 && task.LeaseUntilUnix > 0 && task.Version == response.Versions.Task
+	if source.DecodeCanonical(response.Data, &task) != nil || !validWorkflowTask(task) || task.Version != response.Versions.Task {
+		return false
+	}
+	if action == workerEnqueueAction {
+		return task.State == "ready" && task.SourceRevision != nil && (task.Checkpoint.Role == "build" || task.Checkpoint.Role == "validate")
+	}
+	return task.State == "owned" && task.Owner != nil && task.OwnerEpoch > 0 && task.LeaseUntilUnix > 0
 }

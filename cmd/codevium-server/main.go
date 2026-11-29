@@ -12,6 +12,8 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
+	"runtime"
 	"syscall"
 	"time"
 
@@ -30,14 +32,32 @@ type configuration struct {
 	ServerKey         string          `json:"server_key"`
 }
 
-func run(ctx context.Context, args []string) error {
+func run(ctx context.Context, args []string) (err error) {
 	flags := flag.NewFlagSet("codevium-server", flag.ContinueOnError)
 	path := flags.String("config", "", "private server configuration file")
+	state := flags.String("local-state", "", "private installation made by codevium-install local")
+	localPOC := flags.Bool("local-poc", false, "explicit 300-second loopback Mac first-work POC")
 	if e := flags.Parse(args); e != nil {
 		return e
 	}
-	if *path == "" || flags.NArg() != 0 {
-		return errors.New("use codevium-server --config PRIVATE_FILE")
+	local := *state != ""
+	if (*path != "") == local || flags.NArg() != 0 || (local && *localPOC) {
+		return errors.New("use codevium-server --config PRIVATE_FILE or --local-state DIRECTORY")
+	}
+	if local {
+		resolved, err := filepath.EvalSymlinks(*state)
+		if err != nil || resolved != *state || security.Private(*state, true) != nil {
+			return errors.New("private absolute local installation required")
+		}
+		*path = filepath.Join(*state, "server.json")
+	}
+	if *localPOC {
+		if e := localPOCPlatform(runtime.GOOS, runtime.GOARCH); e != nil {
+			return e
+		}
+		var cancel context.CancelFunc
+		ctx, cancel = localPOCContext(ctx)
+		defer cancel()
 	}
 	body, e := security.ReadPrivate(*path, wire.MaxCommand)
 	if e != nil {
@@ -55,6 +75,13 @@ func run(ctx context.Context, args []string) error {
 	if e != nil || host == "" || port == "" {
 		return errors.New("invalid listener configuration")
 	}
+	// Scope comes from the private config; its inline DB password has already
+	// been read. Reject before separate TLS files, DB access or listener binding.
+	if *localPOC {
+		if e = localPOCGuard(runtime.GOOS, runtime.GOARCH, config.Listen, database); e != nil {
+			return e
+		}
+	}
 	certificate, e := security.ReadPrivate(config.ServerCertificate, 65536)
 	if e != nil {
 		return errors.New("private server certificate unavailable")
@@ -67,11 +94,26 @@ func run(ctx context.Context, args []string) error {
 	if e != nil {
 		return errors.New("invalid server certificate/key")
 	}
+	if *state != "" {
+		if host != "127.0.0.1" || database.Host != "127.0.0.1" || database.Database != "codevium_local" {
+			return errors.New("local installation requires loopback server and database")
+		}
+		startCtx, cancel := context.WithTimeout(ctx, 25*time.Second)
+		stop, startErr := server.StartLocalDatabase(startCtx, *state)
+		cancel()
+		if startErr != nil {
+			return startErr
+		}
+		defer func() { err = errors.Join(err, stop()) }()
+	}
 	api, e := server.Open(ctx, database, config.ActivationNonce)
 	if e != nil {
 		return e
 	}
 	defer api.Close()
+	if *localPOC && ctx.Err() != nil {
+		return errors.New("local POC lifetime ended")
+	}
 	listener, e := net.Listen("tcp", config.Listen)
 	if e != nil {
 		return errors.New("API listener unavailable")
@@ -79,6 +121,13 @@ func run(ctx context.Context, args []string) error {
 	defer listener.Close()
 	fmt.Fprintln(os.Stdout, "Codevium API listening on", listener.Addr().String())
 	httpServer := &http.Server{Handler: api, TLSConfig: api.TLSConfig(pair), ReadTimeout: 5 * time.Second, ReadHeaderTimeout: 5 * time.Second, WriteTimeout: 5 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
+	if *localPOC || local {
+		httpServer.Handler = api.LocalPOCHandler()
+		if local {
+			httpServer.Handler = api.LocalDeploymentHandler()
+		}
+		httpServer.BaseContext = func(net.Listener) context.Context { return ctx }
+	}
 	finished := make(chan struct{})
 	defer close(finished)
 	go func() {

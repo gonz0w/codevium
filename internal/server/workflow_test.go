@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -67,6 +68,46 @@ func workflowTaskSQL(f publicationFixture, c wire.Command, p createWorkflowPaylo
 func initialWorkflowState(c wire.Command, p createWorkflowPayload) workflowTask {
 	body, _ := source.Canonical(p.InitialTask.Checkpoint)
 	return workflowTask{ObjectiveID: *c.ObjectiveID, TaskID: p.InitialTask.ID, State: "ready", Version: 1, Checkpoint: p.InitialTask.Checkpoint, CheckpointID: revisionOracleID("blob", body)}
+}
+
+func TestGoverningConflictRepairEnvelopeAndReceipt(t *testing.T) {
+	f, c, _ := workflowInput()
+	c.Action = "compose"
+	c.ExpectedVersion = 1
+	base := strings.Repeat("a", 64)
+	c.BaseRevision = &base
+	selection := governingSelection{
+		Members:  []string{strings.Repeat("b", 64), strings.Repeat("c", 64)},
+		Manifest: strings.Repeat("d", 64),
+	}
+	for _, optIn := range []bool{false, true} {
+		selection.RepairConflict = optIn
+		c.Payload, _ = source.Canonical(selection)
+		if err := parseGoverning(c); err != nil {
+			t.Fatalf("selection with opt-in=%t rejected: %v", optIn, err)
+		}
+	}
+	selection.Members = selection.Members[:1]
+	c.Payload, _ = source.Canonical(selection)
+	if err := parseGoverning(c); err == nil {
+		t.Fatal("single-member selection can request another conflict repair")
+	}
+	result := governingResult{Conflict: "overlapping-writes", Repair: strings.Repeat("e", 32)}
+	valid := func(action string, result governingResult) bool {
+		response, err := wire.Reply(c, f.state.incarnation, wire.Versions{Objective: 2, Task: 1}, result)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, _ := source.Canonical(response)
+		return validWorkflowReceipt(action, body, 200, c.RequestID)
+	}
+	if !valid("compose", result) || valid("publish-evidence", result) {
+		t.Fatal("overlap repair receipt is valid only for compose")
+	}
+	result.Revision = base
+	if valid("compose", result) {
+		t.Fatal("overlap receipt incorrectly claims governing acceptance")
+	}
 }
 func TestWorkflowAtomicCreationAndLostResponseRecovery(t *testing.T) {
 	f, c, p := workflowInput()
@@ -526,7 +567,7 @@ func TestWorkflowReceiptsSurvivePublicRecoveryQuery(t *testing.T) {
 		t.Run(action, func(t *testing.T) {
 			var data any = task
 			if action == "create-objective" {
-				data = createdWorkflow{*c.ObjectiveID, p.InitialTask.ID, task.CheckpointID}
+				data = createdWorkflow{ObjectiveID: *c.ObjectiveID, TaskID: p.InitialTask.ID, CheckpointID: task.CheckpointID}
 			}
 			versions := wire.Versions{Objective: 1, Task: 2}
 			if action == "create-objective" {
@@ -587,5 +628,157 @@ func TestWorkflowStagedHeartbeatRetainsTheExistingEnvelope(t *testing.T) {
 		if _, err := parseWorkflowCommand(commandRequest(body)); err == nil {
 			t.Fatal("staged heartbeat widened the public contract")
 		}
+	}
+}
+
+func TestChangedReadRepairRequiresExplicitOptIn(t *testing.T) {
+	f, c, _ := workflowInput()
+	c.Action = "compose"
+	c.ExpectedVersion = 1
+	base := strings.Repeat("a", 64)
+	c.BaseRevision = &base
+	selection := governingSelection{Members: []string{strings.Repeat("b", 64), strings.Repeat("c", 64)}, Manifest: strings.Repeat("d", 64)}
+	legacy, _ := source.Canonical(selection)
+	if strings.Contains(string(legacy), "repair_") {
+		t.Fatal("legacy selection bytes changed")
+	}
+	for _, overlap := range []bool{false, true} {
+		for _, reads := range []bool{false, true} {
+			selection.RepairConflict = overlap
+			selection.RepairChangedReads = reads
+			c.Payload, _ = source.Canonical(selection)
+			err := parseGoverning(c)
+			if (err == nil) != (overlap || !reads) {
+				t.Fatalf("invalid option handling: overlap=%v reads=%v err=%v", overlap, reads, err)
+			}
+			reason := selection.repairReason(fmt.Errorf("%w: %w", source.ErrCompositionConflict, source.ErrChangedRead))
+			if (reason == "changed-read") != (overlap && reads) {
+				t.Fatalf("read repair authorized without both opt-ins: %q", reason)
+			}
+			if selection.repairReason(source.ErrCompositionConflict) != "" {
+				t.Fatal("other conflict repaired")
+			}
+			if selection.repairReason(source.ErrChangedRead) != "" {
+				t.Fatal("invalid error classification repaired")
+			}
+		}
+	}
+	// Explicit false values and a read opt-in without the existing repair
+	// permission remain invalid, instead of silently changing request identity.
+	for _, flags := range []string{
+		`,"repair_conflict":true,"repair_changed_reads":false`,
+		`,"repair_conflict":false,"repair_changed_reads":true`,
+		`,"repair_changed_reads":true`,
+		`,"repair_conflict":true,"repair_changed_reads":true,"extra":true`,
+	} {
+		c.Payload = append(bytes.Clone(legacy[:len(legacy)-1]), []byte(flags+"}")...)
+		if parseGoverning(c) == nil {
+			t.Fatalf("invalid explicit options accepted: %s", flags)
+		}
+	}
+	selection.RepairConflict = true
+	selection.RepairChangedReads = true
+	c.Payload, _ = source.Canonical(selection)
+	parsed, err := parseGoverningSelection(c)
+	// The pointer-free selection contains a slice, so check its canonical bytes.
+	encoded, _ := source.Canonical(parsed)
+	if err != nil || !bytes.Equal(encoded, c.Payload) {
+		t.Fatal("changed-read selection not retained", err)
+	}
+	selection.Members = selection.Members[:1]
+	c.Payload, _ = source.Canonical(selection)
+	if parseGoverning(c) == nil {
+		t.Fatal("single repair can request another read repair")
+	}
+	result := governingResult{Conflict: "changed-read", Repair: strings.Repeat("e", 32)}
+	response, _ := wire.Reply(c, f.state.incarnation, wire.Versions{Objective: 2, Task: 1}, result)
+	body, _ := source.Canonical(response)
+	if !validWorkflowReceipt("compose", body, 200, c.RequestID) || validWorkflowReceipt("publish-evidence", body, 200, c.RequestID) {
+		t.Fatal("changed-read receipt replay classification invalid")
+	}
+	response.Data, _ = source.Canonical(governingResult{Conflict: "changed-read", Repair: result.Repair, Revision: base})
+	body, _ = source.Canonical(response)
+	if validWorkflowReceipt("compose", body, 200, c.RequestID) {
+		t.Fatal("repair receipt claims acceptance")
+	}
+}
+
+func TestObjectiveInspectionEnvelopeAndReadOnlySummary(t *testing.T) {
+	for _, mode := range []string{"ready", "running", "complete", "expired", "foreign", "id-length", "offset", "fence", "base", "complete-task"} {
+		t.Run(mode, func(t *testing.T) {
+			f, c, p := workflowInput()
+			c.Action = "inspect"
+			c.TaskID = nil
+			c.BaseRevision = nil
+			c.ExpectedVersion = 0
+			c.WorkerEpoch = 0
+			id := *c.ObjectiveID
+			payload := workflowInspectPayload{ID: &id, Kind: "objective"}
+			switch mode {
+			case "foreign":
+				id = strings.Repeat("e", 32)
+			case "id-length":
+				id = strings.Repeat("e", 64)
+			case "offset":
+				payload.Offset = 1
+			case "fence":
+				c.WorkerEpoch = 1
+			case "base":
+				base := strings.Repeat("f", 64)
+				c.BaseRevision = &base
+			case "complete-task":
+				payload.Kind = "task"
+			}
+			c.Payload, _ = source.Canonical(payload)
+			invalid := mode == "foreign" || mode == "id-length" || mode == "offset" || mode == "fence" || mode == "base"
+			if _, err := workflowEnvelope(c); (err != nil) != invalid {
+				t.Fatal("envelope", err)
+			}
+			encoded, _ := source.Canonical(c)
+			if _, err := parseLocalPOCCommand(commandRequest(encoded)); (err != nil) != invalid {
+				t.Fatal("local dispatcher envelope", err)
+			}
+			if invalid {
+				return
+			}
+			state := "ready"
+			var accepted *string
+			deadline := time.Unix(p.Deadline, 0)
+			if mode == "running" {
+				state = "running"
+			}
+			if mode == "complete" || mode == "complete-task" {
+				state = "complete"
+				accepted = &f.revisionID
+				deadline = f.now.Add(-time.Hour)
+			}
+			if mode == "expired" {
+				deadline = f.now.Add(-time.Hour)
+			}
+			policy := charter{Actions: f.state.actions, Paths: f.state.grant.Paths, Budget: p.Budget, Deadline: p.Deadline}
+			body, _ := source.Canonical(policy)
+			steps := []revisionSQL{wfClock(f.now), {kind: "row", fragment: "FROM codevium.objectives o", values: []any{int64(3), state, deadline, revisionOracleID("policy", body), accepted}}, {kind: "row", fragment: "FROM codevium.policies", values: []any{body}}}
+			if mode != "complete-task" {
+				steps = append(steps, wfClock(f.now))
+			}
+			tx := f.tx(t, steps)
+			reply, _, _, err := newServer(nil, "status").workflowTransaction(context.Background(), tx, f.state, f.project, c)
+			tx.done()
+			if mode == "expired" || mode == "complete-task" {
+				if err == nil || tx.commits != 0 {
+					t.Fatal("unavailable objective exposed", err)
+				}
+				return
+			}
+			if err != nil || tx.commits != 1 {
+				t.Fatal("status failed", err)
+			}
+			var response wire.Response
+			var got wire.ObjectiveStatus
+			if source.DecodeCanonical(reply, &response) != nil || source.DecodeCanonical(response.Data, &got) != nil ||
+				response.Versions.Task != 0 || got.Check(*c.ObjectiveID, response.Versions.Objective) != nil || got.State != state {
+				t.Fatal("invalid summary", string(reply))
+			}
+		})
 	}
 }

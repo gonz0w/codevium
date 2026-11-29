@@ -5,6 +5,8 @@ gives this work priority over further SQLite qualification. Design admission and
 production qualification are separate decisions.
 
 - [PRD](PRD.md): supported outcome and acceptance requirements.
+- [Local deployment](../../implementation/local-deployment.md): installation, two-agent validation and restart evidence for BS-T06 and the ordinary-restart portion of BS-T10.
+- [Two-agent acceptance](two-agent-acceptance.md): same-base composition, conflict repair and signed acceptance for BS-T06, with bounded dispatch, supervisor-loss and host-loss recovery cases for BS-T04.
 - [EDD](EDD.md): transaction, content, execution and operating boundaries.
 - [Typed public/Admin machine contract](contracts.md).
 - [TDD](TDD.md): independent oracles, faults and production capacity contract.

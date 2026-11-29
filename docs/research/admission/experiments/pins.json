@@ -20,8 +20,8 @@
     "compiler_first_line": "Apple clang version 21.0.0 (clang-2100.3.20.102)",
     "sdk": "27.0",
     "tags": "sqlite_omit_load_extension",
-    "os_version": "27.0",
-    "kernel": "27.0.0"
+    "os_version": "27.2",
+    "kernel": "27.2.0"
   },
   "govulncheck": "v1.9.0",
   "govulncheck_sum": "h1:12VaqnI9kJfqwRoPptxoqsUhQtdfrSbdksT7X/KY/sc=",

@@ -1,0 +1,25 @@
+{
+  "checked_at": "2026-10-30T10:52:19.392217+00:00",
+  "recorded_groups_checked": 121,
+  "present_recorded_groups": [],
+  "loopback27680_listener_absent": true,
+  "private_root_mode": "0o700",
+  "retained_sensitive_file_modes": {
+    "password": "0o600",
+    "private.env": "0o600",
+    "pgpass": "0o600",
+    "witness-key": "0o600",
+    "application.dump": "0o600"
+  },
+  "retained_dump_bytes": 156353,
+  "dump_sha256": "f12c319c6059552ac9d704f314b300bd6b844c0b917ecd2cc39d5f75d1c73db9",
+  "witness_key_contents_read": false,
+  "max_cluster_and_extra_allocated_bytes": 92745728,
+  "min_filesystem_free_bytes": 700037234688,
+  "ddl_sha256": "ffd9dfa82641ae9fa82140d9ca0eeb20bbf38e4acf2b69e9ac5898f25596b606",
+  "probe_sha256": "8cfd698ea20b4471889074e5e446d1aba06203cfb084adbdc5c392e4a97f39cd",
+  "result_sha256": "58883ed87a4faf15b55efc501f4003dc02b38fd6a53ecc88245ae3ec059a78cf",
+  "prior_mac_component_pass_preserved": true,
+  "source1010_unchanged": true,
+  "scope": "component owned-group proof only; no global/native qualification; no disposal"
+}

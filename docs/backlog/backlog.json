@@ -36,27 +36,6 @@
   ],
   "issues": [
     {
-      "id": "C01",
-      "title": "chore(ci): separate candidate data review and explicit qualification",
-      "milestone": "M0 Foundation",
-      "labels": [
-        "area/architecture"
-      ],
-      "dependencies": [],
-      "objective": "Implement the approved finite local source/design boundary for source review, portable execution and explicitly scheduled native qualification, preserving applicable merge/release gates.",
-      "deliverables": [
-        "Bounded trusted Git-object data inspection and isolated trusted snapshot checker with full-tree change inventory and no native exemptions.",
-        "Inert exact-input portable/native plan and schedule-request contracts; no native dispatcher, evidence acceptance or live CI change.",
-        "Record protected controller/result provenance, publication-trigger preflight, remaining action-time authority and fail-closed migration/rollback."
-      ],
-      "acceptance": [
-        "Adversarial candidate execution/path/config/identity/bounds/status tests pass; data success cannot satisfy source acceptance or native-bearing required checks.",
-        "Actual controller, signature/DCO/secret/dependency/evidence gates, workflow/status transition and native action-time admission remain explicit prerequisites."
-      ],
-      "timebox": "Finite local source/design implementation under approved design; activation and native execution separately scoped.",
-      "state": "open"
-    },
-    {
       "id": "B01",
       "title": "research(server): admit the production PostgreSQL server and capacity contract",
       "milestone": "Production server baseline",
@@ -101,7 +80,7 @@
         "Qualify the complete first-work workflow with the focused explicit --first-workflow PostgreSQL/RLS/mTLS driver: actual competing claims, durable checkpoints/proposals, backend-confirmed COMMIT loss, pre-COMMIT API death, restart and different-principal resume from a persisted deterministic revision ID. Source driver is prepared; execution is NOT RUN and still requires exact admission, accepted environment/cache and original ownership reconciliation. Keep production routes inactive and preserve all native/protection gates.",
         "Integrate independent validation, worker replacement/cancellation and provider execution boundaries with qualified capabilities; track N01/G01/G02/I01/D01/O02/O01/S01 gaps explicitly instead of presenting a metadata benchmark as a finished production factory.",
         "Actual PostgreSQL multi-process regression/load/fault/restore evidence for CV-024/CV-T17 at the B01-admitted workload, tail latency, contention, resource/cost and operational budgets. Preserve rejected stale work, ambiguous results and cleanup debt.",
-        "Deployment/upgrade/backup/restore and supported-platform documentation with exact tested topology; replace SQLite runtime assumptions directly without building dual-backend abstractions by default.",
+        "Deployment/upgrade/backup/restore and supported-platform documentation with exact tested topology; replace SQLite runtime assumptions directly without building dual-backend abstractions by default. The local installation and ordinary-restart evidence are in docs/implementation/local-deployment.md.",
         "Recheck the client certificate/current chain and project charter against fresh database time at authentication completion after authorization-lock waits. Retain actual blocked-transaction/native BS-T01 coverage and later effect-time expiry as unqualified; scripted regressions prove only source behavior."
       ],
       "acceptance": [
@@ -885,6 +864,33 @@
         "First production release requires CV-024/CV-T17 under ADR 0016: the B01-admitted thousands-of-active-agents/hundreds-of-repositories workload, measured end-to-end rates and qualified operational limits, in addition to actual execution/provider/self-hosting gates."
       ],
       "timebox": "Qualify after the prerequisite capabilities; use one integrated outcome PR rather than PRs per test or document.",
+      "state": "open"
+    },
+    {
+      "id": "C01",
+      "title": "chore(ci): design separate hygiene and platform qualification gates",
+      "milestone": "M0 Foundation",
+      "labels": [
+        "foundation",
+        "research"
+      ],
+      "dependencies": [],
+      "objective": "Deliver the reviewed source/native policy, approved offline mechanics and owner-selected exact unpublished workflow/rollback candidate while preserving live native qualification and publication controls.",
+      "deliverables": [
+        "Reviewed policy, trust/source binding, independent negative scenarios and staged activation/rollback design in existing issue56.",
+        "Owner-selected manual standard-library classifier, mechanical result propagation, exact-author guard, fictional Git regression evidence and reference documentation; no active workflow, Makefile, hook, runner, product or historical-evidence change.",
+        "Owner-selected unpublished workflow/source-only Actions adapter, external verifier admission, exact separate bootstrap, negative-case tests and exact activation/rollback proposal; no live control, runner, publication or native execution.",
+        "Any later actual adoption dossier, native execution, check/protection/freeze transition and publication requires its own exact reviewed source, authority and check evidence; the offline increment grants none.",
+        "Owner-selected source-selector isolation preparation on the existing runner: four job selectors, explicit lint label, regression evidence, docs and exact-source review; no live label change, new trial or main transition."
+      ],
+      "acceptance": [
+        "Review the source/native policy and adversarial design scenarios without treating documentation as executed implementation or native qualification.",
+        "The selected offline increment has meaningful observed red/green, applicable permitted source checks and separate exact-source review; synthetic authority/results are not live enforcement or qualification.",
+        "The exact workflow/rollback candidate has meaningful offline failure cases, source/lint/secret checks, normal hooks and separate final source/control-proposal review; live provider enforcement and activation remain unperformed.",
+        "Keep existing required gates and holds; separately record any later implementation/activation scope and actual check results. No forged status, bypass, automatic native dispatch, new initial adoption or closed unmet product acceptance.",
+        "The isolation fix rejects the frozen legacy native selectors, requires the source selector for every candidate job, records meaningful RED/GREEN and retains the unavailable paused-dispatch result without claiming executed source checks."
+      ],
+      "timebox": "One bounded isolation fix preparation after the unavailable paused-dispatch source stage, with scoped local gates, normal hooks and separate final review. No live workflow/label mutation, source push, fresh CI trial, native/model execution, install or main transition is selected; stop at the tested signed candidate and concrete next decision.",
       "state": "open"
     }
   ]

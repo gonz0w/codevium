@@ -11,9 +11,12 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/gonz0w/codevium/internal/serverclient"
 	"github.com/gonz0w/codevium/internal/source"
 	"github.com/gonz0w/codevium/internal/wire"
 )
@@ -23,6 +26,63 @@ import (
 func revisionOracleID(kind string, body []byte) string {
 	h := sha256.Sum256(append([]byte("codevium/"+kind+"/v1\x00"), body...))
 	return hex.EncodeToString(h[:])
+}
+
+func TestRevisionClientPreparationMatchesActualPublicationVerifier(t *testing.T) {
+	base := t.TempDir()
+	project := func(name, decision string) string {
+		t.Helper()
+		dir := filepath.Join(base, name)
+		if os.Mkdir(dir, 0700) != nil || os.Mkdir(filepath.Join(dir, "docs"), 0755) != nil {
+			t.Fatal("fixture directory unavailable")
+		}
+		for name, body := range map[string]string{"main.go": "package main\nfunc main() {}\n", "docs/brief.md": "# Serve HTTP\n", "docs/research.md": "# Research hypothesis\n", "docs/decision.md": decision, "docs/acceptance.md": "# Independent acceptance required\n"} {
+			if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return dir
+	}
+	before := project("before", "# Initial decision\n")
+	first, err := serverclient.PrepareRevision(serverclient.Preparation{ChangeID: strings.Repeat("e", 32), Intent: "Initial service and dossier", SourceDirectory: before, OutputDirectory: filepath.Join(base, "first")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	f := newRevisionFixture(0, nil)
+	f.blobs = map[string][]byte{}
+	read := func(dir, name string) []byte {
+		t.Helper()
+		b, e := os.ReadFile(filepath.Join(dir, name))
+		if e != nil {
+			t.Fatal(e)
+		}
+		return b
+	}
+	verify := func(p serverclient.PreparationResult) {
+		t.Helper()
+		f.manifest, f.dependencies = read(p.OutputDirectory, "tree.json"), read(p.OutputDirectory, "dependencies.json")
+		f.c.Payload = read(p.OutputDirectory, "payload.json")
+		entries, err := os.ReadDir(filepath.Join(p.OutputDirectory, "blobs"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, entry := range entries {
+			f.blobs[entry.Name()] = read(p.OutputDirectory, "blobs/"+entry.Name())
+		}
+		out, err := f.prepare()
+		if err != nil || out.revisionID != p.RevisionID || out.treeID != p.Payload.TreeID || !bytes.Equal(out.revisionBody, read(p.OutputDirectory, "revision.json")) {
+			t.Fatal("actual publication preparation rejects client native objects", err)
+		}
+	}
+	verify(first)
+	f.parent, f.parentManifest = read(first.OutputDirectory, "revision.json"), read(first.OutputDirectory, "tree.json")
+	f.c.BaseRevision = &first.RevisionID
+	after := project("after", "# Revised decision, original evidence retained\n")
+	second, err := serverclient.PrepareRevision(serverclient.Preparation{ChangeID: strings.Repeat("e", 32), Intent: "Revise only the decision", SourceDirectory: after, OutputDirectory: filepath.Join(base, "second"), ParentDirectory: before, ParentRevisionFile: filepath.Join(first.OutputDirectory, "revision.json")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	verify(second)
 }
 
 type revisionFixture struct {

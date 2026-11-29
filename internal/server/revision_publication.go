@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -152,11 +153,21 @@ func revisionBlob(ctx context.Context, tx pgx.Tx, project, id string, maximum in
 }
 
 func revisionRecord(ctx context.Context, tx pgx.Tx, project, objective, id string) ([]byte, source.Revision, error) {
+	return decodeRevisionRecord(tx.QueryRow(ctx, `SELECT CASE WHEN octet_length(r.body)<=1048576 THEN r.body END,r.change_id,r.tree_id,r.parent_id FROM codevium.revisions r JOIN codevium.changes c ON c.project_id=r.project_id AND c.id=r.change_id WHERE r.project_id=$1 AND c.project_id=$1 AND c.objective_id=$2 AND r.id=$3`, project, objective, id), id)
+}
+
+// Call only for a controller-selected baseline or after checking the exact
+// baseline on the authenticated task. Ordinary reads stay objective scoped.
+func projectRevisionRecord(ctx context.Context, tx pgx.Tx, project, id string) ([]byte, source.Revision, error) {
+	return decodeRevisionRecord(tx.QueryRow(ctx, `SELECT CASE WHEN octet_length(body)<=1048576 THEN body END,change_id,tree_id,parent_id FROM codevium.revisions WHERE project_id=$1 AND id=$2`, project, id), id)
+}
+
+func decodeRevisionRecord(row pgx.Row, id string) ([]byte, source.Revision, error) {
 	var body []byte
 	var r source.Revision
 	var change, tree string
 	var parent *string
-	err := tx.QueryRow(ctx, `SELECT CASE WHEN octet_length(r.body)<=1048576 THEN r.body END,r.change_id,r.tree_id,r.parent_id FROM codevium.revisions r JOIN codevium.changes c ON c.project_id=r.project_id AND c.id=r.change_id WHERE r.project_id=$1 AND c.project_id=$1 AND c.objective_id=$2 AND r.id=$3`, project, objective, id).Scan(&body, &change, &tree, &parent)
+	err := row.Scan(&body, &change, &tree, &parent)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, r, fault(403, "scope-rejected")
 	}
@@ -192,7 +203,8 @@ func storedRevisionTree(ctx context.Context, tx pgx.Tx, project, id string) ([]b
 // cleared on every return, so parent and current content maps are never retained
 // together. Logical repeated paths still consume the full 32 MiB tree limit.
 func verifyRevisionTree(ctx context.Context, tx pgx.Tx, project string, tree source.Tree) error {
-	if len(tree) > source.ServerMaxEntries {
+	bounds := deploymentSourceBounds(ctx)
+	if len(tree) > bounds.Entries {
 		return fault(413, "content-limit")
 	}
 	blobs := map[string][]byte{}
@@ -205,18 +217,18 @@ func verifyRevisionTree(ctx context.Context, tx pgx.Tx, project string, tree sou
 		body, ok := blobs[*entry.Blob]
 		if !ok {
 			var err error
-			body, err = revisionBlob(ctx, tx, project, *entry.Blob, min(source.ServerMaxFileBytes, source.MaxSourceBytes-total))
+			body, err = revisionBlob(ctx, tx, project, *entry.Blob, min(bounds.FileBytes, bounds.SourceBytes-total))
 			if err != nil {
 				return err
 			}
 			blobs[*entry.Blob] = body
 		}
-		if len(body) > source.MaxSourceBytes-total {
+		if len(body) > bounds.SourceBytes-total {
 			return fault(413, "content-limit")
 		}
 		total += len(body)
 	}
-	if validateRevisionTree(tree, blobs) != nil {
+	if bounds.Validate(tree, blobs) != nil {
 		return fault(400, "invalid-envelope")
 	}
 	return nil
@@ -257,18 +269,17 @@ func (s *Server) writeRevision(ctx context.Context, tx pgx.Tx, state session, pr
 		// Authority rows remain locked, but wall expiry is not blocked by locks.
 		// Revalidate only current authority, never the original request deadline
 		// or task state: an authorized caller must still resolve a lost COMMIT.
-		var now time.Time
-		if err = tx.QueryRow(ctx, `SELECT clock_timestamp()`).Scan(&now); err != nil {
-			return nil, false, fault(503, "unavailable")
-		}
-		if now.Unix() >= state.grant.Deadline {
-			return nil, false, fault(403, "scope-rejected")
+		if err = currentReceiptCharter(ctx, tx, state); err != nil {
+			return nil, false, err
 		}
 		return body, true, nil
 	}
 	var now time.Time
 	if err = tx.QueryRow(ctx, `SELECT clock_timestamp()`).Scan(&now); err != nil {
 		return nil, false, err
+	}
+	if state.validUntil.IsZero() || !state.validUntil.After(now) || now.Unix() >= state.grant.Deadline {
+		return nil, false, fault(403, "scope-rejected")
 	}
 	if c.ExpiresUnix <= now.Unix() || c.ExpiresUnix > now.Unix()+60 {
 		return nil, false, fault(409, "expired-request")
@@ -278,10 +289,11 @@ func (s *Server) writeRevision(ctx context.Context, tx pgx.Tx, state session, pr
 	}
 	// One full aggregate slot bounds this private publication's staged content and
 	// metadata processing; no second maximum publication runs concurrently per API.
-	if !s.reserve(source.MaxSourceBytes) {
+	releaseSource, ok := s.reserveRevision(ctx)
+	if !ok {
 		return nil, false, fault(503, "content-unavailable")
 	}
-	defer s.unreserve(source.MaxSourceBytes)
+	defer releaseSource()
 	var objectiveVersion int64
 	var objectiveState, policyID string
 	var objectiveDeadline time.Time
@@ -296,7 +308,7 @@ func (s *Server) writeRevision(ctx context.Context, tx pgx.Tx, state session, pr
 	if objectiveState != "ready" && objectiveState != "running" {
 		return nil, false, fault(403, "scope-rejected")
 	}
-	if !sameRevision(accepted, c.BaseRevision) {
+	if (accepted != nil || c.TaskID == nil) && !sameRevision(accepted, c.BaseRevision) {
 		return nil, false, fault(409, "stale-base")
 	}
 	var objectivePolicy []byte
@@ -308,7 +320,7 @@ func (s *Server) writeRevision(ctx context.Context, tx pgx.Tx, state session, pr
 	if !slices.Contains(objectiveGrant.Actions, c.Action) {
 		return nil, false, fault(403, "scope-rejected")
 	}
-	until := time.Unix(state.grant.Deadline, 0)
+	until := earlier(time.Unix(state.grant.Deadline, 0), state.validUntil)
 	for _, deadline := range []time.Time{objectiveDeadline, time.Unix(objectiveGrant.Deadline, 0)} {
 		if deadline.Before(until) {
 			until = deadline
@@ -353,7 +365,12 @@ func (s *Server) writeRevision(ctx context.Context, tx pgx.Tx, state session, pr
 	var parentBody, parentManifest []byte
 	if p.ParentID != nil {
 		var parent source.Revision
-		parentBody, parent, err = revisionRecord(ctx, tx, project, *c.ObjectiveID, *p.ParentID)
+		if accepted == nil && c.TaskID != nil {
+			// revisionTaskAuthority already matched the immutable task baseline.
+			parentBody, parent, err = projectRevisionRecord(ctx, tx, project, *p.ParentID)
+		} else {
+			parentBody, parent, err = revisionRecord(ctx, tx, project, *c.ObjectiveID, *p.ParentID)
+		}
 		if err != nil {
 			return nil, false, err
 		}
@@ -390,6 +407,12 @@ func (s *Server) writeRevision(ctx context.Context, tx pgx.Tx, state session, pr
 	}
 	if err = insertPreparedRevision(ctx, tx, project, *c.ObjectiveID, prepared); err != nil {
 		return nil, false, err
+	}
+	if c.TaskID != nil && c.BaseRevision != nil && slices.Contains(objectiveGrant.Actions, "compose") {
+		kind := "governing-proposal:" + *c.TaskID + ":" + state.actor + ":" + strconv.FormatInt(c.WorkerEpoch, 10)
+		if _, err = tx.Exec(ctx, `INSERT INTO codevium.events(project_id,kind,body) VALUES($1,$2,$3)`, project, kind, []byte(prepared.revisionID)); err != nil {
+			return nil, false, err
+		}
 	}
 	data, _ := source.Canonical(publishedRevision{prepared.changeID, prepared.revisionID, prepared.treeID})
 	body, _ := source.Canonical(wire.Response{Schema: "codevium.responses/v1", Category: "ok", RequestID: c.RequestID, Incarnation: state.incarnation, Versions: wire.Versions{Objective: objectiveVersion, Task: taskVersion}, Data: data})

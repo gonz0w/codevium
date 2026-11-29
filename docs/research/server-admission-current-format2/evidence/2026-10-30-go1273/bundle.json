@@ -1,0 +1,16 @@
+{
+  "adapter_sha256": "67310a5935aac0a7e0534100b86471d1e823bf4912342336727c1de6ad88f9cc",
+  "caller_sha256": "638fd56ebaef84707b013146f2ff261162ca8c6b9f9b76bec15a6d80115a17a9",
+  "plan_sha256": "7dbb9215e7ef13dd7cf4ab8e632e8fdde6208b7687eefa2e87941e068cbaf82c",
+  "probe_bytes": 14285122,
+  "probe_sha256": "b42ded94dad380d104a0f21bfa1815ebe87e9e85907895b256d31ecd57e51e78",
+  "probe_sources": {
+    "go.mod.txt": "529637b843e9967192a29e0f08a2987e628c9beebb7017a6f38345b2c2dd4dc1",
+    "go.sum.txt": "c2c166df6935b51e60ddf8035751a119563efc9a6824241fb914e322a6f08ebe",
+    "main.go.txt": "36a568d6f2ce963cb8dad1b14f70ff31a71da2a8299a75a619940189c50a1ef8",
+    "witness.go.txt": "e8f9ae08a18166cce74bc74f8f1d8d196fdb7f44b763655179255b81fe5486cf"
+  },
+  "schema": "codevium.current-admission-bundle/v1",
+  "source_files": 1028,
+  "source_manifest_sha256": "b71d4c4bfcf0214b60a6f831dd5f5afa05438874b73899a9c12eb5b775cc005d"
+}

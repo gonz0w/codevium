@@ -1,0 +1,26 @@
+{
+  "checked_at": "2026-10-30T12:17:20.757033+00:00",
+  "derivation": "retained restore-postflight receipt, storage observations, pre-edit source hashes and stat/hash-only private metadata; no new live process inspection",
+  "recorded_groups_checked": 121,
+  "present_recorded_groups": [],
+  "loopback27680_listener_absent": true,
+  "private_root_mode": "0o700",
+  "retained_sensitive_file_modes": {
+    "password": "0o600",
+    "private.env": "0o600",
+    "pgpass": "0o600",
+    "witness-key": "0o600",
+    "application.dump": "0o600"
+  },
+  "retained_dump_bytes": 156356,
+  "dump_sha256": "8b1523ba75c03f3a7c90eb29cbe048055d28af79196d5f51b680dc4e02ea63ec",
+  "witness_key_contents_read": false,
+  "max_cluster_and_extra_allocated_bytes": 92745728,
+  "min_filesystem_free_bytes": 694342541312,
+  "ddl_sha256": "ffd9dfa82641ae9fa82140d9ca0eeb20bbf38e4acf2b69e9ac5898f25596b606",
+  "probe_sha256": "b42ded94dad380d104a0f21bfa1815ebe87e9e85907895b256d31ecd57e51e78",
+  "result_sha256": "1303a262f5eb986fe82195c30e6361aee7922902bf3984e08032da64e38b1505",
+  "prior_mac_component_pass_preserved": true,
+  "source1028_unchanged_before_evidence_integration": true,
+  "scope": "component owned-group proof only; no global/native qualification; no disposal"
+}

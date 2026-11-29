@@ -50,7 +50,7 @@ func contentExpirySteps(f publicationFixture, u upload, id string, body []byte, 
 			}})
 	}
 	return append(out, revisionSQL{kind: "exec", fragment: "UPDATE codevium.requests", affected: 1, check: func(args []any) {
-		if len(args) != 6 || args[1] != f.state.actor || args[2] != u.RequestID || args[4] != u.ExpiresUnix || args[5] != f.state.grant.Deadline {
+		if len(args) != 6 || args[1] != f.state.actor || args[2] != u.RequestID || args[4] != u.ExpiresUnix || args[5] != earlier(time.Unix(f.state.grant.Deadline, 0), f.state.validUntil) {
 			panic("missing original request/current charter receipt binding")
 		}
 	}})
@@ -66,7 +66,7 @@ func assertContentExpiryPredicate(t *testing.T, tx *revisionTx) {
 	}
 	for _, clause := range []string{"to_timestamp($5::double precision)>clock_timestamp()",
 		"to_timestamp($5::double precision)<=clock_timestamp()+interval '60 seconds'",
-		"to_timestamp($6::double precision)>clock_timestamp()"} {
+		"$6::timestamptz>clock_timestamp()"} {
 		if !strings.Contains(guard, clause) {
 			t.Fatal("receipt completion lost database-time request/charter condition", clause)
 		}

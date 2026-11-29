@@ -1,0 +1,344 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: BSD-3-Clause
+"""One separately approved admission attempt; preparing/importing this is inert.
+
+The sole argument binds retained bundle.json bytes. It is not approval. No retry,
+disposal, arbitrary command/config interface, API/worker run or qualification is
+provided. The caller must have action-time approval before invoking main().
+"""
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import platform
+import re
+import stat
+import subprocess
+import sys
+import time
+import types
+
+
+BASE = Path('/Users/cam/Documents/Codex/2026-10-20/task-2')
+PACKET = BASE / 'codevium-current-admission-execution-proposal-20261030'
+ROOT = BASE / 'codevium-pilot-cli-20261029'
+EVIDENCE = BASE / 'codevium-current-admission-source-evidence-20261030'
+DIRECTORY = BASE / 'codevium-b02-mac-d030040000000001'
+PREFIX = Path('/opt/homebrew/Cellar/postgresql@18/18.6_1')
+PORT = '27680'
+HOST = {'version': '27.2', 'build': '26B118'}
+PLAN_SHA = 'a9aa04576e70c449e3f2c2891dd96573844ff9a1030a427f558fcc39c9d6078f'
+SOURCE_SHA = '96fe3508ad23f5f1078435022503772d3dc14b1c3dd39c037084033fa64afe1a'
+ADAPTER_SHA = '67310a5935aac0a7e0534100b86471d1e823bf4912342336727c1de6ad88f9cc'
+PROBE_SHA = '8cfd698ea20b4471889074e5e446d1aba06203cfb084adbdc5c392e4a97f39cd'
+PROBE_BYTES = 14284978
+DDL_SHA = 'ffd9dfa82641ae9fa82140d9ca0eeb20bbf38e4acf2b69e9ac5898f25596b606'
+PROBE_SOURCES = {
+    'main.go.txt': '36a568d6f2ce963cb8dad1b14f70ff31a71da2a8299a75a619940189c50a1ef8',
+    'witness.go.txt': 'e8f9ae08a18166cce74bc74f8f1d8d196fdb7f44b763655179255b81fe5486cf',
+    'go.mod.txt': '529637b843e9967192a29e0f08a2987e628c9beebb7017a6f38345b2c2dd4dc1',
+    'go.sum.txt': 'c2c166df6935b51e60ddf8035751a119563efc9a6824241fb914e322a6f08ebe',
+}
+PRIOR_SECONDS = 138.66221387527509
+CONTRACTS = (
+    'complete-ddl-and-nonowner-logins',
+    'own-membership-discovery-and-no-unscoped-content',
+    'global-security-body-and-admin-debt-are-not-runtime-readable',
+    'actor-specific-receipts-and-foreign-write-denial',
+    'composite-foreign-key-and-tree-rollback',
+    'receipt-commit-completeness-and-immutability',
+    'authorization-grants-lock-order-and-separate-usage',
+    'both-pooled-connections-reset-actor-and-scope',
+    'immutable-content-and-quota-constraint',
+    'orphan-intent-and-receipt-rollback',
+    'acceptance-source-and-exact-intent-count-at-commit',
+    'security-epoch-digest-pair-and-admin-receipt-immutability',
+    'signed-monotonic-witness-replay-conflict-failure-and-revocation',
+    'old-active-application-backup-denied-by-fresh-anchor',
+    'current-security-restore-keeps-revocation-content-receipt-and-recovery-debt',
+)
+
+
+def require(value, message):
+    if not value:
+        raise ValueError(message)
+
+
+def checked_bytes(path, expected=None, maximum=16 << 20):
+    info = path.lstat()
+    require(path.is_absolute() and path.resolve() == path and
+            stat.S_ISREG(info.st_mode) and info.st_size <= maximum,
+            'exact bounded regular input required')
+    body = path.read_bytes()
+    require(expected is None or hashlib.sha256(body).hexdigest() == expected,
+            'retained input binding changed')
+    return body
+
+
+def source_binding():
+    manifest = json.loads(checked_bytes(EVIDENCE / 'source-final.json', SOURCE_SHA))
+    require(type(manifest) is dict and len(manifest) == 1010,
+            'complete source inventory differs')
+    inventory = subprocess.run(
+        ['/usr/bin/git', '--no-optional-locks', '-c', 'core.fsmonitor=false',
+         '-C', str(ROOT), 'ls-files', '--cached', '--others', '--exclude-standard', '-z'],
+        env={'PATH': '/usr/bin:/bin', 'LC_ALL': 'C',
+             'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_GLOBAL': '/dev/null'},
+        capture_output=True, timeout=10, check=False)
+    require(inventory.returncode == 0 and not inventory.stderr and
+            len(inventory.stdout) <= 8 << 20,
+            'source inventory unavailable')
+    names = {name.decode('utf-8') for name in inventory.stdout.split(b'\0') if name}
+    require(names == set(manifest), 'source inventory added or removed entries')
+    for name, expected in manifest.items():
+        relative = Path(name)
+        require(type(name) is str and not relative.is_absolute() and
+                '..' not in relative.parts and type(expected) is str and
+                re.fullmatch('[0-9a-f]{64}', expected), 'invalid source binding')
+        checked_bytes(ROOT / relative, expected)
+    for name, expected in PROBE_SOURCES.items():
+        checked_bytes(ROOT / 'docs/research/server-admission-current-format2' / name, expected)
+    checked_bytes(ROOT / 'docs/milestones/B-production-server/schema.sql', DDL_SHA)
+    checked_bytes(ROOT / 'internal/server/schema.sql', DDL_SHA)
+
+
+def port_absent(timeout=5):
+    result = subprocess.run(
+        ['/usr/sbin/lsof', '-nP', '-iTCP:' + PORT, '-sTCP:LISTEN', '-t'],
+        env={'PATH': '/usr/bin:/bin', 'LC_ALL': 'C'},
+        capture_output=True, timeout=timeout, check=False)
+    require(result.returncode == 1 and not result.stdout and not result.stderr,
+            'fixed port not proven absent')
+
+
+def recheck(adapter, plan):
+    checked_bytes(PACKET / 'pgmac-plan.json', PLAN_SHA)
+    checked_bytes(PACKET / 'run-admission.py', plan['_caller_sha256'])
+    checked_bytes(ROOT / 'tools/first_workflow_macos.py', ADAPTER_SHA)
+    body = checked_bytes(EVIDENCE / 'admission-probe', PROBE_SHA)
+    require(len(body) == PROBE_BYTES, 'probe size changed')
+    source_binding()
+    actual_plan = {key: value for key, value in plan.items() if key != '_caller_sha256'}
+    require(adapter.sources(ROOT) == actual_plan['source_inputs'], 'adapter source drift')
+    for binary in actual_plan['binaries'].values():
+        require(adapter.digest(binary['path']) == binary['sha256'], 'component binary drift')
+    for filename, expected in actual_plan['runtime_files'].items():
+        require(adapter.digest(filename) == expected, 'PostgreSQL runtime drift')
+    require(adapter.installation_layout(PREFIX) == actual_plan['installation_layout'],
+            'PostgreSQL catalog/layout drift')
+    require(platform.system() == 'Darwin' and platform.machine() == 'arm64' and
+            adapter.mac_version() == HOST, 'native host drift')
+
+
+def observations(attempt):
+    """Add only this caller's fixed retained extras to the existing observation."""
+    original = attempt.observe_storage
+
+    def observe():
+        original()
+        extra = 0
+        paths = [attempt.directory / name for name in
+                 ('data', 'application.dump', 'witness-key', 'probe', 'schema.sql')]
+        witness = attempt.directory / 'witness'
+        try:
+            witness_info = witness.lstat()
+        except FileNotFoundError:
+            witness_info = None
+        if witness_info is not None:
+            require(stat.S_ISDIR(witness_info.st_mode) and
+                    stat.S_IMODE(witness_info.st_mode) == 0o700 and
+                    witness_info.st_uid == os.getuid(), 'private witness identity changed')
+            paths.append(witness)
+            children = []
+            for child in witness.iterdir():
+                children.append(child)
+                require(len(children) <= 32, 'witness inventory exceeds fixed scope')
+            paths.extend(children)
+        for path in paths:
+            try:
+                info = path.lstat()
+            except FileNotFoundError:
+                continue
+            require(not stat.S_ISLNK(info.st_mode) and info.st_uid == os.getuid() and
+                    (stat.S_ISREG(info.st_mode) or
+                     (path.name in ('data', 'witness') and stat.S_ISDIR(info.st_mode))),
+                    'retained extra identity changed')
+            extra += info.st_blocks * 512
+        sample = attempt.samples[-1]
+        sample['retained_extra_allocated_bytes'] = extra
+        sample['cluster_and_extra_allocated_bytes'] = sample['data_allocated_bytes'] + extra
+        require(sample['cluster_and_extra_allocated_bytes'] <= 256 << 20 and
+                sample['filesystem_free_bytes'] >= 4 << 30,
+                'combined retained storage bound exceeded')
+
+    attempt.observe_storage = observe
+
+
+def validate_contracts(attempt):
+    contracts, rss = [], {}
+    for mode, label in (('init', '01-contracts'), ('revoke', '04-revoke-and-witness'),
+                        ('restore', '07-restore-current-security')):
+        raw = checked_bytes(attempt.directory / (label + '.stdout'), maximum=8 << 20)
+        summaries = []
+        for line in raw.decode('utf-8').splitlines():
+            event = json.loads(line)
+            require(type(event) is dict and event.get('passed') is True,
+                    'probe emitted nonpassing event')
+            if 'contract' in event:
+                require(set(event) == {'contract', 'passed'}, 'unexpected contract event')
+                contracts.append(event['contract'])
+            else:
+                summaries.append(event)
+        require(len(summaries) == 1 and summaries[0].get('mode') == mode,
+                'missing or duplicate mode result')
+        summary = summaries[0]
+        peak = summary.get('max_rss_bytes')
+        elapsed = summary.get('elapsed_seconds')
+        require(type(peak) is int and 0 < peak <= 512 << 20 and
+                type(elapsed) in (int, float) and math.isfinite(elapsed) and elapsed >= 0,
+                'invalid probe RSS or timing observation')
+        rss[mode] = peak
+    require(contracts == list(CONTRACTS), 'exact fifteen contract inventory differs')
+    return {'contracts': contracts, 'probe_high_water_bytes': rss}
+
+
+def main(expected_bundle_sha256):
+    require(os.getuid() == 501 and os.geteuid() == 501,
+            'existing Mac UID501 required; root or identity change forbidden')
+    require(sys.flags.optimize == 0 and re.fullmatch('[0-9a-f]{64}', expected_bundle_sha256),
+            'unoptimized Python and exact external bundle digest required')
+    require(Path(__file__).absolute() == PACKET / 'run-admission.py', 'fixed caller path required')
+    bundle_body = checked_bytes(PACKET / 'bundle.json', expected_bundle_sha256)
+    bundle = json.loads(bundle_body)
+    caller_sha = hashlib.sha256(checked_bytes(PACKET / 'run-admission.py')).hexdigest()
+    require(bundle == {
+        'schema': 'codevium.current-admission-bundle/v1', 'caller_sha256': caller_sha,
+        'plan_sha256': PLAN_SHA, 'source_manifest_sha256': SOURCE_SHA, 'source_files': 1010,
+        'adapter_sha256': ADAPTER_SHA, 'probe_sha256': PROBE_SHA,
+        'probe_bytes': PROBE_BYTES, 'probe_sources': PROBE_SOURCES,
+    }, 'exact reviewed execution bundle required')
+    # No imported project code or effects before retained bundle/caller binding.
+    adapter_path = ROOT / 'tools/first_workflow_macos.py'
+    adapter_body = checked_bytes(adapter_path, ADAPTER_SHA)
+    adapter = types.ModuleType('current_admission_pgmac_adapter')
+    adapter.__file__ = str(adapter_path)
+    exec(compile(adapter_body, str(adapter_path), 'exec'), adapter.__dict__)
+    plan = json.loads(checked_bytes(PACKET / 'pgmac-plan.json', PLAN_SHA))
+    require(plan['root'] == str(ROOT) and plan['directory'] == str(DIRECTORY) and
+            plan['postgres_prefix'] == str(PREFIX) and plan['host'] == HOST and
+            len(plan['runtime_files']) == 109 and
+            str(PREFIX / 'bin/pg_dump') in plan['runtime_files'] and
+            str(PREFIX / 'bin/pg_restore') in plan['runtime_files'], 'fixed plan differs')
+    adapter.validate(plan)
+    bound_plan = dict(plan, _caller_sha256=caller_sha)
+    recheck(adapter, bound_plan)
+    require(not DIRECTORY.exists() and not DIRECTORY.is_symlink(), 'fresh directory required')
+    space = os.statvfs(BASE)
+    require(space.f_bavail * space.f_frsize >= 4 << 30, 'minimum free space unavailable')
+    port_absent()
+    os.umask(0o077)
+    # Exclusive retained external guard: this packet has at most one attempt.
+    adapter.write_private(PACKET / 'execution-started.json', json.dumps({
+        'bundle_sha256': expected_bundle_sha256, 'caller_sha256': caller_sha,
+        'directory': str(DIRECTORY), 'automatic_retry': False}) + '\n')
+    attempt = adapter.Attempt(plan)
+    observations(attempt)
+    result = {'passed': False, 'bundle_sha256': expected_bundle_sha256,
+              'prior_measured_seconds': PRIOR_SECONDS, 'measured_seconds': 0,
+              'native_resource_qualified': False, 'capacity_qualified': False,
+              'activation_qualified': False, 'production_api_qualified': False,
+              'off_host_recovery_qualified': False, 'disposal': 'not performed',
+              'fixture_logins': ['codevium_lab (private bootstrap superuser)', 'codevium_api'],
+              'capability_roles_nologin': ['codevium_worker', 'codevium_admin'],
+              'login_expiry_verified_by_probe_init': False,
+              'test_witness_key': {'mode': '0600', 'intrinsic_expiry': False,
+                                   'secure_erasure_claim': False, 'production_registration': False},
+              'fault_scope': 'logical witness pointer failure, replay/conflict/tamper only',
+              'process_retirement_scope': 'existing adapter verified owned-root TERM only',
+              'api_admin_worker_execution': False, 'linux_driver_reused': False,
+              'required_checker_native_read_gates_cleared': False}
+    mechanism_start = None
+    try:
+        attempt.setup()
+        require(attempt.owner['port'] == int(PORT), 'fixed private port differs')
+        with os.fdopen(os.open(DIRECTORY / 'probe', os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o700), 'wb') as stream:
+            stream.write(checked_bytes(EVIDENCE / 'admission-probe', PROBE_SHA))
+        adapter.write_private(DIRECTORY / 'schema.sql', checked_bytes(
+            ROOT / 'docs/milestones/B-production-server/schema.sql', DDL_SHA).decode('utf-8'))
+        pg_env = dict(attempt.env, PGPASSFILE=str(DIRECTORY / 'pgpass'))
+        connection = ['-w', '-h', str(DIRECTORY / 'socket'), '-p', PORT, '-U', 'codevium_lab']
+        mechanism_start = time.monotonic()
+        attempt.setup_end = min(attempt.end - 30, mechanism_start + 120)
+        attempt.command([str(DIRECTORY / 'probe'), 'init'], '01-contracts', 30)
+        result['login_expiry_verified_by_probe_init'] = True
+        attempt.command([str(PREFIX / 'bin/pg_dump'), *connection, '-d', 'codevium',
+                         '--schema=codevium', '--format=custom', '--file=' + str(DIRECTORY / 'application.dump')],
+                        '02-old-application-backup', 30, pg_env)
+        dump = DIRECTORY / 'application.dump'
+        info = dump.lstat()
+        require(stat.S_ISREG(info.st_mode) and stat.S_IMODE(info.st_mode) == 0o600 and
+                info.st_uid == os.getuid() and info.st_nlink == 1 and info.st_size > 0,
+                'private regular application dump required')
+        attempt.command([str(PREFIX / 'bin/pg_restore'), '--list', str(dump)], '03-backup-manifest', 30)
+        toc = checked_bytes(DIRECTORY / '03-backup-manifest.stdout', maximum=8 << 20).decode('utf-8')
+        require('codevium_anchor' not in toc and 'SCHEMA - codevium ' in toc,
+                'application-only dump manifest differs')
+        attempt.command([str(DIRECTORY / 'probe'), 'revoke'], '04-revoke-and-witness', 30)
+        attempt.command([str(PREFIX / 'bin/psql'), '-X', *connection, '-d', 'postgres',
+                         '-v', 'ON_ERROR_STOP=1', '-c', 'CREATE DATABASE codevium_restore'],
+                        '05-fresh-database', 30, pg_env)
+        attempt.command([str(PREFIX / 'bin/pg_restore'), *connection, '-d', 'codevium_restore',
+                         '--exit-on-error', str(dump)], '06-restore-old-application', 30, pg_env)
+        attempt.command([str(DIRECTORY / 'probe'), 'restore'], '07-restore-current-security', 30)
+        result.update(validate_contracts(attempt))
+        attempt.observe_storage()
+        recheck(adapter, bound_plan)
+        checked_bytes(DIRECTORY / 'probe', PROBE_SHA)
+        checked_bytes(DIRECTORY / 'schema.sql', DDL_SHA)
+        checked_bytes(PACKET / 'bundle.json', expected_bundle_sha256)
+        attempt.remaining(attempt.setup_end, 1)
+        result['measured_seconds'] = time.monotonic() - mechanism_start
+        require(result['measured_seconds'] <= 120 and
+                PRIOR_SECONDS + result['measured_seconds'] <= 300,
+                'original cumulative mechanism budget exceeded')
+        result['passed'] = True
+    except BaseException as error:
+        result['error_type'] = type(error).__name__
+    finally:
+        if mechanism_start is not None:
+            result['measured_seconds'] = time.monotonic() - mechanism_start
+        result['cumulative_measured_seconds'] = PRIOR_SECONDS + result['measured_seconds']
+        if result['measured_seconds'] > 120 or result['cumulative_measured_seconds'] > 300:
+            result.update(passed=False, error_type='TimeoutError')
+        try:
+            result['retirement'] = attempt.retain_and_stop()
+            port_absent(attempt.remaining(attempt.end, 5))
+            result['listener_absent'] = True
+        except BaseException as error:
+            result.update(passed=False, custody='UNKNOWN', cleanup_error_type=type(error).__name__)
+        result['total_attempt_seconds'] = 300 - (attempt.end - time.monotonic())
+        if result['total_attempt_seconds'] > 300:
+            result.update(passed=False, error_type='TimeoutError')
+        try:
+            if attempt.identity is not None:
+                attempt.owned()
+                adapter.write_private(DIRECTORY / 'storage-observations.json',
+                                      json.dumps(attempt.samples, indent=2) + '\n')
+                adapter.write_private(DIRECTORY / 'admission-result.json', json.dumps(result, indent=2) + '\n')
+        except BaseException as error:
+            result.update(passed=False, custody='UNKNOWN', retention_error_type=type(error).__name__)
+        adapter.write_private(PACKET / 'execution-result.json', json.dumps(result, indent=2) + '\n')
+    print(json.dumps(result, sort_keys=True))
+    return 0 if result['passed'] else 1
+
+
+if __name__ == '__main__':
+    try:
+        if len(sys.argv) != 2:
+            raise ValueError('one external bundle digest required')
+        code = main(sys.argv[1])
+    except BaseException as error:
+        print(json.dumps({'passed': False, 'error_type': type(error).__name__}))
+        code = 1
+    sys.exit(code)

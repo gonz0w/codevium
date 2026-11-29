@@ -23,6 +23,24 @@ is not a prerequisite. Preserve existing checks and evidence; avoid further loca
 fixture optimization as a substitute for the required server. The sequence below
 describes the earlier local milestone and is subordinate to this priority.
 
+## First usable deployment
+
+[Install and use Codevium locally](docs/implementation/local-deployment.md)
+describes the first B02 deployment. The maintained installer, server and
+client initialize PostgreSQL, start Codevium, and onboard a Go repository.
+
+The first-use check is a complete workflow through the documented API or
+CLI. Two agents claim separate tasks against one baseline, publish their
+proposals, and reach an accepted revision after build, validation, and
+repair if needed. The accepted revision and its receipt must remain
+readable after a normal restart.
+
+The [retained recovery evidence](docs/milestones/B-production-server/two-agent-acceptance.md)
+belongs to the qualification backlog. Defer physical host fencing and the
+associated host-loss reruns until there is a deployed product to test.
+Continue ordinary installation checks and workflow smoke tests as part of
+getting the first deployment usable.
+
 Codevium's first objective is to establish an executable contract for autonomous
 software and infrastructure work. R01–R12 research is merged and R13 admits the bounded
 [M2 design packet](docs/milestones/M2-local-kernel/README.md) in the current candidate.

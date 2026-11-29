@@ -131,6 +131,9 @@ func (s *Server) publicationTransaction(ctx context.Context, tx pgx.Tx, state se
 	if e = tx.QueryRow(ctx, "SELECT clock_timestamp()").Scan(&now); e != nil {
 		return nil, "", false, e
 	}
+	if state.validUntil.IsZero() || !state.validUntil.After(now) || now.Unix() >= state.grant.Deadline {
+		return nil, "", false, fault(403, "scope-rejected")
+	}
 	if u.ExpiresUnix <= now.Unix() || u.ExpiresUnix > now.Unix()+60 {
 		return nil, "", false, fault(409, "expired-request")
 	}
@@ -168,7 +171,7 @@ func (s *Server) publicationTransaction(ctx context.Context, tx pgx.Tx, state se
 	// Quota/content writes may have waited after the initial time check. Complete
 	// the receipt only while BOTH this new request and current charter remain
 	// valid; otherwise all staged bytes/quota/reservation roll back together.
-	tag, e = tx.Exec(ctx, `UPDATE codevium.requests SET response=$4,status=200 WHERE project_id=$1 AND principal_id=$2 AND request_id=$3 AND to_timestamp($5::double precision)>clock_timestamp() AND to_timestamp($5::double precision)<=clock_timestamp()+interval '60 seconds' AND to_timestamp($6::double precision)>clock_timestamp()`, project, state.actor, u.RequestID, response, u.ExpiresUnix, state.grant.Deadline)
+	tag, e = tx.Exec(ctx, `UPDATE codevium.requests SET response=$4,status=200 WHERE project_id=$1 AND principal_id=$2 AND request_id=$3 AND to_timestamp($5::double precision)>clock_timestamp() AND to_timestamp($5::double precision)<=clock_timestamp()+interval '60 seconds' AND $6::timestamptz>clock_timestamp()`, project, state.actor, u.RequestID, response, u.ExpiresUnix, earlier(time.Unix(state.grant.Deadline, 0), state.validUntil))
 	if e != nil {
 		return nil, "", false, e
 	}
@@ -185,13 +188,13 @@ func (s *Server) publicationTransaction(ctx context.Context, tx pgx.Tx, state se
 
 // Shared authority locks prevent edits, not wall expiry during a database wait.
 // Historical replay/query never rechecks the original mutation's expiry or
-// incarnation, but still needs a current project charter at this observation.
+// incarnation, but still needs a current project charter and selected certificate chain at this observation.
 func currentReceiptCharter(ctx context.Context, tx pgx.Tx, state session) error {
 	var now time.Time
 	if err := tx.QueryRow(ctx, "SELECT clock_timestamp()").Scan(&now); err != nil {
 		return fault(503, "unavailable")
 	}
-	if now.Unix() >= state.grant.Deadline {
+	if state.validUntil.IsZero() || !state.validUntil.After(now) || now.Unix() >= state.grant.Deadline {
 		return fault(403, "scope-rejected")
 	}
 	return nil
@@ -241,7 +244,12 @@ func (s *Server) receiptTransaction(ctx context.Context, tx pgx.Tx, state sessio
 	} else if !errors.Is(e, pgx.ErrNoRows) {
 		return nil, "", fault(503, "unavailable")
 	}
-	if e = currentReceiptCharter(ctx, tx, state); e != nil {
+	if action == workerArtifactAction || action == workerEnqueueAction {
+		e = currentWorkerAuthority(ctx, tx, state)
+	} else {
+		e = currentReceiptCharter(ctx, tx, state)
+	}
+	if e != nil {
 		return nil, "", e
 	}
 	if e = tx.Commit(ctx); e != nil {

@@ -23,6 +23,7 @@ import (
 )
 
 type Server struct {
+	worker   bool // Set only by explicit OpenWorker; never HTTP/config activation.
 	pool     *pgxpool.Pool
 	nonce    string
 	mu       sync.Mutex // Admission counts only; never held during SQL or request execution.
@@ -31,6 +32,7 @@ type Server struct {
 	reserved int64
 }
 type session struct {
+	validUntil                time.Time
 	actor, incarnation, class string
 	now                       time.Time
 	actions                   []string
@@ -76,9 +78,13 @@ func (s *Server) release(project string) {
 	}
 }
 func (s *Server) reserve(n int64) bool {
+	return s.reserveWithin(n, source.MaxSourceBytes)
+}
+
+func (s *Server) reserveWithin(n int64, limit int) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if n < 0 || n > 32<<20 || n*8 > 256<<20-s.reserved {
+	if n < 0 || n > int64(limit) || n*8 > int64(limit)*8-s.reserved {
 		return false
 	}
 	s.reserved += n * 8
@@ -105,6 +111,11 @@ func (s *Server) authenticate(ctx context.Context, certs []*x509.Certificate, pr
 			rollback(tx)
 		}
 	}()
+	if s.worker {
+		if e = prepareWorkerRole(ctx, tx); e != nil {
+			return nil, state, fault(503, "worker-unavailable")
+		}
+	}
 	var nonce, anchorDigest, metaNonce, metaDigest, mode string
 	var active bool
 	var epoch, metaEpoch int64
@@ -114,7 +125,7 @@ func (s *Server) authenticate(ctx context.Context, certs []*x509.Certificate, pr
 		return nil, state, fault(503, "recovering")
 	}
 	e = tx.QueryRow(ctx, "SELECT schema_version,activation_nonce,security_epoch,snapshot_digest,mode,resource_incarnation,clock_timestamp() FROM codevium.server_meta WHERE singleton FOR SHARE").Scan(&schemaVersion, &metaNonce, &metaEpoch, &metaDigest, &mode, &state.incarnation, &state.now)
-	if e != nil || schemaVersion != 1 || metaNonce != nonce || metaEpoch != epoch || metaDigest != anchorDigest || mode != "active" || !source.ValidID(state.incarnation, 64) {
+	if e != nil || schemaVersion != 2 || metaNonce != nonce || metaEpoch != epoch || metaDigest != anchorDigest || mode != "active" || !source.ValidID(state.incarnation, 64) {
 		return nil, state, fault(503, "recovering")
 	}
 	roots := x509.NewCertPool()
@@ -220,11 +231,16 @@ func refreshAuthentication(ctx context.Context, tx pgx.Tx, state *session, leaf 
 	if !leaf.NotAfter.After(now) {
 		return fault(401, "identity-rejected")
 	}
-	if _, err := leaf.Verify(x509.VerifyOptions{Roots: roots, Intermediates: intermediates, CurrentTime: now, KeyUsages: []x509.ExtKeyUsage{x509.ExtKeyUsageClientAuth}}); err != nil {
+	chains, err := leaf.Verify(x509.VerifyOptions{Roots: roots, Intermediates: intermediates, CurrentTime: now, KeyUsages: []x509.ExtKeyUsage{x509.ExtKeyUsageClientAuth}})
+	if err != nil {
 		return fault(401, "identity-rejected")
 	}
 	if projectScoped && now.Unix() >= state.grant.Deadline {
 		return fault(403, "scope-rejected")
+	}
+	state.validUntil = leaf.NotAfter
+	for _, certificate := range chains[0] {
+		state.validUntil = earlier(state.validUntil, certificate.NotAfter)
 	}
 	state.now = now
 	return nil
@@ -285,6 +301,11 @@ func (s *Server) discover(ctx context.Context, certs []*x509.Certificate, r *htt
 	if e != nil {
 		return nil, "", e
 	}
+	return s.discoverTransaction(ctx, tx, state, after, limit)
+}
+
+// Production supplies authenticate's current discovery transaction/session.
+func (s *Server) discoverTransaction(ctx context.Context, tx pgx.Tx, state session, after string, limit int) ([]byte, string, error) {
 	defer rollback(tx)
 	// RLS grants discovery only current own-membership charters. SQL filters expiry
 	// before pagination; Go still verifies actual canonical bytes and policy IDs.
@@ -293,6 +314,7 @@ func (s *Server) discover(ctx context.Context, certs []*x509.Certificate, r *htt
 		return nil, "", fault(503, "recovering")
 	}
 	page := projectPage{Schema: "codevium.projects/v1", Projects: []projectEntry{}}
+	until := state.validUntil
 	for rows.Next() {
 		var entry projectEntry
 		var policy string
@@ -309,11 +331,27 @@ func (s *Server) discover(ctx context.Context, certs []*x509.Certificate, r *htt
 			rows.Close()
 			return nil, "", fault(503, "recovering")
 		}
+		// Keep the earliest deadline from every validated row, including lookahead.
+		var grant charter
+		if source.DecodeCanonical(body, &grant) != nil {
+			rows.Close()
+			return nil, "", fault(503, "recovering")
+		}
+		until = earlier(until, time.Unix(grant.Deadline, 0))
 		page.Projects = append(page.Projects, entry)
 	}
 	rows.Close()
 	if rows.Err() != nil {
 		return nil, "", fault(503, "recovering")
+	}
+	// The query/row reads may have waited after authentication. Observe time
+	// only after all rows are consumed/closed, and deny the whole page on expiry.
+	var now time.Time
+	if e = tx.QueryRow(ctx, "SELECT clock_timestamp()").Scan(&now); e != nil {
+		return nil, "", fault(503, "unavailable")
+	}
+	if state.validUntil.IsZero() || !until.After(now) {
+		return nil, "", fault(403, "scope-rejected")
 	}
 	if len(page.Projects) > limit {
 		page.Projects = page.Projects[:limit]
@@ -331,9 +369,15 @@ func (s *Server) content(ctx context.Context, certs []*x509.Certificate, project
 	if e != nil {
 		return nil, "", e
 	}
+	return s.contentTransaction(ctx, tx, state, project, id)
+}
+
+// Production supplies authenticate's current content:read transaction/session.
+// On success the caller retains the reservation through its bounded write.
+func (s *Server) contentTransaction(ctx context.Context, tx pgx.Tx, state session, project, id string) ([]byte, string, error) {
 	defer rollback(tx)
 	var length int64
-	e = tx.QueryRow(ctx, "SELECT byte_length FROM codevium.blobs WHERE project_id=$1 AND id=$2", project, id).Scan(&length)
+	e := tx.QueryRow(ctx, "SELECT byte_length FROM codevium.blobs WHERE project_id=$1 AND id=$2", project, id).Scan(&length)
 	if errors.Is(e, pgx.ErrNoRows) {
 		return nil, "", fault(404, "not-found")
 	}
@@ -349,6 +393,10 @@ func (s *Server) content(ctx context.Context, certs []*x509.Certificate, project
 	if e != nil || int64(len(body)) != length || source.ID("blob", body) != id {
 		s.unreserve(length)
 		return nil, "", fault(503, "recovering")
+	}
+	if e = currentReceiptCharter(ctx, tx, state); e != nil {
+		s.unreserve(length)
+		return nil, "", e
 	}
 	if e = tx.Commit(ctx); e != nil {
 		s.unreserve(length)
@@ -457,4 +505,13 @@ func (s *Server) serveHTTP(w http.ResponseWriter, r *http.Request, command func(
 		w.Header().Set("ETag", `"`+id+`"`)
 	}
 	_, _ = w.Write(body)
+}
+
+func (s *Server) reserveRevision(ctx context.Context) (release func(), ok bool) {
+	limit := deploymentSourceBounds(ctx).SourceBytes
+	n := int64(limit)
+	if !s.reserveWithin(n, limit) {
+		return nil, false
+	}
+	return func() { s.unreserve(n) }, true
 }

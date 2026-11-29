@@ -5,6 +5,7 @@ import ast
 import json
 from types import SimpleNamespace
 from pathlib import Path
+import tempfile
 import unittest
 
 SPEC = importlib.util.spec_from_file_location('server_contracts', Path(__file__).resolve().parents[1] / 'server-contracts.py')
@@ -19,6 +20,23 @@ def output(peaks=(16777216, 33554432, 16777216), control=67108864):
 
 
 class NativeServerEvidence(unittest.TestCase):
+    def test_read_api_inventory_includes_client_worker_and_service_fixtures(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            included = ['internal/source/model.go', 'internal/server/schema.sql',
+                        'cmd/codevium-client/main.go', 'internal/wire/worker.go',
+                        'internal/serverclient/client.go', 'cmd/codevium-install/main.go',
+                        'internal/worker/localvm/run.go', 'cmd/codevium-job-guest/main.go',
+                        'examples/first-go-service/go.mod', 'examples/first-go-service/static/label.txt']
+            for name in included + ['internal/server/local.log', 'docs/example.go']:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(name)
+            captured = [p.relative_to(root).as_posix() for p in SERVER.read_api_source_paths(root)]
+            self.assertEqual(captured, sorted(included))
+            self.assertTrue(all(SERVER.is_read_api_source(name) for name in captured))
+            self.assertFalse(SERVER.is_read_api_source('internal/server/local.log'))
+
     def test_complete_positive_record(self):
         self.assertEqual(SERVER.resource_evidence(output())['conservative_api_peak_sum_bytes'], 67108864)
 

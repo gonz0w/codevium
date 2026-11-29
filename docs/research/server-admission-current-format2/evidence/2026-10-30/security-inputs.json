@@ -1,0 +1,34 @@
+{
+  "schema": "codevium.current-admission-security/v1",
+  "probe_sources": {
+    "go.mod.txt": "529637b843e9967192a29e0f08a2987e628c9beebb7017a6f38345b2c2dd4dc1",
+    "go.sum.txt": "c2c166df6935b51e60ddf8035751a119563efc9a6824241fb914e322a6f08ebe",
+    "main.go.txt": "36a568d6f2ce963cb8dad1b14f70ff31a71da2a8299a75a619940189c50a1ef8",
+    "witness.go.txt": "e8f9ae08a18166cce74bc74f8f1d8d196fdb7f44b763655179255b81fe5486cf"
+  },
+  "probe_sha256": "8cfd698ea20b4471889074e5e446d1aba06203cfb084adbdc5c392e4a97f39cd",
+  "source": {
+    "raw_sha256": "b78c8879469d273a55d22aff2d3a0e7d1e4438ce43edd866c81fe2a865c3df5b",
+    "report_sha256": "d77b6bc4fea9241bcde2e65b673946af4e0e86670c031aef75d141924f4017ac",
+    "returncode": 0,
+    "captured_raw_sha256": "c365b62ccfc0582c2cdf039498ea4227c234e9f666514705d88a4ae563f60972",
+    "projection": [
+      "config",
+      "SBOM",
+      "finding",
+      "error"
+    ]
+  },
+  "binary": {
+    "raw_sha256": "f64b37f6a3a28c963f72c55d31abb950386ac15f97ee581385b53de7b183a24e",
+    "report_sha256": "938623426e0b3ee2cfb2f5b345ba18d2ee084e6366ada2e2da61e78be486f959",
+    "returncode": 0,
+    "captured_raw_sha256": "cf7bee9d08885056c93003e8c441fa498db944b7a195d3b0ad977c58c66cda5a",
+    "projection": [
+      "config",
+      "SBOM",
+      "finding",
+      "error"
+    ]
+  }
+}

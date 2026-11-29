@@ -151,7 +151,7 @@ func publicationInput() publicationFixture {
 	f := publicationFixture{revisionFixture: newRevisionFixture(1, []byte("source\n")), project: strings.Repeat("f", 32), now: time.Unix(1899999990, 0)}
 	f.c.TaskID = nil
 	f.c.WorkerEpoch = 0
-	f.state = session{actor: strings.Repeat("1", 32), incarnation: *f.c.Incarnation, class: "controller", now: f.now, actions: []string{"publish-revision"},
+	f.state = session{actor: strings.Repeat("1", 32), incarnation: *f.c.Incarnation, class: "controller", now: f.now, validUntil: f.now.Add(2 * time.Minute), actions: []string{"publish-revision"},
 		grant: charter{Actions: []string{"publish-revision"}, Budget: 100, Deadline: 1900000050, Paths: []string{"."}}}
 	f.policy = []byte(`{"actions":["publish-revision"],"budget":100,"deadline":1900000050,"paths":["."]}`)
 	f.policyID = revisionOracleID("policy", f.policy)

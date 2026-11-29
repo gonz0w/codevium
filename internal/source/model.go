@@ -156,10 +156,10 @@ func (t Tree) Index() map[string]Entry {
 
 // Validate requires complete blob content and checks every path before publication.
 func (t Tree) Validate(blobs map[string][]byte) error {
-	return t.validate(blobs, MaxEntries, MaxFiles, MaxFileBytes)
+	return t.validate(blobs, MaxEntries, MaxFiles, MaxFileBytes, MaxSourceBytes)
 }
 
-func (t Tree) validate(blobs map[string][]byte, maxEntries, maxFiles, maxFileBytes int) error {
+func (t Tree) validate(blobs map[string][]byte, maxEntries, maxFiles, maxFileBytes, maxSourceBytes int) error {
 	if t == nil || len(t) > maxEntries {
 		return errors.New("invalid tree entry count")
 	}
@@ -209,7 +209,7 @@ func (t Tree) validate(blobs map[string][]byte, maxEntries, maxFiles, maxFileByt
 			// Count each materialized path, including deduplicated blobs and links.
 			// Hash-map cardinality is not the size of a checked-out tree.
 			sourceBytes += len(content)
-			if sourceBytes > MaxSourceBytes {
+			if sourceBytes > maxSourceBytes {
 				return errors.New("source size limit")
 			}
 			switch e.Kind {
@@ -308,6 +308,27 @@ func (t Tree) Version(p string) (string, error) {
 	}
 	return ObjectID("read", v)
 }
+
+// PublicationBlobIDs selects the unique content missing from a verified durable
+// baseline. Callers must still upload metadata and verify the complete target tree.
+func PublicationBlobIDs(before, after Tree) []string {
+	known := make(map[string]bool)
+	for _, entry := range before {
+		if entry.Blob != nil {
+			known[*entry.Blob] = true
+		}
+	}
+	ids := []string{}
+	for _, entry := range after {
+		if entry.Blob != nil && !known[*entry.Blob] {
+			ids = append(ids, *entry.Blob)
+			known[*entry.Blob] = true
+		}
+	}
+	slices.Sort(ids)
+	return ids
+}
+
 func Writes(before, after Tree) []string {
 	a, b := before.Index(), after.Index()
 	out := []string{}
@@ -329,6 +350,11 @@ func NewDependencies(before, after Tree, reads, revisions []string) (Dependencie
 	d := Dependencies{Reads: []Read{}, Revisions: slices.Clone(revisions), Writes: Writes(before, after)}
 	if d.Revisions == nil {
 		d.Revisions = []string{}
+	}
+	for _, id := range d.Revisions {
+		if !ValidID(id, 64) {
+			return d, errors.New("invalid causal revision")
+		}
 	}
 	slices.Sort(d.Revisions)
 	d.Revisions = slices.Compact(d.Revisions)
@@ -363,11 +389,6 @@ func ValidateDependencies(d Dependencies, before, after Tree) error {
 	}
 	if !bytes.Equal(a, b) {
 		return errors.New("invalid dependencies or preimages")
-	}
-	for _, id := range d.Revisions {
-		if !ValidID(id, 64) {
-			return errors.New("invalid causal revision")
-		}
 	}
 	return nil
 }

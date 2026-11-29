@@ -38,9 +38,18 @@ func workflowInspection(c wire.Command) (workflowInspectPayload, error) {
 }
 
 func readWorkflowObjective(ctx context.Context, tx pgx.Tx, state session, project, id, action string) (workflowObjective, error) {
+	return readWorkflowObjectiveLock(ctx, tx, state, project, id, action, false)
+}
+func readWorkflowObjectiveLock(ctx context.Context, tx pgx.Tx, state session, project, id, action string, write bool) (workflowObjective, error) {
 	var o workflowObjective
 	var policyID string
-	err := tx.QueryRow(ctx, `SELECT o.version,o.state,o.deadline,o.charter_id,a.revision_id FROM codevium.objectives o LEFT JOIN codevium.acceptances a ON a.project_id=o.project_id AND a.id=o.accepted_id WHERE o.project_id=$1 AND o.id=$2 FOR SHARE OF o`, project, id).Scan(&o.version, &o.state, &o.deadline, &policyID, &o.accepted)
+	query := `SELECT o.version,o.state,o.deadline,o.charter_id,a.revision_id FROM codevium.objectives o LEFT JOIN codevium.acceptances a ON a.project_id=o.project_id AND a.id=o.accepted_id WHERE o.project_id=$1 AND o.id=$2`
+	if write {
+		query += ` FOR UPDATE OF o`
+	} else {
+		query += ` FOR SHARE OF o`
+	}
+	err := tx.QueryRow(ctx, query, project, id).Scan(&o.version, &o.state, &o.deadline, &policyID, &o.accepted)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return o, fault(403, "scope-rejected")
 	}
@@ -55,13 +64,13 @@ func readWorkflowObjective(ctx context.Context, tx pgx.Tx, state session, projec
 	if !narrowedRevisionGrant(o.grant, state.grant) || !slices.Contains(o.grant.Actions, action) || !slices.Contains(state.actions, action) {
 		return o, fault(403, "scope-rejected")
 	}
-	if o.state != "ready" && o.state != "running" {
+	if o.state != "ready" && o.state != "running" && !(action == "inspect" && !write && o.state == "complete" && o.accepted != nil) {
 		return o, fault(403, "scope-rejected")
 	}
 	return o, nil
 }
 func workflowUntil(state session, o workflowObjective, t workflowTask) time.Time {
-	until := earlier(time.Unix(state.grant.Deadline, 0), o.deadline)
+	until := earlier(earlier(time.Unix(state.grant.Deadline, 0), o.deadline), state.validUntil)
 	return earlier(earlier(until, time.Unix(o.grant.Deadline, 0)), time.Unix(t.Checkpoint.Grant.Deadline, 0))
 }
 func loadWorkflowTask(ctx context.Context, tx pgx.Tx, state session, project, objective, id, action string, o workflowObjective, write bool) (workflowTask, error) {
@@ -79,8 +88,12 @@ func loadWorkflowTask(ctx context.Context, tx pgx.Tx, state session, project, ob
 	if err != nil {
 		return t, err
 	}
-	if parent != nil || kind != "agent" {
+	if parent != nil || (kind != "agent" && kind != "build" && kind != "validate") {
 		return t, fault(403, "unsupported-task")
+	}
+	t.kind = kind
+	if write && ((kind == "agent" && state.class != "agent") || (kind != "agent" && state.class != "runner")) {
+		return t, fault(403, "scope-rejected")
 	}
 	if checkpoint == nil {
 		return t, fault(503, "recovering")
@@ -98,6 +111,9 @@ func loadWorkflowTask(ctx context.Context, tx pgx.Tx, state session, project, ob
 	}
 	if !validWorkflowTask(t) {
 		return t, fault(503, "recovering")
+	}
+	if kind != "agent" && (t.Checkpoint.Role != kind || t.SourceRevision == nil) {
+		return t, fault(403, "scope-rejected")
 	}
 	if t.Cancelled || !narrowedRevisionGrant(t.Checkpoint.Grant, o.grant) || !narrowedRevisionGrant(t.Checkpoint.Grant, state.grant) || !slices.Contains(t.Checkpoint.Grant.Actions, action) {
 		return t, fault(403, "scope-rejected")
@@ -138,8 +154,16 @@ func mutateWorkflowTask(ctx context.Context, tx pgx.Tx, state session, project s
 	if c.WorkerEpoch != t.OwnerEpoch {
 		return t, o, until, fault(409, "stale-owner")
 	}
-	if !sameRevision(c.BaseRevision, o.accepted) || !sameRevision(c.BaseRevision, t.SourceRevision) {
+	if !sameRevision(c.BaseRevision, t.SourceRevision) || (t.kind == "agent" && o.accepted != nil && !sameRevision(c.BaseRevision, o.accepted)) {
 		return t, o, until, fault(409, "stale-base")
+	}
+	// Worker tasks consume the explicitly assigned immutable candidate revision,
+	// which need not already be accepted. They cannot select another objective's
+	// revision or turn a source proposal into governing acceptance.
+	if t.kind != "agent" {
+		if _, _, err = revisionRecord(ctx, tx, project, t.ObjectiveID, *t.SourceRevision); err != nil {
+			return t, o, until, err
+		}
 	}
 	until = workflowUntil(state, o, t)
 	if c.Action == "claim" {
@@ -242,6 +266,9 @@ func mutateWorkflowTask(ctx context.Context, tx pgx.Tx, state session, project s
 }
 
 func (s *Server) inspectWorkflow(ctx context.Context, tx pgx.Tx, state session, project string, c wire.Command) ([]byte, error) {
+	if p, err := workflowInspection(c); err == nil && p.Kind == "composition" {
+		return inspectPilotComposition(ctx, tx, state, project, c, *p.ID)
+	}
 	if _, err := workflowTime(ctx, tx, state, c); err != nil {
 		return nil, err
 	}
@@ -250,10 +277,24 @@ func (s *Server) inspectWorkflow(ctx context.Context, tx pgx.Tx, state session, 
 		return nil, err
 	}
 	p, _ := workflowInspection(c)
+	if o.state == "complete" && p.Kind != "objective" && (p.Kind != "revision" || *p.ID != *o.accepted) {
+		return nil, fault(403, "scope-rejected")
+	}
 	var data any
 	versions := wire.Versions{Objective: o.version}
 	until := earlier(earlier(o.deadline, time.Unix(o.grant.Deadline, 0)), time.Unix(state.grant.Deadline, 0))
-	if p.Kind == "task" {
+	if o.state == "complete" {
+		// The work deadline fences mutation. Current project authority
+		// still governs reading the accepted revision after completion.
+		until = state.validUntil
+	}
+	if p.Kind == "objective" {
+		status := wire.ObjectiveStatus{Objective: *c.ObjectiveID, State: o.state, Version: o.version, AcceptedRevision: o.accepted}
+		if status.Check(*c.ObjectiveID, o.version) != nil {
+			return nil, fault(503, "recovering")
+		}
+		data = status
+	} else if p.Kind == "task" {
 		task, e := loadWorkflowTask(ctx, tx, state, project, *c.ObjectiveID, *p.ID, c.Action, o, false)
 		if e != nil {
 			return nil, e
@@ -262,10 +303,11 @@ func (s *Server) inspectWorkflow(ctx context.Context, tx pgx.Tx, state session, 
 		versions.Task = task.Version
 		until = workflowUntil(state, o, task)
 	} else {
-		if !s.reserve(source.MaxSourceBytes) {
+		releaseSource, ok := s.reserveRevision(ctx)
+		if !ok {
 			return nil, fault(503, "content-unavailable")
 		}
-		defer s.unreserve(source.MaxSourceBytes)
+		defer releaseSource()
 		_, record, e := revisionRecord(ctx, tx, project, *c.ObjectiveID, *p.ID)
 		if e != nil {
 			return nil, e

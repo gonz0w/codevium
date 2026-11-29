@@ -79,8 +79,12 @@ type heartbeatResult struct {
 
 func validCommandReceipt(action string, body []byte, status int, key string) bool {
 	switch action {
-	case "create-objective", "claim", "checkpoint":
+	case "create-objective", "claim", "checkpoint", "compose", "publish-evidence", workerEnqueueAction:
 		return validWorkflowReceipt(action, body, status, key)
+	case workerArtifactAction:
+		return validWorkerArtifactReceipt(body, status, key)
+	case workerExecuteAction:
+		return validWorkerResultReceipt(body, status, key)
 	case "content:write":
 		return validUploadReceipt(body, status, key)
 	case "publish-revision":
@@ -136,6 +140,9 @@ func (s *Server) heartbeatTransaction(ctx context.Context, tx pgx.Tx, state sess
 	if e = tx.QueryRow(ctx, "SELECT clock_timestamp()").Scan(&now); e != nil {
 		return nil, "", false, e
 	}
+	if state.validUntil.IsZero() || !state.validUntil.After(now) || now.Unix() >= state.grant.Deadline {
+		return nil, "", false, fault(403, "scope-rejected")
+	}
 	if c.ExpiresUnix <= now.Unix() || c.ExpiresUnix > now.Unix()+60 {
 		return nil, "", false, fault(409, "expired-request")
 	}
@@ -170,13 +177,16 @@ func (s *Server) heartbeatTransaction(ctx context.Context, tx pgx.Tx, state sess
 	if e = tx.QueryRow(ctx, "SELECT clock_timestamp()").Scan(&now); e != nil {
 		return nil, "", false, e
 	}
+	if state.validUntil.IsZero() || !state.validUntil.After(now) || now.Unix() >= state.grant.Deadline {
+		return nil, "", false, fault(403, "scope-rejected")
+	}
 	if c.ExpiresUnix <= now.Unix() || c.ExpiresUnix > now.Unix()+60 {
 		return nil, "", false, fault(409, "expired-request")
 	}
 	// Renewal uses the immutable objective/checkpoint authority too. Public
 	// heartbeat has no causal fields, so read those from the locked task only;
 	// ownership still comes exclusively from the authenticated actor/request.
-	if state.class != "agent" {
+	if state.class != "agent" && state.class != "runner" {
 		return nil, "", false, fault(403, "scope-rejected")
 	}
 	o, err := readWorkflowObjective(ctx, tx, state, project, objective, "heartbeat")
@@ -185,9 +195,14 @@ func (s *Server) heartbeatTransaction(ctx context.Context, tx pgx.Tx, state sess
 	}
 	authority := c
 	authority.ObjectiveID, authority.ExpectedVersion, authority.BaseRevision = &objective, taskVersion, taskBase
-	until := earlier(deadline, time.Unix(state.grant.Deadline, 0))
+	until := earlier(earlier(deadline, time.Unix(state.grant.Deadline, 0)), state.validUntil)
 	until = earlier(until, time.Unix(o.grant.Deadline, 0))
-	paths, _, until, err := revisionTaskAuthority(ctx, tx, project, authority, state.actor, o.grant, until, now)
+	var paths []string
+	if state.class == "runner" {
+		paths, until, err = workerHeartbeatAuthority(ctx, tx, state, project, authority, o, until, now)
+	} else {
+		paths, _, until, err = revisionTaskAuthority(ctx, tx, project, authority, state.actor, o.grant, until, now)
+	}
 	if err != nil {
 		return nil, "", false, err
 	}
@@ -207,6 +222,9 @@ func (s *Server) heartbeatTransaction(ctx context.Context, tx pgx.Tx, state sess
 		if err := tx.QueryRow(ctx, "SELECT clock_timestamp()").Scan(&now); err != nil {
 			return nil, "", false, err
 		}
+		if state.validUntil.IsZero() || !state.validUntil.After(now) || now.Unix() >= state.grant.Deadline {
+			return nil, "", false, fault(403, "scope-rejected")
+		}
 		if c.ExpiresUnix <= now.Unix() {
 			return nil, "", false, fault(409, "expired-request")
 		}
@@ -223,8 +241,14 @@ func (s *Server) heartbeatTransaction(ctx context.Context, tx pgx.Tx, state sess
 	if e != nil {
 		return nil, "", false, e
 	}
-	if _, e = tx.Exec(ctx, `UPDATE codevium.requests SET response=$4,status=200 WHERE project_id=$1 AND principal_id=$2 AND request_id=$3`, project, state.actor, c.RequestID, response); e != nil {
+	// Renewal can wait on checkpoint/receipt work too. Its acknowledgment must
+	// precede both the exact authority bound and the lease actually issued.
+	tag, e = tx.Exec(ctx, `UPDATE codevium.requests SET response=$4,status=200 WHERE project_id=$1 AND principal_id=$2 AND request_id=$3 AND to_timestamp($5::double precision)>clock_timestamp() AND to_timestamp($5::double precision)<=clock_timestamp()+interval '60 seconds' AND $6::timestamptz>clock_timestamp()`, project, state.actor, c.RequestID, response, c.ExpiresUnix, earlier(deadline, lease))
+	if e != nil {
 		return nil, "", false, e
+	}
+	if tag.RowsAffected() != 1 {
+		return nil, "", false, fault(409, "expired-authority")
 	}
 	if e = tx.Commit(ctx); e != nil {
 		return nil, "", false, fault(503, "unresolved-request")

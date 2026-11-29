@@ -1,0 +1,33 @@
+{
+  "schema": "codevium.design-admission/v1",
+  "status": "admitted-for-source-implementation-only",
+  "date": "2026-10-24",
+  "actor": "Codevium authorized project agent",
+  "authority": [
+    "AGENTS.md",
+    "docs/process/document-lifecycle.md",
+    "owner approval Sentinel_d4f229d05c8481918e6ea70fe8a20dfd of Sentinel_885310851bb08191bc67223e37250887",
+    "owner Sentinel_ba1966d32b588191b295b27167d664f3 (2026-10-23 12:36:20 UTC) approval of supported FreeBSD/unprivileged DB worker/minimal fixed-operation privileged supervisor source",
+    "owner Sentinel_b54615aed3c88191bae85e47229d2ad5 (2026-10-23 22:29 UTC): Codevium FreeBSD-only; no Mac/Linux validation; FreeBSD setup remains deferred"
+  ],
+  "scope": "First Go-service per-job FreeBSD/amd64 bhyve source adapter and shared versioned contracts; no host/guest execution authority; N02 private B02 artifact custody/receipt integration using existing schema and narrow project action, no live grant or host activation; N02 root runner claim/checkpoint/renewal through existing task and heartbeat transactions, no SQL schema/task-creation/facility activation; explicit authorized-agent N02 same-PostgreSQL facility/allocation/history source amendment, schema format2, unchanged operational/native holds; same-PG allocation implementation with format2 refusal and zero seeded facilities, no worker connection or native adapter registration; admitted controller worker:enqueue, named original-claim dispatch preparation and read-only original allocation reconciliation; no connection/credential activation; dedicated max4 worker-login connection source under unchanged NOLOGIN capability role, no provisioning or connection execution; N02 retained private host-input descriptors/hash/identity/aggregate input-size and same-custody launch preflight source, no host execution or configuration; N02 private SQL-backed Boundary/Reservation and named dispatch-to-Run lifecycle with original intent/custody/retirement/result, UNKNOWN metadata and monotonic effect fences; approved supported-FreeBSD fixed-operation privileged supervisor source, unprivileged SQL worker, root-owned input custody, kernel-authenticated fixed IPC, original durable intent/journal, descriptor-bound fixed launch, bounded IO/deadlines, owned process and explicit kernel-VM retirement, SQL completion ordering and read-only original journal inspection; unregistered/unqualified with no installed policy or numeric aggregate envelope; first prepared job only, no automatic facility/input reuse; all native/credential/security/activation/publication holds unchanged; current source scope correction: Codevium control server and workers FreeBSD-only, other-OS adapters and Mac/Linux validation excluded; FreeBSD-native replacement required, no native evidence or execution authority granted; N02 explicit original-job result/artifact CLI reads using existing SDK contracts, cross-receipt binding before binary stdout, no mutation/retry/execution authority",
+  "packet_sha256": {
+    "docs/milestones/N01-go-worker/PRD.md": "48fad5ce4d70d041a5a1c7ce7c4eaeab84ced07d592e5a6b3cb59687c65fb2eb",
+    "docs/milestones/N01-go-worker/EDD.md": "1364b2c63ffcae71c552d6f006d83a3faeecefb3aa7bb5be436c128f9c846ca1",
+    "docs/milestones/N01-go-worker/TDD.md": "95128a53f811fda79d66556769c0fb34cfd4af873c6789c6598125252d30dbbe",
+    "docs/milestones/N01-go-worker/allocation.md": "67fb39b710b7cdb2f7a11a437e9738b2b8d6e69e5eef9364186d44fae4385ed3",
+    "docs/milestones/N01-go-worker/dispatch.md": "67168ff5856254c30c95b030b72429963364cf39daa477c7b5f5b93452466c9d",
+    "docs/milestones/N01-go-worker/host-inputs.md": "2684430ff3f6d8fabf82c90250801af3ac1433ab93cd348c89e198a8245c824d",
+    "docs/milestones/N01-go-worker/supervisor.md": "b48588dc399c1a6a06269b9daf1b06e49635bfac72ee08023da43c4a515df660"
+  },
+  "execution_profile_admitted": false,
+  "native_execution_authorized": false,
+  "native_qualified": false,
+  "production_boundary_registered": false,
+  "issuer_registered": false,
+  "routes_activated": false,
+  "publication_unblocked": false,
+  "historical_evidence_superseded": false,
+  "required_gates_unchanged": true,
+  "schema_amendment_admitted": true
+}

@@ -1,0 +1,83 @@
+{
+  "activation_native_resource_capacity_worker_qualified": false,
+  "combined_effects": {
+    "databases": 3,
+    "key_pairs": 10,
+    "private_clusters": 2,
+    "root_or_settings_or_persistent_services": false,
+    "temporary_logins": 6
+  },
+  "execution": "PENDING APPROVAL; descriptors only",
+  "execution_access": "supported require_escalated as UID501, never root",
+  "existing_user_uid": 501,
+  "go_version": "go1.27.3",
+  "new_orchestration_process_or_wrapper": false,
+  "order": [
+    "workflow",
+    "restore"
+  ],
+  "restore": {
+    "bundle_file": "bundle.json",
+    "bundle_sha256": "f9695d40521745e2a1adb95dfbd5014e99712a7790f1252dc5b1523bd98a995b",
+    "caller_file": "run-admission.py",
+    "caller_sha256": "638fd56ebaef84707b013146f2ff261162ca8c6b9f9b76bec15a6d80115a17a9",
+    "command": [
+      "/Users/cam/Codevium/.tools/venv/bin/python3",
+      "-I",
+      "-B",
+      "/Users/cam/Documents/Codex/2026-10-20/task-2/codevium-go1273-profile-refresh-20261030/run-admission.py",
+      "f9695d40521745e2a1adb95dfbd5014e99712a7790f1252dc5b1523bd98a995b"
+    ],
+    "databases": [
+      "codevium",
+      "codevium_restore"
+    ],
+    "directory": "/Users/cam/Documents/Codex/2026-10-20/task-2/codevium-b02-mac-d030040000000002",
+    "key_pairs": 1,
+    "plan_file": "pgmac-plan.json",
+    "plan_sha256": "7dbb9215e7ef13dd7cf4ab8e632e8fdde6208b7687eefa2e87941e068cbaf82c",
+    "postgres_loopback_port": 27680,
+    "prior_cumulative_mechanism_seconds": 139.83704479231125,
+    "temporary_logins": 2,
+    "total_seconds": 300,
+    "witness_key_intrinsic_expiry": false
+  },
+  "retention": "all private data/dump/keys/logs retained; no deletion",
+  "same_profile": {
+    "capacity_qualified": false,
+    "cleanup_seconds": 30,
+    "data_observation_bytes": 268435456,
+    "gomaxprocs": 2,
+    "gomemlimit": "512MiB",
+    "log_bytes_per_stream": 8388608,
+    "minimum_free_bytes": 4294967296,
+    "name": "pgmac-first-workflow-component/v1",
+    "native_resource_qualified": false,
+    "setup_seconds": 120,
+    "test_seconds": 120,
+    "total_seconds": 300
+  },
+  "schema": "codevium.go1273-two-profile-review/v1",
+  "second_profile_requires_first_owned_retirement_confirmed": true,
+  "source_manifest_sha256": "b71d4c4bfcf0214b60a6f831dd5f5afa05438874b73899a9c12eb5b775cc005d",
+  "workflow": {
+    "caller_file": "run-approved-a2.py",
+    "caller_sha256": "f52491291e44d4ade7b92b6bb60e8256f5fdf1f23aa13d7b45124932a80b1f93",
+    "command": [
+      "/Users/cam/Codevium/.tools/venv/bin/python3",
+      "-I",
+      "-B",
+      "/Users/cam/Documents/Codex/2026-10-20/task-2/codevium-go1273-profile-refresh-20261030/run-approved-a2.py"
+    ],
+    "databases": [
+      "codevium"
+    ],
+    "directory": "/Users/cam/Documents/Codex/2026-10-20/task-2/codevium-b02-mac-d029030000000003",
+    "key_pairs": 9,
+    "plan_file": "workflow-plan.json",
+    "plan_sha256": "d9d0c5e3609b1963b139c78c238a275db635c42d6d621b8bca2d0f51f6aa329e",
+    "postgres_loopback_port": 28672,
+    "temporary_logins": 4,
+    "total_seconds": 300
+  }
+}

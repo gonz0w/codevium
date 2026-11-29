@@ -26,6 +26,24 @@ def record(path, value):
     path.write_text(json.dumps(value, indent=2) + '\n')
 
 
+READ_API_ROOTS = (
+    'internal/source', 'internal/security', 'internal/server', 'internal/wire',
+    'internal/serverclient', 'cmd/codevium-server', 'cmd/codevium-install',
+    'cmd/codevium-client', 'internal/worker', 'cmd/codevium-job-guest',
+    'examples/first-go-service',
+)
+
+
+def is_read_api_source(name):
+    return name.endswith(('.go', '.sql')) or name.startswith('examples/first-go-service/')
+
+
+def read_api_source_paths(root):
+    """Select the same source and service fixtures for capture and verification."""
+    return sorted(path for folder in READ_API_ROOTS for path in (root / folder).rglob('*')
+                  if path.is_file() and is_read_api_source(path.relative_to(root).as_posix()))
+
+
 def resource_evidence(stdout):
     """Independent budget oracle: an exit-zero test with no emitter cannot pass."""
     rows = re.findall(r'Linux API process ([0-9]+) kernel high-water RSS bytes: ([0-9]+)', stdout)
@@ -95,7 +113,9 @@ def main():
     paths = [ROOT / 'go.mod', ROOT / 'go.sum', ROOT / '.go-version', ROOT / 'tools/product-check.py', ROOT / 'docs/research/admission/experiments/pins.json', TEMPLATE / 'bootstrap.py.txt', TEMPLATE / 'image-pin.json', Path(__file__).resolve()]
     for package in ['internal/source', 'internal/security', 'internal/server', 'cmd/codevium-server']:
         paths.extend(p for p in (ROOT / package).rglob('*') if p.is_file())
-    inputs = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(paths)}
+    # Retain the original driver, bootstrap and supplemental fixture inputs.
+    paths.extend(read_api_source_paths(ROOT))
+    inputs = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(set(paths))}
     record(directory / 'inputs.json', inputs)
     for name in inputs:
         destination = directory / 'source' / name

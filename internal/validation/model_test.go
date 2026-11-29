@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -188,6 +189,58 @@ func TestRealGoHTTPOracleFindsCompositionAndAcceptsFreshRepair(t *testing.T) {
 			t.Fatal("unlisted input materialized")
 		}
 	})
+}
+
+func TestSameBaseCompositionWithRealHTTPOracle(t *testing.T) {
+	manifest, _ := testManifest(t)
+	base, baseBlobs := Variant(false, false, false, false)
+	baseID := strings.Repeat("1", 64)
+	objective := strings.Repeat("2", 32)
+	proposal := func(change string, expiry, cache, status, repair bool) source.CompositionMember {
+		t.Helper()
+		tree, blobs := Variant(expiry, cache, status, repair)
+		for id, data := range blobs {
+			baseBlobs[id] = data
+		}
+		deps, err := source.NewDependencies(base, tree, nil, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		treeID, err := source.ObjectID("tree", tree)
+		if err != nil {
+			t.Fatal(err)
+		}
+		revision := source.Revision{ChangeID: strings.Repeat(change, 32), ParentID: &baseID, TreeID: treeID, Dependencies: deps}
+		id, err := source.ObjectID("revision", revision)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return source.CompositionMember{ID: id, Revision: revision, Tree: tree}
+	}
+	a := proposal("a", true, false, false, false)
+	b := proposal("b", false, true, true, false)
+	cache := t.TempDir()
+	verify := func(members []source.CompositionMember, want []string) (source.Composition, string) {
+		t.Helper()
+		composition, tree, err := source.ComposeSameBase(objective, baseID, base, members)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := tree.ValidateServer(baseBlobs); err != nil {
+			t.Fatal(err)
+		}
+		artifact, failures, err := Run(context.Background(), manifest, tree, baseBlobs, t.TempDir(), cache)
+		if err != nil || !slices.Equal(failures, want) || len(artifact) == 0 {
+			t.Fatalf("actual build/HTTP result: %v, %v", failures, err)
+		}
+		return composition, Raw(artifact)
+	}
+	failed, failingArtifact := verify([]source.CompositionMember{a, b}, []string{"SESSION-BOUNDARY", "SESSION-EXPIRED-CACHE-HIT"})
+	repair := proposal("c", true, true, true, true)
+	passed, repairedArtifact := verify([]source.CompositionMember{repair}, nil)
+	if passed.TreeID == failed.TreeID || repairedArtifact == failingArtifact || passed.BaseRevision != failed.BaseRevision {
+		t.Fatal("repair must validate a distinct tree and artifact from the original base")
+	}
 }
 func TestWatchdogAndOutputLimitKillAndWaitOwnedGroup(t *testing.T) {
 	for _, mode := range []string{"deadline", "output"} {

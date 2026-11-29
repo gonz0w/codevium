@@ -1,0 +1,21 @@
+{
+  "sha256": {
+    "01-contracts.stdout": "c4b185521bfb8a91e87d4bc61918638795f3aee088b87e0687ebe9e29b5078e6",
+    "03-backup-manifest.stdout": "f957af5fa525baadaf342dcb50c0b1cb431a9dcf2423f0056da99cc2295aead0",
+    "04-revoke-and-witness.stdout": "12025879bf4b423889c7527af1339d85f21209d007dac8ec3b99f091c522f641",
+    "07-restore-current-security.stdout": "985eaf95856c94663bbf2624a09a84f73ec244d75be68a3a5a61f01b01c07e35",
+    "binary-security.json": "938623426e0b3ee2cfb2f5b345ba18d2ee084e6366ada2e2da61e78be486f959",
+    "binary-security.stdout": "f64b37f6a3a28c963f72c55d31abb950386ac15f97ee581385b53de7b183a24e",
+    "bundle.json": "1b168d7f6cb0cbfcc4459f39bc3292ed8688b54397a0631f86367090b4c634eb",
+    "execution-result.json": "58883ed87a4faf15b55efc501f4003dc02b38fd6a53ecc88245ae3ec059a78cf",
+    "pgmac-plan-audit.json": "1bd22997fce4d35458d423b0979befe71896fc6492be92255c1efe057ccfba32",
+    "postflight.stdout": "51dd5e6b5fdc5375e254393d97b5b3b32ec46c38e19e7a5866d9bbc1794a1a03",
+    "pre-execution-README.md.txt": "519cf4000103e7d7fb85087c6c161c0c504ae3d1fd54dad7f6f7312b896af1b6",
+    "result.json": "636a121839c49d5300eaddd06c4f23d5ff42c1bf9139c7fad53d559468e6e46f",
+    "run-admission.py.txt": "2c55a43da0b18562c89a8753b394a1789e06bfaa8b3dc1497e3895533253b740",
+    "security-inputs.json": "0693c88d1d9b70477eb1eb303ee209a28c9c74c6b0fc3f15fa5aeb0949fc70c2",
+    "security-projection.md": "7cbdce5f633f6c4231ad6193b423e2ddf2ab1cf5ca40ee9166eda7382af6f71d",
+    "source-security.json": "d77b6bc4fea9241bcde2e65b673946af4e0e86670c031aef75d141924f4017ac",
+    "source-security.stdout": "b78c8879469d273a55d22aff2d3a0e7d1e4438ce43edd866c81fe2a865c3df5b"
+  }
+}
