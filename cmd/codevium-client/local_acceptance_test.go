@@ -116,7 +116,7 @@ func TestLocalVerifyAcceptanceReadsHistoricalProofAndArtifact(t *testing.T) {
 			server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				if r.Method != "GET" {
 					t.Error("verification attempted a mutation", r.Method)
-					http.Error(w, "bad method", 405)
+					http.Error(w, "bad method", http.StatusMethodNotAllowed)
 					return
 				}
 				if len(r.TLS.PeerCertificates) != 1 || !bytes.Equal(r.TLS.PeerCertificates[0].Raw, der) {

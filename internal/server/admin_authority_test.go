@@ -407,13 +407,13 @@ func TestProjectAuthorityPendingReplayAndUnknownCommit(t *testing.T) {
 }
 
 func TestProjectAuthorityAtomicSQLProjectionAndConditions(t *testing.T) {
-	e, r, raw, target, now := authorityFixture(t)
+	e, r, _, target, now := authorityFixture(t)
 	// Charter+quota+membership in one signed successor, without narrowing away
 	// unmentioned grants. Reusing a previously retained identical policy is safe.
 	g := e.Snapshot.Registry.Projects[0].Charter
 	g.Budget--
 	r.Charter = &g
-	raw, _ = source.Canonical(r)
+	raw, _ := source.Canonical(r)
 	snapshot, err := planAdminAuthority(e, r, target, e.Snapshot.ControllerID, raw, now)
 	if err != nil {
 		t.Fatal(err)

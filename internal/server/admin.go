@@ -115,10 +115,6 @@ func OpenAdmin(ctx context.Context, c AdminConfig, nonce string) (*Admin, error)
 }
 func (a *Admin) Close() { a.closeOnce.Do(func() { a.pool.Close() }) }
 
-func (a *Admin) current(ctx context.Context, tx pgx.Tx, certs []*x509.Certificate) (adminState, error) {
-	return a.currentFor(ctx, tx, certs, "server:principals:manage")
-}
-
 func (a *Admin) currentFor(ctx context.Context, tx pgx.Tx, certs []*x509.Certificate, action string) (adminState, error) {
 	return a.currentForTarget(ctx, tx, certs, action, "")
 }

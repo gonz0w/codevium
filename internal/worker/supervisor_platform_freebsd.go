@@ -27,6 +27,7 @@ import (
 	"github.com/gonz0w/codevium/internal/source"
 )
 
+const supervisorSocket = "/var/run/codevium/worker.sock"
 const supervisorRoot = "/var/db/codevium/worker"
 const supervisorClass = "codevium_vm"
 

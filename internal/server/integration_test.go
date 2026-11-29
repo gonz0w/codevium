@@ -417,12 +417,10 @@ func runPostgresContractCase(t *testing.T, firstWorkflow, projectAdmin bool) {
 		invalid.Close()
 		t.Fatal("DB CA verification bypassed")
 	}
-	digest := strings.Repeat("d", 64)
 	nonce := strings.Repeat("9", 32)
 	incarnation := strings.Repeat("8", 64)
-	if firstWorkflow {
-		digest = installation.SnapshotDigest
-	} else {
+	if !firstWorkflow {
+		digest := strings.Repeat("d", 64)
 		sql("INSERT INTO codevium.authority_snapshots VALUES(1,$1,$2,$3,$4)", digest, strings.Repeat("7", 32), []byte("SQL authority fixture; not the security-controller codec"), make([]byte, 64))
 		sql("INSERT INTO codevium.server_meta VALUES(true,2,$1,$2,1,$3,'active',NULL,false)", nonce, incarnation, digest)
 		sql("INSERT INTO codevium_anchor.runtime(singleton,instance_nonce,security_epoch,snapshot_digest,active) VALUES(true,$1,1,$2,true)", nonce, digest)

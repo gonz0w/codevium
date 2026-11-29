@@ -15,7 +15,6 @@ import (
 )
 
 const supervisorSchema = "codevium.vm-supervisor/v1"
-const supervisorSocket = "/var/run/codevium/worker.sock"
 
 // The local protocol deliberately has no command, path, UID, network, image,
 // resource or configuration field. All of those come from root-owned admission.

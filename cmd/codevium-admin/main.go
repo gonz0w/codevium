@@ -138,11 +138,11 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	}
 	certificate, err := security.ReadPrivate(c.ServerCertificate, 65536)
 	if err != nil {
-		return errors.New("Admin TLS certificate unavailable")
+		return errors.New("admin TLS certificate unavailable")
 	}
 	key, err := security.ReadPrivate(c.ServerKey, 65536)
 	if err != nil {
-		return errors.New("Admin TLS key unavailable")
+		return errors.New("admin TLS key unavailable")
 	}
 	pair, err := tls.X509KeyPair(certificate, key)
 	if err != nil {
@@ -155,7 +155,7 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	defer a.Close()
 	listener, err := net.Listen("tcp", c.Listen)
 	if err != nil {
-		return errors.New("Admin listener unavailable")
+		return errors.New("admin listener unavailable")
 	}
 	defer listener.Close()
 	h := &http.Server{Handler: a, TLSConfig: a.TLSConfig(pair), ReadTimeout: 5 * time.Second, ReadHeaderTimeout: 5 * time.Second, WriteTimeout: 35 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16 << 10}
@@ -175,7 +175,7 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	if errors.Is(err, http.ErrServerClosed) {
 		return nil
 	}
-	return errors.New("Admin listener stopped")
+	return errors.New("admin listener stopped")
 }
 
 func main() {

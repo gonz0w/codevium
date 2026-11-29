@@ -31,14 +31,16 @@ const (
 	module       = "github.com/gonz0w/codevium"
 )
 
-func Names() [3]string {
-	return [3]string{"codevium-client", "codevium-install", "codevium-server"}
+var commandNames = [...]string{"codevium-client", "codevium-install", "codevium-server"}
+
+func Names() [len(commandNames)]string {
+	return commandNames
 }
 
 // CheckInventory requires exactly the manifest and the three signed commands.
 // The caller's enumeration order is immaterial and its slice is preserved.
 func CheckInventory(names []string) error {
-	if len(names) != len(Names())+1 {
+	if len(names) != len(commandNames)+1 {
 		return errors.New("invalid release bundle inventory")
 	}
 	required := map[string]bool{envelopeName: false}
@@ -135,7 +137,7 @@ func (m Manifest) check() error {
 		!source.ValidID(m.Project, 32) || !source.ValidID(m.Receipt, 32) ||
 		!source.ValidID(m.Evidence, 64) || !source.ValidID(m.Incarnation, 64) ||
 		!source.ValidID(m.Revision, 64) || !source.ValidID(m.Tool, 64) || !source.ValidID(m.Tree, 64) ||
-		len(m.Files) != len(Names()) {
+		len(m.Files) != len(commandNames) {
 		return errors.New("invalid local release manifest")
 	}
 	for index, name := range Names() {
@@ -148,10 +150,10 @@ func (m Manifest) check() error {
 }
 
 func Sign(m Manifest, binaries map[string][]byte, key ed25519.PrivateKey) (Envelope, error) {
-	if len(key) != ed25519.PrivateKeySize || len(binaries) != len(Names()) {
+	if len(key) != ed25519.PrivateKeySize || len(binaries) != len(commandNames) {
 		return Envelope{}, errors.New("expected exact release command set and Ed25519 signer")
 	}
-	m.Files = make([]File, 0, len(Names()))
+	m.Files = make([]File, 0, len(commandNames))
 	for _, name := range Names() {
 		body := binaries[name]
 		if err := checkBinary(name, body, false); err != nil {
@@ -242,7 +244,7 @@ func Read(dir string, cert *x509.Certificate, project, incarnation, revision str
 		return env, nil, err
 	}
 	// One extra entry proves an oversized bundle without loading its directory.
-	names, readErr := directory.Readdirnames(len(Names()) + 2)
+	names, readErr := directory.Readdirnames(len(commandNames) + 2)
 	closeErr := directory.Close()
 	if readErr != nil && !errors.Is(readErr, io.EOF) {
 		return env, nil, readErr
@@ -261,7 +263,7 @@ func Read(dir string, cert *x509.Certificate, project, incarnation, revision str
 	if err := Verify(env, cert, project, incarnation, revision, now); err != nil {
 		return env, nil, err
 	}
-	binaries := make(map[string][]byte, len(Names()))
+	binaries := make(map[string][]byte, len(commandNames))
 	for _, file := range env.Manifest.Files {
 		data, err := readFixed(root, file.Name, int64(file.Size))
 		if err != nil || len(data) != file.Size || security.Fingerprint(data) != file.SHA256 {

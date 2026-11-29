@@ -3,7 +3,6 @@ package server
 
 import (
 	"context"
-	"crypto/x509"
 	"encoding/json"
 	"errors"
 	"slices"
@@ -20,24 +19,6 @@ type publishedRevision struct {
 	ChangeID   string `json:"change_id"`
 	RevisionID string `json:"revision_id"`
 	TreeID     string `json:"tree_id"`
-}
-
-// Private implementation increment: the public command parser permits only
-// heartbeat; revision publication deliberately remains unsupported over HTTP.
-// Native PostgreSQL/mTLS, contention, cancellation and COMMIT-loss qualification
-// are required before wiring this operation to the public command route.
-func (s *Server) publishRevision(ctx context.Context, certs []*x509.Certificate, project string, c wire.Command) ([]byte, string, bool, error) {
-	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
-	defer cancel()
-	c, _, err := revisionCommand(c)
-	if err != nil {
-		return nil, "", false, err
-	}
-	tx, state, err := s.authenticate(ctx, certs, project, "publish-revision")
-	if err != nil {
-		return nil, "", false, err
-	}
-	return s.revisionTransaction(ctx, tx, state, project, c)
 }
 
 func (s *Server) revisionTransaction(ctx context.Context, tx pgx.Tx, state session, project string, c wire.Command) ([]byte, string, bool, error) {

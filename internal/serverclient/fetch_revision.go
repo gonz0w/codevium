@@ -233,12 +233,8 @@ func (d *revisionDestination) materialize(tree source.Tree, blobs map[string][]b
 	}
 	return nil
 }
-func populateFetchedRevision(root *os.Root, tree source.Tree, blobs map[string][]byte, treeID string) error {
-	return populateFetchedRevisionUsing(root, tree, blobs, treeID, source.ServerBounds(false), source.PopulateServerRoot)
-}
-
 // The private callback keeps filesystem failure tests deterministic. Production
-// always uses the actual validated source materializer above.
+// always uses the validated source materializer.
 func populateFetchedRevisionUsing(root *os.Root, tree source.Tree, blobs map[string][]byte, treeID string, bounds source.Bounds, populate func(*os.Root, source.Tree, map[string][]byte) error) error {
 	if err := populate(root, tree, blobs); err != nil {
 		return errors.New("source materialization failed; retain partial output")

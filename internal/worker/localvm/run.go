@@ -171,7 +171,7 @@ func BuildRelease(ctx context.Context, images Images, treeID string, tree source
 	if err != nil || id != treeID || source.ServerBounds(true).Validate(tree, blobs) != nil {
 		return nil, errors.New("release build source differs from accepted tree")
 	}
-	binaries := make(map[string][]byte, len(localrelease.Names()))
+	binaries := make(map[string][]byte)
 	_, err = guest(ctx, images, "release", images.Build, 120*time.Second, func(input io.Writer, output io.Reader) error {
 		if err := WriteJSON(input, Source{Tree: tree, Blobs: blobs}, SourceLimit); err != nil {
 			return err

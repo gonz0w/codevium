@@ -234,9 +234,7 @@ func localValidationCommand(f *flag.FlagSet, work *string) func(context.Context,
 			return nil, err
 		}
 		if *packages != "" {
-			for _, name := range strings.Split(*packages, ",") {
-				inputs.tool.Packages = append(inputs.tool.Packages, name)
-			}
+			inputs.tool.Packages = append(inputs.tool.Packages, strings.Split(*packages, ",")...)
 			slices.Sort(inputs.tool.Packages)
 			if err := localvm.CheckPackages(inputs.tool.Packages); err != nil {
 				return nil, err
