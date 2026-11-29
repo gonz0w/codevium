@@ -164,7 +164,7 @@
     "internal/serverclient/claim_observation_test.go": "38177fc1f4aab2941e6db5d9ff5e35447d104b2ca09e6af5a130443d73c4eafc",
     "internal/serverclient/client.go": "df4f1c6f9a57ca5e2cb5de706eef93653b25cea113bfc99b1a8c86afc03b05b7",
     "internal/serverclient/client_test.go": "6e5fd9ff547126c07b39bc99dfb8c06ba171cc9b8236cbfe6b89070f54a3b166",
-    "internal/serverclient/fetch_revision.go": "117d359504b5c5777c305e738b311a5fcac3ab2c290edaa613f3558c314b3cf4",
+    "internal/serverclient/fetch_revision.go": "b2e44e777ec76222b6666c308489292a3c09ffb911168241930d9e9ebe0247a0",
     "internal/serverclient/fetch_revision_test.go": "57a0c607a75964616fd0470464571fd7cbb9013a4e0c7b96ed4c6a3f2cd9ded4",
     "internal/serverclient/prepare.go": "d399800a15a37197a965d907bb62e5fb1449edb186536b56589885f8b07b5102",
     "internal/serverclient/prepare_test.go": "0e531bc9fb7b151d629180128b85e13313eba9537e3a01e52bda218319836f53",
