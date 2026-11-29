@@ -53,7 +53,7 @@
     "docs/milestones/N01-go-worker/supervisor.md": "b48588dc399c1a6a06269b9daf1b06e49635bfac72ee08023da43c4a515df660",
     "docs/milestones/B-production-server/admissions/2026-10-24.json": "1078a1f2cb0a739f50528b4b06650d657bbdc1e5f79c19f137585d45e1a1a24c",
     "docs/implementation/principal-admin-handoff.md": "e1df16ac11e09bfd91edb5df7116c34158d632ce98e036155c0deb38b5752f09",
-    "docs/research/admission/experiments/pins.json": "900551a95ccb461c528c57752d9e1ffabafe950bb8c9625bd48328001b607b51",
+    "docs/research/admission/experiments/pins.json": "a56d9d7f8e060f4447f45e77ed727b9aa5f6aa05e15b0c640de9e4381e1b4f9e",
     "docs/research/admission/macos-27.2-profile.md": "36aa34ea62de823b7eabe446c270c9f7439f3d68374df8493eb623a546f91d93",
     "docs/milestones/B-production-server/admissions/2026-10-29.json": "8e74bd25e326ef081ad3fef6ed5aa8eaacfff4d30610f630564e9f782c245c1a",
     "docs/implementation/project-admin.md": "a69a1f94d5903f715148a5f729168b8b5f84d2fb97a1a6b19d021c4143557061",
@@ -176,6 +176,10 @@
     {
       "state": "source preparation; actual component execution NOT RUN and pending exact effects approval",
       "change": "Focused project-create/update Mac PostgreSQL/mTLS/witness/recovery assertions and closed existing-runner case selection; no repeat of old workflow as substitute for the new behavior."
+    },
+    {
+      "state": "Local verification policy adopted by project owner, 2026-11-29 (#77)",
+      "change": "Record observed macOS and kernel releases as evidence. Darwin ARM64, compiler, SDK, module integrity, execution checks and resource budgets still govern local native runs. Historical results retain their original execution profile."
     }
   ]
 }

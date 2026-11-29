@@ -60,6 +60,8 @@ reviewed macOS runtime pins in its experiment directory. Another linked runtime
 requires a reviewed profile and refreshed evidence; passing Go tests alone does
 not bypass that gate or establish native BSD database support.
 
+Local native verification on Darwin ARM64 records the observed macOS and kernel versions. Any macOS release can run the checks with the required compiler, SDK and toolchain. Each result applies to the inputs and host on which it ran. This November 29, 2026 decision supersedes the October 29 proposal to pin macOS 27.2.
+
 ## Runner trust and operation
 
 Source jobs require `self-hosted`, `macOS`, `ARM64`, and `codevium-c01-source`.
