@@ -1,8 +1,8 @@
 {
   "scope": "R13 native macOS driver and loopback TLS admission research fixtures; process loss, not power-loss/native-provider qualification",
-  "source_revision": "bd35482434e149e5905cf9864d94a6fc8bbec282",
+  "source_revision": "913ae059405eff3370e41e3173e083a164183fce",
   "fixture_worktree_clean": true,
-  "toolchain": "go version go1.27.2 darwin/arm64",
+  "toolchain": "go version go1.27.4 darwin/arm64",
   "host": "Darwin/arm64",
   "commands": [
     "gofmt -l <fixtures>",
@@ -13,7 +13,7 @@
   ],
   "network": "ephemeral loopback mutual TLS only; pinned driver already cached; GOPROXY=off/GOSUMDB=off; advisory queries recorded separately",
   "input_sha256": {
-    ".go-version": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
+    ".go-version": "8aaa0ceebbb8c07a5ee02836f7c2a290165924c9ada2b5c7b9b92f361a28a553",
     ".python-version": "922fe0c3de073b01988e23348ea184456161678c5e329e6f34be89be24383f93",
     "docs/milestones/M2-local-kernel/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
     "docs/research/admission/experiments/driver-LICENSE.txt": "afa48e5e64dc610298d80b010ae7a3450f61a79500a9f1d1697ff6dcbbfa1f72",
@@ -25,7 +25,7 @@
     "docs/research/admission/security-review.json": "5723acb028dcb4003b5a1192fbcda85e9a03813ee17166967517a3e2b0b5d7f7",
     "tools/bootstrap-admission.py": "54e5e9eaf07ccf14be13147f7a61950fc0ff6eae6770a96962baa16b70cbf6a0",
     "tools/bootstrap-go.py": "888deb0b5874d223aeca313b3720f02db4ea33d3d646186fc4fad8a036266f84",
-    "tools/go-artifacts.json": "dcef028a766edad9a8c702f9813330a484c6d168c5a3ec2af73645bc6ff84125",
+    "tools/go-artifacts.json": "c3fd3e20fb5cfdf17f717ca659a00b27bf8352129b7026cffa06e124b4151302",
     "tools/research-check.py": "46961e2868cc7776e8ea51cdd612fcbc2506a5ef33eafdb2231e8e443b83ebbe",
     "tools/scan-admission.py": "c93ba9ad2d5f5061e213a97d427ef00910f7f784ec98983841ebae7710fd868d"
   },
