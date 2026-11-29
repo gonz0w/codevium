@@ -85,6 +85,8 @@ def environment():
                 'GOEXPERIMENT', 'GOOS', 'GOARCH'):
             env.pop(key, None)
     env.update({'PATH': str(ROOT / '.tools/go/bin') + os.pathsep + env.get('PATH', ''),
+                # Private fixture outputs require a physical parent path on macOS.
+                'TMPDIR': str(Path(tempfile.gettempdir()).resolve(strict=True)),
                 'GOTOOLCHAIN': 'local', 'GOENV': 'off', 'GOWORK': 'off',
                 'GOPROXY': 'off', 'GOSUMDB': 'off', 'GOMAXPROCS': '4',
                 'GOMODCACHE': str(ROOT / '.tools/go-mod-cache'),

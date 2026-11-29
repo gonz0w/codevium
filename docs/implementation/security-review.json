@@ -282,7 +282,7 @@
     "tools/kernel-workload/workload_test.go": "8c45aac1f8e6a679125ea152722ba1a06649a2411376e3e37d4104d691ff2ac3",
     "tools/native-resource/measure.py": "a3757e02aa4293e2c382eced29df87e2afd4f2ad42d96b3799516c24a85ba303",
     "tools/native-resource/sampler.c": "ba7bbd82ac7dd857007371bfeb10b7b28bcb4be70ea474a56637f0051e6738e8",
-    "tools/product-check.py": "3b1d8263592607d96493d2dc4b401b30002ace0ac85f14eca435c48cf266c2c5",
+    "tools/product-check.py": "48d9044a49131f0440bc5f848da0063510dc6c7000cdcc64a541342a4a8471e7",
     "tools/qualification-audit.py": "009279913c41211ab7e71011572dc2639f0caf115a8a90fb87accd757f6fef8c",
     "tools/scan-product.py": "58403539bd04773c8888b92577e18c78c4dabb9ae0d945fb4ec5d385d3fdbc90",
     "tools/server-contracts.py": "54517fcb10865a1b2f620d3d0460a717df869f120d84a3ebdf8b24851f28dccd",
@@ -312,7 +312,7 @@
   "scans": [
     {
       "mode": "source",
-      "raw_sha256": "649efcb6311ba3e82e4ce6c7ccae4d2af712ac0ee85d8becd1ea946cde3cb844",
+      "raw_sha256": "129a163857ab2c8591f6a0487d9b873b40ea590b966c50f4c273c6dcc8679f98",
       "config": {
         "protocol_version": "v1.0.0",
         "scanner_name": "govulncheck",
