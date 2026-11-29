@@ -20,6 +20,7 @@ import (
 
 	"github.com/gonz0w/codevium/internal/security"
 	"github.com/gonz0w/codevium/internal/source"
+	"github.com/gonz0w/codevium/internal/toolchain"
 )
 
 const (
@@ -91,7 +92,7 @@ func (m Manifest) ID() string {
 	return id
 }
 
-func checkBinary(name string, body []byte) error {
+func checkBinary(name string, body []byte, signedReadback bool) error {
 	if len(body) == 0 || len(body) > BinaryLimit {
 		return errors.New("release executable size outside bounds")
 	}
@@ -103,15 +104,19 @@ func checkBinary(name string, body []byte) error {
 	if err != nil {
 		return errors.New("release executable does not match its Codevium command")
 	}
-	return CheckBuildInfo(name, info)
+	return checkBuildInfo(name, info, signedReadback)
 }
 
 // CheckBuildInfo verifies the command and compiler settings required by this release profile.
 func CheckBuildInfo(name string, info *debug.BuildInfo) error {
+	return checkBuildInfo(name, info, false)
+}
+
+func checkBuildInfo(name string, info *debug.BuildInfo, signedReadback bool) error {
 	if info == nil || info.Path != module+"/cmd/"+name {
 		return errors.New("release executable does not match its Codevium command")
 	}
-	if info.GoVersion != "go1.27.2" {
+	if info.GoVersion != toolchain.Current && !(signedReadback && info.GoVersion == toolchain.Legacy) {
 		return errors.New("unexpected local release Go compiler")
 	}
 	settings := map[string]string{}
@@ -149,7 +154,7 @@ func Sign(m Manifest, binaries map[string][]byte, key ed25519.PrivateKey) (Envel
 	m.Files = make([]File, 0, len(Names()))
 	for _, name := range Names() {
 		body := binaries[name]
-		if err := checkBinary(name, body); err != nil {
+		if err := checkBinary(name, body, false); err != nil {
 			return Envelope{}, err
 		}
 		m.Files = append(m.Files, File{name, security.Fingerprint(body), len(body)})
@@ -262,7 +267,7 @@ func Read(dir string, cert *x509.Certificate, project, incarnation, revision str
 		if err != nil || len(data) != file.Size || security.Fingerprint(data) != file.SHA256 {
 			return env, nil, errors.New("release executable digest mismatch")
 		}
-		if err := checkBinary(file.Name, data); err != nil {
+		if err := checkBinary(file.Name, data, true); err != nil {
 			return env, nil, err
 		}
 		binaries[file.Name] = data

@@ -21,6 +21,7 @@ import (
 
 	"github.com/gonz0w/codevium/internal/security"
 	"github.com/gonz0w/codevium/internal/source"
+	"github.com/gonz0w/codevium/internal/toolchain"
 	"github.com/gonz0w/codevium/internal/validation"
 	"github.com/gonz0w/codevium/internal/wire"
 	"github.com/gonz0w/codevium/internal/worker/localvm"
@@ -62,7 +63,7 @@ func openVMInputs(qemu, kernel, dir string) (vmInputs, error) {
 	}
 	path := filepath.Join(dir, "vm-tool.json")
 	raw, err := os.ReadFile(path)
-	if err != nil || len(raw) > 65536 || json.Unmarshal(raw, &v.tool) != nil || v.tool.Platform != "linux/arm64" || v.tool.Binary != "/go/bin/go" || v.tool.Files == nil {
+	if err != nil || len(raw) > 65536 || json.Unmarshal(raw, &v.tool) != nil || v.tool.Platform != "linux/arm64" || v.tool.Version != toolchain.Current || v.tool.Binary != "/go/bin/go" || v.tool.Files == nil {
 		return v, errors.New("invalid Linux Go tool descriptor in image directory")
 	}
 	v.pins = map[string]string{}

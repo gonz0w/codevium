@@ -27,7 +27,8 @@ class NativeServerEvidence(unittest.TestCase):
                         'cmd/codevium-client/main.go', 'internal/wire/worker.go',
                         'internal/serverclient/client.go', 'cmd/codevium-install/main.go',
                         'internal/worker/localvm/run.go', 'cmd/codevium-job-guest/main.go',
-                        'examples/first-go-service/go.mod', 'examples/first-go-service/static/label.txt']
+                        'internal/toolchain/version.go', 'internal/localrelease/release.go',
+                        'internal/validation/model.go', 'examples/first-go-service/go.mod', 'examples/first-go-service/static/label.txt']
             for name in included + ['internal/server/local.log', 'docs/example.go']:
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)

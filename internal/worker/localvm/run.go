@@ -6,6 +6,7 @@ package localvm
 import (
 	"bytes"
 	"context"
+	"debug/buildinfo"
 	"errors"
 	"fmt"
 	"io"
@@ -18,6 +19,7 @@ import (
 
 	"github.com/gonz0w/codevium/internal/localrelease"
 	"github.com/gonz0w/codevium/internal/source"
+	"github.com/gonz0w/codevium/internal/toolchain"
 	"github.com/gonz0w/codevium/internal/validation"
 )
 
@@ -35,7 +37,7 @@ type Observation struct {
 // Only the caller may publish evidence, after both VM processes have exited.
 func Run(ctx context.Context, images Images, m validation.Manifest, treeID string, tree source.Tree, blobs map[string][]byte, custody string) ([]byte, []string, Observation, error) {
 	var observation Observation
-	if m.Profile != validation.GoHTTPProfile || m.Check() != nil || CheckPackages(m.Tool.Packages) != nil || source.ServerBounds(true).Validate(tree, blobs) != nil {
+	if m.Tool.Version != toolchain.Current || m.Profile != validation.GoHTTPProfile || m.Check() != nil || CheckPackages(m.Tool.Packages) != nil || source.ServerBounds(true).Validate(tree, blobs) != nil {
 		return nil, nil, observation, errors.New("invalid Go/HTTP manifest or source")
 	}
 	id, err := source.ObjectID("tree", tree)
@@ -60,6 +62,10 @@ func Run(ctx context.Context, images Images, m validation.Manifest, treeID strin
 	})
 	if err != nil {
 		return nil, nil, observation, err
+	}
+	info, err := buildinfo.Read(bytes.NewReader(artifact))
+	if err != nil || info.GoVersion != m.Tool.Version {
+		return nil, nil, observation, errors.New("worker artifact compiler differs from governing manifest")
 	}
 	// The build VM has exited. Retain the exact artifact on the host before
 	// sending only those bytes into a separately booted test image.

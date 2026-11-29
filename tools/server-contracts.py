@@ -30,7 +30,7 @@ READ_API_ROOTS = (
     'internal/source', 'internal/security', 'internal/server', 'internal/wire',
     'internal/serverclient', 'cmd/codevium-server', 'cmd/codevium-install',
     'cmd/codevium-client', 'internal/worker', 'cmd/codevium-job-guest',
-    'examples/first-go-service',
+    'examples/first-go-service', 'internal/toolchain', 'internal/localrelease', 'internal/validation',
 )
 
 

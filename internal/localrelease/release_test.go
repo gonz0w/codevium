@@ -193,7 +193,7 @@ func TestCheckExecutableMode(t *testing.T) {
 
 func TestCheckBuildInfo(t *testing.T) {
 	valid := func(name string) *debug.BuildInfo {
-		return &debug.BuildInfo{GoVersion: "go1.27.2", Path: module + "/cmd/" + name,
+		return &debug.BuildInfo{GoVersion: "go1.27.4", Path: module + "/cmd/" + name,
 			Settings: []debug.BuildSetting{{Key: "GOOS", Value: "darwin"}, {Key: "GOARCH", Value: "arm64"}, {Key: "CGO_ENABLED", Value: "0"}}}
 	}
 	for _, name := range Names() {
@@ -207,10 +207,19 @@ func TestCheckBuildInfo(t *testing.T) {
 			t.Fatal("caller build metadata mutated")
 		}
 	}
+	legacy := valid("codevium-client")
+	legacy.GoVersion = "go1.27.2"
+	if err := checkBuildInfo("codevium-client", legacy, true); err != nil {
+		t.Fatalf("legacy signed readback rejected: %v", err)
+	}
+	legacy.GoVersion = "go1.27.3"
+	if checkBuildInfo("codevium-client", legacy, true) == nil {
+		t.Fatal("unrecognized compiler passed signed readback")
+	}
 	if CheckBuildInfo("codevium-client", nil) == nil {
 		t.Fatal("missing build metadata accepted")
 	}
-	for _, version := range []string{"", "go1.27.3", "go1.27.1", "devel go1.27.2", "go1.27.2+vendor"} {
+	for _, version := range []string{"", "go1.27.2", "go1.27.3", "go1.27.1", "devel go1.27.2", "go1.27.2+vendor"} {
 		t.Run("compiler "+version, func(t *testing.T) {
 			info := valid("codevium-client")
 			info.GoVersion = version

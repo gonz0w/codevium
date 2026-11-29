@@ -62,14 +62,15 @@ def image(path, init, archive=None, proxy=None):
 
 def main(init, go, output, proxy=''):
     output = Path(output)
+    pins = json.loads(Path(__file__).with_name('go-artifacts.json').read_text())
     with open(go, 'rb') as stream:
-        if hashlib.file_digest(stream, 'sha256').hexdigest() != '94f3e30b8e374bc285e7dadc11e0865726b9bc6e85b841ccceaabc0214c6b7c8':
+        if hashlib.file_digest(stream, 'sha256').hexdigest() != pins['artifacts']['linux_arm64']['sha256']:
             raise ValueError('wrong Go distribution')
     init = Path(init).read_bytes()
     with tarfile.open(go) as archive:
         files = ('bin/go', 'pkg/tool/linux_arm64/asm', 'pkg/tool/linux_arm64/compile',
                  'pkg/tool/linux_arm64/link', 'VERSION')
-        tool = dict(Platform='linux/arm64', Version='go1.27.2', Binary='/go/bin/go',
+        tool = dict(Platform='linux/arm64', Version=pins['version'], Binary='/go/bin/go',
                     Argv=['build', '-trimpath', '-buildvcs=false', '-mod=vendor', '-p=2',
                           '-ldflags=-s -w', '-o', '/work/build/service', '.'],
                     Files={path: hashlib.sha256(archive.extractfile('go/' + path).read()).hexdigest()

@@ -19,6 +19,7 @@ import (
 	"strings"
 
 	"github.com/gonz0w/codevium/internal/source"
+	"github.com/gonz0w/codevium/internal/toolchain"
 )
 
 //go:embed fixture/service.txt
@@ -92,7 +93,7 @@ func PinTool(binary string) (Tool, error) {
 	if e != nil {
 		return Tool{}, e
 	}
-	t := Tool{Argv: []string{"build", "-trimpath", "-buildvcs=false", "-ldflags=-s -w", "-o", "service", "."}, Binary: binary, Files: map[string]string{}, Platform: runtime.GOOS + "/" + runtime.GOARCH, Version: "go1.27.2"}
+	t := Tool{Argv: []string{"build", "-trimpath", "-buildvcs=false", "-ldflags=-s -w", "-o", "service", "."}, Binary: binary, Files: map[string]string{}, Platform: runtime.GOOS + "/" + runtime.GOARCH, Version: toolchain.Current}
 	root := filepath.Dir(filepath.Dir(binary))
 	for _, name := range []string{"bin/go", "pkg/tool/" + runtime.GOOS + "_" + runtime.GOARCH + "/asm", "pkg/tool/" + runtime.GOOS + "_" + runtime.GOARCH + "/compile", "pkg/tool/" + runtime.GOOS + "_" + runtime.GOARCH + "/link", "VERSION"} {
 		b, err := os.ReadFile(filepath.Join(root, name))
@@ -103,7 +104,7 @@ func PinTool(binary string) (Tool, error) {
 	}
 	version, err := os.ReadFile(filepath.Join(root, "VERSION"))
 	if err != nil || strings.SplitN(string(version), "\n", 2)[0] != t.Version {
-		return t, errors.New("pinned Go 1.27.2 required")
+		return t, errors.New("pinned compiler required: " + toolchain.Current)
 	}
 	return t, nil
 }
@@ -153,7 +154,7 @@ func (m Manifest) Check() error {
 	} else {
 		expected = NewManifest(m.Tool, m.Issuer, m.Scope, m.PublicKey, m.CapabilityIDs)
 	}
-	if !reflect.DeepEqual(m, expected) || len(m.PublicKey) != ed25519.PublicKeySize || !source.ValidID(m.Issuer, 32) || !source.ValidID(m.Scope, 32) || len(m.CapabilityIDs) != 2 || !slices.IsSorted(m.CapabilityIDs) || m.CapabilityIDs[0] == m.CapabilityIDs[1] || !filepath.IsAbs(m.Tool.Binary) || m.Tool.Version != "go1.27.2" || !toolPlatform(m) {
+	if !reflect.DeepEqual(m, expected) || len(m.PublicKey) != ed25519.PublicKeySize || !source.ValidID(m.Issuer, 32) || !source.ValidID(m.Scope, 32) || len(m.CapabilityIDs) != 2 || !slices.IsSorted(m.CapabilityIDs) || m.CapabilityIDs[0] == m.CapabilityIDs[1] || !filepath.IsAbs(m.Tool.Binary) || (m.Tool.Version != toolchain.Current && m.Tool.Version != toolchain.Legacy) || !toolPlatform(m) {
 		return errors.New("invalid governed fixture manifest")
 	}
 	return nil

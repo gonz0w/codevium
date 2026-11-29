@@ -1345,8 +1345,8 @@ def main(host_power):
     pins = json.loads(PINS.read_text())
     profile = pins['profile']
     actual_go = run([go, 'version'], env).strip()
-    if (platform.system(), platform.machine()) != ('Darwin', 'arm64') or not actual_go.startswith('go version go1.27.2 '):
-        raise SystemExit('Native product lane requires admitted macOS ARM64 / Go 1.27.2 profile.')
+    if (platform.system(), platform.machine()) != ('Darwin', 'arm64') or not actual_go.startswith('go version go' + (ROOT / '.go-version').read_text().strip() + ' '):
+        raise SystemExit('Native product lane requires admitted macOS ARM64 host and pinned Go compiler.')
     if (ROOT / 'internal/store/schema.sql').read_bytes() != (ROOT / 'docs/milestones/M2-local-kernel/schema.sql').read_bytes():
         raise SystemExit('Embedded DDL differs from the admitted schema.')
     if run([profile['cc'], '--version'], env).splitlines()[0] != profile['compiler_first_line'] or run(['xcrun', '--show-sdk-version'], env).strip() != profile['sdk']:

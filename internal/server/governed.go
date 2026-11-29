@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/gonz0w/codevium/internal/source"
+	"github.com/gonz0w/codevium/internal/toolchain"
 	"github.com/gonz0w/codevium/internal/validation"
 	"github.com/gonz0w/codevium/internal/wire"
 	"github.com/jackc/pgx/v5"
@@ -167,6 +168,9 @@ func governingCompose(ctx context.Context, tx pgx.Tx, state session, project str
 	m, err := governingManifest(ctx, tx, project, objective, p.Manifest)
 	if err != nil {
 		return out, 0, until, err
+	}
+	if m.Tool.Version != toolchain.Current {
+		return out, 0, until, fault(403, "manifest-rejected")
 	}
 	j, err := governingSelectionAuthority(ctx, tx, project, m)
 	if err != nil {
