@@ -1,5 +1,5 @@
 {
-  "reviewed_on": "2026-11-29",
+  "reviewed_on": "2026-12-01",
   "input_sha256": {
     ".go-version": "8aaa0ceebbb8c07a5ee02836f7c2a290165924c9ada2b5c7b9b92f361a28a553",
     "Makefile": "f9cbec055a264b2d6bb879edfc096904003370fd3e38349817d88a3314e2dc63",
@@ -285,10 +285,10 @@
     "tools/product-check.py": "48d9044a49131f0440bc5f848da0063510dc6c7000cdcc64a541342a4a8471e7",
     "tools/qualification-audit.py": "009279913c41211ab7e71011572dc2639f0caf115a8a90fb87accd757f6fef8c",
     "tools/scan-product.py": "58403539bd04773c8888b92577e18c78c4dabb9ae0d945fb4ec5d385d3fdbc90",
-    "tools/server-contracts.py": "54517fcb10865a1b2f620d3d0460a717df869f120d84a3ebdf8b24851f28dccd",
+    "tools/server-contracts.py": "19942126b46c69f650920cfce45caabf2a48ae308d9fb8d8e9bc45783a85850a",
     "tools/tests/test_native_resource.py": "4a611bd2cba103f1a95a8c4c492b52805c7545f631e0b3a30a20e0253424bc1e",
     "tools/tests/test_qualification.py": "01d9b4afad44bd200713db0a4c371df260afeeafc2c648d92b78b1918f929e54",
-    "tools/tests/test_server_contracts.py": "1eeb5f4c71e599a6b74ba534b731329a9b8902cfed5dd1656ca52bb90a82759b"
+    "tools/tests/test_server_contracts.py": "7d56b41edb69ca588b165b9ed6146cc624f654c1a11dd6baffc71713301ebd27"
   },
   "scanner_build": [
     "\tpath\tgolang.org/x/vuln/cmd/govulncheck",
@@ -312,7 +312,7 @@
   "scans": [
     {
       "mode": "source",
-      "raw_sha256": "129a163857ab2c8591f6a0487d9b873b40ea590b966c50f4c273c6dcc8679f98",
+      "raw_sha256": "649efcb6311ba3e82e4ce6c7ccae4d2af712ac0ee85d8becd1ea946cde3cb844",
       "config": {
         "protocol_version": "v1.0.0",
         "scanner_name": "govulncheck",
