@@ -1,0 +1,51 @@
+name: Local product verification
+
+on:
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: Open Codevium pull request approved for this run
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: local-product-verification
+    runs-on: [self-hosted, macOS, ARM64, codevium-product]
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      pull-requests: read
+    env:
+      PRODUCT_PR: ${{ inputs.pull_request }}
+    steps:
+      - name: Require maintainer dispatch from main
+        run: |
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_REPOSITORY_ID" = 1419631179
+          test "$GITHUB_ACTOR_ID" = 15675079
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          [[ "$PRODUCT_PR" =~ ^[1-9][0-9]*$ ]]
+          test ! -e "$RUNNER_TOOL_CACHE/codevium/product-ci/active"
+          test ! -e "product-$GITHUB_RUN_ID"
+          test ! -L "product-$GITHUB_RUN_ID"
+      - name: Checkout the controller
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: product-${{ github.run_id }}/controller
+          persist-credentials: false
+      - name: Checkout the proposed merge
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: refs/pull/${{ inputs.pull_request }}/merge
+          fetch-depth: 0
+          path: product-${{ github.run_id }}/candidate
+          persist-credentials: false
+      - name: Verify the admitted product and record the result
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I "product-$GITHUB_RUN_ID/controller/tools/local-product-ci.py"
