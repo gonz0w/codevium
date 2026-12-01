@@ -227,3 +227,8 @@ source-only acceptance does not run or clear them.
 ## Current checks and qualification history
 
 Under [ADR 0013](../adr/0013-current-verification-and-qualification-history.md), full native verification evaluates each current native check against unchanged bounds. Historical same-input failures are retained and reported separately instead of making `all_runs_passed=false` when every current schedule passed. Source CI checks archived evidence integrity without turning it into fresh native execution. Known unresolved evidence is tracked in the input-bound M2 blocker inventory and prevents `make qualify` from succeeding, including on a clean runner cache. Clearing that history requires evidence-backed disposition, never a cache reset or an override flag.
+
+## Proposed local product workflow
+
+The [manual product check](local-product-ci.md) runs the full verifier on a
+separately reviewed PR composition. Issue #78 tracks admission and activation.

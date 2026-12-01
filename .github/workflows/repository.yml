@@ -18,11 +18,17 @@ concurrency:
   group: foundation-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  PRODUCT_ROUTE: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'codevium-product') }}
+
 jobs:
   hygiene:
     name: ${{ github.event_name == 'workflow_dispatch' && inputs.observer_diagnostics && 'observer-diagnostics' || 'repo-hygiene' }}
-    runs-on: [self-hosted, macOS, ARM64, codevium-c01-source]
-    timeout-minutes: 30
+    runs-on: [self-hosted, macOS, ARM64, "${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'codevium-product') && 'codevium-product' || 'codevium-c01-source' }}"]
+    permissions:
+      contents: read
+      pull-requests: read
+    timeout-minutes: 45
     steps:
       - name: Require trusted maintainer candidate
         env:
@@ -33,11 +39,13 @@ jobs:
             exit 1
           }
       - name: Checkout exact candidate
+        if: env.PRODUCT_ROUTE != 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # suite pin v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
       - name: Verify independently admitted source before helpers
+        if: env.PRODUCT_ROUTE != 'true'
         run: |
           python3 - <<'PY'
           import json, os, re, stat, subprocess
@@ -78,16 +86,39 @@ jobs:
               raise SystemExit('Untracked checkout input is not admitted.')
           PY
       - name: Attach scoped local tool cache
+        if: env.PRODUCT_ROUTE != 'true'
         run: python3 tools/ci-cache.py
       - name: Execute source checks and truthful route acceptance
+        if: env.PRODUCT_ROUTE != 'true'
         run: |
           PATH="$PWD/.tools/venv/bin:$PATH" .tools/venv/bin/python3 tools/ci_actions.py \
             --mode standing --dossier "$RUNNER_TOOL_CACHE/codevium/c01/admission.json"
+      - name: Require a fresh product workspace
+        if: env.PRODUCT_ROUTE == 'true'
+        run: |
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test ! -e "$RUNNER_TOOL_CACHE/codevium/product-ci/active"
+          test ! -e "product-$GITHUB_RUN_ID"
+          test ! -L "product-$GITHUB_RUN_ID"
+      - name: Checkout product merge
+        if: env.PRODUCT_ROUTE == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          path: product-${{ github.run_id }}/candidate
+          persist-credentials: false
+      - name: Run admitted full product verification
+        if: env.PRODUCT_ROUTE == 'true'
+        env:
+          PRODUCT_PR: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I "$RUNNER_TOOL_CACHE/codevium/product-controller/tools/local-product-ci.py"
 
   pr-title:
     name: pr-title
     if: github.event_name == 'pull_request'
-    runs-on: [self-hosted, macOS, ARM64, codevium-c01-source]
+    runs-on: [self-hosted, macOS, ARM64, "${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'codevium-product') && 'codevium-product' || 'codevium-c01-source' }}"]
     timeout-minutes: 5
     steps:
       - name: Require trusted maintainer candidate
@@ -103,7 +134,7 @@ jobs:
   dco:
     name: dco
     if: github.event_name == 'pull_request'
-    runs-on: [self-hosted, macOS, ARM64, codevium-c01-source]
+    runs-on: [self-hosted, macOS, ARM64, "${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'codevium-product') && 'codevium-product' || 'codevium-c01-source' }}"]
     timeout-minutes: 5
     steps:
       - name: Require trusted maintainer candidate
@@ -114,9 +145,11 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # suite pin v7.0.1
         with:
           persist-credentials: false
+          path: ${{ env.PRODUCT_ROUTE == 'true' && format('product-dco-{0}', github.run_id) || '.' }}
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha }}
       - name: Verify independently admitted source before helpers
+        if: env.PRODUCT_ROUTE != 'true'
         run: |
           python3 - <<'PY'
           import json, os, re, stat, subprocess
@@ -157,10 +190,23 @@ jobs:
               raise SystemExit('Untracked checkout input is not admitted.')
           PY
       - name: Verify author sign-offs
+        if: env.PRODUCT_ROUTE != 'true'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: python3 tools/check-dco.py "$BASE_SHA" "$HEAD_SHA"
+
+      - name: Verify product contributor sign-offs using the base checker
+        working-directory: product-dco-${{ github.run_id }}
+        if: env.PRODUCT_ROUTE == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          git merge-base --is-ancestor "$BASE_SHA" "$HEAD_SHA"
+          git show "$BASE_SHA:tools/check-dco.py" > "$RUNNER_TEMP/product-check-dco-$GITHUB_RUN_ID.py"
+          python3 -I "$RUNNER_TEMP/product-check-dco-$GITHUB_RUN_ID.py" "$BASE_SHA" "$HEAD_SHA"
 
   c01-bootstrap:
     name: c01-bootstrap-source
