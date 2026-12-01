@@ -52,6 +52,22 @@ class ProductControl(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ci.check_binding({**pr, 'merge_commit_sha': ctx['head']}, env, controller, fixture.repo)
 
+            event = dict(env, GITHUB_EVENT_NAME='pull_request', GITHUB_REF='refs/pull/54/merge',
+                         GITHUB_WORKFLOW_REF='gonz0w/codevium/.github/workflows/repository.yml@refs/pull/54/merge',
+                         GITHUB_WORKFLOW_SHA=ctx['merge'], GITHUB_SHA=ctx['merge'])
+            pr['labels'] = [{'name': 'codevium-product'}]
+            live = ci.check_binding(pr, event, controller, fixture.repo)
+            self.assertEqual((live['controller'], live['workflow'], live['event']),
+                             (ctx['base'], ctx['merge'], 'pull_request'))
+            with self.assertRaises(ValueError):
+                ci.admit(packet, live, 1000)
+            for change in ({'GITHUB_SHA': ctx['base']}, {'GITHUB_REF': 'refs/heads/main'},
+                           {'GITHUB_WORKFLOW_SHA': ctx['head']}):
+                with self.subTest(change=change), self.assertRaises(ValueError):
+                    ci.check_binding(pr, {**event, **change}, controller, fixture.repo)
+            with self.assertRaises(ValueError):
+                ci.check_binding({**pr, 'labels': []}, event, controller, fixture.repo)
+
     def test_make_runs_both_targets_and_propagates_failure(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)

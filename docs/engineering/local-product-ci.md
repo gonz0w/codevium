@@ -1,10 +1,13 @@
 # Local product check
 
-This proposed workflow runs `make tools` and ordinary `make verify` on the
-reviewed merge of an open Codevium PR. A maintainer dispatches it from current
-main. The Actions run belongs to that main commit. Its receipt identifies the
-tested PR, both parents and the merge tree. The three required PR checks keep
-their existing source workflow and issuer. [Integration issue #78](https://github.com/gonz0w/codevium/issues/78)
+The product controller runs `make tools` and ordinary `make verify` on the
+reviewed merge of an open Codevium PR. For required PR checks, the maintainer labels the reviewed
+PR `codevium-product` before its next PR event. Actions then runs the controller
+inside the existing `repo-hygiene` job on the product runner. Its exit status is
+the required check result for that PR. The same worker validates the conventional
+title and runs the target base's DCO checker against the actual contributor
+range. Ordinary source jobs keep their source runner. Manual dispatch from
+main remains available as a separate diagnostic. [Integration issue #78](https://github.com/gonz0w/codevium/issues/78)
 
 ## Before the first dispatch
 
@@ -24,7 +27,24 @@ Check AC power, free space for a fresh tool/build cache and evidence, the VM's
 the repository's pinned package and image sources. The existing qualification
 budgets still apply.
 
-## Queue and admit one run
+## Check a product PR
+
+Install the signed, independently reviewed control checkout at
+`RUNNER_TOOL_CACHE/codevium/product-controller`, outside the Actions workspace.
+Verify its signature, clean working tree, and the exact workflow blob against
+the PR test merge before enabling the listener. The product label selects a
+worker. The external approval selects the precise code that may run.
+
+Keep the runner offline until the maintainer's PR event is queued. Inspect its
+run ID, first attempt, three required jobs, selectors, exact merge and parent
+identities. Apply the admission, deadline, inspection and recovery procedure
+below. For a PR job, set `binding.workflow` to the GitHub merge SHA,
+`binding.event` to `pull_request`, and `binding.controller` to the full
+installed control checkout SHA. Use the PR job's run ID. A manual dispatch
+approval is invalid for a PR job. Read back the three GitHub Actions conclusions
+on the current PR head and preserve the receipt with the work item.
+
+## Queue and admit a manual run
 
 1. Leave the listener offline. Dispatch `local-product.yml` on `main` with the
    decimal PR number in `pull_request`. Inspect the resulting Actions run ID,

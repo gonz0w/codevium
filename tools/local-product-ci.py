@@ -41,9 +41,8 @@ def check_binding(pr, env, controller, candidate):
     rid = '1419631179'
     require(env['GITHUB_REPOSITORY_ID'] == rid and env['GITHUB_REPOSITORY_OWNER_ID'] == '15675079'
             and env['GITHUB_REPOSITORY'] == 'gonz0w/codevium' and env['GITHUB_ACTOR_ID'] == '15675079'
-            and env['GITHUB_EVENT_NAME'] == 'workflow_dispatch' and env['GITHUB_REF'] == 'refs/heads/main'
-            and env['GITHUB_WORKFLOW_REF'] == 'gonz0w/codevium/.github/workflows/local-product.yml@refs/heads/main'
-            and env['RUNNER_NAME'] == 'codevium-local-product' and env['GITHUB_RUN_ATTEMPT'] == '1', 'unapproved dispatch context')
+            and env['RUNNER_NAME'] == 'codevium-local-product' and env['GITHUB_RUN_ATTEMPT'] == '1',
+            'unapproved product runner or actor')
     require(pr['state'] == 'open' and str(pr['number']) == env['PRODUCT_PR']
             and pr['user']['id'] == 15675079 and pr['base']['ref'] == 'main'
             and str(pr['base']['repo']['id']) == rid and str(pr['head']['repo']['id']) == rid,
@@ -51,8 +50,22 @@ def check_binding(pr, env, controller, candidate):
     base, head, merge = pr['base']['sha'], pr['head']['sha'], pr['merge_commit_sha']
     require(all(isinstance(s, str) and re.fullmatch('[0-9a-f]{40}', s) for s in (base, head, merge)),
             'provider merge identity unavailable')
-    require(git(controller, 'rev-parse', 'HEAD') == env['GITHUB_WORKFLOW_SHA'] == env['GITHUB_SHA'] == base,
-            'controller must match current main')
+    controller_sha = git(controller, 'rev-parse', 'HEAD')
+    workflow = env['GITHUB_WORKFLOW_SHA']
+    if env['GITHUB_EVENT_NAME'] == 'workflow_dispatch':
+        require(env['GITHUB_REF'] == 'refs/heads/main'
+                and env['GITHUB_WORKFLOW_REF'] == 'gonz0w/codevium/.github/workflows/local-product.yml@refs/heads/main'
+                and controller_sha == workflow == env['GITHUB_SHA'] == base, 'unapproved dispatch context')
+    else:
+        ref = f"refs/pull/{pr['number']}/merge"
+        path = '.github/workflows/repository.yml'
+        require(env['GITHUB_EVENT_NAME'] == 'pull_request' and env['GITHUB_REF'] == ref
+                and env['GITHUB_WORKFLOW_REF'] == f'gonz0w/codevium/{path}@{ref}'
+                and workflow == env['GITHUB_SHA'] == merge and any(
+                    label['name'] == 'codevium-product' for label in pr['labels']),
+                'unapproved PR workflow context')
+        require(git(controller, 'rev-parse', 'HEAD:' + path) == git(candidate, 'rev-parse', merge + ':' + path),
+                'PR workflow differs from independently installed controller')
     require(git(candidate, 'rev-parse', 'HEAD') == merge
             and git(candidate, 'show', '-s', '--format=%P', merge).split() == [base, head],
             'unexpected merge or parent order')
@@ -61,9 +74,12 @@ def check_binding(pr, env, controller, candidate):
     subprocess.run(['/usr/bin/git', '-C', candidate, 'merge-base', '--is-ancestor', base, head], check=True)
     for repo in (controller, candidate):
         require(not git(repo, 'status', '--porcelain', '--untracked-files=all'), 'unclean checkout')
-    return dict(repository=env['GITHUB_REPOSITORY'], pr=pr['number'], base=base, head=head, merge=merge,
+    result = dict(repository=env['GITHUB_REPOSITORY'], pr=pr['number'], base=base, head=head, merge=merge,
                 tree=tree, workflow=env['GITHUB_WORKFLOW_SHA'], run=env['GITHUB_RUN_ID'],
                 runner=env['RUNNER_NAME'])
+    if env['GITHUB_EVENT_NAME'] == 'pull_request':
+        result.update(controller=controller_sha, event='pull_request')
+    return result
 
 
 def admit(packet, binding, now):
@@ -163,10 +179,13 @@ def main():
     require(re.fullmatch('[1-9][0-9]*', env['GITHUB_RUN_ID']) and re.fullmatch('[1-9][0-9]*', env['PRODUCT_PR']),
             'invalid run or pull request number')
     controller = Path(__file__).resolve().parents[1]
-    candidate = controller.parent / 'candidate'
+    workspace = Path(env['GITHUB_WORKSPACE']).resolve()
+    candidate = workspace / ('product-' + env['GITHUB_RUN_ID']) / 'candidate'
     root = Path(env['RUNNER_TOOL_CACHE']) / 'codevium/product-ci'
     require(root.is_absolute() and root.resolve() == root and not root.is_relative_to(Path(env['GITHUB_WORKSPACE']).resolve()),
             'admission must be external')
+    if env['GITHUB_EVENT_NAME'] == 'pull_request':
+        require(controller == root.parent / 'product-controller', 'product controller must be installed externally')
     directory = root / env['GITHUB_RUN_ID']
     packet_path = directory / 'admission.json'
     owner_only(root, stat.S_ISDIR)

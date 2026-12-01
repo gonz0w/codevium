@@ -239,15 +239,24 @@ class SourceRunnerSelection(unittest.TestCase):
     source_labels = {"self-hosted", "macos", "arm64", "codevium-c01-source"}
     native_labels = {"self-hosted", "macos", "arm64", "codevium-local"}
 
-    def test_every_candidate_job_requires_and_fits_the_source_selector(self):
+    def test_product_route_keeps_both_executors_disjoint(self):
         import yaml
         workflow = yaml.safe_load((ROOT / ".github/workflows/repository.yml").read_text())
-        self.assertEqual(set(workflow["jobs"]), {"hygiene", "pr-title", "dco", "c01-bootstrap"})
-        for name, job in workflow["jobs"].items():
+        select = "github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'codevium-product')"
+        self.assertEqual(workflow["env"]["PRODUCT_ROUTE"], "${{ " + select + " }}")
+        dynamic = "${{ " + select + " && 'codevium-product' || 'codevium-c01-source' }}"
+        jobs = workflow["jobs"]
+        self.assertEqual(set(jobs), {"hygiene", "pr-title", "dco", "c01-bootstrap"})
+        for name, job in jobs.items():
             with self.subTest(job=name):
-                requested = {label.casefold() for label in job["runs-on"]}
-                self.assertTrue(requested <= self.source_labels)
-                self.assertFalse(requested <= self.native_labels)
+                selector = 'codevium-c01-source' if name == 'c01-bootstrap' else dynamic
+                self.assertEqual(job['runs-on'], ['self-hosted', 'macOS', 'ARM64', selector])
+        checks = {s['name']: s for s in jobs['hygiene']['steps']}
+        self.assertEqual(checks['Execute source checks and truthful route acceptance']['if'], "env.PRODUCT_ROUTE != 'true'")
+        product = checks['Run admitted full product verification']
+        self.assertEqual(product['if'], "env.PRODUCT_ROUTE == 'true'")
+        self.assertIn('$RUNNER_TOOL_CACHE/codevium/product-controller/', product['run'])
+        self.assertNotIn('continue-on-error', product)
 
     def test_frozen_legacy_jobs_are_excluded_only_after_old_label_removal(self):
         import yaml
