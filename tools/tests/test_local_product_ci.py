@@ -2,6 +2,7 @@
 """Exercise the product controller without dispatching a workflow or using a VM."""
 import importlib.util
 import json
+import os
 from pathlib import Path
 import tempfile
 import time
@@ -81,6 +82,21 @@ class ProductControl(unittest.TestCase):
                             ci.execute(repo, {'PATH': '/usr/bin:/bin'}, log, time.monotonic()+10)
                 markers = [line for line in (repo / 'log').read_text().splitlines() if line in ('bootstrap', 'verify')]
                 self.assertEqual(markers, ['bootstrap', 'verify'])
+
+    def test_make_preserves_source_modes_under_private_controller_mask(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / 'Makefile').write_text('tools:\n\t@touch source.go\nverify:\n\t@mkdir module\n')
+            old = os.umask(0o077)
+            try:
+                with (repo / 'commands.log').open('xb') as log:
+                    ci.execute(repo, {'PATH': '/usr/bin:/bin'}, log, time.monotonic() + 10)
+                (repo / 'receipt').touch()
+            finally:
+                os.umask(old)
+            for name, mode in [('commands.log', 0o600), ('receipt', 0o600),
+                               ('source.go', 0o644), ('module', 0o755)]:
+                self.assertEqual((repo / name).stat().st_mode & 0o777, mode)
 
     def test_one_attempt_retains_slot_after_failure_or_drift(self):
         for outcome in ('pass', 'command_failure', 'expiry', 'drift', 'active', 'consumed', 'stale_tools'):

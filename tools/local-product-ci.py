@@ -95,7 +95,7 @@ def execute(candidate, env, log, deadline):
         remaining = deadline - time.monotonic()
         require(remaining > 0, 'product admission expired')
         with subprocess.Popen(['/usr/bin/make', target], cwd=candidate, env=env, stdin=subprocess.DEVNULL,
-                              stdout=log, stderr=subprocess.STDOUT, start_new_session=True) as proc:
+                              stdout=log, stderr=subprocess.STDOUT, start_new_session=True, umask=0o022) as proc:
             try:
                 require(proc.wait(timeout=remaining) == 0, 'make ' + target + ' failed')
             finally:
