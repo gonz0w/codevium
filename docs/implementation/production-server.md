@@ -233,7 +233,14 @@ private directory and child process group. Credentials are generated privately.
 The lab pins its image, caps setup/download/CPU/memory/connections/disk/time, and
 retains exact sources, module/compiler/binary hashes, failures and cleanup under
 ignored `.tools/server-contracts/`. `make verify` runs it after the native historical
-product campaign so the two suites do not compete. CI uses this same required path.
+product campaign so the two suites do not compete. The standing [source CI
+workflow](../engineering/ci-activation.md) holds native product execution.
+
+Both PostgreSQL contract modes require at least one successful disk observation
+and reject any observation error or budget breach, including one reported during
+observer shutdown. The driver waits for the observer before disposing of the lab.
+If the observer is still running, the driver records failed acceptance and unknown
+ownership, and retains the lab and its private recovery file.
 
 The native test launches two actual API processes, verifies PostgreSQL CA/name
 TLS and the non-owner login, tests current authorized pagination/expired-charter

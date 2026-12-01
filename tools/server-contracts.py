@@ -85,6 +85,47 @@ def stop_first_workflow(lab, owner):
     return {'container_id': identifier, 'container_stopped': True, 'container_volume_private_directory_image_retained': True, 'private_credentials_retained_0600': True, 'disposal': 'not performed; separately authorized inspection/disposal required'}
 
 
+def finish_contract(directory, lab, first_workflow, result, measured, observer, samples, breaches):
+    """Finish the observer before deciding acceptance or disposing of its lab."""
+    observer_pending = False
+    try:
+        if observer is not None:
+            observer.join(timeout=15)
+            observer_pending = observer.is_alive()
+            if observer_pending:
+                breaches.append('observer did not quiesce; custody UNKNOWN')
+
+        observed = list(samples)
+        failures = list(breaches)
+        if any('observer_error' in row for row in observed):
+            failures.append('mandatory resource observation failed')
+        if measured is not None:
+            result.setdefault('measured_seconds', time.monotonic() - measured)
+            if not observed:
+                failures.append('mandatory resource observations missing')
+        if failures:
+            result['passed'] = False
+            result['resource_breaches'] = failures
+        record(directory / 'resources.json', observed)
+        if observer_pending:
+            raise RuntimeError('Observer remains unresolved; no concurrent cleanup permitted')
+        if (directory / 'owner.json').exists():
+            if first_workflow:
+                owner = json.loads((directory / 'owner.json').read_text())
+                record(directory / 'cleanup.json', stop_first_workflow(lab, owner))
+            else:
+                lab.down()
+        if not first_workflow:
+            (directory / 'private.env').unlink(missing_ok=True)
+    except BaseException as cleanup_error:
+        result['passed'] = False
+        result['cleanup_error'] = type(cleanup_error).__name__
+        result['ownership'] = 'UNKNOWN; retain all evidence; no automatic retry or disposal'
+        raise
+    finally:
+        record(directory / 'result.json', result)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--first-workflow', action='store_true', help='explicit staged first-workflow case; local exact image only, retain owned data after stop; separate native admission required')
@@ -165,9 +206,7 @@ def main():
                         return
                 except Exception as error:
                     samples.append({'observer_error': type(error).__name__})
-                    if args.first_workflow:
-                        breaches.append('mandatory resource observation failed')
-                        return
+                    return
 
         observer = threading.Thread(target=observe, daemon=True)
         observer.start()
@@ -203,34 +242,7 @@ def main():
         raise
     finally:
         stop.set()
-        if observer:
-            observer.join(timeout=15)
-            if observer.is_alive():
-                breaches.append('observer did not quiesce; custody UNKNOWN')
-        if args.first_workflow and (breaches or (measured is not None and not samples)):
-            result['passed'] = False
-            result['resource_breaches'] = list(breaches) or ['mandatory resource observations missing']
-        if measured is not None:
-            result.setdefault('measured_seconds', time.monotonic() - measured)
-        record(directory / 'resources.json', samples)
-        try:
-            if (directory / 'owner.json').exists():
-                if args.first_workflow:
-                    if observer and observer.is_alive():
-                        raise RuntimeError('Observer remains unresolved; no concurrent cleanup permitted')
-                    owner = json.loads((directory / 'owner.json').read_text())
-                    record(directory / 'cleanup.json', stop_first_workflow(lab, owner))
-                else:
-                    lab.down()
-        except BaseException as cleanup_error:
-            result['passed'] = False
-            result['cleanup_error'] = type(cleanup_error).__name__
-            result['ownership'] = 'UNKNOWN; retain all evidence; no automatic retry or disposal'
-            raise
-        finally:
-            if not args.first_workflow:
-                (directory / 'private.env').unlink(missing_ok=True)
-            record(directory / 'result.json', result)
+        finish_contract(directory, lab, args.first_workflow, result, measured, observer, samples, breaches)
         print('Server contract evidence:', directory)
     if not result['passed']:
         raise RuntimeError('Selected contract has unresolved resource/cleanup evidence; see ' + str(directory))

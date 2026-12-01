@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import Mock, patch
 
 SPEC = importlib.util.spec_from_file_location('server_contracts', Path(__file__).resolve().parents[1] / 'server-contracts.py')
 SERVER = importlib.util.module_from_spec(SPEC)
@@ -54,6 +55,52 @@ class NativeServerEvidence(unittest.TestCase):
                     output(control=0), output(control=536870913)]:
             with self.subTest(raw=raw), self.assertRaises(ValueError):
                 SERVER.resource_evidence(raw)
+
+
+class ObserverCompletion(unittest.TestCase):
+    def test_both_modes_require_complete_observation_before_cleanup(self):
+        sample = {'elapsed_seconds': 2, 'owned_data_bytes': 1234, 'vm_free_bytes': 5 << 30}
+        for first_workflow in (False, True):
+            for case in ('healthy', 'missing', 'error_only', 'error_after_sample', 'late_breach', 'still_running'):
+                with self.subTest(first_workflow=first_workflow, case=case), tempfile.TemporaryDirectory() as tmp:
+                    directory = Path(tmp)
+                    (directory / 'owner.json').write_text('{}')
+                    private = directory / 'private.env'
+                    private.touch(mode=0o600)
+                    result = {'passed': True}
+                    samples = [] if case in ('missing', 'error_only') else [sample]
+                    breaches = []
+                    observer = Mock()
+                    observer.is_alive.return_value = case == 'still_running'
+
+                    def finish_sample(timeout):
+                        if case in ('error_only', 'error_after_sample'):
+                            samples.append({'observer_error': 'TimeoutError'})
+                        if case == 'late_breach':
+                            breaches.append('data/free disk budget exceeded')
+
+                    observer.join.side_effect = finish_sample
+                    lab = Mock()
+                    with patch.object(SERVER, 'stop_first_workflow', return_value={}) as stop_lab:
+                        def finish():
+                            SERVER.finish_contract(directory, lab, first_workflow, result, 0,
+                                                   observer, samples, breaches)
+
+                        if case == 'still_running':
+                            with self.assertRaisesRegex(RuntimeError, 'unresolved'):
+                                finish()
+                            self.assertIn('UNKNOWN', result['ownership'])
+                        else:
+                            finish()
+                        self.assertEqual(stop_lab.call_count, int(first_workflow and case != 'still_running'))
+                        self.assertEqual(lab.down.call_count, int(not first_workflow and case != 'still_running'))
+                    observer.join.assert_called_once_with(timeout=15)
+                    self.assertEqual(private.exists(), first_workflow or case == 'still_running')
+                    saved = json.loads((directory / 'result.json').read_text())
+                    self.assertEqual(saved, result)
+                    self.assertEqual(saved['passed'], case == 'healthy')
+                    self.assertEqual(bool(saved.get('resource_breaches')), case != 'healthy')
+                    self.assertEqual(json.loads((directory / 'resources.json').read_text()), samples)
 
 
 class FirstWorkflowDriver(unittest.TestCase):
