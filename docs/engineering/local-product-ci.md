@@ -16,7 +16,11 @@ macOS ARM64 runner named `codevium-local-product` with the sole custom label
 `codevium-product`. Keep it offline between admitted runs. The documentation
 runner retains its source-only selector. Use a dedicated local account with
 no maintainer keys, saved GitHub login, cloud credentials or signing-agent
-access. The account needs the reviewed Python, Xcode SDK/compiler, Git, gh,
+access. Keep its home, checkout parent and temporary storage private to the account.
+Start the listener with a 0022 creation mask inside that home so Git materializes
+ordinary source files as 0644 and executables as 0755. The controller creates
+admissions, logs and receipts under 0077 and runs the two make targets under
+0022 so source fixtures retain their qualified modes. The account needs the reviewed Python, Xcode SDK/compiler, Git, gh,
 Podman CLI and access to its already-running local test VM. The reviewed
 source may execute as that account. This lane is for trusted maintainer code.
 
