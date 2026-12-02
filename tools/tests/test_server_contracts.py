@@ -42,6 +42,43 @@ class NativeServerEvidence(unittest.TestCase):
     def test_complete_positive_record(self):
         self.assertEqual(SERVER.resource_evidence(output())['conservative_api_peak_sum_bytes'], 67108864)
 
+    def test_workflow_requires_both_admin_peaks_in_combined_total(self):
+        admin = 'Linux Admin process {} kernel high-water RSS bytes: 8192'
+        raw = output().replace('including restart): 67108864', 'including restart): 67125248')
+        full = '\n'.join((raw, admin.format(1), admin.format(2)))
+        result = SERVER.resource_evidence(full, True)
+        self.assertEqual(result['admin_kernel_high_water_bytes'], {'1': 8192, '2': 8192})
+        for invalid in (raw, full.replace('Admin process 2', 'Admin process 1'),
+                        full.replace('8192', '0'), full.replace('67125248', '67108864')):
+            with self.subTest(raw=invalid), self.assertRaises(ValueError):
+                SERVER.resource_evidence(invalid, True)
+        with self.assertRaises(ValueError):
+            SERVER.resource_evidence(full)
+
+    def test_workflow_completes_only_after_its_service_cgroup_disappears(self):
+        owner = dict(name='codevium-b02-test', directory='/var/tmp/codevium-b02-test')
+        unit = owner['name'] + '-workflow.service'
+        group = '/user.slice/user@1000.service/app.slice/' + unit
+        for member, absent in [('0::' + group, True), ('0::/other.service', True),
+                               ('0::' + group, False)]:
+            with self.subTest(member=member, absent=absent):
+                def remote(argv, **kwargs):
+                    if argv[0] == 'systemd-run':
+                        self.assertIn('--property=KillMode=control-group', argv)
+                        self.assertIn('--property=RuntimeMaxSec=125s', argv)
+                        return SimpleNamespace(returncode=0)
+                    if argv[0] == 'cat':
+                        return SimpleNamespace(stdout=member)
+                    self.assertEqual(argv, ['test', '!', '-e', '/sys/fs/cgroup' + group])
+                    if not absent:
+                        raise RuntimeError('live cgroup')
+                lab = SimpleNamespace(remote=remote)
+                if absent and member == '0::' + group:
+                    self.assertEqual(SERVER.run_first_workflow(lab, owner, ['true'])[1], group)
+                else:
+                    with self.assertRaises(RuntimeError):
+                        SERVER.run_first_workflow(lab, owner, ['true'])
+
     def test_exit_zero_with_zero_or_missing_emitter_fails(self):
         for raw in ['PASS', output((0, 0, 0)), output().replace('Linux API process 2', 'missing process 2')]:
             with self.subTest(raw=raw), self.assertRaises(ValueError):

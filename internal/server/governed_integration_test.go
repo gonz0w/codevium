@@ -17,6 +17,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"sync/atomic"
@@ -212,7 +213,14 @@ func governedPairContracts(t *testing.T, ctx context.Context, db *pgx.Conn, addr
 			e = json.Unmarshal(descriptor, &tool)
 		}
 	} else {
-		tool, e = validation.PinTool("/Users/cam/Codevium/.tools/go/bin/go")
+		binary := os.Getenv("CODEVIUM_TEST_GO_BINARY")
+		if binary == "" {
+			// A local component checkout keeps its test executables in a private
+			// build directory alongside the checkout's pinned .tools directory.
+			root := filepath.Dir(filepath.Dir(os.Getenv("CODEVIUM_TEST_SERVER_BINARY")))
+			binary = filepath.Join(root, ".tools", "go", "bin", "go")
+		}
+		tool, e = validation.PinTool(binary)
 	}
 	if e != nil {
 		t.Fatal(e)

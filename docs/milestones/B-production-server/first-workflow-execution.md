@@ -1,6 +1,23 @@
 # Proposed first-workflow component execution
 
-## Current bounded macOS adapter — source only, 2026-10-27
+## Local Linux ARM64 recovery fixture on the December server candidate
+
+From the candidate checkout on a Mac with its existing rootless Podman machine running,
+run `python3 tools/server-contracts.py --first-workflow --go-archive PATH`.
+Supply the Linux ARM64 Go distribution matching `tools/go-artifacts.json`.
+The target uses the locally cached PostgreSQL image in the existing image pin.
+It builds the server, Admin command and selected test executable from this checkout,
+then transfers those binaries and the verified toolchain into the private guest directory.
+It starts the test in a transient systemd user service. Its 125-second runtime limit
+and control-group shutdown cover the separate API, compiler and service process groups.
+The driver checks the recorded cgroup's disappearance and retains the stopped database
+container, volume and evidence. A failed or incomplete run requires inspection.
+
+This test runs the staged Linux dispatcher, including three API and two Admin lifetimes.
+The supported Mac local server and the production release each have their own acceptance.
+The proposals and earlier runs below describe their original candidates.
+
+## Historical bounded macOS adapter — source only, 2026-10-27
 
 The owner's later direction permits this narrow Mac workflow path. The
 `tools/first_workflow_macos.py` adapter reuses
