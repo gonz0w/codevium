@@ -1,5 +1,5 @@
 {
-  "reviewed_on": "2026-12-01",
+  "reviewed_on": "2026-12-02",
   "input_sha256": {
     ".go-version": "8aaa0ceebbb8c07a5ee02836f7c2a290165924c9ada2b5c7b9b92f361a28a553",
     "Makefile": "f9cbec055a264b2d6bb879edfc096904003370fd3e38349817d88a3314e2dc63",
@@ -98,7 +98,7 @@
     "internal/server/content_expiry_test.go": "30ec24cede2f66545d9fce808399cf396f58e5a55a89339a3fd20c313671c6a0",
     "internal/server/discovery_expiry_test.go": "49e034ed074a249b0fc744bbcd9d9ec3616b6cb4cb10a3fd46a193fcd31c355a",
     "internal/server/governed.go": "d5543e7eacc47eb3307704ea0919a98ca820efc78c86b5b1b91497c253b83ed2",
-    "internal/server/governed_integration_test.go": "f643a2808da365275e253143b780aa1f12ee63e920320df5e1feaf46d671c819",
+    "internal/server/governed_integration_test.go": "7f004dd2646e916790450c83baaae0797c30c148b2f38d10c4d5edb10d50d8f5",
     "internal/server/install.go": "78f93180d90fc022538361cc09e539324101cec94e95389138811f64bcfd3836",
     "internal/server/install_finish.go": "142fb83e227d75827164a66b2ca47dedac8f12e6e6db4b7ee91410b7e439007c",
     "internal/server/install_finish_test.go": "ef017ddec034cabac4e4f9e8515b58ca2f03ec9e3960057244660512c5dbd4aa",
@@ -285,10 +285,10 @@
     "tools/product-check.py": "48d9044a49131f0440bc5f848da0063510dc6c7000cdcc64a541342a4a8471e7",
     "tools/qualification-audit.py": "009279913c41211ab7e71011572dc2639f0caf115a8a90fb87accd757f6fef8c",
     "tools/scan-product.py": "58403539bd04773c8888b92577e18c78c4dabb9ae0d945fb4ec5d385d3fdbc90",
-    "tools/server-contracts.py": "19942126b46c69f650920cfce45caabf2a48ae308d9fb8d8e9bc45783a85850a",
+    "tools/server-contracts.py": "08e1252c3f0571fe73bf7c6b57a906d4d44a944b4aae2e478ddc89b3fc5f01b5",
     "tools/tests/test_native_resource.py": "4a611bd2cba103f1a95a8c4c492b52805c7545f631e0b3a30a20e0253424bc1e",
     "tools/tests/test_qualification.py": "01d9b4afad44bd200713db0a4c371df260afeeafc2c648d92b78b1918f929e54",
-    "tools/tests/test_server_contracts.py": "7d56b41edb69ca588b165b9ed6146cc624f654c1a11dd6baffc71713301ebd27"
+    "tools/tests/test_server_contracts.py": "460e56d8913744d74cdca3e5443289b6b9cbf5179ef3fa3e96ced45baf6177f4"
   },
   "scanner_build": [
     "\tpath\tgolang.org/x/vuln/cmd/govulncheck",

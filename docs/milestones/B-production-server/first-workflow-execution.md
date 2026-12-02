@@ -17,6 +17,22 @@ This test runs the staged Linux dispatcher, including three API and two Admin li
 The supported Mac local server and the production release each have their own acceptance.
 The proposals and earlier runs below describe their original candidates.
 
+### December 1 execution
+
+Test-source commit `a76a542a77af1e3805b96af33a3153e828ae9693` passed
+`TestPostgresFirstWorkflowRecoveryAPI` in 54.21 seconds on Linux ARM64 and
+56.08 seconds on the Mac local server. Both used PostgreSQL 18.6 and Go 1.27.4.
+Independent DB assertions covered duplicate creation and rollback, claim contention,
+lost COMMIT, API death before COMMIT, restart, lease replacement and retrieval
+of the original checkpoint and proposal. Both runs detected an HTTP conflict
+and accepted the repaired revision with fresh signed evidence.
+
+The Linux driver measured all five API and Admin lifetimes and verified cgroup
+retirement. The Mac run used the retained component driver and checked that
+every recorded process group had retired. The public production router and the
+B02 workload still have separate acceptance criteria.
+[Run identities, accepted revision and evidence digests](https://github.com/gonz0w/codevium/issues/59#issuecomment-7333689398)
+
 ## Historical bounded macOS adapter — source only, 2026-10-27
 
 The owner's later direction permits this narrow Mac workflow path. The
