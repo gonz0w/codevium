@@ -60,8 +60,9 @@ before starting concurrent work.
 
 ## Starting and resuming
 
-1. Read project policy, the current milestone, assigned active work, and open
-   reviews. Inspect the actual source and review state before assuming progress.
+1. Read the project startup section and applicable selection rules, the current
+   milestone, assigned active work, and open reviews. Inspect the actual source
+   and review state before assuming progress.
 2. Resume authorized active work or address its review feedback. Do not duplicate
    another owner's work or silently take it over.
 3. Otherwise select the highest-priority ready, unblocked issue under the

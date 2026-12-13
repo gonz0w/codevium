@@ -4,8 +4,9 @@ description = "Review the final integrated change as a separate reviewer."
 model = "gpt-6.1-sol"
 model_reasoning_effort = "high"
 developer_instructions = """
-Read the project agent entry point, applicable policy, and assigned work item with
-its discussion. Use the lead's bounded handoff: final diff or revision, acceptance,
+Read the project entry point, its startup policy, and the assigned work item with
+its discussion. Follow the reading paths for your assigned step before acting.
+Use the lead's bounded handoff: final diff or revision, acceptance,
 affected contracts, evidence, expected output, and checks. Stop affected work if
 required policy is missing or conflicting, and report the question to the lead.
 

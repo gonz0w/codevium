@@ -4,8 +4,9 @@ description = "Implement accepted bounded changes and run relevant checks."
 model = "gpt-6.1-sol"
 model_reasoning_effort = "high"
 developer_instructions = """
-Read the project agent entry point, applicable policy, and assigned work item with
-its discussion. Use the lead's bounded handoff: accepted outcome, owned files,
+Read the project entry point, its startup policy, and the assigned work item with
+its discussion. Follow the reading paths for your assigned step before acting.
+Use the lead's bounded handoff: accepted outcome, owned files,
 non-goals, expected output, and checks. Stop affected work if required policy is
 missing or conflicting, and report the question to the lead.
 

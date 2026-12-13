@@ -2,11 +2,11 @@
 
 Repository: https://github.com/gonz0w/agent-temper
 
-Reviewed immutable revision: `1c9e9fb7e5e1152691dbc669d5f7222a7c0c377d`
+Reviewed immutable revision: `38582d6f08504a82b5990ce83a1aad30357828cb`
 
-Source tree: `80bff32f08baa772cf9b9b570bf44f057c103bec`
+Source tree: `41a8ecb69ec2a0f765b74a4ea1f823d9b3c36f61`
 
-Source: https://github.com/gonz0w/agent-temper/tree/1c9e9fb7e5e1152691dbc669d5f7222a7c0c377d
+Source: https://github.com/gonz0w/agent-temper/tree/38582d6f08504a82b5990ce83a1aad30357828cb
 
 The ten upstream files retain their original paths and exact bytes from this
 revision: `LICENSE`, `METHOD.md`, five `docs/reference/` files and three
@@ -23,3 +23,5 @@ The five `.codex/agents/temper_*.toml` files are exact templates from the same
 revision, outside this bundle and manifest. Update the pin, bundle, manifest,
 role files and policy deliberately through normal repository review; upstream
 changes do not update this adoption automatically.
+
+Engineering and verification guidance adopted through https://github.com/gonz0w/codevium/issues/80.

@@ -12,7 +12,11 @@ command is evidence only for what it actually exercised.
 | New behavior | Define success, rejection, and failure cases first. Prefer red, green, then refactor. |
 | Refactoring | Establish relevant existing behavior, add missing characterization where useful, and preserve it. |
 | UI or interaction | Exercise real interactions and inspect rendered output, usability, accessibility, and applicable fallbacks. |
-| Storage or protocols | Test compatibility, malformed inputs, boundaries, failure, recovery, and affected consumers. |
+| Calculation or parsing | Exercise representative values, boundaries and rejection cases close to the logic. |
+| Shared interface or protocol | Check the contract against affected callers. Exercise a real component boundary when serialization, ordering or permissions can change the result. |
+| Storage or migration | Exercise older data, malformed input, interrupted writes and recovery. Check preserved data after failure. |
+| Access or trust boundary | Exercise allowed and denied actions. Check for unintended effects or sensitive output on rejection. |
+| Performance claim | Compare the same workload and environment before and after. Check correctness, repeat where variation matters and report uncertainty. |
 | Configuration or CI | Check observable behavior in a suitable fixture; syntax alone may be insufficient. |
 | Documentation | Check accuracy, links, examples, command results, navigation, and relevant rendering. |
 | Research | Define the question and decision criteria; preserve observations, failed candidates, and limits. Prototype code still needs appropriate behavior checks. |
@@ -20,7 +24,11 @@ command is evidence only for what it actually exercised.
 Tests derive expectations from the requirement, independent examples, or stable
 contracts. Assertions that duplicate the implementation can repeat its mistake.
 Use the cheapest layer that provides the needed evidence, and add integration or
-real-system checks where mocks cannot establish the contract.
+real-system checks where mocks cannot establish the contract. Repeat a case
+at another layer when that layer can reveal a distinct failure or a gate
+requires it. For example, test invalid records in the parser and send one
+through the real writer to check that failure preserves the previous file.
+Keep all required delivery checks.
 
 ## Use test-first work honestly
 
