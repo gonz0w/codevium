@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 import runpy
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -91,3 +92,65 @@ class WorkerCapacity(unittest.TestCase):
             self.check(2, '--artifact', p, '--artifact-bytes', 1)
         for value in (0, -1, '1.5', 'unknown'):
             self.check(2, '--artifact-bytes', value)
+
+    def test_measured_service_requires_explicit_profile(self):
+        old = self.check(1, '--artifact-bytes', 5800106)
+        self.assertEqual(old['stress_project_headroom_bytes'], -73825220)
+        self.assertEqual(set(old['exceeded']), {'planning_artifact', 'artifact_transfer', 'stress_project_quota'})
+        self.check(2, '--recorded')
+        row = self.check(0, '--profile', 'n02', '--recorded')
+        self.assertEqual(row, self.check(0, '--profile', 'n02', '--artifact-bytes', 5800106))
+        self.assertEqual(row['artifact_transfer_bytes_per_second'], 11600212)
+        self.assertEqual(row['burst_window_payload_bytes'], 12694629200)
+        self.assertEqual(row['stress_project_headroom_bytes'], 640 * MIB - 610696132)
+
+    def test_service_ceiling_includes_debt_and_all_projects(self):
+        row = self.check(0, '--profile', 'n02', '--artifact-bytes', 6 * MIB)
+        self.assertEqual(row['source_and_artifact_bytes_per_second'], 13 * MIB)
+        self.assertEqual(row['full_artifact_reservations_per_api'], 5)
+        self.assertEqual(row['stress_project_headroom_bytes'], 640 * MIB - 10826 * 8192 - 90 * 6 * MIB)
+        self.assertEqual(row['cold_project_headroom_bytes'], 96 * MIB - (326 + 553) * 8192 - 9 * 6 * MIB)
+        self.assertEqual(row['project_allocation_bytes'], (10 * 768 + 190 * 128) * MIB)
+        self.assertEqual(row['unallocated_content_bytes'], 768 * MIB)
+        self.assertEqual(row['planned_storage_bytes'], 64 * 1024 * MIB)
+        over = self.check(1, '--profile', 'n02', '--artifact-bytes', 6 * MIB + 1)
+        self.assertEqual(set(over['exceeded']), {'planning_artifact', 'artifact_transfer'})
+        self.assertIn('stress_project_quota', self.check(1, '--profile', 'n02', '--artifact-bytes', 8 * MIB)['exceeded'])
+
+    def test_service_budget_checks_independent_resource_limits(self):
+        tool = runpy.run_path(str(TOOL))
+        raw = tool['BUDGET'].read_bytes()
+        profile, _ = tool['service_inputs']()
+        for key, value, limit in (
+                ('cold_quota_bytes', 92 * MIB, 'cold_project_quota'),
+                ('hot_reserve_bytes', 150 * MIB, 'stress_project_quota'),
+                ('cold_quota_bytes', 133 * MIB, 'project_allocation'),
+                ('worker_bytes', 8192 * MIB + 1, 'persistent_storage')):
+            report = tool['plan'](6 * MIB, raw, {**profile, key: value})
+            self.assertIn(limit, report['exceeded'])
+
+    def test_service_rejects_stale_inputs(self):
+        tool = runpy.run_path(str(TOOL))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for path in (tool['PROFILE'], tool['MEASUREMENT'], Path('tools/go-artifacts.json'),
+                         Path('.go-version'), Path('internal/worker/native_guest.go'), Path('examples/first-go-service')):
+                target = root / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                source = tool['ROOT'] / path
+                if source.is_dir():
+                    shutil.copytree(source, target)
+                else:
+                    shutil.copyfile(source, target)
+            tool['service_inputs'](root)
+            for path in (tool['PROFILE'], tool['MEASUREMENT'], '.go-version', 'tools/go-artifacts.json',
+                         'internal/worker/native_guest.go', 'examples/first-go-service/main.go'):
+                target = root / path
+                original = target.read_bytes()
+                target.write_bytes(original.replace(b'1.27.5', b'1.27.6') + b' ')
+                with self.assertRaises(ValueError):
+                    tool['service_inputs'](root)
+                target.write_bytes(original)
+            (root / 'examples/first-go-service/extra.go').touch()
+            with self.assertRaises(ValueError):
+                tool['service_inputs'](root)

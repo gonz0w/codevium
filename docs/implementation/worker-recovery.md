@@ -23,7 +23,7 @@ with one admitted bhyve allocation. Verify custody across real PostgreSQL/RLS
 and mTLS interruption, independent guest retirement and authorized byte retrieval.
 The Linux pilot provides separate evidence for the local path.
 
-## Capacity decision · December 13, 2026
+## B02 comparison · historical service
 
 Keep the [B02 budget](../milestones/B-production-server/budgets.json) unchanged.
 The [recorded FreeBSD service](../milestones/N01-go-worker/EDD.md#bounds-recovery-and-capacity)
@@ -83,7 +83,83 @@ size check and cannot certify identity, provenance or runtime behavior.
 
 [Regression tests](../../tools/tests/test_worker_capacity.py) cover both
 distributions, bursts, quota edges, transfer and protocol limits, file types
-and budget drift. No native attempt was made. The historical size predates
-the Go 1.27.5 update. The next admission needs a measured exact service build,
-a bound for its retained data and transfers, and measured peak resource and
-cleanup headroom. Keep the 4 MiB B02 comparison independent of that decision.
+and budget drift. The historical measurement predates Go 1.27.5.
+
+## First-service capacity · December 13, 2026
+
+For [N02](https://github.com/gonz0w/codevium/issues/60), the authorized project
+agent adopts the [first-service profile](../milestones/N01-go-worker/first-service-capacity.json)
+for **offline planning only** under the [N01 bounds](../milestones/N01-go-worker/EDD.md#bounds-recovery-and-capacity)
+and [ADR 0016](../adr/0016-production-server-priority.md). It inherits the exact
+B02 workload above except for artifact size, transfer and project allocation.
+Use it for a fresh, fixed project set. The original B02/CV-T17 comparison,
+the [source admission](../milestones/N01-go-worker/admission.json), installed
+quotas, protocol ceilings and execution authority stay unchanged.
+
+### Evidence and reproduction
+
+Two clean builds of [the complete example](../../examples/first-go-service)
+at [909f45f](https://github.com/gonz0w/codevium/commit/909f45f35e6a2fa012617109053bd50e4c2d7a7d)
+produced identical **5,800,106-byte** ELF files. Both SHA-256 digests were
+`4ed94a9abe4a435b149beb4147b3b80188b788f699713918dc8526f2225e63d5`.
+The [build record](first-go-service-go1275.json) binds all six files, the
+worker build plan, compiler, environment, arguments and module metadata.
+The example's minimum Go version stays at 1.27.2.
+
+To reproduce the two compile-only trials, verify the Darwin/arm64 Go 1.27.5
+archive against [the pin](../../tools/go-artifacts.json). For each trial export
+only the recorded example tree from Git to a fresh source directory, with
+empty sibling home, temporary, module and build cache directories. Use an
+empty environment plus the recorded variables, PATH pointing to the compiler
+bin directory, and HOME, TMPDIR, GOMODCACHE and GOCACHE pointing to those
+four directories respectively. From the source directory allow 120 seconds
+for `go build -trimpath -buildvcs=false -ldflags="-s -w" -o ../artifact .`.
+Inspect with `go version -m artifact` in the parent, then compare lengths,
+SHA-256 and bytes across both outputs. Neither artifact was executed.
+The 4.218 s and 3.992 s cross-build times cannot establish guest performance.
+
+Run the offline checks from the repository root. Expected exits are 1, 0, 0
+and 1 in order. The default retains the three B02 failures for this service.
+
+```sh
+python3 tools/worker-capacity.py --artifact-bytes 5800106
+python3 tools/worker-capacity.py --profile n02 --recorded
+python3 tools/worker-capacity.py --profile n02 --artifact-bytes 6291456
+python3 tools/worker-capacity.py --profile n02 --artifact-bytes 6291457
+```
+
+### Admission criteria and cost
+
+Choose **6 MiB**, the smallest whole MiB that fits both builds, with 491,350
+bytes to spare. The measured binary exceeds B02 by 1,605,802 bytes and
+requires 11,600,212 artifact bytes/s. Its 90-artifact project retains
+610,696,132 bytes, exceeding 512 MiB by 73,825,220 bytes before overhead.
+At 8 MiB the 90-artifact payload alone would exceed even the new hot quota.
+
+| Limit in the 1,800-second window | Basis at 6 MiB |
+| --- | --- |
+| 12 MiB/s for artifacts | One upload and one download each second. Including source requires 13 MiB/s. Spare build capacity and retries require separate trials. |
+| 256 MiB reserved per API | Five 48 MiB artifact reservations and one 8 MiB source reservation use 248 MiB. Competing transfers share the existing admission limit. |
+| 768 MiB per hot project | 90 artifacts and 10,826 blobs use 654,917,632 bytes. After a 128 MiB reserve, 16,171,008 bytes remain. |
+| 128 MiB per other project | At most nine artifacts, 326 initial blobs and 553 new writes (105,000 divided among 190, rounded up). After a 32 MiB reserve, 36,839,424 bytes remain. |
+| 32 GiB content | Ten hot and 190 other quotas total 31.25 GiB including reserves. The 768 MiB remainder stays unassigned. |
+| 64 GiB persistent storage | 32 GiB content, 12 GiB PostgreSQL overhead including indexes and TOAST, 8 GiB WAL and temporary files, 8 GiB worker disks, inputs, tools and spool, 4 GiB protected recovery space. |
+
+The project reserves budget for manifests, receipts and unresolved work.
+They cover at least one extra full artifact each. Disk partitions are planning
+allowances. Measure actual peak use including failed attempts, retained
+snapshots and cleanup before admitting a host. Count any local backup or
+replica against those same bounds. Never reclaim unknown work on timeout.
+Stop admission on exhaustion, a changed distribution, accumulated prior
+history beyond the fixture, or insufficient standing [project authority](../../internal/server/admin_project.go).
+A 512 MiB grant cannot fund a hot project. No existing project is resized.
+
+The [capacity tests](../../tools/tests/test_worker_capacity.py) require both
+recorded builds to agree, the full ceiling to fit, one extra byte to fail,
+and independent checks for quota, reserve, allocation and disk overrun.
+Review and remeasure on compiler, source or build-plan drift. Recalculate
+on workload, retention or profile changes. A size-only file check cannot
+identify a build. [NW-01 and native acceptance](../milestones/N01-go-worker/TDD.md)
+still require an exact FreeBSD/amd64 guest, independent artifact readback,
+HTTP observation, retirement and restart evidence. The one-allocation trial
+cannot qualify the separate sustained B02 capacity target.

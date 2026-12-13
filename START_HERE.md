@@ -6,7 +6,8 @@ Continue [N02 #60](https://github.com/gonz0w/codevium/issues/60) under
 [N01 #20](https://github.com/gonz0w/codevium/issues/20). Read the
 [worker recovery map and capacity decision](docs/implementation/worker-recovery.md)
 before selecting native inputs. The [worker packet](docs/milestones/N01-go-worker/PRD.md)
-admits source work. A FreeBSD execution profile remains pending.
+admits source work. The 6 MiB first-service budget covers planning only.
+A FreeBSD execution profile remains pending.
 
 [B03 #59](https://github.com/gonz0w/codevium/issues/59) merged in
 [#83](https://github.com/gonz0w/codevium/pull/83). Its

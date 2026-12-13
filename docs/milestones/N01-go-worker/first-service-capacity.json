@@ -1,0 +1,22 @@
+{
+  "schema": "codevium.first-service-capacity/v1",
+  "status": "admitted-for-planning-only",
+  "date": "2026-12-13",
+  "actor": "Codevium authorized project agent",
+  "issue": "https://github.com/gonz0w/codevium/issues/60",
+  "baseline_sha256": "3ee66b9b1f36de4f8782f68de1fe440839bb48e7020cea6ebe58589856aa39c7",
+  "measurement_sha256": "dc7dd7aa4951eae38de42c35eb92071d584ea049723b4387b72ce6ad6b5f80bd",
+  "artifact_bytes": 6291456,
+  "artifact_transfer_bytes_per_second": 12582912,
+  "hot_quota_bytes": 805306368,
+  "hot_reserve_bytes": 134217728,
+  "cold_quota_bytes": 134217728,
+  "cold_reserve_bytes": 33554432,
+  "content_bytes": 34359738368,
+  "database_overhead_bytes": 12884901888,
+  "wal_and_temporary_bytes": 8589934592,
+  "worker_bytes": 8589934592,
+  "recovery_floor_bytes": 4294967296,
+  "native_execution_authorized": false,
+  "native_qualified": false
+}
