@@ -64,7 +64,7 @@ func (s *Server) prepareWorkerDispatch(ctx context.Context, certs []*x509.Certif
 	}
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	body, _, replayed, err := s.workflowCommand(ctx, certs, project, claim)
+	body, _, replayed, err := s.workflowCommand(ctx, certs, project, claim, internalWorker)
 	if err != nil {
 		return zero, err
 	}

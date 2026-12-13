@@ -350,16 +350,6 @@ func TestWorkflowClaimCheckpointAndReplacementInspection(t *testing.T) {
 		t.Fatal("replacement lost durable progress")
 	}
 }
-func TestWorkflowPublicActivationRemainsHeld(t *testing.T) {
-	_, c, _ := workflowInput()
-	body, _ := source.Canonical(c)
-	if _, err := parseWorkflowCommand(commandRequest(body)); err != nil {
-		t.Fatal("staged contract unavailable", err)
-	}
-	_, err := parseCommand(commandRequest(body))
-	revisionFault(t, err, "unsupported-action")
-}
-
 func TestWorkflowClaimFencesOwnersAndReservesCapacityOnce(t *testing.T) {
 	for _, which := range []string{"replacement", "live-owner", "attempts-exhausted", "stale-version", "stale-epoch", "stale-base", "active-limit", "expired-after-queue-wait", "lost-active-reservation"} {
 		t.Run(which, func(t *testing.T) {

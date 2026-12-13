@@ -64,6 +64,10 @@ func TestHeartbeatEnvelopeRejectsAliasesAndCausalFields(t *testing.T) {
 		}
 	}
 	for _, action := range append(append([]string{}, wire.Actions...), "foreign-action") {
+		switch action {
+		case "create-objective", "claim", "checkpoint", "publish-revision", "inspect":
+			continue // Covered with valid workflow envelopes in TestFirstWorkProductionCommands.
+		}
 		c := original
 		c.Action = action
 		b, _ := source.Canonical(c)

@@ -155,11 +155,39 @@ def finish_contract(directory, lab, first_workflow, result, measured, observer, 
         record(directory / 'result.json', result)
 
 
+def contract_test(first_workflow, production_server):
+    if production_server:
+        if not first_workflow:
+            raise ValueError('--production-server requires --first-workflow')
+        return 'TestPostgresProductionFirstWorkAPI'
+    if first_workflow:
+        return 'TestPostgresFirstWorkflowRecoveryAPI'
+    return 'TestPostgresMultiProcessPublicationRecoveryAPI'
+
+
+def require_test_pass(stdout, test):
+    # A skipped or unmatched -test.run also exits zero.
+    passes = re.findall(r'^--- PASS: (\w+) \(', stdout, re.MULTILINE)
+    if passes != [test]:
+        raise ValueError('missing unique pass for ' + test)
+    if test == 'TestPostgresProductionFirstWorkAPI':
+        for marker in ('production client verified the checkpoint revision, tree and both Go service files',
+                       'production first-work: --config replicas and replacement passed'):
+            if stdout.count(marker) != 1:
+                raise ValueError('missing production proof: ' + marker)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--first-workflow', action='store_true', help='explicit staged first-workflow case; local exact image only, retain owned data after stop; separate native admission required')
+    parser.add_argument('--first-workflow', action='store_true', help='explicit first-workflow case (staged by default); local exact image only, retain owned data after stop; separate native admission required')
     parser.add_argument('--go-archive', type=Path, help='pinned Linux ARM64 Go archive for the first-workflow build')
+    parser.add_argument('--production-server', action='store_true',
+                        help='exercise the first-workflow case via codevium-server --config')
     args = parser.parse_args()
+    try:
+        test = contract_test(args.first_workflow, args.production_server)
+    except ValueError as error:
+        parser.error(str(error))
     if args.first_workflow != (args.go_archive is not None):
         parser.error('--first-workflow requires --go-archive, used only for that test')
     if args.first_workflow:
@@ -221,6 +249,8 @@ def main():
     observer = None
     measured = None
     result = {'passed': False, 'scope': ('staged first-workflow actual Linux ARM64 PostgreSQL/RLS/mTLS/COMMIT-loss/restart; public activation and BSD qualification remain held' if args.first_workflow else 'actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17')}
+    if args.production_server:
+        result['scope'] = 'Linux ARM64 first-work via codevium-server --config, PostgreSQL/RLS/mTLS, receipt and replacement recovery'
     try:
         # Setup has the inherited 600s/512MiB compressed download cap; it neither
         # restarts the existing VM nor changes any unrelated workload.
@@ -234,6 +264,9 @@ def main():
         with tarfile.open(fileobj=bundle, mode='w') as archive:
             for name in [*binaries, 'private.env', 'owner.json']:
                 archive.add(directory / name, arcname=name)
+            if args.production_server:
+                for name in ('go.mod', 'main.go'):
+                    archive.add(directory / 'source/examples/first-go-service' / name, arcname=name)
         transfer = subprocess.run(['podman', 'machine', 'ssh', '--', shlex.join(['tar', '-xf', '-', '-C', owner['directory']])], input=bundle.getvalue(), capture_output=True, timeout=30)
         if transfer.returncode:
             raise RuntimeError('owned binary transfer failed')
@@ -271,7 +304,7 @@ def main():
             'GOMAXPROCS=4', 'TMPDIR=' + owner['directory'] + '/tmp',
             'CODEVIUM_TEST_SERVER_LAB=owned-linux-arm64',
             'CODEVIUM_TEST_SERVER_BINARY=./codevium-server', *test_environment,
-            'timeout', '--signal=TERM', '--kill-after=5s', '120s', './server-tests', '-test.v', '-test.count=1', '-test.run=' + ('^TestPostgresFirstWorkflowRecoveryAPI$' if args.first_workflow else '^TestPostgresMultiProcessPublicationRecoveryAPI$')]
+            'timeout', '--signal=TERM', '--kill-after=5s', '120s', './server-tests', '-test.v', '-test.count=1', f'-test.run=^{test}$']
         if args.first_workflow:
             ran, group = run_first_workflow(lab, owner, argv)
             result['retired_workflow_cgroup'] = group
@@ -290,6 +323,7 @@ def main():
                       final_owned_data_bytes=final_data, database_cgroup_peak_bytes=memory_peak,
                       database_memory_events=events)
         if ran.returncode == 0:
+            require_test_pass(ran.stdout, test)
             result['native_process_resources'] = resource_evidence(ran.stdout, args.first_workflow)
         if ran.returncode or breaches or result['measured_seconds'] > 180:
             raise RuntimeError('actual server contract failed or exceeded its frozen budget')

@@ -1,0 +1,118 @@
+{
+  "reviewed_tree": "9c6a7d6b3dc58cb8281b29f4f5b98d72258df3b7",
+  "base": "145aa830ff02d92cfa16527aa726e1e93501f947",
+  "shared_read_run": "64bb95e927e84c2881a58a0b436ab4f8",
+  "additional_inputs_sha256": {
+    "cmd/codevium-admin/authority_test.go": "ab103e5250918f4ea78406c7ec950614f6acea555ba9442ad771c54d79bc71da",
+    "cmd/codevium-admin/codec.go": "ebd192d85ffdd5432ec3459ef87417932a122f974a8de3d10acd9ffb499b44a2",
+    "cmd/codevium-admin/main.go": "9670f5a53bf715ec90289aa2a24a7f9cfdcc66b510aa8f7025b44401a6bd6165",
+    "cmd/codevium-admin/main_test.go": "515d4a54b6d8b2b1b6e67a0600463dd6b9d8fcda5c671f28742e0b39cdab7a9d",
+    "cmd/codevium-admin/output.go": "9dcff8b60999d27c4acf088f07779309f693be230b9eb5cc13d15d73cfcb9ec1",
+    "cmd/codevium-admin/project_test.go": "5a8dd35a260dc5455ad37a2d1b342b8abdf8c5e5acb572d35ffc26ce4ab8e3a4",
+    "tools/go-artifacts.json": "c3fd3e20fb5cfdf17f717ca659a00b27bf8352129b7026cffa06e124b4151302"
+  },
+  "workflow_binaries_sha256": {
+    "codevium-server": "60151bad0c2daf05cca96c0dd1f9da60d1e7e4c4a0ac8179abc1d2046721c588",
+    "server-tests": "21a98d9f6a72d1e33245cf765a5a0fb1a45cab083001cd088dae8f892f247f7b",
+    "codevium-admin": "13fb85c34b5b45b040c2dc6eeed6410e59d2b45c61541d7843e502beca650627"
+  },
+  "guest_toolchain": {
+    "linux_arm64_archive_sha256": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92"
+  },
+  "runs": [
+    {
+      "case": "production",
+      "run": "281fd5f8fa7a45b397da3e82ea0cd453",
+      "test": "TestPostgresProductionFirstWorkAPI",
+      "measured_seconds": 47.19024691602681,
+      "native_process_resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 20652032,
+          "2": 19595264,
+          "1": 19595264
+        },
+        "control_kernel_high_water_bytes": 20762624,
+        "conservative_api_peak_sum_bytes": 100646912,
+        "admin_kernel_high_water_bytes": {
+          "2": 20533248,
+          "1": 20271104
+        }
+      },
+      "database_cgroup_peak_bytes": 103038976,
+      "final_owned_data_bytes": 50691774,
+      "oom_kills": 0,
+      "container_stopped": true,
+      "retained_owned_data": true,
+      "sha256": {
+        "inputs.json": "b17ae5c7f6fda7c21b34946004c26b4174c39e46ce99dd6a39810901cc415dd3",
+        "result.json": "ac1d03a0a3b5d08c4a90e064aad6e6f561028b8dd299a270fe362cb397e82601",
+        "cleanup.json": "9b603312c74a07e05a79bab8f1ea107f6ce26b35e93d431b51bc217a6e614ad8",
+        "contracts.stdout": "cd032ee619d60afacc51f9589ace4ecd67e5f437600a44cdd5461c53519173d1",
+        "contracts.stderr": "0b7b36c77de3ab8a5c83fbb2e69a3f1027b480e03d7d16ac6eeeed0ce9e34513"
+      },
+      "stdout": [
+        "=== RUN   TestPostgresProductionFirstWorkAPI",
+        "    integration_test.go:695: principal rotation actual source path: durable pending, two ordinary replicas recovering, external harness signature and monotonic operator publication, Admin process replacement, expired original-body reconcile, backend-confirmed activation COMMIT loss, exact receipt replay, unchanged memberships/nonce/incarnation, complete project-key replacement and old-established/new-connection denial; same rotated identity continues into first-workflow source handoff",
+        "    integration_test.go:697: production client verified the checkpoint revision, tree and both Go service files",
+        "    integration_test.go:697: production first-work: --config replicas and replacement passed PostgreSQL/RLS, mTLS, COMMIT loss, API death, lease recovery, quota rollback and revocation",
+        "    integration_test.go:129: Linux control kernel high-water RSS bytes: 20762624",
+        "    integration_test.go:577: Linux API process 3 kernel high-water RSS bytes: 20652032",
+        "    admin_integration_test.go:319: Linux Admin process 2 kernel high-water RSS bytes: 20533248",
+        "    admin_integration_test.go:319: Linux Admin process 1 kernel high-water RSS bytes: 20271104",
+        "    integration_test.go:577: Linux API process 2 kernel high-water RSS bytes: 19595264",
+        "    integration_test.go:577: Linux API process 1 kernel high-water RSS bytes: 19595264",
+        "    integration_test.go:481: conservative sum of all API process high-water RSS bytes (including restart): 100646912",
+        "--- PASS: TestPostgresProductionFirstWorkAPI (45.79s)",
+        "PASS"
+      ]
+    },
+    {
+      "case": "pilot",
+      "run": "871f95f648c643ab832c5cb7822a779f",
+      "test": "TestPostgresFirstWorkflowRecoveryAPI",
+      "measured_seconds": 53.502465458004735,
+      "native_process_resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 56848384,
+          "2": 19529728,
+          "1": 19529728
+        },
+        "control_kernel_high_water_bytes": 84148224,
+        "conservative_api_peak_sum_bytes": 135884800,
+        "admin_kernel_high_water_bytes": {
+          "2": 20054016,
+          "1": 19922944
+        }
+      },
+      "database_cgroup_peak_bytes": 144384000,
+      "final_owned_data_bytes": 74006238,
+      "oom_kills": 0,
+      "container_stopped": true,
+      "retained_owned_data": true,
+      "sha256": {
+        "inputs.json": "b17ae5c7f6fda7c21b34946004c26b4174c39e46ce99dd6a39810901cc415dd3",
+        "result.json": "416929716dfce612c0d21e7718be7a7ea28c56a01c94eddb0ed33274f599c7e0",
+        "cleanup.json": "cd8f9126461db9c90f3e3040f7aa59df0859723a3c59f3e813d89365e46ff343",
+        "contracts.stdout": "342138855de26321e469049550feb1d87691a0831b6ec863371264b07a71b563",
+        "contracts.stderr": "cdf284fd8f29159aa1c028ee9fa38d16fc7e31f60c62b7d240698e9114a139ed"
+      },
+      "stdout": [
+        "=== RUN   TestPostgresFirstWorkflowRecoveryAPI",
+        "    integration_test.go:695: principal rotation actual source path: durable pending, two ordinary replicas recovering, external harness signature and monotonic operator publication, Admin process replacement, expired original-body reconcile, backend-confirmed activation COMMIT loss, exact receipt replay, unchanged memberships/nonce/incarnation, complete project-key replacement and old-established/new-connection denial; same rotated identity continues into first-workflow source handoff",
+        "    integration_test.go:697: shared-baseline component: distinct mTLS agents published independently hashed proposals with one exact parent; nil base rejected and acceptance unchanged",
+        "    integration_test.go:697: governing acceptance recovery: backend-confirmed COMMIT acknowledgment lost, original receipt and replay matched across APIs, one acceptance and one intent",
+        "    integration_test.go:697: governed two-agent PostgreSQL: shared baseline, independent Go/HTTP conflict, one replay-safe repair, fresh signed acceptance and atomic zero-effect intent",
+        "    integration_test.go:697: first-workflow actual PostgreSQL/RLS and mTLS: atomic create and duplicate/quota rollback, competing claim, checkpoint, backend-confirmed COMMIT loss, pre-COMMIT API death, restart, real lease expiry/replacement and verified proposal/source retrieval passed; staged test dispatcher only, no public activation or BSD qualification",
+        "    integration_test.go:129: Linux control kernel high-water RSS bytes: 84148224",
+        "    integration_test.go:577: Linux API process 3 kernel high-water RSS bytes: 56848384",
+        "    admin_integration_test.go:319: Linux Admin process 2 kernel high-water RSS bytes: 20054016",
+        "    admin_integration_test.go:319: Linux Admin process 1 kernel high-water RSS bytes: 19922944",
+        "    integration_test.go:577: Linux API process 2 kernel high-water RSS bytes: 19529728",
+        "    integration_test.go:577: Linux API process 1 kernel high-water RSS bytes: 19529728",
+        "    integration_test.go:481: conservative sum of all API process high-water RSS bytes (including restart): 135884800",
+        "--- PASS: TestPostgresFirstWorkflowRecoveryAPI (52.33s)",
+        "PASS"
+      ]
+    }
+  ]
+}

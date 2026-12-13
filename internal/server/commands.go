@@ -3,7 +3,6 @@ package server
 
 import (
 	"context"
-	"crypto/x509"
 	"errors"
 	"io"
 	"net/http"
@@ -12,10 +11,9 @@ import (
 	"github.com/gonz0w/codevium/internal/source"
 	"github.com/gonz0w/codevium/internal/wire"
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 )
 
-// parseCommand bounds metadata independently of binary transfers. It deliberately
+// readCommand bounds metadata independently of binary transfers. It deliberately
 // does not add heartbeat to the historical SQLite command/action namespace.
 func readCommand(r *http.Request) (wire.Command, error) {
 	if len(r.Header.Values("Content-Type")) != 1 || r.Header.Get("Content-Type") != "application/json" {
@@ -30,22 +28,53 @@ func readCommand(r *http.Request) (wire.Command, error) {
 	}
 	return wire.Parse(body)
 }
+
+// parseCommand is the default server's first-work boundary. Pilot governance,
+// multi-task creation and internal worker operations have separate authority.
 func parseCommand(r *http.Request) (wire.Command, error) {
-	c, e := readCommand(r)
-	if e != nil {
-		return c, e
+	c, err := readCommand(r)
+	if err != nil {
+		return c, err
 	}
-	if c.Action != "heartbeat" {
+	switch c.Action {
+	case "heartbeat", "claim", "checkpoint":
+	case "create-objective":
+		p, err := parseCreateWorkflow(c)
+		if err != nil || c.BaseRevision != nil || p.SecondTask != nil {
+			return c, fault(400, "invalid-envelope")
+		}
+	case "publish-revision":
+		if c.TaskID == nil || c.WorkerEpoch < 1 || c.ExpectedVersion < 1 {
+			return c, fault(400, "invalid-envelope")
+		}
+	case "inspect":
+		p, err := workflowInspection(c)
+		if err != nil || (p.Kind != "task" && p.Kind != "revision") {
+			return c, fault(400, "invalid-envelope")
+		}
+	default:
 		return c, fault(405, "unsupported-action")
 	}
-	if c.TaskID == nil || c.WorkerEpoch < 1 || c.ExpectedVersion != 0 || c.ObjectiveID != nil || c.BaseRevision != nil || c.Incarnation == nil {
-		return c, fault(400, "invalid-envelope")
-	}
-	if _, e = wire.Payload[struct{}](c); e != nil {
-		return c, e
-	}
-	return c, nil
+	return workflowEnvelope(c)
 }
+
+// Runners claim worker tasks through private dispatch. Their pre-existing
+// heartbeat access remains subject to the task-specific authority checks.
+func firstWorkPrincipal(action, class string) bool {
+	switch action {
+	case "create-objective":
+		return class == "controller"
+	case "claim", "checkpoint", "publish-revision":
+		return class == "agent"
+	case "inspect":
+		return class == "controller" || class == "agent"
+	case "heartbeat":
+		return class == "agent" || class == "runner"
+	default:
+		return false
+	}
+}
+
 func commandDigest(project, actor string, c wire.Command) string {
 	body, _ := source.Canonical(struct {
 		Method    string       `json:"method"`
@@ -56,19 +85,11 @@ func commandDigest(project, actor string, c wire.Command) string {
 	return source.ID("request", body)
 }
 func (s *Server) command(ctx context.Context, r *http.Request, project string) ([]byte, string, bool, error) {
-	c, e := parseCommand(r)
-	if e != nil {
-		return nil, "", false, e
+	c, err := parseCommand(r)
+	if err != nil {
+		return nil, "", false, err
 	}
-	for attempt := 0; attempt < 3; attempt++ {
-		response, inc, replayed, err := s.heartbeat(ctx, r.TLS.PeerCertificates, project, c)
-		var pg *pgconn.PgError
-		if errors.As(err, &pg) && (pg.Code == "40001" || pg.Code == "40P01") && ctx.Err() == nil {
-			continue
-		}
-		return response, inc, replayed, err
-	}
-	return nil, "", false, fault(503, "unavailable")
+	return s.dispatchWorkflow(ctx, r, project, c, firstWorkHTTP)
 }
 
 type heartbeatResult struct {
@@ -99,13 +120,6 @@ func validCommandReceipt(action string, body []byte, status int, key string) boo
 	var data heartbeatResult
 	return status == 200 && source.DecodeCanonical(body, &response) == nil && response.Schema == "codevium.responses/v1" && response.RequestID == key && response.Category == "ok" &&
 		source.ValidID(response.Incarnation, 64) && source.DecodeCanonical(response.Data, &data) == nil && source.ValidID(data.TaskID, 32) && data.OwnerEpoch > 0 && data.LeaseUntilUnix > 0 && response.Versions.Task > 0
-}
-func (s *Server) heartbeat(ctx context.Context, certs []*x509.Certificate, project string, c wire.Command) ([]byte, string, bool, error) {
-	tx, state, e := s.authenticate(ctx, certs, project, "heartbeat")
-	if e != nil {
-		return nil, "", false, e
-	}
-	return s.heartbeatTransaction(ctx, tx, state, project, c)
 }
 
 // The production caller supplies only current heartbeat authentication. Scripted

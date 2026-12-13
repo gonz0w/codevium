@@ -146,15 +146,15 @@ func TestRevisionPreparationCanonicalBytesAndNoPublication(t *testing.T) {
 	if string(out.revisionBody) != expected || out.tree[0].Path != "file0000.go" || out.revision.ChangeID != strings.Repeat("e", 32) || out.treeBody[0] != '[' {
 		t.Fatal("caller data changed prepared content")
 	}
-	// Preparation never enables a command or reaches a database transaction.
+	// Preparing a valid proposal never grants authority to publish it.
 	body, _ := source.Canonical(f.c)
 	r := httptest.NewRequest(http.MethodPost, "/v1/projects/"+strings.Repeat("f", 32)+"/commands", bytes.NewReader(body))
 	r.Header.Set("Content-Type", "application/json")
 	r.TLS = &tls.ConnectionState{Version: tls.VersionTLS13, PeerCertificates: []*x509.Certificate{{}}}
 	w := httptest.NewRecorder()
 	newServer(nil, strings.Repeat("a", 32)).ServeHTTP(w, r)
-	if w.Code != http.StatusMethodNotAllowed {
-		t.Fatal("private preparation enabled an unqualified public action", w.Code)
+	if w.Code != http.StatusUnauthorized {
+		t.Fatal("prepared publication did not require an authenticated identity", w.Code)
 	}
 }
 

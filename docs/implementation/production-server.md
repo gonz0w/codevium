@@ -288,7 +288,7 @@ remain B02 work on this same integration PR. Real providers, BSD/untrusted execu
 FWS and complete forge replacement keep their dependent gates. No capacity claim
 or paid infrastructure follows from this bounded read fixture.
 
-## Staged first-work workflow
+## First-work workflow
 
 The [owner-approved contract](../milestones/B-production-server/first-workflow.md)
 now connects controller-only atomic objective/explicit initial task creation to
@@ -302,9 +302,14 @@ Heartbeat validates the checkpoint lineage and cannot renew beyond its grant.
 `workflow` handles the staged PostgreSQL fixture and the two explicit local
 modes. They share one HTTP allowlist for first-work and pilot governance.
 Worker enqueue remains internal even when its envelope is well formed.
-The default `ServeHTTP` command route remains heartbeat-only. Discovery,
-content and receipts retain their existing routes. The installed local
-deployment retains its own source bounds.
+The unmerged B03 candidate uses the ordinary `codevium-server --config`
+entry point. Its command route accepts create-objective for one root task
+without a base, claim, checkpoint, task-bound publish-revision, task or
+revision inspection and heartbeat. A proposal never advances the accepted
+base. There is no new server switch. Discovery, content and receipts retain
+their existing routes. The installed local deployment retains its own source
+bounds. The previous heartbeat-only build at `145aa83` is the rollback point.
+Preserve its database and receipts, including unresolved results.
 
 The [focused integration driver](../milestones/B-production-server/first-workflow.md#focused-actual-integration-driver-not-executed)
 exercises the workflow through actual PostgreSQL/RLS, mTLS, a COMMIT bridge
@@ -323,8 +328,8 @@ BS-T01/02/03/04/08 for this component. It does not change the admitted contract.
 The six first-work commands are create-objective, claim, checkpoint,
 publish-revision, inspect and heartbeat. The two additional pilot actions
 are compose and publish-evidence. `TestWorkflowParserPreservesFirstWorkCommands`
-checks all eight identities and `TestLocalPOCDefaultHandlerStillHoldsWorkflow`
-checks the default boundary. `TestFirstWorkflowRejectsValidWorkerEnqueueBeforeDatabase`
+checked all eight identities and `TestLocalPOCDefaultHandlerStillHoldsWorkflow`
+checked the then heartbeat-only boundary at `145aa83`. `TestFirstWorkflowRejectsValidWorkerEnqueueBeforeDatabase`
 requires a valid internal enqueue to fail at the HTTP boundary.
 
 
@@ -357,3 +362,46 @@ The workflow result SHA-256 is
 The workflow container stopped, its private fixture was retained and the VM
 was shut down. This run used the staged test child. It does not qualify the
 default server executable for new commands, BSD workers or production scale.
+
+## Production first-work candidate · December 13, 2026
+
+The [B03 qualification scope](https://github.com/gonz0w/codevium/issues/59#issuecomment-7676639922)
+uses the same owned Linux ARM64 PostgreSQL lab. Run `tools/server-contracts.py`
+for the read and heartbeat case. For the production case add
+`--first-workflow --production-server --go-archive PATH` with the pinned Linux
+ARM64 archive. Omitting only `--production-server` selects the wider staged
+pilot, which separately tests conflict repair and signed acceptance.
+
+`TestFirstWorkProductionCommands`, `TestFirstWorkProductionRejectsPilotExtensions`
+and `TestFirstWorkPrincipalBoundary` check the six commands and role restrictions.
+`TestPostgresProductionFirstWorkAPI` starts two real server executables and
+a replacement. It uses the shared BS-T01/02/03/04/08 recovery checks, rejects
+pilot controls and retrieves the exact published `go.mod` and `main.go` from
+`examples/first-go-service` through the production client. The driver requires
+the selected test to pass and both replacement and recovery proofs to appear.
+This case covers source retrieval only. It does not build or deploy the service.
+
+The [independently reviewed tree](https://github.com/gonz0w/codevium/issues/59#issuecomment-7676761618)
+was `9c6a7d6b3dc58cb8281b29f4f5b98d72258df3b7` on `145aa83`. Before the
+change, five new commands failed the production parser regression. The affected
+server, client and command package tests and vet passed with Go 1.27.4, along
+with all 12 driver tests. The three native cases ran serially in the local VM.
+
+| Case | Result |
+| --- | --- |
+| [Read and heartbeat](server-read-api/evidence/64bb95e927e84c2881a58a0b436ab4f8/result.json) | Passed in 12.82 s. Cleanup verified the container, volume and private directory were absent. |
+| Production first-work | Passed in 47.19 s. The competing claims produced one owner. PostgreSQL confirmed a committed proposal after response loss. Its receipt replay charged no extra quota. A separate pre-COMMIT process death left no partial checkpoint. After restart and real lease expiry, the new owner recovered the expected revision from the checkpoint and verified both files. The old epoch and revoked session were refused. No acceptance was written. |
+| Staged pilot | Passed in 53.50 s. Two agents published against one parent. The Go/HTTP test detected a conflict. One repair passed fresh validation and signed acceptance. Recovery after loss of the acceptance acknowledgment found one acceptance and one intent. |
+
+The [workflow records](b03-first-work-results.json) include test output,
+resource peaks, binary hashes and seven inputs in addition to the
+[219 shared inputs](server-read-api/evidence/64bb95e927e84c2881a58a0b436ab4f8/inputs.json).
+All shared hashes matched. Both workflow runs used identical inputs and builds.
+The read archive uses main commit `612b729` for durable source reconstruction.
+Both workflow process groups retired. Their owned containers stopped and their
+private data stayed in custody. The VM returned to its stopped state.
+
+Only the staged pilot exercises governance. This evidence covers the local
+Linux ARM64 component and the unmerged executable. Public activation still
+requires the applicable review and publication checks. No live installation
+was upgraded. BSD, provider and full B02/CV-T17 gates remain open.

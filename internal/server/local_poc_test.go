@@ -124,23 +124,6 @@ func TestFirstWorkflowRejectsValidWorkerEnqueueBeforeDatabase(t *testing.T) {
 	}
 }
 
-func TestLocalPOCDefaultHandlerStillHoldsWorkflow(t *testing.T) {
-	for _, c := range localPOCCommands() {
-		if c.Action == "heartbeat" {
-			if _, err := parseCommand(localPOCRequest(c)); err != nil {
-				t.Fatal("default heartbeat changed", err)
-			}
-			continue
-		}
-		t.Run(c.Action, func(t *testing.T) {
-			w := httptest.NewRecorder()
-			newServer(nil, "unused").ServeHTTP(w, localPOCRequest(c))
-			if w.Code != 405 || !strings.Contains(w.Body.String(), "unsupported-action") {
-				t.Fatal("default production workflow activated", w.Code)
-			}
-		})
-	}
-}
 func TestLocalPOCHandlerRetainsProtocolAndParentDeadline(t *testing.T) {
 	c := heartbeatCommand()
 	c.Action = workerEnqueueAction

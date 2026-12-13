@@ -182,17 +182,31 @@ func workflowEnvelope(c wire.Command) (wire.Command, error) {
 	return c, nil
 }
 
-// Production ServeHTTP still calls command (heartbeat only).
+// This wider entry point stays confined to the pilot handlers and staged fixture.
 func (s *Server) workflow(ctx context.Context, r *http.Request, project string) ([]byte, string, bool, error) {
-	if r.TLS == nil || len(r.TLS.PeerCertificates) == 0 {
-		return nil, "", false, fault(401, "identity-rejected")
-	}
 	c, err := parseWorkflowCommand(r)
 	if err != nil {
 		return nil, "", false, err
 	}
+	return s.dispatchWorkflow(ctx, r, project, c, pilotHTTP)
+}
+
+type workflowOrigin uint8
+
+const (
+	firstWorkHTTP workflowOrigin = iota
+	pilotHTTP
+	internalWorker
+)
+
+// Only a transaction known to have aborted can be retried. Every attempt
+// reauthenticates. An ambiguous COMMIT must be resolved by its receipt.
+func (s *Server) dispatchWorkflow(ctx context.Context, r *http.Request, project string, c wire.Command, origin workflowOrigin) ([]byte, string, bool, error) {
+	if r.TLS == nil || len(r.TLS.PeerCertificates) == 0 {
+		return nil, "", false, fault(401, "identity-rejected")
+	}
 	for attempt := 0; attempt < 3; attempt++ {
-		body, inc, replayed, e := s.workflowCommand(ctx, r.TLS.PeerCertificates, project, c)
+		body, inc, replayed, e := s.workflowCommand(ctx, r.TLS.PeerCertificates, project, c, origin)
 		var pg *pgconn.PgError
 		if errors.As(e, &pg) && (pg.Code == "40001" || pg.Code == "40P01") && ctx.Err() == nil {
 			continue
@@ -201,7 +215,7 @@ func (s *Server) workflow(ctx context.Context, r *http.Request, project string) 
 	}
 	return nil, "", false, fault(503, "unavailable")
 }
-func (s *Server) workflowCommand(ctx context.Context, certs []*x509.Certificate, project string, c wire.Command) ([]byte, string, bool, error) {
+func (s *Server) workflowCommand(ctx context.Context, certs []*x509.Certificate, project string, c wire.Command, origin workflowOrigin) ([]byte, string, bool, error) {
 	c, err := workflowEnvelope(c)
 	if err != nil {
 		return nil, "", false, err
@@ -209,6 +223,10 @@ func (s *Server) workflowCommand(ctx context.Context, certs []*x509.Certificate,
 	tx, state, err := s.authenticate(ctx, certs, project, c.Action)
 	if err != nil {
 		return nil, "", false, err
+	}
+	if origin == firstWorkHTTP && !firstWorkPrincipal(c.Action, state.class) {
+		rollback(tx)
+		return nil, "", false, fault(403, "scope-rejected")
 	}
 	return s.workflowTransaction(ctx, tx, state, project, c)
 }

@@ -10,7 +10,7 @@ import (
 
 // LocalPOCHandler serves only the explicit nonproduction local source and governed pilot.
 // The executable must enforce its platform, loopback/private DB and lifetime
-// guard before selecting this handler. ServeHTTP remains heartbeat-only.
+// guard before selecting this handler. ServeHTTP admits only first work.
 func (s *Server) LocalPOCHandler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { s.serveHTTP(w, r, s.workflow) })
 }
