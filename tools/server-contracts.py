@@ -155,7 +155,15 @@ def finish_contract(directory, lab, first_workflow, result, measured, observer, 
         record(directory / 'result.json', result)
 
 
-def contract_test(first_workflow, production_server, worker=False):
+def contract_test(first_workflow, production_server, worker=False, resilience=False, window=None):
+    if window is not None:
+        if first_workflow or production_server or worker or resilience or window not in ('preflight', 'sustained'):
+            raise ValueError('HTTP window requires an independent lab')
+        return 'TestPostgresLoadPreflightAPI' if window == 'preflight' else 'TestPostgresSustainedAPI'
+    if resilience:
+        if first_workflow or production_server or worker:
+            raise ValueError('resilience needs a separate, disposable publication lab')
+        return 'TestPostgresResilienceAPI'
     if worker:
         if first_workflow or production_server:
             raise ValueError('worker custody is an independent owned fixture')
@@ -186,6 +194,16 @@ def require_test_pass(stdout, test):
     passes = re.findall(r'^--- PASS: (\w+) \(', stdout, re.MULTILINE)
     if passes != [test]:
         raise ValueError('missing unique pass for ' + test)
+    if test in ('TestPostgresLoadPreflightAPI', 'TestPostgresSustainedAPI'):
+        total = 990000 if test == 'TestPostgresSustainedAPI' else 60000
+        marker = f'verified {total} scheduled HTTP outcomes, 2000 identities, 200 projects,'
+        if stdout.count(marker) != 1:
+            raise ValueError('missing HTTP load proof')
+    if test == 'TestPostgresResilienceAPI':
+        for marker in ('four workers verified 350 claims', 'fresh anchor refused restored authority',
+                       'all 60000 scheduled responses verified'):
+            if stdout.count(marker) != 1:
+                raise ValueError('missing unique resilience proof: ' + marker)
     if test == 'TestPostgresWorkerRecoveryAPI':
         marker = 'lost finish COMMIT reply, fresh worker pool and replacement API recovered 5800106 identical bytes over mTLS'
         if stdout.count(marker) != 1:
@@ -205,11 +223,17 @@ def main():
                         help='exercise the first-workflow case via codevium-server --config')
     parser.add_argument('--worker-artifact', type=Path,
                         help='test PostgreSQL worker custody and restart with the measured service as data only')
+    parser.add_argument('--resilience', action='store_true',
+                        help='bounded worker contention, local restore and HTTP load on a disposable lab')
+    parser.add_argument('--http-window', choices=('preflight', 'sustained'),
+                        help='explicit 90 or 1800 s content and receipt component workload')
     args = parser.parse_args()
+    sustained = args.http_window == 'sustained'
+    test_seconds = 1950 if sustained else 120
     worker = args.worker_artifact is not None
     retained = args.first_workflow or worker
     try:
-        test = contract_test(args.first_workflow, args.production_server, worker)
+        test = contract_test(args.first_workflow, args.production_server, worker, args.resilience, args.http_window)
         if worker:
             artifact = worker_input(args.worker_artifact)
     except (ValueError, OSError) as error:
@@ -228,6 +252,12 @@ def main():
     directory = ROOT / '.tools/server-contracts' / uuid.uuid4().hex
     directory.mkdir(parents=True, mode=0o700)
     bootstrap = (TEMPLATE / 'bootstrap.py.txt').read_text().replace('io.codevium.b01.owner', 'io.codevium.b02.owner').replace('codevium-b01-', 'codevium-b02-')
+    if sustained:
+        # Only the explicit 30-minute HTTP window needs a longer container
+        # safety timer. Existing contract modes keep all original limits.
+        if bootstrap.count("'--timeout=900'") != 1:
+            raise ValueError('unexpected disposable lab timer')
+        bootstrap = bootstrap.replace("'--timeout=900'", "'--timeout=2100'")
     if retained:
         bootstrap = first_workflow_bootstrap(bootstrap)
     (directory / 'bootstrap.py').write_text(bootstrap)
@@ -275,6 +305,10 @@ def main():
     observer = None
     measured = None
     result = {'passed': False, 'scope': ('staged first-workflow actual Linux ARM64 PostgreSQL/RLS/mTLS/COMMIT-loss/restart; public activation and BSD qualification remain held' if args.first_workflow else 'actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17')}
+    if args.http_window:
+        result['scope'] = f'Linux ARM64 mTLS content and receipt {args.http_window} window only. No CV-T17 or execution claim.'
+    if args.resilience:
+        result['scope'] = 'Linux ARM64 worker claims, same-host restore denial and HTTP subset. No execution, off-host DR or CV-T17.'
     if worker:
         result['scope'] = 'Linux ARM64 PostgreSQL worker custody and lost COMMIT recovery. Intercepted guests and oracle.'
         result['artifact_sha256'] = hashlib.sha256(artifact).hexdigest()
@@ -340,13 +374,13 @@ def main():
             'GOMAXPROCS=4', 'TMPDIR=' + owner['directory'] + '/tmp',
             'CODEVIUM_TEST_SERVER_LAB=owned-linux-arm64',
             'CODEVIUM_TEST_SERVER_BINARY=./codevium-server', *test_environment,
-            'timeout', '--signal=TERM', '--kill-after=5s', '120s', './server-tests', '-test.v', '-test.count=1', f'-test.run=^{test}$']
+            'timeout', '--signal=TERM', '--kill-after=5s', f'{test_seconds}s', './server-tests', '-test.v', '-test.count=1', f'-test.run=^{test}$']
         if retained:
             ran, group = run_first_workflow(lab, owner, argv)
             result['retired_workflow_cgroup'] = group
         else:
             command = 'cd ' + shlex.quote(guest) + ' && exec ' + shlex.join(argv)
-            ran = lab.remote(['sh', '-c', command], timeout=140, check=False)
+            ran = lab.remote(['sh', '-c', command], timeout=test_seconds + 20, check=False)
         (directory / 'contracts.stdout').write_text(ran.stdout)
         (directory / 'contracts.stderr').write_text(ran.stderr)
         final_data = int(lab.remote(['podman', 'exec', owner['name'], 'du', '-sb', '/var/lib/postgresql']).stdout.split()[0])
@@ -361,7 +395,7 @@ def main():
         if ran.returncode == 0:
             require_test_pass(ran.stdout, test)
             result['native_process_resources'] = resource_evidence(ran.stdout, args.first_workflow)
-        if ran.returncode or breaches or result['measured_seconds'] > 180:
+        if ran.returncode or breaches or result['measured_seconds'] > test_seconds + 60:
             raise RuntimeError('actual server contract failed or exceeded its frozen budget')
         # Candidate edits during the run invalidate the evidence, even if tests pass.
         if any(hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest for name, digest in inputs.items()):

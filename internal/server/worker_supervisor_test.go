@@ -16,7 +16,6 @@ import (
 	"time"
 
 	"github.com/gonz0w/codevium/internal/source"
-	"github.com/gonz0w/codevium/internal/wire"
 	"github.com/gonz0w/codevium/internal/worker"
 	"github.com/jackc/pgx/v5"
 )
@@ -383,7 +382,7 @@ func TestWorkerSupervisorFullSQLRunAndUncertainty(t *testing.T) {
 func TestWorkerSupervisorMissingPhysicalCapabilityRefusesBeforeClaim(t *testing.T) {
 	s := newServer(nil, "inactive")
 	s.worker = true
-	if _, _, err := s.dispatchAndRunWorker(context.Background(), nil, "", "", wire.Command{}, worker.Profile{}, workerHostConfig{}, nil, nil); !errors.Is(err, worker.ErrUnavailable) {
+	if _, _, err := s.dispatchAndRunWorker(context.Background(), nil, nil, worker.Profile{}, workerHostConfig{}, nil, nil); !errors.Is(err, worker.ErrUnavailable) {
 		t.Fatal(err)
 	}
 	if _, _, err := s.runPreparedWorker(context.Background(), nil, preparedWorkerDispatch{}, worker.Profile{}, workerHostConfig{}, nil, nil); !errors.Is(err, worker.ErrUnavailable) {

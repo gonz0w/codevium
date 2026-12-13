@@ -2,7 +2,7 @@
   "schema": "codevium.server-read-evidence/v1",
   "date": "2026-11-29",
   "source_archive_base": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
-  "primary_run": "9ea9884e80a64889aa4697ad17aef566",
+  "primary_run": "064e414750044b61aed0608dcb254884",
   "runs": [
     {
       "run": "223ed25ed11f410fa7c94b3514cc6977",
@@ -687,6 +687,180 @@
         },
         "control_kernel_high_water_bytes": 184946688,
         "conservative_api_peak_sum_bytes": 394842112
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "4f52690b624b45a6b4572572f7e98cc6",
+      "result": {
+        "passed": true,
+        "scope": "Linux ARM64 worker claims, same-host restore denial and HTTP subset. No execution, off-host DR or CV-T17.",
+        "returncode": 0,
+        "measured_seconds": 99.60002445802093,
+        "final_owned_data_bytes": 120405878,
+        "database_cgroup_peak_bytes": 367218688,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 26701824,
+            "2": 21512192,
+            "1": 21757952
+          },
+          "control_kernel_high_water_bytes": 26701824,
+          "conservative_api_peak_sum_bytes": 69971968
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 26701824,
+          "2": 21512192,
+          "1": 21757952
+        },
+        "control_kernel_high_water_bytes": 26701824,
+        "conservative_api_peak_sum_bytes": 69971968
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "0a2be64ad80c4b7c8db92f701d35ae04",
+      "result": {
+        "passed": true,
+        "scope": "Linux ARM64 mTLS content and receipt preflight window only. No CV-T17 or execution claim.",
+        "returncode": 0,
+        "measured_seconds": 100.83624724997208,
+        "final_owned_data_bytes": 108533858,
+        "database_cgroup_peak_bytes": 322859008,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 273002496,
+            "2": 97345536,
+            "1": 97329152
+          },
+          "control_kernel_high_water_bytes": 274718720,
+          "conservative_api_peak_sum_bytes": 467677184
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 273002496,
+          "2": 97345536,
+          "1": 97329152
+        },
+        "control_kernel_high_water_bytes": 274718720,
+        "conservative_api_peak_sum_bytes": 467677184
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "b17f2ed197114006a0eaabdf98db41b6",
+      "result": {
+        "passed": true,
+        "scope": "Linux ARM64 worker claims, same-host restore denial and HTTP subset. No execution, off-host DR or CV-T17.",
+        "returncode": 0,
+        "measured_seconds": 99.65240162500413,
+        "final_owned_data_bytes": 119349050,
+        "database_cgroup_peak_bytes": 364740608,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 27512832,
+            "2": 20971520,
+            "1": 21340160
+          },
+          "control_kernel_high_water_bytes": 27512832,
+          "conservative_api_peak_sum_bytes": 69824512
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 27512832,
+          "2": 20971520,
+          "1": 21340160
+        },
+        "control_kernel_high_water_bytes": 27512832,
+        "conservative_api_peak_sum_bytes": 69824512
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "090def44419747fa9195139effffc2b5",
+      "result": {
+        "passed": false,
+        "scope": "Linux ARM64 mTLS content and receipt sustained window only. No CV-T17 or execution claim.",
+        "returncode": 1,
+        "measured_seconds": 1810.0350065420498,
+        "final_owned_data_bytes": 147901582,
+        "database_cgroup_peak_bytes": 347222016,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "error": "actual server contract failed or exceeded its frozen budget"
+      },
+      "resources": {},
+      "resource_evidence_accepted": false
+    },
+    {
+      "run": "064e414750044b61aed0608dcb254884",
+      "result": {
+        "passed": true,
+        "scope": "actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17",
+        "returncode": 0,
+        "measured_seconds": 16.57321708300151,
+        "final_owned_data_bytes": 135742278,
+        "database_cgroup_peak_bytes": 359751680,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 225386496,
+            "2": 149950464,
+            "1": 19148800
+          },
+          "control_kernel_high_water_bytes": 186974208,
+          "conservative_api_peak_sum_bytes": 394485760
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 225386496,
+          "2": 149950464,
+          "1": 19148800
+        },
+        "control_kernel_high_water_bytes": 186974208,
+        "conservative_api_peak_sum_bytes": 394485760
       },
       "resource_evidence_accepted": true
     }

@@ -24,7 +24,7 @@ the order for pulling work. A parent stays open until all its gates pass.
 
 | Order | Outcome | Entry and exit |
 |---|---|---|
-| 1 · Production server | [B02 #51](https://github.com/gonz0w/codevium/issues/51) | [B03 #59](https://github.com/gonz0w/codevium/issues/59) merged in [#83](https://github.com/gonz0w/codevium/pull/83) with [recovery evidence](../implementation/production-server.md). Continue B02 isolation, capacity and restore tests. |
+| 1 · Production server | [B02 #51](https://github.com/gonz0w/codevium/issues/51) | [B03 #59](https://github.com/gonz0w/codevium/issues/59) merged in [#83](https://github.com/gonz0w/codevium/pull/83) with [recovery evidence](../implementation/production-server.md). Investigate [B02 sustained overload](../implementation/production-server.md#worker-turns-local-restore-and-http-load) and qualify real worker service and independent restore. |
 | 2 · M3 | [N02 #60](https://github.com/gonz0w/codevium/issues/60) in [N01 #20](https://github.com/gonz0w/codevium/issues/20), then [G02 #32](https://github.com/gonz0w/codevium/issues/32) | N02 awaits native FreeBSD qualification. Verify the [first-service budget](../implementation/worker-recovery.md) on the native worker before activation. G02 needs P01 and N01. |
 | 3 · M4 | [I01 #34](https://github.com/gonz0w/codevium/issues/34) then [D01 #21](https://github.com/gonz0w/codevium/issues/21) | I01 needs P01, B02 and R11. D01 needs I01, G02, N01 and R11. |
 | 4 · M5 | [O02 #35](https://github.com/gonz0w/codevium/issues/35) then [O01 #22](https://github.com/gonz0w/codevium/issues/22) | Recover and upgrade after D01 and P01, then qualify unattended operation. |

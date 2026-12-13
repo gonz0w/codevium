@@ -1,0 +1,12 @@
+=== RUN   TestPostgresLoadPreflightAPI
+    integration_test.go:682: HTTP at 0s: 15000 scheduled, 14998 completed within window, outcomes map[content:4991 receipt:4988 replay:4991 write:30], p95 9.167118ms p99 40.58838ms max lag 22.723317ms drain 1.474104ms
+    integration_test.go:682: HTTP at 30s: 30000 scheduled, 29995 completed within window, outcomes map[content:9981 receipt:9978 replay:9981 write:60], p95 11.736159ms p99 24.161946ms max lag 6.790765ms drain 3.093195ms
+    integration_test.go:682: HTTP at 1m0s: 15000 scheduled, 14998 completed within window, outcomes map[content:4990 receipt:4988 replay:4992 write:30], p95 8.101829ms p99 34.942728ms max lag 57.1923ms drain 3.045149ms
+    integration_test.go:682: verified 60000 scheduled HTTP outcomes, 2000 identities, 200 projects, 2120 receipts in 1m30.01153516s
+    integration_test.go:138: Linux control kernel high-water RSS bytes: 274718720
+    integration_test.go:593: Linux API process 3 kernel high-water RSS bytes: 273002496
+    integration_test.go:593: Linux API process 2 kernel high-water RSS bytes: 97345536
+    integration_test.go:593: Linux API process 1 kernel high-water RSS bytes: 97329152
+    integration_test.go:497: conservative sum of all API process high-water RSS bytes (including restart): 467677184
+--- PASS: TestPostgresLoadPreflightAPI (99.85s)
+PASS

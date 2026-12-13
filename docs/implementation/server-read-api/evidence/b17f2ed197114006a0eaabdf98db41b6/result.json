@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "scope": "Linux ARM64 worker claims, same-host restore denial and HTTP subset. No execution, off-host DR or CV-T17.",
+  "returncode": 0,
+  "measured_seconds": 99.65240162500413,
+  "final_owned_data_bytes": 119349050,
+  "database_cgroup_peak_bytes": 364740608,
+  "database_memory_events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "native_process_resources": {
+    "api_kernel_high_water_bytes": {
+      "3": 27512832,
+      "2": 20971520,
+      "1": 21340160
+    },
+    "control_kernel_high_water_bytes": 27512832,
+    "conservative_api_peak_sum_bytes": 69824512
+  }
+}

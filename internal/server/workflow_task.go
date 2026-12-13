@@ -202,7 +202,9 @@ func mutateWorkflowTask(ctx context.Context, tx pgx.Tx, state session, project s
 			if tag.RowsAffected() != 1 {
 				return t, o, until, fault(503, "recovering")
 			}
-			tag, e = tx.Exec(ctx, `UPDATE codevium.project_queue SET ready=ready-1,active=active+1 WHERE project_id=$1 AND ready=$2 AND active=$3 AND active<active_limit`, project, ready, active)
+			tag, e = tx.Exec(ctx, `UPDATE codevium.project_queue SET ready=ready-1,active=active+1,
+                last_ticket=CASE WHEN $4 THEN nextval('codevium.dispatch_ticket') ELSE last_ticket END
+                WHERE project_id=$1 AND ready=$2 AND active=$3 AND active<active_limit`, project, ready, active, t.kind != "agent")
 			if e != nil {
 				return t, o, until, e
 			}
