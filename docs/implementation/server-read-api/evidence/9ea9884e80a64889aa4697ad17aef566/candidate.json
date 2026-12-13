@@ -1,0 +1,5 @@
+{
+  "base": "1fb06b10ca86667ae0c0991a1f59ededfec64f54",
+  "source_bound_by": "inputs.json and exact source/ copies; compile before execution",
+  "source_tree": "ec31dbd4cc52c6a9bfebafe1d162d2f4796123c5"
+}

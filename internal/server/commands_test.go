@@ -175,7 +175,7 @@ func TestCommandsRejectNoncanonicalRoutesAndMethodsBeforeDatabase(t *testing.T) 
 // This is the regression for the retained native attempt's primary failure:
 // a two-second lock hold exceeded the existing one-second lock timeout. The
 // fixture's deadline scheduler must leave margin, including at second rollover.
-func TestHeartbeatExpiryWindowFitsExistingSQLLockBudget(t *testing.T) {
+func TestLockExpiryWindowFitsExistingSQLLockBudget(t *testing.T) {
 	base := time.Unix(1900000000, 0)
 	for _, example := range []struct {
 		fraction time.Duration
@@ -191,7 +191,7 @@ func TestHeartbeatExpiryWindowFitsExistingSQLLockBudget(t *testing.T) {
 		{999 * time.Millisecond, 501 * time.Millisecond, false},
 	} {
 		now := base.Add(example.fraction)
-		expires, wait := heartbeatExpiryWindow(now)
+		expires, wait := lockExpiryWindow(now)
 		if wait != example.wait || (expires != 0) != example.ready {
 			t.Fatalf("fraction=%s expiry=%d wait=%s", example.fraction, expires, wait)
 		}
@@ -201,7 +201,7 @@ func TestHeartbeatExpiryWindowFitsExistingSQLLockBudget(t *testing.T) {
 				t.Fatal("fixture deadline exceeds lock budget margin", remaining)
 			}
 		} else {
-			nextExpiry, nextWait := heartbeatExpiryWindow(now.Add(wait))
+			nextExpiry, nextWait := lockExpiryWindow(now.Add(wait))
 			if nextExpiry == 0 || nextWait != 0 {
 				t.Fatal("pause did not reach a fresh deadline window", example.fraction)
 			}
