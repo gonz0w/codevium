@@ -299,21 +299,61 @@ schema and transaction boundary. Reclaim advances the owner epoch; exact receipt
 replay resolves the original request without repeating queue or quota effects.
 Heartbeat validates the checkpoint lineage and cannot renew beyond its grant.
 
-`workflow` is a staged application entry point using actual current certificate
-authentication and transaction functions. It is deliberately not called by
-`ServeHTTP`; no flag or alternate public route activates it. The public API can
-still run only the previously exposed discovery/content/receipt/heartbeat
-capabilities at their recorded qualification limits. The new workflow cannot yet
-be run end to end through a supported HTTP command route. It needs actual
-PostgreSQL concurrency/RLS, mTLS, COMMIT-loss and restart qualification followed
-by independently reviewed activation under the unchanged native gates. Project
-and identity installation, scheduling, governing acceptance and provider delivery
-remain separate open production work.
+`workflow` handles the staged PostgreSQL fixture and the two explicit local
+modes. They share one HTTP allowlist for first-work and pilot governance.
+Worker enqueue remains internal even when its envelope is well formed.
+The default `ServeHTTP` command route remains heartbeat-only. Discovery,
+content and receipts retain their existing routes. The installed local
+deployment retains its own source bounds.
 
 The [focused integration driver](../milestones/B-production-server/first-workflow.md#focused-actual-integration-driver-not-executed)
-now supplies the missing whole-workflow case using the existing PostgreSQL/TLS,
-COMMIT bridge and process fixture. It is explicit opt-in, uses only an admitted
-already-local pinned image with `--pull=never`, and stops/retains its exact owned
-container instead of deleting data. It has not executed. The historical
-ownership/cache/consumed-attempt holds must be reconciled independently before any
-new campaign; changing a run name does not satisfy that precondition.
+exercises the workflow through actual PostgreSQL/RLS, mTLS, a COMMIT bridge
+and process replacement. Preserve the original [execution evidence](https://github.com/gonz0w/codevium/issues/59#issuecomment-7333689398).
+Production activation requires a separate review and qualification of the
+exact production route. Pilot governance and worker commands are outside
+the first production command contract.
+
+## Staged admission check · December 13, 2026
+
+The [admitted test design](../milestones/B-production-server/TDD.md#first-work-implementation-increment)
+and [original workflow](../milestones/B-production-server/first-workflow.md)
+record the initial scope and execution status. The following evidence covers
+BS-T01/02/03/04/08 for this component. It does not change the admitted contract.
+
+The six first-work commands are create-objective, claim, checkpoint,
+publish-revision, inspect and heartbeat. The two additional pilot actions
+are compose and publish-evidence. `TestWorkflowParserPreservesFirstWorkCommands`
+checks all eight identities and `TestLocalPOCDefaultHandlerStillHoldsWorkflow`
+checks the default boundary. `TestFirstWorkflowRejectsValidWorkerEnqueueBeforeDatabase`
+requires a valid internal enqueue to fail at the HTTP boundary.
+
+
+[Issue #59](https://github.com/gonz0w/codevium/issues/59) covers the production
+first-work route. On base `612b729efae0126009087de44020989006539de4`, the new
+regression reproduced a valid internal worker enqueue passing the staged HTTP
+parser. After sharing the pilot allowlist, the staged, installed, POC and
+default handlers all returned 405 before database access. Internal enqueue
+tests still passed. Go tests and vet passed for the server, client and both
+command packages using Go 1.27.4.
+
+The reviewed pre-evidence tree was `ce8b152d96f955bf936e29b011eaf5f320befc78`.
+The two existing drivers ran serially on a local Linux ARM64 Podman guest
+with the pinned PostgreSQL image.
+
+| Check | Observation |
+| --- | --- |
+| [Publication and recovery](server-read-api/evidence/65799e1c8bba4506abe904ae7bebd4cc/result.json) | Passed in 11.93 seconds. The disposable read lab was removed and its absence verified. |
+| `--first-workflow --go-archive` with the pinned Linux ARM64 Go archive | Run `455de0d609894d92a2c561dc248e1c37` passed in 54.55 seconds. All 218 common input digests matched the read run. The seven additional inputs were six Admin source files and the Go artifact pins. |
+
+The workflow exercised mTLS and RLS, duplicate and quota rollback, competing
+claims, checkpoint persistence, backend-confirmed COMMIT loss, pre-COMMIT API
+death, restart, lease expiry and retrieval by a different principal. Two agents
+published against the same parent. The independent Go/HTTP check found a
+conflict, one replay-safe repair succeeded and fresh signed acceptance survived
+lost acknowledgment with one acceptance and one intent.
+
+The workflow result SHA-256 is
+`1a6ccc334edcbe973d4acc64d4196b83b05de748c06d589f66a6eb7c0dbccb85`.
+The workflow container stopped, its private fixture was retained and the VM
+was shut down. This run used the staged test child. It does not qualify the
+default server executable for new commands, BSD workers or production scale.

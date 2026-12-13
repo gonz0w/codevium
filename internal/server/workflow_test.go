@@ -735,7 +735,7 @@ func TestObjectiveInspectionEnvelopeAndReadOnlySummary(t *testing.T) {
 				t.Fatal("envelope", err)
 			}
 			encoded, _ := source.Canonical(c)
-			if _, err := parseLocalPOCCommand(commandRequest(encoded)); (err != nil) != invalid {
+			if _, err := parseWorkflowCommand(commandRequest(encoded)); (err != nil) != invalid {
 				t.Fatal("local dispatcher envelope", err)
 			}
 			if invalid {

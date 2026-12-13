@@ -104,15 +104,22 @@ func validWorkflowCheckpoint(cp revisionCheckpoint) bool {
 	return true
 }
 
-// Parsing the proposed application route grants no activation authority. The
-// production ServeHTTP still calls parseCommand/command (heartbeat only).
+// The staged recovery fixture and both local modes share this HTTP allowlist.
+// workflowEnvelope also validates internal worker commands. Validating such
+// a command must never expose it over the pilot or first-work HTTP routes.
 func parseWorkflowCommand(r *http.Request) (wire.Command, error) {
 	c, err := readCommand(r)
 	if err != nil {
 		return c, err
 	}
-	return workflowEnvelope(c)
+	switch c.Action {
+	case "create-objective", "claim", "checkpoint", "publish-revision", "inspect", "heartbeat", "compose", "publish-evidence":
+		return workflowEnvelope(c)
+	default:
+		return c, fault(405, "unsupported-action")
+	}
 }
+
 func workflowEnvelope(c wire.Command) (wire.Command, error) {
 	b, err := source.Canonical(c)
 	if err != nil {
@@ -175,18 +182,12 @@ func workflowEnvelope(c wire.Command) (wire.Command, error) {
 	return c, nil
 }
 
-// This is the complete staged request path, not a simulator. It authenticates
-// the actual peer against PostgreSQL and calls the production transactions.
-// Normal production dispatch remains held. The explicit local POC joins this
-// path through its narrower six-action parser; it grants no native acceptance.
+// Production ServeHTTP still calls command (heartbeat only).
 func (s *Server) workflow(ctx context.Context, r *http.Request, project string) ([]byte, string, bool, error) {
-	return s.workflowRequest(ctx, r, project, parseWorkflowCommand)
-}
-func (s *Server) workflowRequest(ctx context.Context, r *http.Request, project string, parse func(*http.Request) (wire.Command, error)) ([]byte, string, bool, error) {
 	if r.TLS == nil || len(r.TLS.PeerCertificates) == 0 {
 		return nil, "", false, fault(401, "identity-rejected")
 	}
-	c, err := parse(r)
+	c, err := parseWorkflowCommand(r)
 	if err != nil {
 		return nil, "", false, err
 	}

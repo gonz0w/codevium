@@ -3,6 +3,7 @@ package server
 
 import (
 	"context"
+	"crypto/ed25519"
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/json"
@@ -13,6 +14,7 @@ import (
 	"time"
 
 	"github.com/gonz0w/codevium/internal/source"
+	"github.com/gonz0w/codevium/internal/validation"
 	"github.com/gonz0w/codevium/internal/wire"
 )
 
@@ -35,7 +37,21 @@ func localPOCCommands() []wire.Command {
 	inspect.Action = "inspect"
 	inspect.Payload, _ = source.Canonical(workflowInspectPayload{ID: &p.InitialTask.ID, Kind: "task"})
 	commands = append(commands, inspect, heartbeatCommand())
-	return commands
+	base := strings.Repeat("a", 64)
+	compose := c
+	compose.Action = "compose"
+	compose.ExpectedVersion = 1
+	compose.BaseRevision = &base
+	compose.Payload, _ = source.Canonical(governingSelection{
+		Members: []string{strings.Repeat("b", 64)}, Manifest: strings.Repeat("c", 64),
+	})
+	evidence := compose
+	evidence.Action = "publish-evidence"
+	// Only framing is checked here. This placeholder cannot authenticate evidence.
+	evidence.Payload, _ = source.Canonical(validation.Envelope{
+		PayloadType: validation.PayloadType, Payload: []byte("{}"), Signature: make([]byte, ed25519.SignatureSize),
+	})
+	return append(commands, compose, evidence)
 }
 func localPOCRequest(c wire.Command) *http.Request {
 	body, _ := source.Canonical(c)
@@ -45,18 +61,18 @@ func localPOCRequest(c wire.Command) *http.Request {
 	r.TLS = &tls.ConnectionState{Version: tls.VersionTLS13, PeerCertificates: []*x509.Certificate{nil}}
 	return r
 }
-func TestLocalPOCParserAcceptsExactlyFirstWorkActions(t *testing.T) {
+func TestWorkflowParserPreservesFirstWorkCommands(t *testing.T) {
 	commands := localPOCCommands()
-	if len(commands) != 6 {
+	if len(commands) != 8 {
 		t.Fatal("fixture action count")
 	}
 	for _, c := range commands {
 		t.Run(c.Action, func(t *testing.T) {
 			body, _ := source.Canonical(c)
 			expected, parseErr := wire.Parse(body)
-			got, err := parseLocalPOCCommand(localPOCRequest(c))
+			got, err := parseWorkflowCommand(localPOCRequest(c))
 			if parseErr != nil || err != nil || got.Action != c.Action || commandDigest(strings.Repeat("d", 32), strings.Repeat("1", 32), got) != commandDigest(strings.Repeat("d", 32), strings.Repeat("1", 32), expected) {
-				t.Fatal("POC parser changed caller command identity", err)
+				t.Fatal("workflow parser changed caller command identity", err)
 			}
 		})
 	}
@@ -72,7 +88,7 @@ func TestLocalPOCRejectsOtherActionsBeforeDatabase(t *testing.T) {
 			c := heartbeatCommand()
 			c.Action = action
 			r := localPOCRequest(c)
-			_, err := parseLocalPOCCommand(r)
+			_, err := parseWorkflowCommand(r)
 			revisionFault(t, err, "unsupported-action")
 			w := httptest.NewRecorder()
 			s := newServer(nil, "unused")
@@ -82,14 +98,32 @@ func TestLocalPOCRejectsOtherActionsBeforeDatabase(t *testing.T) {
 			}
 		})
 	}
-	// Even an otherwise well-formed staged worker enqueue must reject before auth.
+}
+
+func TestFirstWorkflowRejectsValidWorkerEnqueueBeforeDatabase(t *testing.T) {
 	_, enqueue, _, _, _ := enqueueInput()
-	w := httptest.NewRecorder()
-	newServer(nil, "unused").LocalPOCHandler().ServeHTTP(w, localPOCRequest(enqueue))
-	if w.Code != 405 {
-		t.Fatal("valid worker enqueue entered POC", w.Code)
+	if _, err := workflowEnvelope(enqueue); err != nil {
+		t.Fatal("invalid internal worker fixture", err)
+	}
+	_, err := parseWorkflowCommand(localPOCRequest(enqueue))
+	revisionFault(t, err, "unsupported-action")
+	s := newServer(nil, "unused")
+	staged := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		s.serveHTTP(w, r, s.workflow)
+	})
+	for name, handler := range map[string]http.Handler{
+		"production": s, "staged": staged, "local-poc": s.LocalPOCHandler(), "installed": s.LocalDeploymentHandler(),
+	} {
+		t.Run(name, func(t *testing.T) {
+			w := httptest.NewRecorder()
+			handler.ServeHTTP(w, localPOCRequest(enqueue))
+			if w.Code != http.StatusMethodNotAllowed || !strings.Contains(w.Body.String(), "unsupported-action") || s.active != 0 || len(s.projects) != 0 {
+				t.Fatalf("worker enqueue reached the wrong boundary or leaked admission: %d %s", w.Code, w.Body.String())
+			}
+		})
 	}
 }
+
 func TestLocalPOCDefaultHandlerStillHoldsWorkflow(t *testing.T) {
 	for _, c := range localPOCCommands() {
 		if c.Action == "heartbeat" {
@@ -151,10 +185,10 @@ func TestLocalPOCHandlerRetainsProtocolAndParentDeadline(t *testing.T) {
 func TestLocalPOCParserKeepsEnvelopeValidation(t *testing.T) {
 	c := localPOCCommands()[1]
 	c.TaskID = nil
-	_, err := parseLocalPOCCommand(localPOCRequest(c))
+	_, err := parseWorkflowCommand(localPOCRequest(c))
 	revisionFault(t, err, "invalid-envelope")
 	r := localPOCRequest(heartbeatCommand())
 	r.Header.Set("Content-Type", "application/octet-stream")
-	_, err = parseLocalPOCCommand(r)
+	_, err = parseWorkflowCommand(r)
 	revisionFault(t, err, "invalid-envelope")
 }
