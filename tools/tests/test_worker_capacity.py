@@ -49,6 +49,14 @@ class WorkerCapacity(unittest.TestCase):
         self.assertEqual(r['stress_project_headroom_bytes'], 512 * MIB - 90 * 5779626 - 10826 * 8192)
         self.assertEqual(set(r['exceeded']), {'planning_artifact', 'artifact_transfer', 'stress_project_quota'})
 
+    def test_eight_mib_proposal_exposes_costs_beyond_the_artifact_limit(self):
+        r = self.check(1, '--artifact-bytes', 8 * MIB)
+        self.assertEqual(r['artifact_transfer_bytes_per_second'], 16 * MIB)
+        self.assertEqual(r['full_artifact_reservations_per_api'], 4)
+        self.assertEqual(r['stress_project_headroom_bytes'], -306790400)
+        self.assertEqual(r['burst_window_payload_bytes'], 17353932800)
+        self.assertEqual(set(r['exceeded']), {'planning_artifact', 'artifact_transfer', 'stress_project_quota'})
+
     def test_overage_and_protocol_are_independent(self):
         r = self.check(1, '--artifact-bytes', 4 * MIB + 1)
         self.assertEqual(set(r['exceeded']), {'planning_artifact', 'artifact_transfer'})
