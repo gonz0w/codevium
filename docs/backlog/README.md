@@ -38,6 +38,20 @@ BS-T01..10 and CV-T17. Decompose later epics against admitted designs when
 selected. [F01 #58](https://github.com/gonz0w/codevium/issues/58) owns the
 [contributor workflow](../engineering/agent-tasks.md).
 
+## Autonomous development research
+
+Select these studies alongside the [roadmap decisions](../product/forge-replacement.md#research-for-autonomous-development)
+they inform. The [paper index](../research/questions.md#autonomous-development)
+links all ten issues. Milestones indicate intended use. Research adds no
+production activation or release prerequisite.
+
+| Work | How results feed later studies |
+|---|---|
+| Design and maintenance (M6) | A01 supplies a contract for A02 design comparisons. A05 extends those designs over repeated changes. A06 independently studies handoff of prior decisions. |
+| Coordination (M5) | A03 supplies parallel conflict cases for A07 allocation trials under B01 limits. |
+| Delivery and operations (M4–M5) | A09 supplies the independent behavior check for A04 repairs. A08 runs those repairs under overlapping faults. |
+| Factory comparison (M6) | A10 uses A05 and A08 failures with A06 evidence links to evaluate an improvement on held-out work. |
+
 ## Product direction coverage
 
 [ADR 0004](../adr/0004-agent-first-software-factory.md) clarifies the public,

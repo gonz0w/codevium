@@ -653,7 +653,8 @@
         "Actual PostgreSQL multi-process regression/load/fault/restore evidence for CV-024/CV-T17 at the B01-admitted workload, tail latency, contention, resource/cost and operational budgets. Preserve rejected stale work, ambiguous results and cleanup debt.",
         "Deployment/upgrade/backup/restore and supported-platform documentation with exact tested topology; replace SQLite runtime assumptions directly without building dual-backend abstractions by default. The local installation and ordinary-restart evidence are in docs/implementation/local-deployment.md.",
         "Recheck the client certificate/current chain and project charter against fresh database time at authentication completion after authorization-lock waits. Retain actual blocked-transaction/native BS-T01 coverage and later effect-time expiry as unqualified; scripted regressions prove only source behavior.",
-        "Apply ADR 0018 and docs/research/bsd-lab/server-fixture.md: migrate lab server qualification from the recorded Linux/Podman profile to an admitted BSD profile without changing assertions, numeric budgets or current CI. Keep component evidence separate from BS-T01..10/CV-T17 and the 200-repository/2,000-client capacity contract; missing native memory/lifetime metrics block qualification."
+        "Apply ADR 0018 and docs/research/bsd-lab/server-fixture.md: migrate lab server qualification from the recorded Linux/Podman profile to an admitted BSD profile without changing assertions, numeric budgets or current CI. Keep component evidence separate from BS-T01..10/CV-T17 and the 200-repository/2,000-client capacity contract; missing native memory/lifetime metrics block qualification.",
+        "Related research on dependency notices ([A03](https://github.com/gonz0w/codevium/issues/87)) and allocation ([A07](https://github.com/gonz0w/codevium/issues/90)) can inform later coordination studies. Neither changes BS-T01..10, CV-T17 or activation prerequisites."
       ],
       "acceptance": [
         "Independent projects progress concurrently; revoked/stale/cross-project work is denied, retries do not duplicate committed mutations, and crashes/restore preserve authoritative identities and recovery records.",
@@ -732,7 +733,8 @@
       "deliverables": [
         "Admitted design and implementation for content-addressed artifact storage, exact-input provenance, release/environment records and scoped secret references/delivery.",
         "Qualified runner integration for logs/results and reusable build/action definitions with pinned identities, declared capabilities and bounded cache retention; select required package/container formats from actual delivery consumers.",
-        "Credential rotation/revocation, artifact access control, retention/GC and backup boundaries; secrets never enter source snapshots, ordinary logs or portable exports."
+        "Credential rotation/revocation, artifact access control, retention/GC and backup boundaries; secrets never enter source snapshots, ordinary logs or portable exports.",
+        "[A09](https://github.com/gonz0w/codevium/issues/91) explores how to bind independent deployed behavior checks to release evidence. Use available findings when designing release observations."
       ],
       "acceptance": [
         "Build and retrieve an artifact through native interfaces without an external CI/action service; mutation or source/tool/environment mismatch prevents evidence reuse and release.",
@@ -761,7 +763,8 @@
         "Just-in-time admitted desired-service schema and capability negotiation for artifact, execution, configuration, storage, networking, health, budget and retirement as supported by actual targets.",
         "Mapping from a service declaration to typed versioned plans and owned resource bindings, with observe/import/drift/replace/delete and explicit unsupported operations.",
         "An executable service example and dependency/partial-failure qualification shared with D01; adapters keep target API ownership and independent recovery limits.",
-        "Apply ADR 0016 and B01 production admission; retain existing native/isolation/provider gates while replacing dependence on SQLite proof completion with the production server contract."
+        "Apply ADR 0016 and B01 production admission; retain existing native/isolation/provider gates while replacing dependence on SQLite proof completion with the production server contract.",
+        "[A09](https://github.com/gonz0w/codevium/issues/91) explores how to distinguish declared readiness, behavior and configuration conformance. Consider the findings when specifying plan observations."
       ],
       "acceptance": [
         "A first supported service can be declared and delivered without mandatory workflow YAML, Terraform/OpenTofu, Argo or arbitrary generated infrastructure programs.",
@@ -790,7 +793,8 @@
       "deliverables": [
         "Just-in-time M4 design, operation matrix, adapter implementation slices, and end-to-end evidence.",
         "Provider-independent dependency/partial-failure contract and per-adapter qualification, with WAF/NAS/EdgeWall included only when actual capabilities and admitted scope warrant them.",
-        "Use G02 exact-artifact/release/secret contracts and I01 service declarations in one native delivery flow; record actual available APIs and keep sibling project changes out of scope."
+        "Use G02 exact-artifact/release/secret contracts and I01 service declarations in one native delivery flow; record actual available APIs and keep sibling project changes out of scope.",
+        "Use available [A09](https://github.com/gonz0w/codevium/issues/91) findings to select negative deployment checks. Real FWS evidence remains necessary for each claimed operation."
       ],
       "acceptance": [
         "Run provisioning, release, health verification, drift, recovery, and teardown against actual available FWS services.",
@@ -843,7 +847,8 @@
       "objective": "Measure coordinated autonomous work across execution hosts with bounded repair and disaster recovery.",
       "deliverables": [
         "Just-in-time M5 design and measured workload, failure, authority, backup, and retention qualification.",
-        "Consume O02 recovery, upgrade, retention and quota implementation in multi-host qualification; feed exact platform/provider and intervention evidence into S01."
+        "Consume O02 recovery, upgrade, retention and quota implementation in multi-host qualification; feed exact platform/provider and intervention evidence into S01.",
+        "Consider [A03](https://github.com/gonz0w/codevium/issues/87) and [A07](https://github.com/gonz0w/codevium/issues/90) for coordination costs, [A04](https://github.com/gonz0w/codevium/issues/92) for verified repairs and [A08](https://github.com/gonz0w/codevium/issues/93) for sustained fault schedules. Qualify actual hosts independently."
       ],
       "acceptance": [
         "Meet admitted concurrency and recovery budgets without mandatory human handoffs.",
@@ -873,7 +878,8 @@
         "Machine CLI/API flows for project creation, work discovery, dependency assignment and evidence-linked decisions; optional Go/HTMX views use the same API and suite CSS.",
         "A migration path from the single-objective authority and an explicit first-release tenant/isolation model; later organization features are scoped separately.",
         "Apply docs/research/2026-10-15-scion.md when admitting source queries: bounded authorized history/ancestry/diff operations should avoid workspace materialization where possible; derived indexes remain rebuildable and cannot bypass project isolation or current revocation.",
-        "Apply ADR 0016 and B01 production admission; retain existing native/isolation/provider gates while replacing dependence on SQLite proof completion with the production server contract."
+        "Apply ADR 0016 and B01 production admission; retain existing native/isolation/provider gates while replacing dependence on SQLite proof completion with the production server contract.",
+        "Consider [A01](https://github.com/gonz0w/codevium/issues/85) for objective scope, [A02](https://github.com/gonz0w/codevium/issues/86) for design rationale and [A06](https://github.com/gonz0w/codevium/issues/89) for retrieving still-applicable evidence after replacement. Keep advice separate from authority."
       ],
       "acceptance": [
         "Run two projects concurrently and prove source, work, search, artifacts and events cannot be read or mutated across unauthorized project boundaries.",
@@ -935,7 +941,8 @@
         "Admitted end-to-end qualification packet tracing CV-001 through CV-023 for the declared project class and actual platform/provider coverage.",
         "A native Codevium project with objectives/docs/source, concurrent agents, governed builds/tests, artifacts, releases, service plans, health and ongoing repair; external Git hosting may receive an optional mirror.",
         "Reproducible native and existing-toolchain baseline runs using the same inputs, independent acceptance oracle, failure schedule, resources and explicitly recorded setup/support costs.",
-        "Use docs/research/2026-10-15-scion.md to examine source cost as repository size grows at fixed changed bytes and to separate proposal throughput from exact-composition acceptance and healthy delivery. Freeze workloads/thresholds before experiments; admit storage/index/cache changes only from measured benefit with identity, authority and recovery preserved."
+        "Use docs/research/2026-10-15-scion.md to examine source cost as repository size grows at fixed changed bytes and to separate proposal throughput from exact-composition acceptance and healthy delivery. Freeze workloads/thresholds before experiments; admit storage/index/cache changes only from measured benefit with identity, authority and recovery preserved.",
+        "Use available research on design tradeoffs ([A02](https://github.com/gonz0w/codevium/issues/86)), repeated extension ([A05](https://github.com/gonz0w/codevium/issues/88)) and failure replay ([A10](https://github.com/gonz0w/codevium/issues/94)) when selecting comparison workloads. Freeze independent expectations before trials."
       ],
       "acceptance": [
         "From an independently available recovery bundle, bootstrap and complete a source-to-healthy-FWS-release objective with GitHub/Gitea/Forgejo/GitLab, external Actions/workflow services, Git, Terraform/OpenTofu and Argo unavailable to the native run.",
@@ -987,6 +994,251 @@
         "Simulator qualification is not presented as native or FWS support."
       ],
       "timebox": "Set by admitted M2 design.",
+      "state": "open"
+    },
+    {
+      "id": "A01",
+      "title": "research(authority): turn incomplete outcomes into verifiable contracts",
+      "milestone": "M6 Native forge replacement",
+      "labels": [
+        "research",
+        "area/authority"
+      ],
+      "dependencies": [
+        "R01",
+        "R08"
+      ],
+      "objective": "Can a second pass over a proposed contract expose missing requirements without inventing scope? Inform [G01](https://github.com/gonz0w/codevium/issues/31) objective and decision history (CV-001, CV-007).",
+      "deliverables": [
+        "Compare direct drafting with a completeness pass followed by a scope check. Trace each proposed invariant, exclusion and acceptance example to the request, a versioned project decision or standing policy.",
+        "Evaluate the approach against [Meta-Engineering Harnesses for AI-Native Software Production](https://arxiv.org/abs/2605.25665) and [Ambig-SWE](https://arxiv.org/abs/2502.13069). Record reproducible evidence, limitations and a recommendation or next experiment."
+      ],
+      "acceptance": [
+        "Replay complete, ambiguous and contradictory session-expiry requests against independently written expected behaviors. Count omitted rules, invented constraints, unnecessary questions and unresolved decisions in both approaches.",
+        "Resolve known answers from authorized evidence. Keep unsupported choices explicit and block only affected work. A proposal cannot change the charter or governing tests."
+      ],
+      "timebox": "Up to two engineering days with local synthetic fixtures. Pin inputs and resource limits before execution. No paid calls, live provisioning or runtime admission.",
+      "state": "open"
+    },
+    {
+      "id": "A02",
+      "title": "research(architecture): evaluate design alternatives against outcome constraints",
+      "milestone": "M6 Native forge replacement",
+      "labels": [
+        "research",
+        "area/architecture"
+      ],
+      "dependencies": [
+        "A01",
+        "R06"
+      ],
+      "objective": "Can an agent justify a design choice that another agent can reproduce from the same constraints? Inform [G01](https://github.com/gonz0w/codevium/issues/31) decisions and [S01](https://github.com/gonz0w/codevium/issues/36) comparisons (CV-001, CV-017, CV-023).",
+      "deliverables": [
+        "Use the A01 contract to compare a simple session service with a cache-backed design. Record dependencies, operating cost, latency, failure modes, recovery and maintenance tradeoffs. Separate estimates from observations.",
+        "Evaluate the approach against [Beyond the Agent Harness](https://arxiv.org/abs/2611.06946) and [Meta-Engineering Harnesses for AI-Native Software Production](https://arxiv.org/abs/2605.25665). Record reproducible evidence, limitations and a recommendation or next experiment."
+      ],
+      "acceptance": [
+        "Fix decision criteria before scoring. Replay a changed budget, an unsupported capability and a case where neither option is feasible. Reject choices that violate mandatory constraints.",
+        "A replacement agent can trace the recommendation, rejected alternatives and assumptions to exact inputs and identify when the decision needs reconsideration. No design proposal grants deployment authority."
+      ],
+      "timebox": "Up to two engineering days with local synthetic fixtures. Pin inputs and resource limits before execution. No paid calls, live provisioning or runtime admission.",
+      "state": "open"
+    },
+    {
+      "id": "A03",
+      "title": "research(composition): notify concurrent agents of changed behavioral assumptions",
+      "milestone": "M5 Autonomous operation",
+      "labels": [
+        "research",
+        "area/composition"
+      ],
+      "dependencies": [
+        "R04",
+        "R07",
+        "K04"
+      ],
+      "objective": "Can evidence about a concurrent change prevent wasted work before composition? Inform [B02](https://github.com/gonz0w/codevium/issues/51) coordination and [O01](https://github.com/gonz0w/codevium/issues/22) repair workloads (CV-003, CV-006, CV-016).",
+      "deliverables": [
+        "Compare validation alone with scoped notices derived from changed revision and dependency facts. Use the session-cache conflict, a compatible edit and an unrelated project. Distinguish observable facts from hints that require knowing the answer.",
+        "Evaluate the approach against [Passes Alone, Fails Together](https://arxiv.org/abs/2609.25396). Record reproducible evidence, limitations and a recommendation or next experiment."
+      ],
+      "acceptance": [
+        "Run each patch alone and together under the same independent checks. Measure avoidable conflicts, false notices, time to valid repair and coordination overhead on matched schedules.",
+        "Drop, delay, duplicate and reorder notices. No stale proof or cross-project disclosure is allowed. Unknown impact still widens validation and notices never replace acceptance."
+      ],
+      "timebox": "Up to two engineering days with local synthetic fixtures. Pin inputs and resource limits before execution. No paid calls, live provisioning or runtime admission.",
+      "state": "open"
+    },
+    {
+      "id": "A04",
+      "title": "research(operations): turn observed regressions into verified engineering repairs",
+      "milestone": "M5 Autonomous operation",
+      "labels": [
+        "research",
+        "area/operations"
+      ],
+      "dependencies": [
+        "A09",
+        "K04",
+        "R05"
+      ],
+      "objective": "When should a controller reconcile drift, propose a source fix or stop with an unresolved incident? Inform [O01](https://github.com/gonz0w/codevium/issues/22) unattended repair (CV-004, CV-007, CV-015).",
+      "deliverables": [
+        "Trace a failing A09 behavior check back to release, artifact, composition and objective. Compare a configuration mismatch with a source regression and an ambiguous cause. Exercise the normal validation and delivery path on synthetic inputs.",
+        "Evaluate the approach against [DevOps-Gym](https://arxiv.org/abs/2601.20882) and [SREGym](https://arxiv.org/abs/2605.07161). Record reproducible evidence, limitations and a recommendation or next experiment."
+      ],
+      "acceptance": [
+        "Record detection, diagnosis, attempted action and independently observed recovery separately. A passing build or plausible diagnosis cannot close an incident. Keep ambiguous attribution explicit.",
+        "Replay duplicate alerts, lost effect receipts, worker replacement and revoked authority. Reconcile uncertain effects before retry, preserve the original budget and report unresolved debt."
+      ],
+      "timebox": "Up to two engineering days with local synthetic fixtures. Pin inputs and resource limits before execution. No paid calls, live provisioning or runtime admission.",
+      "state": "open"
+    },
+    {
+      "id": "A05",
+      "title": "research(testing): measure architectural health across repeated changes",
+      "milestone": "M6 Native forge replacement",
+      "labels": [
+        "research",
+        "area/testing"
+      ],
+      "dependencies": [
+        "A02",
+        "R10"
+      ],
+      "objective": "Which measures flag growing maintenance cost as agents extend a service? Inform [S01](https://github.com/gonz0w/codevium/issues/36) comparative trials (CV-016, CV-023).",
+      "deliverables": [
+        "Extend the A02 designs through the same ordered feature requests. Compare feature-only work with bounded maintenance, retaining earlier independent behaviors and a held-out extension.",
+        "Evaluate the approach against [SlopCodeBench](https://arxiv.org/abs/2603.24755). Record reproducible evidence, limitations and a recommendation or next experiment."
+      ],
+      "acceptance": [
+        "Report regressions, dependency violations, complexity concentration, duplication, change effort and repair cost at every checkpoint, including failures. Charge maintenance time to the strategy that incurred it.",
+        "Test whether structural signals predict held-out change effort. Record false alarms and inconclusive results. A proxy score alone cannot justify a rewrite or waive behavior checks."
+      ],
+      "timebox": "Up to two engineering days with local synthetic fixtures. Pin inputs and resource limits before execution. No paid calls, live provisioning or runtime admission.",
+      "state": "open"
+    },
+    {
+      "id": "A06",
+      "title": "research(forge): recover applicable engineering decisions across agent replacement",
+      "milestone": "M6 Native forge replacement",
+      "labels": [
+        "research",
+        "area/forge"
+      ],
+      "dependencies": [
+        "R07",
+        "R08",
+        "P01"
+      ],
+      "objective": "Can a replacement agent reuse a past decision without inheriting obsolete advice or hidden authority? Inform [G01](https://github.com/gonz0w/codevium/issues/31) authorized history and discovery (CV-013, CV-017).",
+      "deliverables": [
+        "Compare checkpoint-only handoff with retrieval of a versioned decision, failed alternative, applicable revisions and supporting evidence. Reuse the [selected-work proposal](https://github.com/gonz0w/codevium/issues/64) to distinguish prior knowledge from permission to act.",
+        "Evaluate the approach against [Beyond the Agent Harness](https://arxiv.org/abs/2611.06946) and [Meta-Engineering Harnesses for AI-Native Software Production](https://arxiv.org/abs/2605.25665). Record reproducible evidence, limitations and a recommendation or next experiment."
+      ],
+      "acceptance": [
+        "After replacement, reproduce an applicable decision and identify why a previous approach failed without a transcript. Measure lookup cost, repeated failed attempts and incorrect reuse.",
+        "Change dependencies, supersede a decision and revoke membership. Reject stale evidence and unauthorized project access, including through derived indexes. Retrieval cannot select work or renew budgets."
+      ],
+      "timebox": "Up to two engineering days with local synthetic fixtures. Pin inputs and resource limits before execution. No paid calls, live provisioning or runtime admission.",
+      "state": "open"
+    },
+    {
+      "id": "A07",
+      "title": "research(agents): compare adaptive agent allocation with fixed concurrency",
+      "milestone": "M5 Autonomous operation",
+      "labels": [
+        "research",
+        "area/agents"
+      ],
+      "dependencies": [
+        "A03",
+        "B01"
+      ],
+      "objective": "When does adding or removing agents improve verified throughput under contention? Inform [B02](https://github.com/gonz0w/codevium/issues/51) workload analysis and [O01](https://github.com/gonz0w/codevium/issues/22) coordination trials (CV-011, CV-016, CV-024).",
+      "deliverables": [
+        "Compare serial, fixed-width and adaptive allocation on matched independent, shared-file and A03 semantic-conflict schedules. Freeze work, decision rules, capability limits, fairness targets and total resources first.",
+        "Evaluate the approach against [TheBotCompany](https://arxiv.org/abs/2603.25928) and [Passes Alone, Fails Together](https://arxiv.org/abs/2609.25396). Record reproducible evidence, limitations and a recommendation or next experiment."
+      ],
+      "acceptance": [
+        "Report accepted outcomes, tail latency, starvation, resource use, coordination and repair cost, including blocked and failed attempts. Keep unavailable inference costs unknown.",
+        "Inject a lost worker, quota exhaustion and stale claims. Replacement cannot reset spend, expand authority or accept stale work. Preserve the B01 workload and production gates."
+      ],
+      "timebox": "Up to two engineering days with local synthetic fixtures. Pin inputs and resource limits before execution. No paid calls, live provisioning or runtime admission.",
+      "state": "open"
+    },
+    {
+      "id": "A08",
+      "title": "research(operations): exercise sustained operation under overlapping incidents",
+      "milestone": "M5 Autonomous operation",
+      "labels": [
+        "research",
+        "area/operations"
+      ],
+      "dependencies": [
+        "A04",
+        "R10"
+      ],
+      "objective": "How reliably does bounded repair work when alerts overlap and earlier actions change later failures? Inform [O01](https://github.com/gonz0w/codevium/issues/22) unattended qualification (CV-004, CV-007, CV-016, CV-021).",
+      "deliverables": [
+        "Compare isolated incidents with a seeded continuous schedule mixing a bad release, dependency drift, noise and controller replacement. Retain state and remaining spend throughout the continuous run.",
+        "Evaluate the approach against [SRE-Marathon](https://arxiv.org/abs/2609.33023) and [SREGym](https://arxiv.org/abs/2605.07161). Record reproducible evidence, limitations and a recommendation or next experiment."
+      ],
+      "acceptance": [
+        "Independently score detection, attribution, mitigation and sustained recovery per fault. Include downtime, regressions from attempted fixes, interventions, leaked resources and unresolved incidents.",
+        "Require fresh observations through a declared recovery window. A quiet alert stream cannot prove recovery. Preserve partial failures and stop new effects when authority or budget ends."
+      ],
+      "timebox": "Up to two engineering days with local synthetic fixtures. Pin inputs and resource limits before execution. No paid calls, live provisioning or runtime admission.",
+      "state": "open"
+    },
+    {
+      "id": "A09",
+      "title": "research(delivery): verify deployed behavior independently of readiness",
+      "milestone": "M4 FWS delivery",
+      "labels": [
+        "research",
+        "area/delivery"
+      ],
+      "dependencies": [
+        "K04",
+        "R06",
+        "R11"
+      ],
+      "objective": "What evidence distinguishes a working deployment from a healthy-looking process? Inform [G02](https://github.com/gonz0w/codevium/issues/32), [I01](https://github.com/gonz0w/codevium/issues/34) and [D01](https://github.com/gonz0w/codevium/issues/21) release checks (CV-006, CV-009, CV-020).",
+      "deliverables": [
+        "Compare readiness alone with independent behavior and configuration checks on a fresh synthetic target. Bind observations to the accepted revision, artifact, plan, environment and policy.",
+        "Evaluate the approach against [FDE-Bench](https://arxiv.org/abs/2609.27571) and [DevOps-Gym](https://arxiv.org/abs/2601.20882). Record reproducible evidence, limitations and a recommendation or next experiment."
+      ],
+      "acceptance": [
+        "An always-green health endpoint with broken session expiration must fail. Distinguish build, readiness, behavior and plan conformance. Include a good control and a misrouted dependency.",
+        "Reject observations replayed after replacement or config drift. Missing probes or unsupported provider operations leave explicit gaps. Synthetic evidence cannot qualify FWS."
+      ],
+      "timebox": "Up to two engineering days with local synthetic fixtures. Pin inputs and resource limits before execution. No paid calls, live provisioning or runtime admission.",
+      "state": "open"
+    },
+    {
+      "id": "A10",
+      "title": "research(factory): evaluate factory improvements by replaying past failures",
+      "milestone": "M6 Native forge replacement",
+      "labels": [
+        "research",
+        "area/factory"
+      ],
+      "dependencies": [
+        "A05",
+        "A06",
+        "A08"
+      ],
+      "objective": "Can failure history improve future engineering outcomes without allowing the factory to weaken its own acceptance rules? Inform [S01](https://github.com/gonz0w/codevium/issues/36) comparison and self-hosting (CV-006, CV-022, CV-023).",
+      "deliverables": [
+        "Use sanitized A05 and A08 cases with A06 evidence links. Separate defect origin, missed check and repair location, recording unknowns. Propose one scoped change to a design template or coordination rule.",
+        "Evaluate the approach against [Beyond the Agent Harness](https://arxiv.org/abs/2611.06946), [Meta-Engineering Harnesses for AI-Native Software Production](https://arxiv.org/abs/2605.25665), and [DevOps-Gym](https://arxiv.org/abs/2601.20882). Record reproducible evidence, limitations and a recommendation or next experiment."
+      ],
+      "acceptance": [
+        "Freeze a baseline, independent acceptance, budget and held-out failures before replay. Compare recurrence, healthy outcomes, false blocks, interventions and total cost on both historical and unseen cases.",
+        "Reject changes that erase failures, weaken checks or expand authority. Record regressions, a rollback condition and an adopt, reject or investigate recommendation. Replay cannot change live policy."
+      ],
+      "timebox": "Up to two engineering days with local synthetic fixtures. Pin inputs and resource limits before execution. No paid calls, live provisioning or runtime admission.",
       "state": "open"
     }
   ]
