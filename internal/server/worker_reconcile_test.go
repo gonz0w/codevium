@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/gonz0w/codevium/internal/source"
+	"github.com/gonz0w/codevium/internal/wire"
 	"github.com/gonz0w/codevium/internal/worker"
 	"github.com/jackc/pgx/v5"
 )
@@ -20,7 +21,26 @@ func observationSQL(v custodyFixture, a workerAllocation, history []workerTransi
 		body, _ := source.Canonical(h)
 		rows = append(rows, []any{h.Version, h.State, body})
 	}
-	return []revisionSQL{allocationRoleSQL(), row, {kind: "rows", fragment: "FROM codevium.worker_transitions", rows: rows}, wfClock(v.f.now.Add(25 * time.Second))}
+	steps := []revisionSQL{allocationRoleSQL(), row, {kind: "rows", fragment: "FROM codevium.worker_transitions", rows: rows}}
+	if a.State == "complete" {
+		data, _ := source.Canonical(worker.ResultRecord{ArtifactRequestID: a.ArtifactRequest, Result: a.Result})
+		body, _ := source.Canonical(wire.Response{Schema: "codevium.responses/v1", Category: "ok", RequestID: a.Job.ID, Incarnation: v.a.Incarnation, Versions: wire.Versions{Task: 3}, Data: data})
+		digest, _ := source.ObjectID("worker-result-request", map[string]any{"facility": a.FacilityID, "job": a.Job})
+		steps = append(steps, revisionSQL{kind: "row", fragment: "action='worker:execute'", values: []any{digest, body, 200}, check: func(args []any) {
+			if args[0] != a.Job.ProjectID || args[1] != a.Job.OwnerID || args[2] != a.Job.ID {
+				panic("wrong original result scope")
+			}
+		}})
+	}
+	if a.Result.ArtifactBlob != "" {
+		steps = append(steps, revisionSQL{kind: "row", fragment: "action='worker:artifact'", values: []any{workerArtifactResponse(v.a, int64(len(v.body))), 200}, check: func(args []any) {
+			if args[0] != a.Job.ProjectID || args[1] != a.Job.OwnerID || args[2] != v.a.RequestID {
+				panic("wrong original artifact scope")
+			}
+		}})
+		steps = append(steps, blobSQL(a.Result.ArtifactBlob, v.body)...)
+	}
+	return append(steps, wfClock(v.f.now.Add(25*time.Second)))
 }
 func observedInitial(v custodyFixture) (workerAllocation, []workerTransition) {
 	a := workerAllocation{FacilityID: strings.Repeat("6", 64), Job: v.a.Job, State: "unknown", Version: 3, Result: initialWorkerResult(v.a.Job)}
@@ -214,6 +234,66 @@ func TestWorkerReconciliationRejectsMissingWrongOrChangedRetirementCustody(t *te
 			tx.done()
 			if err == nil || got.Allocation.Job.ID != "" || tx.commits != 0 {
 				t.Fatal("incomplete custody history exposed as resolved", err)
+			}
+		})
+	}
+}
+
+func TestWorkerRestartRequiresOriginalReceiptsAndBytes(t *testing.T) {
+	for _, problem := range []string{"missing result", "different facility", "different outcome", "different artifact key", "missing custody", "foreign custody", "oversize", "missing blob", "changed blob", "expired after read"} {
+		t.Run(problem, func(t *testing.T) {
+			v := allocationInput(t)
+			a, history := completedObservation(v)
+			steps := observationSQL(v, a, history)
+			switch problem {
+			case "missing result":
+				steps[3].err = pgx.ErrNoRows
+				steps = steps[:4]
+			case "different facility":
+				steps[3].values[0] = strings.Repeat("0", 64)
+				steps = steps[:4]
+			case "different outcome", "different artifact key":
+				var reply wire.Response
+				if source.DecodeCanonical(steps[3].values[1].([]byte), &reply) != nil {
+					t.Fatal("result fixture")
+				}
+				other := worker.ResultRecord{ArtifactRequestID: a.ArtifactRequest, Result: a.Result}
+				if problem == "different outcome" {
+					other.Result.Outcome = "failed"
+				} else {
+					other.ArtifactRequestID = strings.Repeat("8", 32)
+				}
+				reply.Data, _ = source.Canonical(other)
+				body, _ := source.Canonical(reply)
+				if !validWorkerResultReceipt(body, 200, a.Job.ID) {
+					t.Fatal("expected individually valid receipt")
+				}
+				steps[3].values[1] = body
+				steps = steps[:4]
+			case "missing custody":
+				steps[4].err = pgx.ErrNoRows
+				steps = steps[:5]
+			case "foreign custody":
+				v.a.Job.Epoch++
+				steps[4].values[0] = workerArtifactResponse(v.a, int64(len(v.body)))
+				steps = steps[:5]
+			case "oversize":
+				steps[5].values[0] = int(v.p.Limits.ArtifactBytes) + 1
+				steps = steps[:6]
+			case "missing blob":
+				steps[5].err = pgx.ErrNoRows
+				steps = steps[:6]
+			case "changed blob":
+				steps[6].values[0] = make([]byte, len(v.body))
+				steps = steps[:7]
+			case "expired after read":
+				steps[7] = wfClock(v.f.state.validUntil)
+			}
+			tx := v.f.tx(t, steps)
+			got, err := inspectWorkerAllocation(context.Background(), tx, v.f.state, a.Job, v.p, a.FacilityID)
+			tx.done()
+			if err == nil || got.Allocation.Job.ID != "" || tx.commits != 0 || tx.rollbacks != 1 {
+				t.Fatal("restart returned an unverified completion or wrote state", err)
 			}
 		})
 	}

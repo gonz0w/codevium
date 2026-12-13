@@ -88,6 +88,7 @@ const (
 	pilotRecovery
 	productionRecovery
 	projectAdministration
+	workerRecovery
 )
 
 func TestPostgresMultiProcessPublicationRecoveryAPI(t *testing.T) {
@@ -115,7 +116,7 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 	if !contractPlatform(lab, runtime.GOOS, runtime.GOARCH, firstWorkflow) {
 		t.Fatal("owned contract platform or component scope mismatch")
 	}
-	if firstWorkflow && os.Getenv("CODEVIUM_TEST_ADMIN_BINARY") == "" {
+	if firstWorkflow && scenario != workerRecovery && os.Getenv("CODEVIUM_TEST_ADMIN_BINARY") == "" {
 		t.Fatal("integrated first-workflow requires the exact captured Admin binary")
 	}
 	started := time.Now()
@@ -275,7 +276,7 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 	var acceptancePort uint16
 	var loseAcceptance *atomic.Bool
 	var acceptanceObserved <-chan struct{}
-	if firstWorkflow && !projectAdmin {
+	if firstWorkflow && !projectAdmin && scenario != workerRecovery {
 		acceptancePort, loseAcceptance, acceptanceObserved = commitBridgeTarget(t, deadline, database, pgCert, pgKey, "INSERT INTO codevium.acceptances(")
 	}
 	var api *Server
@@ -324,7 +325,9 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 				}
 			}
 		}
-		if !projectAdmin {
+		if scenario == workerRecovery {
+			installWorkerFixture(&initial.Snapshot.Registry, c, peer)
+		} else if !projectAdmin {
 			governingVerifier, governingSigner = attachGoverningVerifier(t, ca, caKey, &initial.Snapshot.Registry)
 		}
 		input.Witness = signInstall(t, initial, signer)
@@ -482,7 +485,7 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 		if measuredAPIs != 3 || totalAPIPeaks <= 0 {
 			t.Error("API resource evidence incomplete")
 		}
-		if firstWorkflow && adminResources.measured != 2 {
+		if firstWorkflow && scenario != workerRecovery && adminResources.measured != 2 {
 			t.Error("Admin replacement resource evidence incomplete")
 		}
 		if combinedPeaks > 1<<30 {
@@ -614,6 +617,12 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 	database.Port = bridgePort
 	first, process := startAPI(1)
 	second, _ := startAPI(2)
+	if scenario == workerRecovery {
+		direct := database
+		direct.Port = owner.Port
+		workerRecoveryContract(t, deadline, admin, sql, direct, pgCert, pgKey, nonce, incarnation, workflowController, clientB, certB, clientA, second, process, startAPI)
+		return
+	}
 	makeClient := func(cert tls.Certificate) *http.Client {
 		roots := x509.NewCertPool()
 		roots.AddCert(ca)
