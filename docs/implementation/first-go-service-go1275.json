@@ -1,0 +1,69 @@
+{
+  "source_commit": "909f45f35e6a2fa012617109053bd50e4c2d7a7d",
+  "service": "examples/first-go-service",
+  "service_tree": "8a9ddf54e1606a97e178cf26916975d80dcbca78",
+  "source_sha256": {
+    "docs/acceptance.md": "6722056d48983fcf66baae87fb7f4b9a829fc961d689153cf2c54fbc32d4b66f",
+    "docs/brief.md": "6761b2287ae8539b966faf6817a5af3c9c172eddbd9fb82e4dee35c347316e0b",
+    "docs/decision.md": "33095d2182216bcc132ff5ff99e859d2c887538e5f4782930112a4eb70c9cb53",
+    "docs/research.md": "87c4b8b45aefa81bc7629fac6e07d54cc7fd3f2e0b5cd99685db2dfb66f84875",
+    "go.mod": "3195081078112af37ba25ae376957c40161929b5e563eb6abc59cfc301774ec8",
+    "main.go": "05debf08d177f180f309e8070abd2d57d4672c294d709056a3b536971fa3a576"
+  },
+  "worker_build_plan_sha256": "76503a0d08605bc4b1c29a08e04c919f7bcc7bc3cc9e6748c481d10041377082",
+  "compiler_archive_sha256": "fc3e42ad253316ca380b8c79650e5949a2070035240bcba14020400eef19d2b0",
+  "compiler_binary_sha256": "36596af896fb5cf4601a7a061e2df0df2a9367179692a0bf11a230908ffbf972",
+  "environment": {
+    "GOOS": "freebsd",
+    "GOARCH": "amd64",
+    "GOAMD64": "v1",
+    "CGO_ENABLED": "0",
+    "GOENV": "off",
+    "GOWORK": "off",
+    "GOPROXY": "off",
+    "GOSUMDB": "off",
+    "GOVCS": "off",
+    "GOTOOLCHAIN": "local",
+    "GOTELEMETRY": "off",
+    "GOFLAGS": "-mod=readonly",
+    "GOMAXPROCS": "4"
+  },
+  "command": [
+    "go",
+    "build",
+    "-trimpath",
+    "-buildvcs=false",
+    "-ldflags=-s -w",
+    "-o",
+    "../artifact",
+    "."
+  ],
+  "builds": [
+    {
+      "clean_build": 1,
+      "bytes": 5800106,
+      "sha256": "4ed94a9abe4a435b149beb4147b3b80188b788f699713918dc8526f2225e63d5",
+      "elapsed_seconds": 4.218
+    },
+    {
+      "clean_build": 2,
+      "bytes": 5800106,
+      "sha256": "4ed94a9abe4a435b149beb4147b3b80188b788f699713918dc8526f2225e63d5",
+      "elapsed_seconds": 3.992
+    }
+  ],
+  "native_execution": false,
+  "compiler": "go version go1.27.5 darwin/arm64",
+  "build_info": [
+    "artifact: go1.27.5",
+    "\tpath\texample.test/codevium-health",
+    "\tmod\texample.test/codevium-health\t(devel)\t",
+    "\tbuild\t-buildmode=exe",
+    "\tbuild\t-compiler=gc",
+    "\tbuild\t-trimpath=true",
+    "\tbuild\tCGO_ENABLED=0",
+    "\tbuild\tGOARCH=amd64",
+    "\tbuild\tGOOS=freebsd",
+    "\tbuild\tGOAMD64=v1"
+  ]
+}
