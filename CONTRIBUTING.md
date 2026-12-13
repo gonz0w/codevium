@@ -1,5 +1,6 @@
 # Contributing
 
+Follow the [pinned delivery standard and local limits](docs/engineering/agent-tasks.md#delivery-and-ownership).
 Choose a ready issue from [the backlog](docs/backlog/README.md). Read its
 dependencies and acceptance criteria before starting. Research changes produce
 dated findings, reproducible experiments, and a decision or a precise next test.
@@ -16,7 +17,7 @@ use verified signatures. Bootstrap uses the suite's existing maintainer identity
 Choose a complete working outcome as the PR boundary. Default to one active
 integration branch/PR covering its related issues, prerequisite research,
 admitted decisions, implementation, regression tests, qualification and docs.
-Keep focused signed commits and separate issue IDs for traceability. Add related
+Keep focused signed commits and separate issue IDs for traceability. Add selected
 follow-on work to the same PR and update its title/description as the outcome
 develops. A passing check, completed experiment or finished issue is a checkpoint;
 continue ready dependent work without requiring an intermediate merge.

@@ -2,26 +2,21 @@
 
 ## Current execution priority
 
-Start with B01/B02 in [the canonical backlog](docs/backlog/backlog.json), under
-[ADR 0016](docs/adr/0016-production-server-priority.md). The owner's first-release
-requirement is production operation for thousands of active agents across hundreds
-of repositories. PostgreSQL is the server metadata direction. The [production packet](docs/milestones/B-production-server/admission.md) is admitted
-for implementation under ADR 0017 from bounded actual PostgreSQL/security-recovery
-evidence. Continue B02 implementation and qualification on the same integration
-branch/PR. [The source content API](docs/implementation/production-server.md) is implemented
-and tested with actual PostgreSQL TLS and independent API processes. Binary
-publication and durable actor/action-scoped receipts have actual COMMIT-loss/
-API-death recovery tests. The local PR54 assembly reconciles DB-time heartbeat
-renewal with strict content/revision/heartbeat receipt validation and fresh
-charter checks on replay. Existing native reports qualify only their recorded
-inputs; the assembled source still needs actual PostgreSQL/platform checks.
-The [first-work workflow](docs/milestones/B-production-server/first-workflow.md)
-connects atomic creation, claim, checkpoint, private publication and retrieval in
-staged PostgreSQL source. Its public activation and actual database/mTLS/restart
-qualification, workers and full BS-T01..10/CV-T17 remain open. K05 completion
-is not a prerequisite. Preserve existing checks and evidence; avoid further local
-fixture optimization as a substitute for the required server. The sequence below
-describes the earlier local milestone and is subordinate to this priority.
+Start with [B03 #59](https://github.com/gonz0w/codevium/issues/59), the first
+workflow within [B02 #51](https://github.com/gonz0w/codevium/issues/51).
+[ADR 0016](docs/adr/0016-production-server-priority.md) sets production priority.
+B01 admitted the [PostgreSQL design](docs/milestones/B-production-server/admission.md).
+
+Compare the installed local path and staged tests with the production command
+allowlist in the [workflow contract](docs/milestones/B-production-server/first-workflow.md).
+Keep the route closed until the exact production candidate passes its activation
+gates. Verify controller creation, claim, checkpoint, publication and replacement
+retrieval through mTLS, including revoked authority, lost COMMIT and API death.
+Retain original request IDs and receipts across restart.
+
+Follow the [release queue](docs/backlog/README.md#work-queue) for worker and
+delivery dependencies. Neither the local demonstration nor the staged results
+establish the multi-project capacity and recovery targets in BS-T01..10/CV-T17.
 
 ## First usable deployment
 
@@ -71,8 +66,8 @@ capability-sized batches, not a separate PR for every issue.
    resolves the remaining choices. Read the [M2 packet](docs/milestones/M2-local-kernel/README.md)
    and the [source](docs/implementation/source-store.md) /
    [work](docs/implementation/agent-work.md) /
-   [infrastructure](docs/implementation/infrastructure.md) implementation guides, then execute
-   the remaining K05 qualification matrix with its admitted gates. K04 binds its
+   [infrastructure](docs/implementation/infrastructure.md) implementation guides for the earlier
+   kernel work. K05 remains separate from production delivery. K04 binds its
    verified artifact and accepted source to K03 plan/intent in one transaction;
    controller `step` then drives committed effects outside the SQL transaction.
 3. Claim a coherent issue or related batch in GitHub. Record the candidate

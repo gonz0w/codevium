@@ -1,5 +1,9 @@
 # Initial research source manifest
 
+The [October 31 selected-work investigation](selected-work/README.md) binds its
+own inspected current/historical source and proposes a G01 contract. It is separate
+from this initial reference inventory and does not admit runtime behavior.
+
 Recorded October 14, 2026. These are reference inputs, not selected runtime
 dependencies. Experiments must pin their own source/tool/platform versions.
 

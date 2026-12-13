@@ -7,7 +7,7 @@ integrated the source-only adapter through [PR67](https://github.com/gonz0w/code
 Ordinary source hygiene and applicable native qualification are separate results.
 Use [source admission and recovery](ci-activation.md) for the standing procedure;
 [issue #56](https://github.com/gonz0w/codevium/issues/56) owns the actual transition
-evidence and remaining documentation acceptance.
+evidence.
 
 GitHub remains the bootstrap development control plane. Jobs reuse the existing
 private macOS ARM64 runner and pinned tools. A source result establishes no product
@@ -20,7 +20,15 @@ activates no Actions job and changes no current gate below. Its
 provenance and separately admitted workflow/publication/native actions. Data-check
 success is not source acceptance, required `repo-hygiene` or native success.
 
+[ADR 0018](../adr/0018-bsd-lab-platform-profiles.md) separates BSD lab services
+from host tooling and external clients. Its proposed BSD fixtures do not change
+existing runner selection, evidence or required checks.
+
 ## Active gates
+
+The [product route](local-product-ci.md) supplies all three required checks
+for reviewed, labeled product PRs. Its dedicated runner verifies the bound
+merge with the full verifier. The following describes the source route.
 
 PRs require actual `repo-hygiene`, `pr-title` and `dco` results from GitHub Actions.
 Hygiene uses an independently admitted verifier root, exact content contracts,
@@ -228,7 +236,41 @@ source-only acceptance does not run or clear them.
 
 Under [ADR 0013](../adr/0013-current-verification-and-qualification-history.md), full native verification evaluates each current native check against unchanged bounds. Historical same-input failures are retained and reported separately instead of making `all_runs_passed=false` when every current schedule passed. Source CI checks archived evidence integrity without turning it into fresh native execution. Known unresolved evidence is tracked in the input-bound M2 blocker inventory and prevents `make qualify` from succeeding, including on a clean runner cache. Clearing that history requires evidence-backed disposition, never a cache reset or an override flag.
 
-## Proposed local product workflow
+## Local product workflow
 
-The [manual product check](local-product-ci.md) runs the full verifier on a
-separately reviewed PR composition. Issue #78 tracks admission and activation.
+The [product check](local-product-ci.md) runs the full verifier on a
+separately reviewed PR composition. For admitted PRs labeled `codevium-product`,
+it supplies the required `repo-hygiene` result. Manual dispatch is diagnostic.
+[Issue #78](https://github.com/gonz0w/codevium/issues/78) records activation.
+
+## Bounded runner storage
+
+Storage prevention C02 uses the optional Agent Temper guard from reviewed revision
+`1c9e9fb7e5e1152691dbc669d5f7222a7c0c377d`, copied as
+`tools/storage_guard.py` with local attribution. This is separate from any pinned
+method bundle; it does not claim a new Temper adoption or activate a runner.
+
+Before linking the scoped cache, `tools/ci-cache.py` checks its actual external
+location. Local defaults are 20 GB allocated retained output, 2 GB additional peak
+allocation and 200 GB host free-space reserve, all decimal bytes. The reserve must
+still remain after that peak. The check repeats even when the cache link already
+exists. Exceeding a limit stops attachment; changing a limit requires reviewed
+local policy, not a retry that disables the guard. This snapshot does not reserve
+space: concurrent jobs need combined peak accounting and further substantial
+stages must preflight their own external output roots. It does not bound every
+native workload or prevent all writers on the host.
+
+Keep downloaded pinned tools distinct from compiler caches and owned run output.
+Keep source, necessary small reproducers, compact text results and unresolved
+failure evidence. Use one verified reusable input per identity instead of dated
+full copies. Disposable runs must clean only their own explicitly disposable
+outputs on success, failure and interruption, preserving required diagnostics.
+Never purge an entire cache tree: it can contain tool releases, source, fuzz seeds
+and retained products. VM backing dependencies and active holds remain protected.
+Record retained bytes and host free space at handoff, including output outside
+the repository. No automatic retrospective cleanup is authorized by this rule.
+
+The guard can also inspect staged or current-tree Git blobs. That optional command
+is not yet wired into Codevium's admission path. The changed cache helper requires
+current C01 exact-source admission and all existing checks before actual use;
+source tests alone do not establish live enforcement or native qualification.

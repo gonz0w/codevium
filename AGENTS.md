@@ -41,10 +41,10 @@
 15. Batch related research and implementation around a coherent decision or
     working capability. Default to one active integration PR for the outcome,
     spanning related issues, prerequisite research, admitted decisions,
-    implementation, regression tests, qualification and docs. Add related work
-    to that branch/PR; an experiment, passing CI run or completed issue is a
+    implementation, regression tests, qualification and docs. Add selected ready
+    work to that branch/PR; an experiment, passing CI run or completed issue is a
     checkpoint, not a reason to stop for a merge. Continue through ready dependent
-    work within the batch. Split only for an independent outcome, an actual
+    members. Record new discoveries for selection before expanding the batch. Split only for an independent outcome, an actual
     dependency/access boundary or a material review/recovery risk; record why.
     Keep issue traceability and focused commits without a PR per issue or phase.
 16. Keep the factory lean and coherent. Added dependencies and services must
@@ -61,3 +61,17 @@ use the policy's bounded role routing, explicit fallback and default serial limi
 The lead owns tracker updates and integration and verifies returned evidence;
 final review must be separate from authorship. Routing grants no permissions,
 concurrency or native authority, and source parsing does not prove runtime use.
+
+## Task context
+
+Use the [local task context](docs/engineering/agent-tasks.md) to prepare a compact
+work packet and find the repository commands for the selected issue. Apply the
+[pinned delivery standard and local limits](docs/engineering/agent-tasks.md#delivery-and-ownership).
+
+## Storage at handoff
+
+Follow the [bounded runner storage policy](docs/engineering/ci.md#bounded-runner-storage).
+Account for external tool caches and task workspaces, not only the checkout.
+Retain source and compact useful evidence; do not keep full per-run output by
+habit. Exceeding a budget stops new generation, not preservation of active work.
+Existing cleanup approval and source/native admission boundaries remain binding.

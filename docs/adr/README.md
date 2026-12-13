@@ -16,6 +16,7 @@
 | [0012](0012-eight-builder-governed-fixture.md) | Accepted for bounded M2 implementation | Explicit eight-builder/fifty-file fixed profile, independent HTTP acceptance and native client accounting. |
 | [0013](0013-current-verification-and-qualification-history.md) | Accepted for bounded M2 verification | Current-attempt CI outcomes and portable unresolved qualification history without numeric changes. |
 | [0016](0016-production-server-priority.md) | Accepted direction and execution priority; runtime admission pending B01 | PostgreSQL server metadata and first-release capacity for thousands of active agents across hundreds of repositories; B01/B02 precede further local-proof optimization. |
+| [0018](0018-bsd-lab-platform-profiles.md) | Accepted platform scope and source-only design direction | BSD services, host/guest/client profiles and explicit fixture/observer/ownership admission blockers. |
 | [0019](0019-source-review-and-explicit-qualification.md) | Accepted design/local source; activation pending | Candidate data review, portable execution and explicit native qualification with unchanged merge/release gates. |
 
 Research findings become decisions through an ADR with evidence, consequences,
