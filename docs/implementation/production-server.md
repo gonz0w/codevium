@@ -427,3 +427,10 @@ changed. Only the staged pilot repaired a conflict and obtained signed
 acceptance. The read lab was removed, the two workflow containers stopped
 with their private data retained, and the Mac's test VM stopped.
 These runs did not upgrade a deployment or qualify a new QEMU worker image.
+
+On signed source `2e4fd30`, all three research batches passed. The refreshed
+[product record](work-results.json) and advisory scan match all 289 product
+inputs. Go 1.27.5 passed 2,159 cases across 21 race-tested packages, three
+bounded fuzz targets, six interrupted schedules, 30 normal schedules and
+40 of 40 reviewed cases. Two historical M2 blockers remain open. These
+results do not qualify full M2 or production throughput.
