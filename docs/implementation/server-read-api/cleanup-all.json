@@ -106,5 +106,11 @@
     "container_absent": true,
     "volume_absent": true,
     "private_directory_absent": true
+  },
+  {
+    "run": "02a8002053d742b5afa9ce3a7a96830a",
+    "container_absent": true,
+    "volume_absent": true,
+    "private_directory_absent": true
   }
 ]

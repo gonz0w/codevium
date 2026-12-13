@@ -6,8 +6,8 @@ stages the signed initial authority, writes the witness, and activates the
 project. The controller, verifier and two agents have separate client profiles.
 All services bind to loopback. Keep the state directory private.
 
-The exercised configuration uses Apple Silicon macOS, PostgreSQL 18.6 and
-QEMU with Apple Hypervisor. Worker builds use an offline Go 1.27.4 Linux ARM64
+The current configuration requires Apple Silicon macOS, PostgreSQL 18.6 and
+QEMU with Apple Hypervisor. Worker builds use an offline Go 1.27.5 Linux ARM64
 module with a root verifier executable. The ordinary build uses vendored or
 standard-library dependencies. Additional package builds can use an offline
 module proxy embedded in the trusted build image.
@@ -23,7 +23,7 @@ file and 1,024-file bounds.
 
 ## Install and start
 
-Use the repository's pinned Go 1.27.4 compiler. Supply PostgreSQL's
+Use the repository's pinned Go 1.27.5 compiler. Supply PostgreSQL's
 `bin` directory and an unused private state path with a short absolute path.
 
 ```sh
@@ -117,7 +117,7 @@ Recovery reads that command, the committed receipt and the dependency bytes, the
 the immutable revision ID. It works after the claim lease has expired.
 An unresolved receipt does not establish that publication failed.
 
-Prepare the build and test images with the official Go 1.27.2 Linux ARM64
+Prepare the build and test images with the official Go 1.27.5 Linux ARM64
 archive. The image builder checks the archive against its pinned SHA-256.
 Supply a trusted Alpine ARM64 virt kernel as `KERNEL` and a trusted QEMU
 aarch64 executable as `QEMU`.
@@ -1031,6 +1031,6 @@ and backlog checks, all 61 foundation tests, lint and secret scanning passed.
 Repository-wide `make verify` still stops at the comparison between the
 current read-API source and module graph and the archived native run.
 
-The 1.27.4 installer verifies signed local bundles built with Go 1.27.2 and 1.27.4. New releases and worker builds require the current compiler. Regenerate the worker images with the pinned Linux ARM64 distribution before starting a new validation. Existing signatures, receipts and manifest IDs retain their original compiler identity.
+The 1.27.5 installer verifies signed local bundles built with Go 1.27.2, 1.27.4 and 1.27.5. New releases and worker builds require the current compiler. Regenerate the worker images with the pinned Linux ARM64 distribution before starting a new validation. Existing signatures, receipts and manifest IDs retain their original compiler identity.
 
 On November 29 the patched worker detected overlapping edits, validated the repaired Go service, and returned signed acceptance for revision `9e994b9f05af02aae7ac273bdf031936a50deae3408b302b2a56184383e53f0a`, receipt `641396af072cfeb61658691bf7c72e7d`. The exported artifact reported Go 1.27.4. A separate worker release build used previously accepted Codevium revision `7cfd8075188c2f6fe4290cfa56e4f5b39f416da3e72adeddc22c188007db8725`. In an isolated installation the patched installer activated release `9e0e87e02ef771382897ec47ea8646e28495f0a2fdb8c6e637e54a9bfa8b0c05` (1.27.4), rolled back to `07b2b32c0c2d0e86e8a53ecbc0cdd280fcb96a2beb5ae6acd7fda0bdb34b7145` (1.27.2), and restored the 1.27.4 build. Each activation checked the signature, expected release ID and all three embedded compiler versions.

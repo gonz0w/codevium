@@ -405,3 +405,25 @@ Only the staged pilot exercises governance. This evidence covers the local
 Linux ARM64 component and the unmerged executable. Public activation still
 requires the applicable review and publication checks. No live installation
 was upgraded. BSD, provider and full B02/CV-T17 gates remain open.
+
+## First-work requalification with Go 1.27.5 · December 13, 2026
+
+The [first product job](https://github.com/gonz0w/codevium/actions/runs/49140503222/job/151164072416)
+stopped before the product matrix because the recorded security scan covered
+older source. The source scan with Go 1.27.4 then reported six standard-library
+advisories (GO-2026-7037, 7038, 7039, 7049, 7051 and 7052). All specified
+Go 1.27.5 as the fix. The [updated scan](security-review.json) recorded zero
+findings for the source, CLI and Linux server. The installer continues to
+verify signed 1.27.2 and 1.27.4 releases. Signing and new worker execution
+require 1.27.5. The release and manifest regressions passed with the new pin.
+
+The [rerun plan](https://github.com/gonz0w/codevium/issues/59#issuecomment-7677207653)
+applied the same method and limits to the changed compiler. The
+[read and heartbeat case](server-read-api/evidence/02a8002053d742b5afa9ce3a7a96830a/result.json)
+passed in 12.91 s. The [workflow records](b03-go1275-results.json) cover
+the ordinary server (46.92 s) and staged pilot (58.97 s).
+The production client recovered both Go files after the server and owner
+changed. Only the staged pilot repaired a conflict and obtained signed
+acceptance. The read lab was removed, the two workflow containers stopped
+with their private data retained, and the Mac's test VM stopped.
+These runs did not upgrade a deployment or qualify a new QEMU worker image.
