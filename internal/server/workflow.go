@@ -104,15 +104,22 @@ func validWorkflowCheckpoint(cp revisionCheckpoint) bool {
 	return true
 }
 
-// Parsing the proposed application route grants no activation authority. The
-// production ServeHTTP still calls parseCommand/command (heartbeat only).
+// The staged recovery fixture and both local modes share this HTTP allowlist.
+// workflowEnvelope also validates internal worker commands. Validating such
+// a command must never expose it over the pilot or first-work HTTP routes.
 func parseWorkflowCommand(r *http.Request) (wire.Command, error) {
 	c, err := readCommand(r)
 	if err != nil {
 		return c, err
 	}
-	return workflowEnvelope(c)
+	switch c.Action {
+	case "create-objective", "claim", "checkpoint", "publish-revision", "inspect", "heartbeat", "compose", "publish-evidence":
+		return workflowEnvelope(c)
+	default:
+		return c, fault(405, "unsupported-action")
+	}
 }
+
 func workflowEnvelope(c wire.Command) (wire.Command, error) {
 	b, err := source.Canonical(c)
 	if err != nil {
@@ -175,23 +182,31 @@ func workflowEnvelope(c wire.Command) (wire.Command, error) {
 	return c, nil
 }
 
-// This is the complete staged request path, not a simulator. It authenticates
-// the actual peer against PostgreSQL and calls the production transactions.
-// Normal production dispatch remains held. The explicit local POC joins this
-// path through its narrower six-action parser; it grants no native acceptance.
+// This wider entry point stays confined to the pilot handlers and staged fixture.
 func (s *Server) workflow(ctx context.Context, r *http.Request, project string) ([]byte, string, bool, error) {
-	return s.workflowRequest(ctx, r, project, parseWorkflowCommand)
-}
-func (s *Server) workflowRequest(ctx context.Context, r *http.Request, project string, parse func(*http.Request) (wire.Command, error)) ([]byte, string, bool, error) {
-	if r.TLS == nil || len(r.TLS.PeerCertificates) == 0 {
-		return nil, "", false, fault(401, "identity-rejected")
-	}
-	c, err := parse(r)
+	c, err := parseWorkflowCommand(r)
 	if err != nil {
 		return nil, "", false, err
 	}
+	return s.dispatchWorkflow(ctx, r, project, c, pilotHTTP)
+}
+
+type workflowOrigin uint8
+
+const (
+	firstWorkHTTP workflowOrigin = iota
+	pilotHTTP
+	internalWorker
+)
+
+// Only a transaction known to have aborted can be retried. Every attempt
+// reauthenticates. An ambiguous COMMIT must be resolved by its receipt.
+func (s *Server) dispatchWorkflow(ctx context.Context, r *http.Request, project string, c wire.Command, origin workflowOrigin) ([]byte, string, bool, error) {
+	if r.TLS == nil || len(r.TLS.PeerCertificates) == 0 {
+		return nil, "", false, fault(401, "identity-rejected")
+	}
 	for attempt := 0; attempt < 3; attempt++ {
-		body, inc, replayed, e := s.workflowCommand(ctx, r.TLS.PeerCertificates, project, c)
+		body, inc, replayed, e := s.workflowCommand(ctx, r.TLS.PeerCertificates, project, c, origin)
 		var pg *pgconn.PgError
 		if errors.As(e, &pg) && (pg.Code == "40001" || pg.Code == "40P01") && ctx.Err() == nil {
 			continue
@@ -200,7 +215,7 @@ func (s *Server) workflowRequest(ctx context.Context, r *http.Request, project s
 	}
 	return nil, "", false, fault(503, "unavailable")
 }
-func (s *Server) workflowCommand(ctx context.Context, certs []*x509.Certificate, project string, c wire.Command) ([]byte, string, bool, error) {
+func (s *Server) workflowCommand(ctx context.Context, certs []*x509.Certificate, project string, c wire.Command, origin workflowOrigin) ([]byte, string, bool, error) {
 	c, err := workflowEnvelope(c)
 	if err != nil {
 		return nil, "", false, err
@@ -208,6 +223,10 @@ func (s *Server) workflowCommand(ctx context.Context, certs []*x509.Certificate,
 	tx, state, err := s.authenticate(ctx, certs, project, c.Action)
 	if err != nil {
 		return nil, "", false, err
+	}
+	if origin == firstWorkHTTP && !firstWorkPrincipal(c.Action, state.class) {
+		rollback(tx)
+		return nil, "", false, fault(403, "scope-rejected")
 	}
 	return s.workflowTransaction(ctx, tx, state, project, c)
 }

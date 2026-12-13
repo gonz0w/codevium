@@ -193,7 +193,7 @@ func TestCheckExecutableMode(t *testing.T) {
 
 func TestCheckBuildInfo(t *testing.T) {
 	valid := func(name string) *debug.BuildInfo {
-		return &debug.BuildInfo{GoVersion: "go1.27.4", Path: module + "/cmd/" + name,
+		return &debug.BuildInfo{GoVersion: "go1.27.5", Path: module + "/cmd/" + name,
 			Settings: []debug.BuildSetting{{Key: "GOOS", Value: "darwin"}, {Key: "GOARCH", Value: "arm64"}, {Key: "CGO_ENABLED", Value: "0"}}}
 	}
 	for _, name := range Names() {
@@ -208,9 +208,14 @@ func TestCheckBuildInfo(t *testing.T) {
 		}
 	}
 	legacy := valid("codevium-client")
-	legacy.GoVersion = "go1.27.2"
-	if err := checkBuildInfo("codevium-client", legacy, true); err != nil {
-		t.Fatalf("legacy signed readback rejected: %v", err)
+	for _, v := range []string{"go1.27.2", "go1.27.4"} {
+		legacy.GoVersion = v
+		if err := checkBuildInfo("codevium-client", legacy, true); err != nil {
+			t.Fatalf("legacy signed readback for %s rejected: %v", v, err)
+		}
+		if CheckBuildInfo("codevium-client", legacy) == nil {
+			t.Fatalf("legacy compiler %s accepted for signing", v)
+		}
 	}
 	legacy.GoVersion = "go1.27.3"
 	if checkBuildInfo("codevium-client", legacy, true) == nil {

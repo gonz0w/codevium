@@ -419,8 +419,7 @@ func writeFault(w http.ResponseWriter, e error) {
 	_, _ = w.Write(body)
 }
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	// Production has one fixed command dispatcher. Qualification may exercise
-	// the staged implementation from a test binary without a product flag.
+	// The production command route never selects pilot governance or worker dispatch.
 	s.serveHTTP(w, r, s.command)
 }
 func (s *Server) serveHTTP(w http.ResponseWriter, r *http.Request, command func(context.Context, *http.Request, string) ([]byte, string, bool, error)) {

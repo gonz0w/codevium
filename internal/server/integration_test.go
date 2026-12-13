@@ -80,22 +80,37 @@ func leaf(t *testing.T, ca *x509.Certificate, key *ecdsa.PrivateKey, id, hostnam
 	}
 	return pair, cert, certPEM, keyPEM
 }
+
+type postgresScenario int
+
+const (
+	publicationRecovery postgresScenario = iota
+	pilotRecovery
+	productionRecovery
+	projectAdministration
+)
+
 func TestPostgresMultiProcessPublicationRecoveryAPI(t *testing.T) {
-	runPostgresContract(t, false)
+	runPostgresContract(t, publicationRecovery)
 }
 func TestPostgresFirstWorkflowRecoveryAPI(t *testing.T) {
-	runPostgresContract(t, true)
+	runPostgresContract(t, pilotRecovery)
+}
+func TestPostgresProductionFirstWorkAPI(t *testing.T) {
+	runPostgresContract(t, productionRecovery)
 }
 func TestPostgresProjectAdminAPI(t *testing.T) {
-	runPostgresContractCase(t, true, true)
+	runPostgresContract(t, projectAdministration)
 }
-func runPostgresContract(t *testing.T, firstWorkflow bool) {
-	runPostgresContractCase(t, firstWorkflow, false)
-}
-func runPostgresContractCase(t *testing.T, firstWorkflow, projectAdmin bool) {
+func runPostgresContract(t *testing.T, scenario postgresScenario) {
+	firstWorkflow := scenario != publicationRecovery
+	projectAdmin := scenario == projectAdministration
 	lab := os.Getenv("CODEVIUM_TEST_SERVER_LAB")
 	if lab != "owned-linux-arm64" && lab != "owned-darwin-arm64-component" {
 		t.Skip("requires the explicitly owned PostgreSQL/TLS server-contract lab")
+	}
+	if scenario == productionRecovery && lab != "owned-linux-arm64" {
+		t.Fatal("production executable case requires the owned Linux fixture")
 	}
 	if !contractPlatform(lab, runtime.GOOS, runtime.GOARCH, firstWorkflow) {
 		t.Fatal("owned contract platform or component scope mismatch")
@@ -170,7 +185,7 @@ func runPostgresContractCase(t *testing.T, firstWorkflow, projectAdmin bool) {
 		t.Fatal("lab port mismatch")
 	}
 	databaseName := "codevium"
-	localPilot := mac && firstWorkflow && !projectAdmin
+	localPilot := mac && scenario == pilotRecovery
 	if localPilot {
 		databaseName = "codevium_poc"
 	}
@@ -496,7 +511,7 @@ func runPostgresContractCase(t *testing.T, firstWorkflow, projectAdmin bool) {
 		cmd := exec.CommandContext(deadline, binary, "--config", file)
 		if localPilot {
 			cmd = exec.CommandContext(deadline, binary, "--local-poc", "--config", file)
-		} else if firstWorkflow && !projectAdmin {
+		} else if scenario == pilotRecovery {
 			self, err := os.Executable()
 			if err != nil {
 				t.Fatal("test binary unavailable")
@@ -635,7 +650,7 @@ func runPostgresContractCase(t *testing.T, firstWorkflow, projectAdmin bool) {
 		}
 		return body
 	}
-	// Exercise the real production read client before the staged workflow, with
+	// Exercise the real production read client before the selected workflow, with
 	// the same current mTLS identity and verified server root. This does not
 	// widen the public command dispatcher or claim a separate native CLI run.
 	remote, err := serverclient.New(first, caPEM, clientA)
@@ -679,7 +694,7 @@ func runPostgresContractCase(t *testing.T, firstWorkflow, projectAdmin bool) {
 		adminDatabase.Port = adminPort
 		principalRotationContracts(t, deadline, admin, adminDatabase, workflowInstall, workflowSigner, workflowWitnessDirectory, workflowController, certFile, keyFile, dir, caPEM, agentA, agentNew, clientA, first, second, actor, newCert, incarnation, loseAdminCommit, adminCommitObserved, adminResources)
 		agentA = agentNew
-		firstWorkflowContracts(t, deadline, admin, agentA, agentB, first, second, c, actor, peer, incarnation, loseCommit, commitObserved, process, startAPI, makeClient, ca, caKey, database, workflowController, makeClient(governingVerifier), governingSigner, loseAcceptance, acceptanceObserved, localPilot)
+		firstWorkflowContracts(t, deadline, admin, agentA, agentB, first, second, c, actor, peer, incarnation, loseCommit, commitObserved, process, startAPI, makeClient, ca, caKey, database, workflowController, makeClient(governingVerifier), governingSigner, loseAcceptance, acceptanceObserved, localPilot, scenario == productionRecovery)
 		return
 	}
 	var page projectPage

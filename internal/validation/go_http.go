@@ -114,7 +114,7 @@ func RunReviewedGoHTTP(ctx context.Context, m Manifest, reviewedTreeID string, t
 		}
 	}
 	lines := strings.Split(strings.TrimSpace(string(module)), "\n")
-	if len(lines) != 3 || !strings.HasPrefix(lines[0], "module ") || !source.ValidPath(strings.TrimPrefix(lines[0], "module ")) || lines[1] != "" || (lines[2] != "go 1.27.2" && lines[2] != "go 1.27.4") {
+	if len(lines) != 3 || !strings.HasPrefix(lines[0], "module ") || !source.ValidPath(strings.TrimPrefix(lines[0], "module ")) || lines[1] != "" || (lines[2] != "go 1.27.2" && lines[2] != "go 1.27.4" && lines[2] != "go 1.27.5") {
 		return nil, nil, errors.New("supported standard-library Go module required")
 	}
 	artifact, failed, _, err := runMeasured(ctx, m, tree, blobs, scratch, cache, true)

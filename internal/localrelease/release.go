@@ -118,7 +118,7 @@ func checkBuildInfo(name string, info *debug.BuildInfo, signedReadback bool) err
 	if info == nil || info.Path != module+"/cmd/"+name {
 		return errors.New("release executable does not match its Codevium command")
 	}
-	if info.GoVersion != toolchain.Current && !(signedReadback && info.GoVersion == toolchain.Legacy) {
+	if info.GoVersion != toolchain.Current && !(signedReadback && toolchain.Historical(info.GoVersion)) {
 		return errors.New("unexpected local release Go compiler")
 	}
 	settings := map[string]string{}

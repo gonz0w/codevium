@@ -39,6 +39,25 @@ class NativeServerEvidence(unittest.TestCase):
             self.assertTrue(all(SERVER.is_read_api_source(name) for name in captured))
             self.assertFalse(SERVER.is_read_api_source('internal/server/local.log'))
 
+    def test_production_case_is_explicit_and_requires_the_workflow_fixture(self):
+        self.assertEqual(SERVER.contract_test(False, False), 'TestPostgresMultiProcessPublicationRecoveryAPI')
+        self.assertEqual(SERVER.contract_test(True, False), 'TestPostgresFirstWorkflowRecoveryAPI')
+        self.assertEqual(SERVER.contract_test(True, True), 'TestPostgresProductionFirstWorkAPI')
+        with self.assertRaises(ValueError):
+            SERVER.contract_test(False, True)
+
+    def test_production_proof_requires_exact_pass_and_both_markers(self):
+        test = 'TestPostgresProductionFirstWorkAPI'
+        passed = f'--- PASS: {test} (13.12s)'
+        fetch = 'production client verified the checkpoint revision, tree and both Go service files'
+        recovery = 'production first-work: --config replicas and replacement passed'
+        full = '\n'.join((fetch, recovery, passed))
+        SERVER.require_test_pass(full, test)
+        for output in ('', full.replace('PASS', 'SKIP'), full.replace(test, 'TestPostgresFirstWorkflowRecoveryAPI'),
+                       full.replace(fetch, ''), full.replace(recovery, ''), full + '\n' + passed):
+            with self.subTest(output=output), self.assertRaises(ValueError):
+                SERVER.require_test_pass(output, test)
+
     def test_complete_positive_record(self):
         self.assertEqual(SERVER.resource_evidence(output())['conservative_api_peak_sum_bytes'], 67108864)
 

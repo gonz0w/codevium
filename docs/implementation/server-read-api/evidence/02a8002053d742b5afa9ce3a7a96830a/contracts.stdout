@@ -1,0 +1,13 @@
+=== RUN   TestPostgresMultiProcessPublicationRecoveryAPI
+    integration_test.go:726: heartbeat oracle: DB-time lease/deadline, exact duplicate/replay, unchanged version/checkpoint, stale owner/lock-wait expiry, independent project, current authority and lost-COMMIT recovery passed
+    integration_test.go:727: publication oracle: one cross-replica receipt/effect, independent write, actor/action isolation, quota rollback, actual lost COMMIT, expired/incarnation replay passed
+    integration_test.go:728: API death at backend-observed pre-COMMIT boundary: no acknowledged success; same-key retry on second process committed once
+    integration_test.go:743: stalled/canceled maximum upload: byte admission, no authority lock over client IO, reservation reclamation and no receipt passed
+    integration_test.go:859: actual PostgreSQL TLS, two independent API processes plus restart, durable publication/receipts and server-confirmed lost COMMIT acknowledgment, project/charter isolation, current cert/root revocation, binary integrity and fresh-anchor denial passed in 11.912s
+    integration_test.go:129: Linux control kernel high-water RSS bytes: 185794560
+    integration_test.go:577: Linux API process 3 kernel high-water RSS bytes: 225185792
+    integration_test.go:577: Linux API process 2 kernel high-water RSS bytes: 149757952
+    integration_test.go:577: Linux API process 1 kernel high-water RSS bytes: 19185664
+    integration_test.go:481: conservative sum of all API process high-water RSS bytes (including restart): 394129408
+--- PASS: TestPostgresMultiProcessPublicationRecoveryAPI (11.92s)
+PASS

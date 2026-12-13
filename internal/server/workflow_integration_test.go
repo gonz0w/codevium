@@ -9,13 +9,14 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/json"
+	"encoding/pem"
 	"fmt"
 	"io"
 	"net"
 	"net/http"
-	"net/http/httptest"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"sync/atomic"
@@ -23,6 +24,7 @@ import (
 	"time"
 
 	"github.com/gonz0w/codevium/internal/security"
+	"github.com/gonz0w/codevium/internal/serverclient"
 	"github.com/gonz0w/codevium/internal/source"
 	"github.com/gonz0w/codevium/internal/wire"
 	"github.com/jackc/pgx/v5"
@@ -101,7 +103,7 @@ func TestPostgresFirstWorkflowAPIChild(t *testing.T) {
 	}
 }
 
-func firstWorkflowContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, agent, peerClient *http.Client, first, second, foreign, actor, peer, inc string, lose *atomic.Bool, observed <-chan struct{}, process *exec.Cmd, startAPI func(int) (string, *exec.Cmd), makeClient func(tls.Certificate) *http.Client, ca *x509.Certificate, caKey *ecdsa.PrivateKey, database DatabaseConfig, controlPair tls.Certificate, verifier *http.Client, signer ed25519.PrivateKey, loseAcceptance *atomic.Bool, acceptanceObserved <-chan struct{}, localPilot bool) {
+func firstWorkflowContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, agent, peerClient *http.Client, first, second, foreign, actor, peer, inc string, lose *atomic.Bool, observed <-chan struct{}, process *exec.Cmd, startAPI func(int) (string, *exec.Cmd), makeClient func(tls.Certificate) *http.Client, ca *x509.Certificate, caKey *ecdsa.PrivateKey, database DatabaseConfig, controlPair tls.Certificate, verifier *http.Client, signer ed25519.PrivateKey, loseAcceptance *atomic.Bool, acceptanceObserved <-chan struct{}, localPilot, production bool) {
 	t.Helper()
 	sql := func(q string, args ...any) {
 		t.Helper()
@@ -165,6 +167,31 @@ func firstWorkflowContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, 
 	payload := createWorkflowPayload{Budget: 80, Deadline: now.Unix() + 240, InitialTask: initialWorkflowTask{ID: taskID, Checkpoint: cp}}
 	c := wire.Command{Action: "create-objective", ExpiresUnix: now.Unix() + 45, Incarnation: &inc, ObjectiveID: &objective, RequestID: key(100), Schema: "codevium.commands/v1"}
 	c.Payload, _ = source.Canonical(payload)
+	if production {
+		// Use otherwise valid pilot envelopes. A role or DB denial would not prove
+		// that the production surface excluded these actions before authentication.
+		for i, cmd := range localPOCCommands() {
+			if cmd.Action != "compose" && cmd.Action != "publish-evidence" {
+				continue
+			}
+			cmd.Incarnation = &inc
+			cmd.ExpiresUnix = clock().Unix() + 45
+			cmd.RequestID = key(220 + i)
+			command(controlClient, first, project, cmd, 405)
+		}
+		_, enqueue, _, _, _ := enqueueInput()
+		command(controlClient, second, project, enqueue, 405)
+		pair := payload
+		extra := payload.InitialTask
+		extra.ID = key(230)
+		pair.SecondTask = &extra
+		invalid := c
+		invalid.Payload, _ = source.Canonical(pair)
+		command(controlClient, second, project, invalid, 400)
+		if count(`SELECT count(*) FROM codevium.requests WHERE project_id=$1 AND request_id=$2`, project, c.RequestID) != 0 {
+			t.Fatal("unsupported creation retained a request")
+		}
+	}
 	denied := c
 	denied.RequestID = key(101)
 	command(agent, first, project, denied, 403)
@@ -277,6 +304,26 @@ func firstWorkflowContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, 
 	manifest := []byte(fmt.Sprintf(`[{"blob":%q,"kind":"file","mode":420,"path":"hello.txt"}]`, blob))
 	readVersion := revisionOracleID("read", []byte(`{"blob":null,"exists":false,"kind":null,"members":[],"mode":null,"path":"hello.txt"}`))
 	dependencies := []byte(fmt.Sprintf(`{"reads":[{"path":"hello.txt","version":%q}],"revisions":[],"writes":["hello.txt"]}`, readVersion))
+	var module []byte
+	if production {
+		// Real, source-bound service files supplied by the driver. Construct the
+		// canonical manifest and dependency IDs independently from the server.
+		module, err = os.ReadFile("go.mod")
+		if err != nil || len(module) == 0 {
+			t.Fatal("missing Go module fixture")
+		}
+		sourceBody, err = os.ReadFile("main.go")
+		if err != nil || len(sourceBody) == 0 {
+			t.Fatal("missing Go service fixture")
+		}
+		blob = oracleBlobID(sourceBody)
+		manifest = []byte(fmt.Sprintf(`[{"blob":%q,"kind":"file","mode":420,"path":"go.mod"},{"blob":%q,"kind":"file","mode":420,"path":"main.go"}]`, oracleBlobID(module), blob))
+		absent := func(name string) string {
+			return revisionOracleID("read", []byte(fmt.Sprintf(`{"blob":null,"exists":false,"kind":null,"members":[],"mode":null,"path":%q}`, name)))
+		}
+		dependencies = []byte(fmt.Sprintf(`{"reads":[{"path":"go.mod","version":%q},{"path":"main.go","version":%q}],"revisions":[],"writes":["go.mod","main.go"]}`, absent("go.mod"), absent("main.go")))
+		uploadRequest(t, ownerClient, first, project, oracleBlobID(module), key(231), inc, clock().Unix()+45, module, 200)
+	}
 	changeID := strings.Repeat("7", 32)
 	treeID := revisionOracleID("tree", manifest)
 	revisionBody := []byte(fmt.Sprintf(`{"change_id":%q,"dependencies":%s,"parent_id":null,"tree_id":%q}`, changeID, dependencies, treeID))
@@ -468,6 +515,39 @@ func firstWorkflowContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, 
 	if err != nil || response.StatusCode != 200 || !bytes.Equal(actual.Bytes(), sourceBody) || oracleBlobID(actual.Bytes()) != blob {
 		t.Fatal("replacement retrieved different actual source bytes")
 	}
+	if production {
+		// Fetch as the replacement through the normal production client. Never
+		// resubmit the publication or take the revision ID from an owner receipt.
+		pair := replacementClient.Transport.(*http.Transport).TLSClientConfig.Certificates[0]
+		roots := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: ca.Raw})
+		client, err := serverclient.New(restarted, roots, pair)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer client.Close()
+		inspect.RequestID = key(232)
+		inspect.ExpiresUnix = clock().Unix() + 45
+		saved, err := source.Canonical(inspect)
+		if err != nil {
+			t.Fatal(err)
+		}
+		parent := t.TempDir()
+		if err := os.Chmod(parent, 0700); err != nil {
+			t.Fatal(err)
+		}
+		output := filepath.Join(parent, "service")
+		fetched, err := client.FetchRevision(ctx, project, saved, output)
+		if err != nil || fetched.RevisionID != revisionID || fetched.TreeID != treeID {
+			t.Fatal("replacement could not fetch exact service", err)
+		}
+		for name, want := range map[string][]byte{"main.go": sourceBody, "go.mod": module} {
+			got, err := os.ReadFile(filepath.Join(output, name))
+			if err != nil || !bytes.Equal(got, want) {
+				t.Fatal("replacement source differs", name)
+			}
+		}
+		t.Log("production client verified the checkpoint revision, tree and both Go service files")
+	}
 	// Real quota refusal must roll back the second objective, first task, queue
 	// reservation and request, while the first workflow's durable state survives.
 	sql(`UPDATE codevium.project_usage SET limit_bytes=used_bytes WHERE project_id=$1`, project)
@@ -483,84 +563,88 @@ func firstWorkflowContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, 
 		t.Fatal("quota refusal left partial work")
 	}
 	sql(`UPDATE codevium.project_usage SET limit_bytes=$2 WHERE project_id=$1`, project, 512<<20)
-	// Two tasks are queued atomically in one objective, then claimed by separate
-	// authenticated agents. Check persisted ownership independently of replies.
-	pair := quota
-	pair.RequestID = key(116)
-	pair.BaseRevision = &revisionID
-	pair.ExpiresUnix = clock().Unix() + 45
-	secondID := strings.Repeat("a", 32)
-	payload.InitialTask.Checkpoint.Role = "expiration"
-	payload.InitialTask.Checkpoint.Grant.Paths = []string{"expiration.go"}
-	secondCheckpoint := payload.InitialTask.Checkpoint
-	secondCheckpoint.Role = "cache"
-	secondCheckpoint.Grant.Paths = []string{"cache.go"}
-	payload.SecondTask = &initialWorkflowTask{ID: secondID, Checkpoint: secondCheckpoint}
-	pair.Payload, _ = source.Canonical(payload)
-	firstResponse := command(controlClient, restarted, project, pair, 200)
-	replayResponse := command(controlClient, second, project, pair, 200)
-	if replayResponse.replayed != "true" || !bytes.Equal(firstResponse.body, replayResponse.body) {
-		t.Fatal("two-task replay differs from original response")
-	}
-	var pairReply wire.Response
-	var both createdWorkflow
-	if source.DecodeCanonical(firstResponse.body, &pairReply) != nil ||
-		source.DecodeCanonical(pairReply.Data, &both) != nil || both.TaskID != extraTask ||
-		both.SecondTask == nil || both.SecondTask.TaskID != secondID ||
-		count(`SELECT count(*) FROM codevium.tasks WHERE project_id=$1 AND objective_id=$2 AND checkpoint_id IS NOT NULL AND state='ready' AND source_revision=$3`, project, extraObjective, revisionID) != 2 ||
-		count(`SELECT count(*) FROM codevium.queue_slots WHERE project_id=$1 AND task_id IN ($2,$3)`, project, extraTask, secondID) != 2 {
-		t.Fatal("atomic two-task create or queue state differs")
-	}
-	// This fixture already owns one task from the restart case. Reserve two
-	// further active places through the disposable lab's capacity policy.
-	sql(`UPDATE codevium.project_queue SET active_limit=3 WHERE project_id=$1`, project)
-	for i, spec := range []struct {
-		id, owner, path string
-		client          *http.Client
-	}{{extraTask, actor, "expiration.go", agent}, {secondID, peer, "cache.go", peerClient}} {
-		cmd := pair
-		cmd.Action, cmd.TaskID, cmd.ExpectedVersion = "claim", &spec.id, 1
-		cmd.RequestID = key(117 + i)
-		cmd.Payload = json.RawMessage(`{}`)
-		wrongBase := cmd
-		wrongBase.BaseRevision = nil
-		wrongBase.RequestID = key(130 + i)
-		command(spec.client, restarted, project, wrongBase, 409)
-		claimed := decodeTask(command(spec.client, restarted, project, cmd, 200).body)
-		if claimed.Owner == nil || *claimed.Owner != spec.owner || claimed.TaskID != spec.id || claimed.SourceRevision == nil || *claimed.SourceRevision != revisionID ||
-			count(`SELECT count(*) FROM codevium.tasks WHERE project_id=$1 AND objective_id=$2 AND id=$3 AND owner=$4 AND state='owned'`, project, extraObjective, spec.id, spec.owner) != 1 {
-			t.Fatal("separate task ownership was not recorded")
+	if !production {
+		// Two tasks are queued atomically in one objective, then claimed by separate
+		// authenticated agents. Check persisted ownership independently of replies.
+		pair := quota
+		pair.RequestID = key(116)
+		pair.BaseRevision = &revisionID
+		pair.ExpiresUnix = clock().Unix() + 45
+		secondID := strings.Repeat("a", 32)
+		payload.InitialTask.Checkpoint.Role = "expiration"
+		payload.InitialTask.Checkpoint.Grant.Paths = []string{"expiration.go"}
+		secondCheckpoint := payload.InitialTask.Checkpoint
+		secondCheckpoint.Role = "cache"
+		secondCheckpoint.Grant.Paths = []string{"cache.go"}
+		payload.SecondTask = &initialWorkflowTask{ID: secondID, Checkpoint: secondCheckpoint}
+		pair.Payload, _ = source.Canonical(payload)
+		firstResponse := command(controlClient, restarted, project, pair, 200)
+		replayResponse := command(controlClient, second, project, pair, 200)
+		if replayResponse.replayed != "true" || !bytes.Equal(firstResponse.body, replayResponse.body) {
+			t.Fatal("two-task replay differs from original response")
 		}
-		// Independent byte oracle for each edit. Both candidates keep hello.txt and
-		// add one distinct file in canonical path order.
-		edited := []byte("package fixture\n")
-		newBlob := oracleBlobID(edited)
-		newManifest := []byte(fmt.Sprintf(`[{"blob":%q,"kind":"file","mode":420,"path":%q},{"blob":%q,"kind":"file","mode":420,"path":"hello.txt"}]`, newBlob, spec.path, blob))
-		readID := revisionOracleID("read", []byte(fmt.Sprintf(`{"blob":null,"exists":false,"kind":null,"members":[],"mode":null,"path":%q}`, spec.path)))
-		deps := []byte(fmt.Sprintf(`{"reads":[{"path":%q,"version":%q}],"revisions":[],"writes":[%q]}`, spec.path, readID, spec.path))
-		for j, part := range [][]byte{edited, newManifest, deps} {
-			uploadRequest(t, spec.client, restarted, project, oracleBlobID(part), key(133+i*4+j), inc, clock().Unix()+45, part, 200)
+		var pairReply wire.Response
+		var both createdWorkflow
+		if source.DecodeCanonical(firstResponse.body, &pairReply) != nil ||
+			source.DecodeCanonical(pairReply.Data, &both) != nil || both.TaskID != extraTask ||
+			both.SecondTask == nil || both.SecondTask.TaskID != secondID ||
+			count(`SELECT count(*) FROM codevium.tasks WHERE project_id=$1 AND objective_id=$2 AND checkpoint_id IS NOT NULL AND state='ready' AND source_revision=$3`, project, extraObjective, revisionID) != 2 ||
+			count(`SELECT count(*) FROM codevium.queue_slots WHERE project_id=$1 AND task_id IN ($2,$3)`, project, extraTask, secondID) != 2 {
+			t.Fatal("atomic two-task create or queue state differs")
 		}
-		tree := revisionOracleID("tree", newManifest)
-		change := key(150 + i)
-		id := revisionOracleID("revision", []byte(fmt.Sprintf(`{"change_id":%q,"dependencies":%s,"parent_id":%q,"tree_id":%q}`, change, deps, revisionID, tree)))
-		cmd.Action, cmd.RequestID, cmd.ExpectedVersion, cmd.WorkerEpoch = "publish-revision", key(137+i*4), claimed.Version, claimed.OwnerEpoch
-		cmd.ExpiresUnix = clock().Unix() + 45
-		cmd.Payload = json.RawMessage(fmt.Sprintf(`{"change_id":%q,"dependencies_blob":%q,"intent":"shared baseline proposal","manifest_blob":%q,"parent_id":%q,"tree_id":%q}`, change, oracleBlobID(deps), oracleBlobID(newManifest), revisionID, tree))
-		reply := command(spec.client, restarted, project, cmd, 200)
-		if !bytes.Contains(reply.body, []byte(id)) || count(`SELECT count(*) FROM codevium.revisions r JOIN codevium.changes c ON c.project_id=r.project_id AND c.id=r.change_id WHERE r.project_id=$1 AND c.objective_id=$2 AND r.id=$3 AND r.parent_id=$4`, project, extraObjective, id, revisionID) != 1 {
-			t.Fatal("agent publication did not retain shared baseline")
+		// This fixture already owns one task from the restart case. Reserve two
+		// further active places through the disposable lab's capacity policy.
+		sql(`UPDATE codevium.project_queue SET active_limit=3 WHERE project_id=$1`, project)
+		for i, spec := range []struct {
+			id, owner, path string
+			client          *http.Client
+		}{{extraTask, actor, "expiration.go", agent}, {secondID, peer, "cache.go", peerClient}} {
+			cmd := pair
+			cmd.Action, cmd.TaskID, cmd.ExpectedVersion = "claim", &spec.id, 1
+			cmd.RequestID = key(117 + i)
+			cmd.Payload = json.RawMessage(`{}`)
+			wrongBase := cmd
+			wrongBase.BaseRevision = nil
+			wrongBase.RequestID = key(130 + i)
+			command(spec.client, restarted, project, wrongBase, 409)
+			claimed := decodeTask(command(spec.client, restarted, project, cmd, 200).body)
+			if claimed.Owner == nil || *claimed.Owner != spec.owner || claimed.TaskID != spec.id || claimed.SourceRevision == nil || *claimed.SourceRevision != revisionID ||
+				count(`SELECT count(*) FROM codevium.tasks WHERE project_id=$1 AND objective_id=$2 AND id=$3 AND owner=$4 AND state='owned'`, project, extraObjective, spec.id, spec.owner) != 1 {
+				t.Fatal("separate task ownership was not recorded")
+			}
+			// Independent byte oracle for each edit. Both candidates keep hello.txt and
+			// add one distinct file in canonical path order.
+			edited := []byte("package fixture\n")
+			newBlob := oracleBlobID(edited)
+			newManifest := []byte(fmt.Sprintf(`[{"blob":%q,"kind":"file","mode":420,"path":%q},{"blob":%q,"kind":"file","mode":420,"path":"hello.txt"}]`, newBlob, spec.path, blob))
+			readID := revisionOracleID("read", []byte(fmt.Sprintf(`{"blob":null,"exists":false,"kind":null,"members":[],"mode":null,"path":%q}`, spec.path)))
+			deps := []byte(fmt.Sprintf(`{"reads":[{"path":%q,"version":%q}],"revisions":[],"writes":[%q]}`, spec.path, readID, spec.path))
+			for j, part := range [][]byte{edited, newManifest, deps} {
+				uploadRequest(t, spec.client, restarted, project, oracleBlobID(part), key(133+i*4+j), inc, clock().Unix()+45, part, 200)
+			}
+			tree := revisionOracleID("tree", newManifest)
+			change := key(150 + i)
+			id := revisionOracleID("revision", []byte(fmt.Sprintf(`{"change_id":%q,"dependencies":%s,"parent_id":%q,"tree_id":%q}`, change, deps, revisionID, tree)))
+			cmd.Action, cmd.RequestID, cmd.ExpectedVersion, cmd.WorkerEpoch = "publish-revision", key(137+i*4), claimed.Version, claimed.OwnerEpoch
+			cmd.ExpiresUnix = clock().Unix() + 45
+			cmd.Payload = json.RawMessage(fmt.Sprintf(`{"change_id":%q,"dependencies_blob":%q,"intent":"shared baseline proposal","manifest_blob":%q,"parent_id":%q,"tree_id":%q}`, change, oracleBlobID(deps), oracleBlobID(newManifest), revisionID, tree))
+			reply := command(spec.client, restarted, project, cmd, 200)
+			if !bytes.Contains(reply.body, []byte(id)) || count(`SELECT count(*) FROM codevium.revisions r JOIN codevium.changes c ON c.project_id=r.project_id AND c.id=r.change_id WHERE r.project_id=$1 AND c.objective_id=$2 AND r.id=$3 AND r.parent_id=$4`, project, extraObjective, id, revisionID) != 1 {
+				t.Fatal("agent publication did not retain shared baseline")
+			}
 		}
+		if count(`SELECT count(*) FROM codevium.acceptances WHERE project_id=$1`, project) != 0 || count(`SELECT count(*) FROM codevium.objectives WHERE project_id=$1 AND id=$2 AND accepted_id IS NULL`, project, extraObjective) != 1 {
+			t.Fatal("baseline or publication manufactured acceptance")
+		}
+		t.Log("shared-baseline component: distinct mTLS agents published independently hashed proposals with one exact parent; nil base rejected and acceptance unchanged")
+		// The earlier recovery and source-only cases intentionally retain active
+		// tasks in this disposable fixture. Keep their accounting and admit room
+		// for the separate governed pair and repair.
+		sql(`UPDATE codevium.project_queue SET active_limit=8 WHERE project_id=$1`, project)
+		governedPairContracts(t, ctx, admin, restarted, second, inc, controlClient, agent, peerClient, verifier, signer, loseAcceptance, acceptanceObserved, localPilot)
+	} else if count(`SELECT count(*) FROM codevium.acceptances WHERE project_id=$1`, project) != 0 {
+		t.Fatal("first-work production path accepted a proposal")
 	}
-	if count(`SELECT count(*) FROM codevium.acceptances WHERE project_id=$1`, project) != 0 || count(`SELECT count(*) FROM codevium.objectives WHERE project_id=$1 AND id=$2 AND accepted_id IS NULL`, project, extraObjective) != 1 {
-		t.Fatal("baseline or publication manufactured acceptance")
-	}
-	t.Log("shared-baseline component: distinct mTLS agents published independently hashed proposals with one exact parent; nil base rejected and acceptance unchanged")
-	// The earlier recovery and source-only cases intentionally retain active
-	// tasks in this disposable fixture. Keep their accounting and admit room
-	// for the separate governed pair and repair.
-	sql(`UPDATE codevium.project_queue SET active_limit=8 WHERE project_id=$1`, project)
-	governedPairContracts(t, ctx, admin, restarted, second, inc, controlClient, agent, peerClient, verifier, signer, loseAcceptance, acceptanceObserved, localPilot)
 	// Warm/drain the exact surviving connection, then require an HTTP denial on
 	// that established mTLS session. An unrelated transport error is not proof.
 	warm, err = ownerClient.Get(second + "/v1/projects/" + project + "/content/" + blob)
@@ -578,18 +662,9 @@ func firstWorkflowContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, 
 	if revoked.err != nil || revoked.status != 401 {
 		t.Fatal("revoked established identity did not receive explicit denial", revoked.err, revoked.status)
 	}
-	t.Log("first-workflow actual PostgreSQL/RLS and mTLS: atomic create and duplicate/quota rollback, competing claim, checkpoint, backend-confirmed COMMIT loss, pre-COMMIT API death, restart, real lease expiry/replacement and verified proposal/source retrieval passed; staged test dispatcher only, no public activation or BSD qualification")
-}
-
-// Existing production routing must reject new actions before reaching a database.
-func TestWorkflowProductionHandlerCannotActivateStagedCommands(t *testing.T) {
-	_, c, _ := workflowInput()
-	body, _ := source.Canonical(c)
-	r := commandRequest(body)
-	r.TLS = &tls.ConnectionState{Version: tls.VersionTLS13, PeerCertificates: []*x509.Certificate{{}}}
-	w := httptest.NewRecorder()
-	newServer(nil, "unused").ServeHTTP(w, r)
-	if w.Code != 405 || !strings.Contains(w.Body.String(), "unsupported-action") {
-		t.Fatal("public route activated staged work", w.Code)
+	if production {
+		t.Log("production first-work: --config replicas and replacement passed PostgreSQL/RLS, mTLS, COMMIT loss, API death, lease recovery, quota rollback and revocation")
+		return
 	}
+	t.Log("first-workflow actual PostgreSQL/RLS and mTLS: atomic create and duplicate/quota rollback, competing claim, checkpoint, backend-confirmed COMMIT loss, pre-COMMIT API death, restart, real lease expiry/replacement and verified proposal/source retrieval passed; staged test dispatcher only, no public activation or BSD qualification")
 }

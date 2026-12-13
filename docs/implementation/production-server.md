@@ -288,7 +288,7 @@ remain B02 work on this same integration PR. Real providers, BSD/untrusted execu
 FWS and complete forge replacement keep their dependent gates. No capacity claim
 or paid infrastructure follows from this bounded read fixture.
 
-## Staged first-work workflow
+## First-work workflow
 
 The [owner-approved contract](../milestones/B-production-server/first-workflow.md)
 now connects controller-only atomic objective/explicit initial task creation to
@@ -299,21 +299,138 @@ schema and transaction boundary. Reclaim advances the owner epoch; exact receipt
 replay resolves the original request without repeating queue or quota effects.
 Heartbeat validates the checkpoint lineage and cannot renew beyond its grant.
 
-`workflow` is a staged application entry point using actual current certificate
-authentication and transaction functions. It is deliberately not called by
-`ServeHTTP`; no flag or alternate public route activates it. The public API can
-still run only the previously exposed discovery/content/receipt/heartbeat
-capabilities at their recorded qualification limits. The new workflow cannot yet
-be run end to end through a supported HTTP command route. It needs actual
-PostgreSQL concurrency/RLS, mTLS, COMMIT-loss and restart qualification followed
-by independently reviewed activation under the unchanged native gates. Project
-and identity installation, scheduling, governing acceptance and provider delivery
-remain separate open production work.
+`workflow` handles the staged PostgreSQL fixture and the two explicit local
+modes. They share one HTTP allowlist for first-work and pilot governance.
+Worker enqueue remains internal even when its envelope is well formed.
+The unmerged B03 candidate uses the ordinary `codevium-server --config`
+entry point. Its command route accepts create-objective for one root task
+without a base, claim, checkpoint, task-bound publish-revision, task or
+revision inspection and heartbeat. A proposal never advances the accepted
+base. There is no new server switch. Discovery, content and receipts retain
+their existing routes. The installed local deployment retains its own source
+bounds. The previous heartbeat-only build at `145aa83` is the rollback point.
+Preserve its database and receipts, including unresolved results.
 
 The [focused integration driver](../milestones/B-production-server/first-workflow.md#focused-actual-integration-driver-not-executed)
-now supplies the missing whole-workflow case using the existing PostgreSQL/TLS,
-COMMIT bridge and process fixture. It is explicit opt-in, uses only an admitted
-already-local pinned image with `--pull=never`, and stops/retains its exact owned
-container instead of deleting data. It has not executed. The historical
-ownership/cache/consumed-attempt holds must be reconciled independently before any
-new campaign; changing a run name does not satisfy that precondition.
+exercises the workflow through actual PostgreSQL/RLS, mTLS, a COMMIT bridge
+and process replacement. Preserve the original [execution evidence](https://github.com/gonz0w/codevium/issues/59#issuecomment-7333689398).
+Production activation requires a separate review and qualification of the
+exact production route. Pilot governance and worker commands are outside
+the first production command contract.
+
+## Staged admission check · December 13, 2026
+
+The [admitted test design](../milestones/B-production-server/TDD.md#first-work-implementation-increment)
+and [original workflow](../milestones/B-production-server/first-workflow.md)
+record the initial scope and execution status. The following evidence covers
+BS-T01/02/03/04/08 for this component. It does not change the admitted contract.
+
+The six first-work commands are create-objective, claim, checkpoint,
+publish-revision, inspect and heartbeat. The two additional pilot actions
+are compose and publish-evidence. `TestWorkflowParserPreservesFirstWorkCommands`
+checked all eight identities and `TestLocalPOCDefaultHandlerStillHoldsWorkflow`
+checked the then heartbeat-only boundary at `145aa83`. `TestFirstWorkflowRejectsValidWorkerEnqueueBeforeDatabase`
+requires a valid internal enqueue to fail at the HTTP boundary.
+
+
+[Issue #59](https://github.com/gonz0w/codevium/issues/59) covers the production
+first-work route. On base `612b729efae0126009087de44020989006539de4`, the new
+regression reproduced a valid internal worker enqueue passing the staged HTTP
+parser. After sharing the pilot allowlist, the staged, installed, POC and
+default handlers all returned 405 before database access. Internal enqueue
+tests still passed. Go tests and vet passed for the server, client and both
+command packages using Go 1.27.4.
+
+The reviewed pre-evidence tree was `ce8b152d96f955bf936e29b011eaf5f320befc78`.
+The two existing drivers ran serially on a local Linux ARM64 Podman guest
+with the pinned PostgreSQL image.
+
+| Check | Observation |
+| --- | --- |
+| [Publication and recovery](server-read-api/evidence/65799e1c8bba4506abe904ae7bebd4cc/result.json) | Passed in 11.93 seconds. The disposable read lab was removed and its absence verified. |
+| `--first-workflow --go-archive` with the pinned Linux ARM64 Go archive | Run `455de0d609894d92a2c561dc248e1c37` passed in 54.55 seconds. All 218 common input digests matched the read run. The seven additional inputs were six Admin source files and the Go artifact pins. |
+
+The workflow exercised mTLS and RLS, duplicate and quota rollback, competing
+claims, checkpoint persistence, backend-confirmed COMMIT loss, pre-COMMIT API
+death, restart, lease expiry and retrieval by a different principal. Two agents
+published against the same parent. The independent Go/HTTP check found a
+conflict, one replay-safe repair succeeded and fresh signed acceptance survived
+lost acknowledgment with one acceptance and one intent.
+
+The workflow result SHA-256 is
+`1a6ccc334edcbe973d4acc64d4196b83b05de748c06d589f66a6eb7c0dbccb85`.
+The workflow container stopped, its private fixture was retained and the VM
+was shut down. This run used the staged test child. It does not qualify the
+default server executable for new commands, BSD workers or production scale.
+
+## Production first-work candidate · December 13, 2026
+
+The [B03 qualification scope](https://github.com/gonz0w/codevium/issues/59#issuecomment-7676639922)
+uses the same owned Linux ARM64 PostgreSQL lab. Run `tools/server-contracts.py`
+for the read and heartbeat case. For the production case add
+`--first-workflow --production-server --go-archive PATH` with the pinned Linux
+ARM64 archive. Omitting only `--production-server` selects the wider staged
+pilot, which separately tests conflict repair and signed acceptance.
+
+`TestFirstWorkProductionCommands`, `TestFirstWorkProductionRejectsPilotExtensions`
+and `TestFirstWorkPrincipalBoundary` check the six commands and role restrictions.
+`TestPostgresProductionFirstWorkAPI` starts two real server executables and
+a replacement. It uses the shared BS-T01/02/03/04/08 recovery checks, rejects
+pilot controls and retrieves the exact published `go.mod` and `main.go` from
+`examples/first-go-service` through the production client. The driver requires
+the selected test to pass and both replacement and recovery proofs to appear.
+This case covers source retrieval only. It does not build or deploy the service.
+
+The [independently reviewed tree](https://github.com/gonz0w/codevium/issues/59#issuecomment-7676761618)
+was `9c6a7d6b3dc58cb8281b29f4f5b98d72258df3b7` on `145aa83`. Before the
+change, five new commands failed the production parser regression. The affected
+server, client and command package tests and vet passed with Go 1.27.4, along
+with all 12 driver tests. The three native cases ran serially in the local VM.
+
+| Case | Result |
+| --- | --- |
+| [Read and heartbeat](server-read-api/evidence/64bb95e927e84c2881a58a0b436ab4f8/result.json) | Passed in 12.82 s. Cleanup verified the container, volume and private directory were absent. |
+| Production first-work | Passed in 47.19 s. The competing claims produced one owner. PostgreSQL confirmed a committed proposal after response loss. Its receipt replay charged no extra quota. A separate pre-COMMIT process death left no partial checkpoint. After restart and real lease expiry, the new owner recovered the expected revision from the checkpoint and verified both files. The old epoch and revoked session were refused. No acceptance was written. |
+| Staged pilot | Passed in 53.50 s. Two agents published against one parent. The Go/HTTP test detected a conflict. One repair passed fresh validation and signed acceptance. Recovery after loss of the acceptance acknowledgment found one acceptance and one intent. |
+
+The [workflow records](b03-first-work-results.json) include test output,
+resource peaks, binary hashes and seven inputs in addition to the
+[219 shared inputs](server-read-api/evidence/64bb95e927e84c2881a58a0b436ab4f8/inputs.json).
+All shared hashes matched. Both workflow runs used identical inputs and builds.
+The read archive uses main commit `612b729` for durable source reconstruction.
+Both workflow process groups retired. Their owned containers stopped and their
+private data stayed in custody. The VM returned to its stopped state.
+
+Only the staged pilot exercises governance. This evidence covers the local
+Linux ARM64 component and the unmerged executable. Public activation still
+requires the applicable review and publication checks. No live installation
+was upgraded. BSD, provider and full B02/CV-T17 gates remain open.
+
+## First-work requalification with Go 1.27.5 · December 13, 2026
+
+The [first product job](https://github.com/gonz0w/codevium/actions/runs/49140503222/job/151164072416)
+stopped before the product matrix because the recorded security scan covered
+older source. The source scan with Go 1.27.4 then reported six standard-library
+advisories (GO-2026-7037, 7038, 7039, 7049, 7051 and 7052). All specified
+Go 1.27.5 as the fix. The [updated scan](security-review.json) recorded zero
+findings for the source, CLI and Linux server. The installer continues to
+verify signed 1.27.2 and 1.27.4 releases. Signing and new worker execution
+require 1.27.5. The release and manifest regressions passed with the new pin.
+
+The [rerun plan](https://github.com/gonz0w/codevium/issues/59#issuecomment-7677207653)
+applied the same method and limits to the changed compiler. The
+[read and heartbeat case](server-read-api/evidence/02a8002053d742b5afa9ce3a7a96830a/result.json)
+passed in 12.91 s. The [workflow records](b03-go1275-results.json) cover
+the ordinary server (46.92 s) and staged pilot (58.97 s).
+The production client recovered both Go files after the server and owner
+changed. Only the staged pilot repaired a conflict and obtained signed
+acceptance. The read lab was removed, the two workflow containers stopped
+with their private data retained, and the Mac's test VM stopped.
+These runs did not upgrade a deployment or qualify a new QEMU worker image.
+
+On signed source `2e4fd30`, all three research batches passed. The refreshed
+[product record](work-results.json) and advisory scan match all 289 product
+inputs. Go 1.27.5 passed 2,159 cases across 21 race-tested packages, three
+bounded fuzz targets, six interrupted schedules, 30 normal schedules and
+40 of 40 reviewed cases. Two historical M2 blockers remain open. These
+results do not qualify full M2 or production throughput.

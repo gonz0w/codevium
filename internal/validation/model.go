@@ -154,7 +154,7 @@ func (m Manifest) Check() error {
 	} else {
 		expected = NewManifest(m.Tool, m.Issuer, m.Scope, m.PublicKey, m.CapabilityIDs)
 	}
-	if !reflect.DeepEqual(m, expected) || len(m.PublicKey) != ed25519.PublicKeySize || !source.ValidID(m.Issuer, 32) || !source.ValidID(m.Scope, 32) || len(m.CapabilityIDs) != 2 || !slices.IsSorted(m.CapabilityIDs) || m.CapabilityIDs[0] == m.CapabilityIDs[1] || !filepath.IsAbs(m.Tool.Binary) || (m.Tool.Version != toolchain.Current && m.Tool.Version != toolchain.Legacy) || !toolPlatform(m) {
+	if !reflect.DeepEqual(m, expected) || len(m.PublicKey) != ed25519.PublicKeySize || !source.ValidID(m.Issuer, 32) || !source.ValidID(m.Scope, 32) || len(m.CapabilityIDs) != 2 || !slices.IsSorted(m.CapabilityIDs) || m.CapabilityIDs[0] == m.CapabilityIDs[1] || !filepath.IsAbs(m.Tool.Binary) || (m.Tool.Version != toolchain.Current && !toolchain.Historical(m.Tool.Version)) || !toolPlatform(m) {
 		return errors.New("invalid governed fixture manifest")
 	}
 	return nil

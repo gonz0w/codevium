@@ -110,6 +110,28 @@ func TestGeneralGoManifestBindsChecksAndRejectsImplicitExecution(t *testing.T) {
 	}
 }
 
+func TestGoHTTPCompilerHistory(t *testing.T) {
+	tool := Tool{Argv: []string{"build", "-mod=vendor", "."}, Binary: "/go/bin/go", Version: "go1.27.2", Platform: "linux/arm64"}
+	const issuer = "12222222222222222222222222222222"
+	const scope = "22222222222222222222222222222222"
+	key := make(ed25519.PublicKey, ed25519.PublicKeySize)
+	checks := []HTTPCheck{{ID: "HEALTH", Method: "GET", Path: "/health", Status: 200}}
+	caps := []string{"http-oracle", "local-vm"}
+	seen := make(map[string]bool)
+	for _, v := range []string{"go1.27.2", "go1.27.4", "go1.27.5"} {
+		tool.Version = v
+		m, err := NewGoHTTPManifest(tool, issuer, scope, key, caps, checks)
+		if err != nil || m.Check() != nil || seen[m.ID()] || m.Tool.Version != v {
+			t.Fatalf("manifest lost compiler identity for %s", v)
+		}
+		seen[m.ID()] = true
+	}
+	tool.Version = "go1.27.3"
+	if m, err := NewGoHTTPManifest(tool, issuer, scope, key, caps, checks); err == nil && m.Check() == nil {
+		t.Fatal("unrecognized compiler passed manifest verification")
+	}
+}
+
 func TestGoHTTPManifestBindsOfflineBuildMode(t *testing.T) {
 	tool := Tool{Argv: []string{"build", "-mod=vendor", "."}, Binary: "/go/bin/go", Version: "go1.27.2", Platform: "linux/arm64"}
 	const issuer = "12222222222222222222222222222222"
