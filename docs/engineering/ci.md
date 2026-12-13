@@ -13,6 +13,13 @@ GitHub remains the bootstrap development control plane. Jobs reuse the existing
 private macOS ARM64 runner and pinned tools. A source result establishes no product
 execution guarantee, native qualification, platform support or measured savings.
 
+The owner-approved [C01 separation](../adr/0019-source-review-and-explicit-qualification.md)
+has a finite local candidate-data checker and inert portable/native plan. It
+activates no Actions job and changes no current gate below. Its
+[migration contract](source-review-migration.md) requires protected verifier/result
+provenance and separately admitted workflow/publication/native actions. Data-check
+success is not source acceptance, required `repo-hygiene` or native success.
+
 ## Active gates
 
 PRs require actual `repo-hygiene`, `pr-title` and `dco` results from GitHub Actions.
@@ -52,6 +59,8 @@ It checks the actual Python/SQLite version and SQLite source ID against the
 reviewed macOS runtime pins in its experiment directory. Another linked runtime
 requires a reviewed profile and refreshed evidence; passing Go tests alone does
 not bypass that gate or establish native BSD database support.
+
+Local native verification on Darwin ARM64 records the observed macOS and kernel versions. Any macOS release can run the checks with the required compiler, SDK and toolchain. Each result applies to the inputs and host on which it ran. This November 29, 2026 decision supersedes the October 29 proposal to pin macOS 27.2.
 
 ## Runner trust and operation
 
@@ -218,3 +227,8 @@ source-only acceptance does not run or clear them.
 ## Current checks and qualification history
 
 Under [ADR 0013](../adr/0013-current-verification-and-qualification-history.md), full native verification evaluates each current native check against unchanged bounds. Historical same-input failures are retained and reported separately instead of making `all_runs_passed=false` when every current schedule passed. Source CI checks archived evidence integrity without turning it into fresh native execution. Known unresolved evidence is tracked in the input-bound M2 blocker inventory and prevents `make qualify` from succeeding, including on a clean runner cache. Clearing that history requires evidence-backed disposition, never a cache reset or an override flag.
+
+## Proposed local product workflow
+
+The [manual product check](local-product-ci.md) runs the full verifier on a
+separately reviewed PR composition. Issue #78 tracks admission and activation.

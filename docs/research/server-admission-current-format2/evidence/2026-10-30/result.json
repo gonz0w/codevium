@@ -1,0 +1,71 @@
+{
+  "schema": "codevium.server-admission-component/v1",
+  "date": "2026-10-30",
+  "issues": [
+    "B02/#51",
+    "B03/#59"
+  ],
+  "scope": "current format2 fifteen SQL/storage/witness mechanisms; owned Mac component only",
+  "execution_bundle_sha256": "1b168d7f6cb0cbfcc4459f39bc3292ed8688b54397a0631f86367090b4c634eb",
+  "executed_source_manifest_sha256": "96fe3508ad23f5f1078435022503772d3dc14b1c3dd39c037084033fa64afe1a",
+  "probe_sha256": "8cfd698ea20b4471889074e5e446d1aba06203cfb084adbdc5c392e4a97f39cd",
+  "executed_ddl_sha256": "ffd9dfa82641ae9fa82140d9ca0eeb20bbf38e4acf2b69e9ac5898f25596b606",
+  "private_result_sha256": "58883ed87a4faf15b55efc501f4003dc02b38fd6a53ecc88245ae3ec059a78cf",
+  "passed": true,
+  "contracts": [
+    "complete-ddl-and-nonowner-logins",
+    "own-membership-discovery-and-no-unscoped-content",
+    "global-security-body-and-admin-debt-are-not-runtime-readable",
+    "actor-specific-receipts-and-foreign-write-denial",
+    "composite-foreign-key-and-tree-rollback",
+    "receipt-commit-completeness-and-immutability",
+    "authorization-grants-lock-order-and-separate-usage",
+    "both-pooled-connections-reset-actor-and-scope",
+    "immutable-content-and-quota-constraint",
+    "orphan-intent-and-receipt-rollback",
+    "acceptance-source-and-exact-intent-count-at-commit",
+    "security-epoch-digest-pair-and-admin-receipt-immutability",
+    "signed-monotonic-witness-replay-conflict-failure-and-revocation",
+    "old-active-application-backup-denied-by-fresh-anchor",
+    "current-security-restore-keeps-revocation-content-receipt-and-recovery-debt"
+  ],
+  "prior_measured_seconds": 138.66221387527509,
+  "measured_seconds": 1.1748309170361608,
+  "cumulative_measured_seconds": 139.83704479231125,
+  "total_attempt_seconds": 3.6371766250231303,
+  "probe_high_water_bytes": {
+    "init": 14467072,
+    "revoke": 13762560,
+    "restore": 14499840
+  },
+  "max_cluster_and_extra_allocated_bytes": 92745728,
+  "dump_sha256": "f12c319c6059552ac9d704f314b300bd6b844c0b917ecd2cc39d5f75d1c73db9",
+  "dump_bytes": 156353,
+  "fixture_login_count": 2,
+  "login_expiry_verified_within_one_hour": true,
+  "capability_roles_nologin": [
+    "codevium_worker",
+    "codevium_admin"
+  ],
+  "test_signer_intrinsic_expiry": false,
+  "private_root_mode": "0700",
+  "retained_sensitive_file_modes": "0600",
+  "retirement": {
+    "owned_groups_checked": 121,
+    "owned_groups_absent": true,
+    "loopback_listener_absent": true,
+    "private_bytes_retained": true,
+    "disposal": "not performed"
+  },
+  "independent_result_review": "CLEAR",
+  "current_probe_source_binary_advisory_renewal": "NOT RUN",
+  "current_source_native_read_resource_qualification": false,
+  "global_native_containment_qualified": false,
+  "production_api_qualified": false,
+  "off_host_recovery_qualified": false,
+  "worker_qualified": false,
+  "capacity_qualified": false,
+  "activation_qualified": false,
+  "required_repository_gate_passed": false,
+  "earlier_failed_unknown_evidence_preserved": true
+}

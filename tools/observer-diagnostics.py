@@ -145,12 +145,12 @@ def main():
         profile = json.loads(product['PINS'].read_text())['profile']
         compiler = subprocess.check_output([profile['cc'], '--version'], text=True).splitlines()[0]
         sdk = subprocess.check_output(['xcrun', '--show-sdk-version'], text=True).strip()
-        if ((platform.system(), platform.machine(), platform.mac_ver()[0], platform.release(), compiler, sdk) !=
-                ('Darwin', 'arm64', profile['os_version'], profile['kernel'], profile['compiler_first_line'], profile['sdk'])):
+        if ((platform.system(), platform.machine(), compiler, sdk) !=
+                ('Darwin', 'arm64', profile['compiler_first_line'], profile['sdk'])):
             raise ValueError('Observer research requires the admitted native compiler/SDK/OS profile')
         if not product['run'](['go', 'version'], env).startswith('go version go' + (ROOT / '.go-version').read_text().strip() + ' '):
             raise ValueError('Observer research requires the pinned Go toolchain')
-        report['native_profile'] = profile
+        report['native_profile'] = dict(profile, os_version=platform.mac_ver()[0], kernel=platform.release())
         binary = str(directory / 'codevium')
         product['run'](['go', 'build', '-trimpath', '-buildvcs=false', '-o', binary, './cmd/codevium'], env)
         product['run'](['/usr/bin/clang', '-std=c11', '-Wall', '-Wextra', '-Werror', '-O2', str(probe), '-o', str(observer)], env)

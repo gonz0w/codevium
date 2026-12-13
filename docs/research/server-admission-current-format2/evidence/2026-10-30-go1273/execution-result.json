@@ -1,0 +1,62 @@
+{
+  "passed": true,
+  "bundle_sha256": "f9695d40521745e2a1adb95dfbd5014e99712a7790f1252dc5b1523bd98a995b",
+  "prior_measured_seconds": 139.83704479231125,
+  "measured_seconds": 1.0885310000157915,
+  "native_resource_qualified": false,
+  "capacity_qualified": false,
+  "activation_qualified": false,
+  "production_api_qualified": false,
+  "off_host_recovery_qualified": false,
+  "disposal": "not performed",
+  "fixture_logins": [
+    "codevium_lab (private bootstrap superuser)",
+    "codevium_api"
+  ],
+  "capability_roles_nologin": [
+    "codevium_worker",
+    "codevium_admin"
+  ],
+  "login_expiry_verified_by_probe_init": true,
+  "test_witness_key": {
+    "mode": "0600",
+    "intrinsic_expiry": false,
+    "secure_erasure_claim": false,
+    "production_registration": false
+  },
+  "fault_scope": "logical witness pointer failure, replay/conflict/tamper only",
+  "process_retirement_scope": "existing adapter verified owned-root TERM only",
+  "api_admin_worker_execution": false,
+  "linux_driver_reused": false,
+  "required_checker_native_read_gates_cleared": false,
+  "contracts": [
+    "complete-ddl-and-nonowner-logins",
+    "own-membership-discovery-and-no-unscoped-content",
+    "global-security-body-and-admin-debt-are-not-runtime-readable",
+    "actor-specific-receipts-and-foreign-write-denial",
+    "composite-foreign-key-and-tree-rollback",
+    "receipt-commit-completeness-and-immutability",
+    "authorization-grants-lock-order-and-separate-usage",
+    "both-pooled-connections-reset-actor-and-scope",
+    "immutable-content-and-quota-constraint",
+    "orphan-intent-and-receipt-rollback",
+    "acceptance-source-and-exact-intent-count-at-commit",
+    "security-epoch-digest-pair-and-admin-receipt-immutability",
+    "signed-monotonic-witness-replay-conflict-failure-and-revocation",
+    "old-active-application-backup-denied-by-fresh-anchor",
+    "current-security-restore-keeps-revocation-content-receipt-and-recovery-debt"
+  ],
+  "probe_high_water_bytes": {
+    "init": 14581760,
+    "revoke": 13795328,
+    "restore": 14155776
+  },
+  "cumulative_measured_seconds": 140.92557579232704,
+  "retirement": {
+    "owned_groups_absent": true,
+    "all_bytes_retained": true,
+    "disposal": "not performed"
+  },
+  "listener_absent": true,
+  "total_attempt_seconds": 3.685602958954405
+}

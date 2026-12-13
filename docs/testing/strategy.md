@@ -45,7 +45,11 @@ feasible fair dispatch/service bounds, current-trust restore and per-route sizes
 BS-T01..10 map to CV-T17; mechanism evidence does not pass integrated server tests. Use 2,000 active agents across 200 repositories as initial
 planning dimensions. Preserve separate command/publication/acceptance/delivery
 counts and all failures. [B02 component evidence](../implementation/production-server.md)
-adds actual PostgreSQL TLS and two-process read API/security/maximum-content checks.
+adds actual PostgreSQL TLS and two-process discovery/content/receipt checks.
+Publication tests cover current actor/action authority, duplicate races, independent
+project commits, quota rollback, server-confirmed lost COMMIT acknowledgment,
+pre-COMMIT API death, expired/incarnation replay and canceled maximum uploads.
+These extend BS-T01/02/03/05/08 component coverage; they do not pass the full gates.
 They do not complete any integrated BS-T01..10/CV-T17 gate. Existing M2 evidence
 does not qualify this gate.
 

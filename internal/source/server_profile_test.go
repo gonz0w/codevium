@@ -107,3 +107,18 @@ func TestServerProfileKeepsPathContentAndLinkGuards(t *testing.T) {
 		})
 	}
 }
+
+func TestLocalDevelopmentSourceBounds(t *testing.T) {
+	bounds := ServerBounds(true)
+	normal := ServerBounds(false)
+	if bounds.FileBytes != 8<<20 || bounds.SourceBytes != 64<<20 || bounds.Files != 2048 ||
+		normal.FileBytes != 1<<20 || normal.SourceBytes != 32<<20 || normal.Files != 1024 {
+		t.Fatal("incorrect local or production source budget")
+	}
+	body := make([]byte, normal.FileBytes+1)
+	entry, blobs := blobEntry("large.json", "file", 0644, body)
+	tree := Tree{entry}
+	if normal.Validate(tree, blobs) == nil || bounds.Validate(tree, blobs) != nil {
+		t.Fatal("local source profile should admit larger verified files only here")
+	}
+}

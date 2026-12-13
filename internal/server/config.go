@@ -36,6 +36,14 @@ type DatabaseConfig struct {
 }
 
 func poolConfig(c DatabaseConfig) (*pgxpool.Config, error) {
+	return databasePoolConfig(c, false)
+}
+func workerPoolConfig(c DatabaseConfig) (*pgxpool.Config, error) { return databasePoolConfig(c, true) }
+func databasePoolConfig(c DatabaseConfig, worker bool) (*pgxpool.Config, error) {
+	expectedUser := "codevium_api"
+	if worker {
+		expectedUser = "codevium_worker_login"
+	}
 	// pgx intentionally consults process PG* defaults; an empty service parameter
 	// still triggers service-file lookup. Refuse ambient settings before parsing
 	// rather than mutate shared process environment or inherit another authority.
@@ -46,7 +54,7 @@ func poolConfig(c DatabaseConfig) (*pgxpool.Config, error) {
 		}
 	}
 
-	if c.Database == "" || len(c.Database) > 63 || c.Host == "" || strings.ContainsAny(c.Host, "/, \t\r\n\x00") || c.Port == 0 || c.User != "codevium_api" || c.Password == "" || c.ServerName == "" || len(c.RootCA) > 1<<20 {
+	if c.Database == "" || len(c.Database) > 63 || c.Host == "" || strings.ContainsAny(c.Host, "/, \t\r\n\x00") || c.Port == 0 || c.User != expectedUser || c.Password == "" || c.ServerName == "" || len(c.RootCA) > 1<<20 {
 		return nil, errors.New("invalid explicit database configuration")
 	}
 	roots := x509.NewCertPool()
@@ -89,16 +97,32 @@ func poolConfig(c DatabaseConfig) (*pgxpool.Config, error) {
 		}
 		return nil
 	}
+	if worker {
+		cfg.MaxConns = 4
+		cfg.ConnConfig.RuntimeParams["application_name"] = "codevium-worker"
+		cfg.AfterConnect = func(ctx context.Context, conn *pgx.Conn) error {
+			return workerConnectionSafe(ctx, conn, "codevium_worker_login")
+		}
+	}
 	return cfg, nil
 }
 
 // Open requires verified DB TLS and the installer's independently pinned nonce.
 // It cannot initialize or activate a restored database.
 func Open(ctx context.Context, c DatabaseConfig, nonce string) (*Server, error) {
+	return openDatabase(ctx, c, nonce, false)
+}
+
+// OpenWorker uses a separately provisioned restricted login. It creates no role,
+// grant or credential and registers no host, public route or native facility.
+func OpenWorker(ctx context.Context, c DatabaseConfig, nonce string) (*Server, error) {
+	return openDatabase(ctx, c, nonce, true)
+}
+func openDatabase(ctx context.Context, c DatabaseConfig, nonce string, worker bool) (*Server, error) {
 	if !source.ValidID(nonce, 32) {
 		return nil, errors.New("invalid activation configuration")
 	}
-	cfg, e := poolConfig(c)
+	cfg, e := databasePoolConfig(c, worker)
 	if e != nil {
 		return nil, e
 	}
@@ -110,7 +134,9 @@ func Open(ctx context.Context, c DatabaseConfig, nonce string) (*Server, error) 
 		pool.Close()
 		return nil, errors.New("database unavailable")
 	}
-	return newServer(pool, nonce), nil
+	s := newServer(pool, nonce)
+	s.worker = worker
+	return s, nil
 }
 func (s *Server) Close() { s.pool.Close() }
 
@@ -124,7 +150,7 @@ func (s *Server) TLSConfig(certificate tls.Certificate) *tls.Config {
 		defer s.release("")
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
-		tx, _, e := s.authenticate(ctx, state.PeerCertificates, "")
+		tx, _, e := s.authenticate(ctx, state.PeerCertificates, "", "")
 		if e != nil {
 			return errors.New("client identity denied")
 		}

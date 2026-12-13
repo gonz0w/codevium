@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: BSD-3-Clause
--- Admission candidate, format 1. Install roles before this DDL; runtime owns none.
+-- Admission candidate, format 2. Install roles before this DDL; runtime owns none.
 -- codevium_anchor is installer-owned and MUST NOT be in portable backups.
 CREATE SCHEMA codevium;
 CREATE SCHEMA codevium_anchor;
@@ -25,7 +25,7 @@ CREATE TABLE codevium.trust_roots (
 );
 CREATE TABLE codevium.server_meta (
  singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),
- schema_version integer NOT NULL CHECK(schema_version=1),
+ schema_version integer NOT NULL CHECK(schema_version=2),
  activation_nonce text NOT NULL CHECK(activation_nonce ~ '^[0-9a-f]{32}$'),
  resource_incarnation text NOT NULL CHECK(resource_incarnation ~ '^[0-9a-f]{64}$'),
  security_epoch bigint NOT NULL,
@@ -196,6 +196,37 @@ CREATE TABLE codevium.queue_slots (
  CHECK((project_id IS NULL)=(task_id IS NULL))
 );
 INSERT INTO codevium.queue_slots(slot) SELECT generate_series(0,399);
+-- Zero facilities are seeded. id is the canonical physical-host identity, never
+-- a profile/attempt alias. Only separately admitted maintenance may register it.
+CREATE TABLE codevium.worker_facilities (
+ id text PRIMARY KEY CHECK(id ~ '^[0-9a-f]{64}$'),
+ profile_id text NOT NULL CHECK(profile_id ~ '^[0-9a-f]{64}$'),
+ project_id text REFERENCES codevium.projects(id), allocation_id text,
+ CHECK((project_id IS NULL)=(allocation_id IS NULL)), UNIQUE(project_id,allocation_id)
+);
+CREATE TABLE codevium.worker_allocations (
+ project_id text REFERENCES codevium.projects(id), id text CHECK(id ~ '^[0-9a-f]{32}$'),
+ facility_id text NOT NULL REFERENCES codevium.worker_facilities(id),
+ profile_id text NOT NULL CHECK(profile_id ~ '^[0-9a-f]{64}$'),
+ task_id text NOT NULL, owner_epoch bigint NOT NULL CHECK(owner_epoch>0),
+ job_digest text NOT NULL CHECK(job_digest ~ '^[0-9a-f]{64}$'),
+ job_body bytea NOT NULL CHECK(octet_length(job_body)<=65536),
+ state text NOT NULL CHECK(state IN ('reserved','build-starting','build-retired','test-starting','test-retired','complete','unknown')),
+ version bigint NOT NULL CHECK(version BETWEEN 1 AND 16),
+ result bytea NOT NULL CHECK(octet_length(result)<=65536),
+ artifact_request_id text NOT NULL DEFAULT '' CHECK(artifact_request_id='' OR artifact_request_id ~ '^[0-9a-f]{32}$'),
+ PRIMARY KEY(project_id,id), UNIQUE(project_id,task_id,owner_epoch), UNIQUE(project_id,job_digest),
+ FOREIGN KEY(project_id,task_id) REFERENCES codevium.tasks(project_id,id)
+);
+ALTER TABLE codevium.worker_facilities ADD FOREIGN KEY(project_id,allocation_id) REFERENCES codevium.worker_allocations(project_id,id);
+CREATE TABLE codevium.worker_transitions (
+ project_id text, allocation_id text, version bigint CHECK(version BETWEEN 1 AND 16),
+ state text NOT NULL CHECK(state IN ('reserved','build-starting','build-retired','test-starting','test-retired','complete','unknown')),
+ body bytea NOT NULL CHECK(octet_length(body)<=65536),
+ PRIMARY KEY(project_id,allocation_id,version),
+ FOREIGN KEY(project_id,allocation_id) REFERENCES codevium.worker_allocations(project_id,id)
+);
+ALTER TABLE codevium.worker_allocations ADD FOREIGN KEY(project_id,id,version) REFERENCES codevium.worker_transitions(project_id,allocation_id,version) DEFERRABLE INITIALLY DEFERRED;
 CREATE TABLE codevium.evidence (
  project_id text, id text CHECK(id ~ '^[0-9a-f]{64}$'), composition_id text NOT NULL,
  artifact_id text NOT NULL, issuer text NOT NULL REFERENCES codevium.principals(id),
@@ -279,6 +310,10 @@ GRANT SELECT,INSERT ON codevium.policies,codevium.blobs,codevium.trees,codevium.
 GRANT SELECT,INSERT,UPDATE ON codevium.objectives,codevium.change_heads,codevium.tasks,codevium.project_queue,codevium.queue_slots,codevium.operations,codevium.bindings,codevium.requests TO codevium_api,codevium_worker;
 GRANT SELECT ON codevium.project_usage TO codevium_api,codevium_worker;
 GRANT UPDATE(used_bytes,reserved_bytes) ON codevium.project_usage TO codevium_api,codevium_worker;
+GRANT SELECT ON codevium.worker_facilities,codevium.worker_allocations,codevium.worker_transitions TO codevium_worker;
+GRANT UPDATE(project_id,allocation_id) ON codevium.worker_facilities TO codevium_worker;
+GRANT INSERT ON codevium.worker_allocations,codevium.worker_transitions TO codevium_worker;
+GRANT UPDATE(state,version,result,artifact_request_id) ON codevium.worker_allocations TO codevium_worker;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA codevium TO codevium_api,codevium_worker;
 GRANT SELECT,INSERT,UPDATE ON ALL TABLES IN SCHEMA codevium TO codevium_admin;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA codevium TO codevium_admin;
@@ -290,7 +325,7 @@ DO $$ DECLARE t text; BEGIN
   EXECUTE format('CREATE POLICY admin_scope ON codevium.%I TO codevium_admin USING(true) WITH CHECK(true)',t);
  END LOOP;
  FOR t IN SELECT tablename FROM pg_tables WHERE schemaname='codevium' AND tablename NOT IN
- ('server_meta','authority_snapshots','trust_roots','principals','security_operations','projects','memberships','project_queue','queue_slots','requests') LOOP
+ ('server_meta','authority_snapshots','trust_roots','principals','security_operations','projects','memberships','project_queue','queue_slots','requests','worker_facilities','worker_allocations','worker_transitions') LOOP
   EXECUTE format('CREATE POLICY project_scope ON codevium.%I TO codevium_api,codevium_worker USING(project_id=codevium.scope()) WITH CHECK(project_id=codevium.scope())',t);
  END LOOP;
 END $$;
@@ -318,6 +353,13 @@ CREATE POLICY eligible_projects ON codevium.project_queue TO codevium_api,codevi
 CREATE POLICY queue_capacity ON codevium.queue_slots TO codevium_api,codevium_worker
  USING(project_id IS NULL OR project_id=codevium.scope())
  WITH CHECK(project_id IS NULL OR project_id=codevium.scope());
+CREATE POLICY worker_capacity ON codevium.worker_facilities TO codevium_worker
+ USING(project_id IS NULL OR project_id=codevium.scope())
+ WITH CHECK(project_id IS NULL OR project_id=codevium.scope());
+CREATE POLICY own_worker_allocation ON codevium.worker_allocations TO codevium_worker
+ USING(project_id=codevium.scope()) WITH CHECK(project_id=codevium.scope());
+CREATE POLICY own_worker_transition ON codevium.worker_transitions TO codevium_worker
+ USING(project_id=codevium.scope()) WITH CHECK(project_id=codevium.scope());
 -- Completed receipts cannot be changed; a reservation cannot survive COMMIT.
 CREATE FUNCTION codevium.receipt_complete() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog AS $$
 BEGIN
@@ -338,10 +380,29 @@ END $$;
 CREATE TRIGGER immutable_receipt BEFORE UPDATE OR DELETE ON codevium.requests FOR EACH ROW EXECUTE FUNCTION codevium.immutable_receipt();
 CREATE TRIGGER immutable_security_receipt BEFORE UPDATE OR DELETE ON codevium.security_operations FOR EACH ROW EXECUTE FUNCTION codevium.immutable_receipt();
 DO $$ DECLARE t text; BEGIN
- FOREACH t IN ARRAY ARRAY['authority_snapshots','policies','blobs','trees','tree_entries','changes','revisions','revision_dependencies','compositions','evidence','plans','intent_batches','acceptances','events'] LOOP
+ FOREACH t IN ARRAY ARRAY['authority_snapshots','policies','blobs','trees','tree_entries','changes','revisions','revision_dependencies','compositions','evidence','plans','intent_batches','acceptances','events','worker_transitions'] LOOP
   EXECUTE format('CREATE TRIGGER immutable_object BEFORE UPDATE OR DELETE ON codevium.%I FOR EACH ROW EXECUTE FUNCTION codevium.immutable()',t);
  END LOOP;
 END $$;
+CREATE FUNCTION codevium.worker_identity() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+BEGIN
+ IF TG_OP='DELETE' THEN RAISE EXCEPTION 'retained-worker-allocation' USING ERRCODE='23514'; END IF;
+ IF TG_TABLE_NAME='worker_facilities' THEN
+  IF OLD.project_id IS NOT NULL AND (NEW.id<>OLD.id OR NEW.profile_id<>OLD.profile_id) THEN
+   RAISE EXCEPTION 'owned-worker-facility' USING ERRCODE='23514';
+  END IF;
+ ELSE
+  IF (NEW.project_id,NEW.id,NEW.facility_id,NEW.profile_id,NEW.task_id,NEW.owner_epoch,NEW.job_digest,NEW.job_body)
+    IS DISTINCT FROM (OLD.project_id,OLD.id,OLD.facility_id,OLD.profile_id,OLD.task_id,OLD.owner_epoch,OLD.job_digest,OLD.job_body)
+    OR OLD.state='complete' OR NEW.version<>OLD.version+1 THEN
+   RAISE EXCEPTION 'immutable-worker-identity' USING ERRCODE='23514';
+  END IF;
+ END IF;
+ RETURN NEW;
+END $$;
+CREATE TRIGGER worker_identity BEFORE UPDATE OR DELETE ON codevium.worker_allocations FOR EACH ROW EXECUTE FUNCTION codevium.worker_identity();
+CREATE TRIGGER worker_identity BEFORE UPDATE OR DELETE ON codevium.worker_facilities FOR EACH ROW EXECUTE FUNCTION codevium.worker_identity();
+REVOKE ALL ON FUNCTION codevium.worker_identity() FROM PUBLIC;
 REVOKE ALL ON FUNCTION codevium.receipt_complete(),codevium.immutable(),codevium.immutable_receipt() FROM PUBLIC;
 
 -- No durable half-promotion: the count and source/objective linkage are checked

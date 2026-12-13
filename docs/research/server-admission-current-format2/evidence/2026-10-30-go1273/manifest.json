@@ -1,0 +1,24 @@
+{
+  "sha256": {
+    "04-revoke-and-witness.stdout": "5cc208d755272ec13a3c09210827cf56950f2bad71dfbcc8c8cf3b2a86d8bd11",
+    "01-contracts.stdout": "5828dabeb2175e19eefb1635769d9653003e82d52fe3a57731bc992521958ba9",
+    "restore-postflight.json": "1addf49d68cf5180aeae63d2d3d5d2c4cc22edd833e225a11925c32d14669bf1",
+    "security-projection.md": "5eadd68f0ebb13de2bedfd2912fad42d47b287cb09a0fa280b4734de6f2d680a",
+    "result.json": "0314a996e711547fbd21618d75469e0cfa564bd8321ade43215918eace77d873",
+    "pgmac-plan-audit.json": "f8674b6b52c0a845cfb2c9d69eeb0aac412b3aa904ce44d9fb8bc8be98beea48",
+    "07-restore-current-security.stdout": "b36cb0b2b45a9f218a1a38ea16db79b55e5b8395d77a6217d31c00276c528003",
+    "run-admission.py.txt": "638fd56ebaef84707b013146f2ff261162ca8c6b9f9b76bec15a6d80115a17a9",
+    "binary-security.json": "151663f86f74a85840fded00f48ea23df718844bcceb0050b8b9e09413a3fc08",
+    "storage-observations.json": "274d69d2a63c4adf842208b35a9ecc57c3774827c54fbae142553814136c92f1",
+    "combined-bundle.json": "273e40ca1c6383c7ed0a860205319a006149f519e8eac80f605fbfd011b46562",
+    "bundle.json": "f9695d40521745e2a1adb95dfbd5014e99712a7790f1252dc5b1523bd98a995b",
+    "postflight.stdout": "f1727d426b4042a8dad06da3e002189f59af9ecfb167dd49cc64f749482bba5f",
+    "executed-source-audit.json": "cc33d9d400f37a9fcbfb872f4fafdd8eb013ab1f6e185c1f3fbc54d139e877ba",
+    "security-inputs.json": "300810b24654f38ca432fa313dd2794a3e686187fcc3558ac96af2f8eadcd350",
+    "source-security.stdout": "14a2399c98445cca840b9f890d89c4cf05611ed31671c3726c38f8074467eccc",
+    "binary-security.stdout": "f8d547d8307c7591a6160143c4df954b24c428e2dbed121d48ce92c40e53e9ce",
+    "execution-result.json": "1303a262f5eb986fe82195c30e6361aee7922902bf3984e08032da64e38b1505",
+    "03-backup-manifest.stdout": "0eff12614e6b5032546ac7dede6f83115e9dfbbc503309c93c3e94c6afbcbcb8",
+    "source-security.json": "912c9df64921af8ce63bac388ce412fbd7682221663cf1e07fc6af57c556be22"
+  }
+}

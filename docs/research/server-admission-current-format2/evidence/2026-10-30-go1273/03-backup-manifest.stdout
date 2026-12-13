@@ -1,0 +1,386 @@
+;
+; Archive created at 2026-10-30 06:16:34 MDT
+;     dbname: codevium
+;     TOC Entries: 375
+;     Compression: gzip
+;     Dump Version: 1.16-0
+;     Format: CUSTOM
+;     Integer: 4 bytes
+;     Offset: 8 bytes
+;     Dumped from database version: 18.6 (Homebrew)
+;     Dumped by pg_dump version: 18.6 (Homebrew)
+;
+;
+; Selected TOC Entries:
+;
+6; 2615 16388 SCHEMA - codevium codevium_lab
+4456; 0 0 ACL - SCHEMA codevium codevium_lab
+258; 1255 17314 FUNCTION codevium actor() codevium_lab
+4457; 0 0 ACL codevium FUNCTION actor() codevium_lab
+263; 1255 17388 FUNCTION codevium immutable() codevium_lab
+4458; 0 0 ACL codevium FUNCTION immutable() codevium_lab
+260; 1255 17389 FUNCTION codevium immutable_receipt() codevium_lab
+4459; 0 0 ACL codevium FUNCTION immutable_receipt() codevium_lab
+262; 1255 17385 FUNCTION codevium receipt_complete() codevium_lab
+4460; 0 0 ACL codevium FUNCTION receipt_complete() codevium_lab
+259; 1255 17315 FUNCTION codevium scope() codevium_lab
+4461; 0 0 ACL codevium FUNCTION scope() codevium_lab
+275; 1255 17410 FUNCTION codevium sealed_batch() codevium_lab
+4462; 0 0 ACL codevium FUNCTION sealed_batch() codevium_lab
+261; 1255 17407 FUNCTION codevium worker_identity() codevium_lab
+4463; 0 0 ACL codevium FUNCTION worker_identity() codevium_lab
+253; 1259 17199 TABLE codevium acceptances codevium_lab
+4464; 0 0 ACL codevium TABLE acceptances codevium_lab
+222; 1259 16410 TABLE codevium authority_snapshots codevium_lab
+4465; 0 0 ACL codevium TABLE authority_snapshots codevium_lab
+4466; 0 0 ACL codevium COLUMN authority_snapshots.epoch codevium_lab
+4467; 0 0 ACL codevium COLUMN authority_snapshots.digest codevium_lab
+4468; 0 0 ACL codevium COLUMN authority_snapshots.operation_id codevium_lab
+4469; 0 0 ACL codevium COLUMN authority_snapshots.signature codevium_lab
+254; 1259 17240 TABLE codevium bindings codevium_lab
+4470; 0 0 ACL codevium TABLE bindings codevium_lab
+233; 1259 16671 TABLE codevium blobs codevium_lab
+4471; 0 0 ACL codevium TABLE blobs codevium_lab
+240; 1259 16835 TABLE codevium change_heads codevium_lab
+4472; 0 0 ACL codevium TABLE change_heads codevium_lab
+237; 1259 16767 TABLE codevium changes codevium_lab
+4473; 0 0 ACL codevium TABLE changes codevium_lab
+241; 1259 16856 TABLE codevium compositions codevium_lab
+4474; 0 0 ACL codevium TABLE compositions codevium_lab
+243; 1259 16936 SEQUENCE codevium dispatch_ticket codevium_lab
+4475; 0 0 ACL codevium SEQUENCE dispatch_ticket codevium_lab
+257; 1259 17292 TABLE codevium events codevium_lab
+4476; 0 0 ACL codevium TABLE events codevium_lab
+256; 1259 17291 SEQUENCE codevium events_sequence_seq codevium_lab
+4477; 0 0 ACL codevium SEQUENCE events_sequence_seq codevium_lab
+249; 1259 17075 TABLE codevium evidence codevium_lab
+4478; 0 0 ACL codevium TABLE evidence codevium_lab
+251; 1259 17136 TABLE codevium intent_batches codevium_lab
+4479; 0 0 ACL codevium TABLE intent_batches codevium_lab
+228; 1259 16556 TABLE codevium memberships codevium_lab
+4480; 0 0 ACL codevium TABLE memberships codevium_lab
+4481; 0 0 ACL codevium COLUMN memberships.lock_pad codevium_lab
+236; 1259 16732 TABLE codevium objectives codevium_lab
+4482; 0 0 ACL codevium TABLE objectives codevium_lab
+252; 1259 17160 TABLE codevium operations codevium_lab
+4483; 0 0 ACL codevium TABLE operations codevium_lab
+250; 1259 17116 TABLE codevium plans codevium_lab
+4484; 0 0 ACL codevium TABLE plans codevium_lab
+230; 1259 16607 TABLE codevium policies codevium_lab
+4485; 0 0 ACL codevium TABLE policies codevium_lab
+225; 1259 16476 TABLE codevium principals codevium_lab
+4486; 0 0 ACL codevium TABLE principals codevium_lab
+4487; 0 0 ACL codevium COLUMN principals.lock_pad codevium_lab
+231; 1259 16624 TABLE codevium project_authority codevium_lab
+4488; 0 0 ACL codevium TABLE project_authority codevium_lab
+4489; 0 0 ACL codevium COLUMN project_authority.lock_pad codevium_lab
+229; 1259 16582 TABLE codevium project_keys codevium_lab
+4490; 0 0 ACL codevium TABLE project_keys codevium_lab
+244; 1259 16937 TABLE codevium project_queue codevium_lab
+4491; 0 0 ACL codevium TABLE project_queue codevium_lab
+232; 1259 16649 TABLE codevium project_usage codevium_lab
+4492; 0 0 ACL codevium TABLE project_usage codevium_lab
+4493; 0 0 ACL codevium COLUMN project_usage.used_bytes codevium_lab
+4494; 0 0 ACL codevium COLUMN project_usage.reserved_bytes codevium_lab
+227; 1259 16543 TABLE codevium projects codevium_lab
+4495; 0 0 ACL codevium TABLE projects codevium_lab
+245; 1259 16961 TABLE codevium queue_slots codevium_lab
+4496; 0 0 ACL codevium TABLE queue_slots codevium_lab
+255; 1259 17261 TABLE codevium requests codevium_lab
+4497; 0 0 ACL codevium TABLE requests codevium_lab
+239; 1259 16814 TABLE codevium revision_dependencies codevium_lab
+4498; 0 0 ACL codevium TABLE revision_dependencies codevium_lab
+238; 1259 16785 TABLE codevium revisions codevium_lab
+4499; 0 0 ACL codevium TABLE revisions codevium_lab
+226; 1259 16505 TABLE codevium security_operations codevium_lab
+4500; 0 0 ACL codevium TABLE security_operations codevium_lab
+224; 1259 16447 TABLE codevium server_meta codevium_lab
+4501; 0 0 ACL codevium TABLE server_meta codevium_lab
+4502; 0 0 ACL codevium COLUMN server_meta.lock_pad codevium_lab
+242; 1259 16886 TABLE codevium tasks codevium_lab
+4503; 0 0 ACL codevium TABLE tasks codevium_lab
+235; 1259 16707 TABLE codevium tree_entries codevium_lab
+4504; 0 0 ACL codevium TABLE tree_entries codevium_lab
+234; 1259 16690 TABLE codevium trees codevium_lab
+4505; 0 0 ACL codevium TABLE trees codevium_lab
+223; 1259 16433 TABLE codevium trust_roots codevium_lab
+4506; 0 0 ACL codevium TABLE trust_roots codevium_lab
+247; 1259 16997 TABLE codevium worker_allocations codevium_lab
+4507; 0 0 ACL codevium TABLE worker_allocations codevium_lab
+4508; 0 0 ACL codevium COLUMN worker_allocations.state codevium_lab
+4509; 0 0 ACL codevium COLUMN worker_allocations.version codevium_lab
+4510; 0 0 ACL codevium COLUMN worker_allocations.result codevium_lab
+4511; 0 0 ACL codevium COLUMN worker_allocations.artifact_request_id codevium_lab
+246; 1259 16978 TABLE codevium worker_facilities codevium_lab
+4512; 0 0 ACL codevium TABLE worker_facilities codevium_lab
+4513; 0 0 ACL codevium COLUMN worker_facilities.project_id codevium_lab
+4514; 0 0 ACL codevium COLUMN worker_facilities.allocation_id codevium_lab
+248; 1259 17050 TABLE codevium worker_transitions codevium_lab
+4515; 0 0 ACL codevium TABLE worker_transitions codevium_lab
+4445; 0 17199 TABLE DATA codevium acceptances codevium_lab
+4414; 0 16410 TABLE DATA codevium authority_snapshots codevium_lab
+4446; 0 17240 TABLE DATA codevium bindings codevium_lab
+4425; 0 16671 TABLE DATA codevium blobs codevium_lab
+4432; 0 16835 TABLE DATA codevium change_heads codevium_lab
+4429; 0 16767 TABLE DATA codevium changes codevium_lab
+4433; 0 16856 TABLE DATA codevium compositions codevium_lab
+4449; 0 17292 TABLE DATA codevium events codevium_lab
+4441; 0 17075 TABLE DATA codevium evidence codevium_lab
+4443; 0 17136 TABLE DATA codevium intent_batches codevium_lab
+4420; 0 16556 TABLE DATA codevium memberships codevium_lab
+4428; 0 16732 TABLE DATA codevium objectives codevium_lab
+4444; 0 17160 TABLE DATA codevium operations codevium_lab
+4442; 0 17116 TABLE DATA codevium plans codevium_lab
+4422; 0 16607 TABLE DATA codevium policies codevium_lab
+4417; 0 16476 TABLE DATA codevium principals codevium_lab
+4423; 0 16624 TABLE DATA codevium project_authority codevium_lab
+4421; 0 16582 TABLE DATA codevium project_keys codevium_lab
+4436; 0 16937 TABLE DATA codevium project_queue codevium_lab
+4424; 0 16649 TABLE DATA codevium project_usage codevium_lab
+4419; 0 16543 TABLE DATA codevium projects codevium_lab
+4437; 0 16961 TABLE DATA codevium queue_slots codevium_lab
+4447; 0 17261 TABLE DATA codevium requests codevium_lab
+4431; 0 16814 TABLE DATA codevium revision_dependencies codevium_lab
+4430; 0 16785 TABLE DATA codevium revisions codevium_lab
+4418; 0 16505 TABLE DATA codevium security_operations codevium_lab
+4416; 0 16447 TABLE DATA codevium server_meta codevium_lab
+4434; 0 16886 TABLE DATA codevium tasks codevium_lab
+4427; 0 16707 TABLE DATA codevium tree_entries codevium_lab
+4426; 0 16690 TABLE DATA codevium trees codevium_lab
+4415; 0 16433 TABLE DATA codevium trust_roots codevium_lab
+4439; 0 16997 TABLE DATA codevium worker_allocations codevium_lab
+4438; 0 16978 TABLE DATA codevium worker_facilities codevium_lab
+4440; 0 17050 TABLE DATA codevium worker_transitions codevium_lab
+4516; 0 0 SEQUENCE SET codevium dispatch_ticket codevium_lab
+4517; 0 0 SEQUENCE SET codevium events_sequence_seq codevium_lab
+4073; 2606 17212 CONSTRAINT codevium acceptances acceptances_pkey codevium_lab
+4075; 2606 17214 CONSTRAINT codevium acceptances acceptances_project_id_batch_id_key codevium_lab
+3994; 2606 16428 CONSTRAINT codevium authority_snapshots authority_snapshots_digest_key codevium_lab
+3996; 2606 16432 CONSTRAINT codevium authority_snapshots authority_snapshots_epoch_digest_key codevium_lab
+3998; 2606 16430 CONSTRAINT codevium authority_snapshots authority_snapshots_operation_id_key codevium_lab
+4000; 2606 16426 CONSTRAINT codevium authority_snapshots authority_snapshots_pkey codevium_lab
+4077; 2606 17255 CONSTRAINT codevium bindings bindings_pkey codevium_lab
+4025; 2606 16684 CONSTRAINT codevium blobs blobs_pkey codevium_lab
+4039; 2606 16845 CONSTRAINT codevium change_heads change_heads_pkey codevium_lab
+4033; 2606 16779 CONSTRAINT codevium changes changes_pkey codevium_lab
+4041; 2606 16870 CONSTRAINT codevium compositions compositions_pkey codevium_lab
+4081; 2606 17305 CONSTRAINT codevium events events_pkey codevium_lab
+4065; 2606 17100 CONSTRAINT codevium evidence evidence_pkey codevium_lab
+4069; 2606 17149 CONSTRAINT codevium intent_batches intent_batches_pkey codevium_lab
+4015; 2606 16571 CONSTRAINT codevium memberships memberships_pkey codevium_lab
+4031; 2606 16756 CONSTRAINT codevium objectives objectives_pkey codevium_lab
+4071; 2606 17188 CONSTRAINT codevium operations operations_pkey codevium_lab
+4067; 2606 17130 CONSTRAINT codevium plans plans_pkey codevium_lab
+4019; 2606 16618 CONSTRAINT codevium policies policies_pkey codevium_lab
+4006; 2606 16504 CONSTRAINT codevium principals principals_cert_sha256_key codevium_lab
+4008; 2606 16502 CONSTRAINT codevium principals principals_pkey codevium_lab
+4021; 2606 16638 CONSTRAINT codevium project_authority project_authority_pkey codevium_lab
+4017; 2606 16596 CONSTRAINT codevium project_keys project_keys_pkey codevium_lab
+4046; 2606 16955 CONSTRAINT codevium project_queue project_queue_pkey codevium_lab
+4023; 2606 16665 CONSTRAINT codevium project_usage project_usage_pkey codevium_lab
+4012; 2606 16555 CONSTRAINT codevium projects projects_pkey codevium_lab
+4049; 2606 16970 CONSTRAINT codevium queue_slots queue_slots_pkey codevium_lab
+4051; 2606 16972 CONSTRAINT codevium queue_slots queue_slots_project_id_task_id_key codevium_lab
+4079; 2606 17280 CONSTRAINT codevium requests requests_pkey codevium_lab
+4037; 2606 16824 CONSTRAINT codevium revision_dependencies revision_dependencies_pkey codevium_lab
+4035; 2606 16798 CONSTRAINT codevium revisions revisions_pkey codevium_lab
+4010; 2606 16532 CONSTRAINT codevium security_operations security_operations_pkey codevium_lab
+4004; 2606 16470 CONSTRAINT codevium server_meta server_meta_pkey codevium_lab
+4043; 2606 16910 CONSTRAINT codevium tasks tasks_pkey codevium_lab
+4029; 2606 16721 CONSTRAINT codevium tree_entries tree_entries_pkey codevium_lab
+4027; 2606 16701 CONSTRAINT codevium trees trees_pkey codevium_lab
+4002; 2606 16446 CONSTRAINT codevium trust_roots trust_roots_pkey codevium_lab
+4057; 2606 17025 CONSTRAINT codevium worker_allocations worker_allocations_pkey codevium_lab
+4059; 2606 17029 CONSTRAINT codevium worker_allocations worker_allocations_project_id_job_digest_key codevium_lab
+4061; 2606 17027 CONSTRAINT codevium worker_allocations worker_allocations_project_id_task_id_owner_epoch_key codevium_lab
+4053; 2606 16989 CONSTRAINT codevium worker_facilities worker_facilities_pkey codevium_lab
+4055; 2606 16991 CONSTRAINT codevium worker_facilities worker_facilities_project_id_allocation_id_key codevium_lab
+4063; 2606 17064 CONSTRAINT codevium worker_transitions worker_transitions_pkey codevium_lab
+4013; 1259 17312 INDEX codevium memberships_actor codevium_lab
+4047; 1259 17313 INDEX codevium queue_turn codevium_lab
+4044; 1259 17311 INDEX codevium tasks_ready codevium_lab
+4159; 2620 17413 TRIGGER codevium acceptances accepted_batch codevium_lab
+4158; 2620 17415 TRIGGER codevium operations counted_operations codevium_lab
+4160; 2620 17404 TRIGGER codevium acceptances immutable_object codevium_lab
+4141; 2620 17392 TRIGGER codevium authority_snapshots immutable_object codevium_lab
+4144; 2620 17394 TRIGGER codevium blobs immutable_object codevium_lab
+4147; 2620 17397 TRIGGER codevium changes immutable_object codevium_lab
+4150; 2620 17400 TRIGGER codevium compositions immutable_object codevium_lab
+4163; 2620 17405 TRIGGER codevium events immutable_object codevium_lab
+4154; 2620 17401 TRIGGER codevium evidence immutable_object codevium_lab
+4156; 2620 17403 TRIGGER codevium intent_batches immutable_object codevium_lab
+4155; 2620 17402 TRIGGER codevium plans immutable_object codevium_lab
+4143; 2620 17393 TRIGGER codevium policies immutable_object codevium_lab
+4149; 2620 17399 TRIGGER codevium revision_dependencies immutable_object codevium_lab
+4148; 2620 17398 TRIGGER codevium revisions immutable_object codevium_lab
+4146; 2620 17396 TRIGGER codevium tree_entries immutable_object codevium_lab
+4145; 2620 17395 TRIGGER codevium trees immutable_object codevium_lab
+4153; 2620 17406 TRIGGER codevium worker_transitions immutable_object codevium_lab
+4161; 2620 17390 TRIGGER codevium requests immutable_receipt codevium_lab
+4142; 2620 17391 TRIGGER codevium security_operations immutable_security_receipt codevium_lab
+4162; 2620 17386 TRIGGER codevium requests receipt_commit codevium_lab
+4157; 2620 17411 TRIGGER codevium intent_batches sealed_batch codevium_lab
+4152; 2620 17408 TRIGGER codevium worker_allocations worker_identity codevium_lab
+4151; 2620 17409 TRIGGER codevium worker_facilities worker_identity codevium_lab
+4133; 2606 17230 FK CONSTRAINT codevium acceptances acceptances_project_id_batch_id_fkey codevium_lab
+4134; 2606 17225 FK CONSTRAINT codevium acceptances acceptances_project_id_evidence_id_fkey codevium_lab
+4135; 2606 17215 FK CONSTRAINT codevium acceptances acceptances_project_id_objective_id_fkey codevium_lab
+4136; 2606 17220 FK CONSTRAINT codevium acceptances acceptances_project_id_revision_id_fkey codevium_lab
+4137; 2606 17256 FK CONSTRAINT codevium bindings bindings_project_id_objective_id_fkey codevium_lab
+4093; 2606 16685 FK CONSTRAINT codevium blobs blobs_project_id_fkey codevium_lab
+4106; 2606 16846 FK CONSTRAINT codevium change_heads change_heads_project_id_change_id_fkey codevium_lab
+4107; 2606 16851 FK CONSTRAINT codevium change_heads change_heads_project_id_revision_id_fkey codevium_lab
+4100; 2606 16780 FK CONSTRAINT codevium changes changes_project_id_objective_id_fkey codevium_lab
+4108; 2606 16876 FK CONSTRAINT codevium compositions compositions_project_id_base_revision_fkey codevium_lab
+4109; 2606 16871 FK CONSTRAINT codevium compositions compositions_project_id_objective_id_fkey codevium_lab
+4110; 2606 16881 FK CONSTRAINT codevium compositions compositions_project_id_tree_id_fkey codevium_lab
+4140; 2606 17306 FK CONSTRAINT codevium events events_project_id_fkey codevium_lab
+4125; 2606 17101 FK CONSTRAINT codevium evidence evidence_issuer_fkey codevium_lab
+4126; 2606 17111 FK CONSTRAINT codevium evidence evidence_project_id_artifact_id_fkey codevium_lab
+4127; 2606 17106 FK CONSTRAINT codevium evidence evidence_project_id_composition_id_fkey codevium_lab
+4129; 2606 17155 FK CONSTRAINT codevium intent_batches intent_batches_project_id_accepted_revision_fkey codevium_lab
+4130; 2606 17150 FK CONSTRAINT codevium intent_batches intent_batches_project_id_plan_id_fkey codevium_lab
+4085; 2606 16577 FK CONSTRAINT codevium memberships memberships_principal_id_fkey codevium_lab
+4086; 2606 16572 FK CONSTRAINT codevium memberships memberships_project_id_fkey codevium_lab
+4097; 2606 17235 FK CONSTRAINT codevium objectives objectives_project_id_accepted_id_fkey codevium_lab
+4098; 2606 16762 FK CONSTRAINT codevium objectives objectives_project_id_charter_id_fkey codevium_lab
+4099; 2606 16757 FK CONSTRAINT codevium objectives objectives_project_id_fkey codevium_lab
+4131; 2606 17189 FK CONSTRAINT codevium operations operations_project_id_batch_id_fkey codevium_lab
+4132; 2606 17194 FK CONSTRAINT codevium operations operations_project_id_task_id_fkey codevium_lab
+4128; 2606 17131 FK CONSTRAINT codevium plans plans_project_id_objective_id_fkey codevium_lab
+4089; 2606 16619 FK CONSTRAINT codevium policies policies_project_id_fkey codevium_lab
+4090; 2606 16644 FK CONSTRAINT codevium project_authority project_authority_project_id_charter_id_fkey codevium_lab
+4091; 2606 16639 FK CONSTRAINT codevium project_authority project_authority_project_id_fkey codevium_lab
+4087; 2606 16602 FK CONSTRAINT codevium project_keys project_keys_principal_id_fkey codevium_lab
+4088; 2606 16597 FK CONSTRAINT codevium project_keys project_keys_project_id_fkey codevium_lab
+4116; 2606 16956 FK CONSTRAINT codevium project_queue project_queue_project_id_fkey codevium_lab
+4092; 2606 16666 FK CONSTRAINT codevium project_usage project_usage_project_id_fkey codevium_lab
+4117; 2606 16973 FK CONSTRAINT codevium queue_slots queue_slots_project_id_task_id_fkey codevium_lab
+4138; 2606 17286 FK CONSTRAINT codevium requests requests_principal_id_fkey codevium_lab
+4139; 2606 17281 FK CONSTRAINT codevium requests requests_project_id_fkey codevium_lab
+4104; 2606 16830 FK CONSTRAINT codevium revision_dependencies revision_dependencies_project_id_dependency_id_fkey codevium_lab
+4105; 2606 16825 FK CONSTRAINT codevium revision_dependencies revision_dependencies_project_id_revision_id_fkey codevium_lab
+4101; 2606 16799 FK CONSTRAINT codevium revisions revisions_project_id_change_id_fkey codevium_lab
+4102; 2606 16809 FK CONSTRAINT codevium revisions revisions_project_id_parent_id_fkey codevium_lab
+4103; 2606 16804 FK CONSTRAINT codevium revisions revisions_project_id_tree_id_fkey codevium_lab
+4084; 2606 16533 FK CONSTRAINT codevium security_operations security_operations_principal_id_fkey codevium_lab
+4082; 2606 16538 FK CONSTRAINT codevium server_meta server_meta_pending_security_operation_fkey codevium_lab
+4083; 2606 16471 FK CONSTRAINT codevium server_meta server_meta_security_epoch_snapshot_digest_fkey codevium_lab
+4111; 2606 16911 FK CONSTRAINT codevium tasks tasks_owner_fkey codevium_lab
+4112; 2606 16931 FK CONSTRAINT codevium tasks tasks_project_id_checkpoint_id_fkey codevium_lab
+4113; 2606 16916 FK CONSTRAINT codevium tasks tasks_project_id_objective_id_fkey codevium_lab
+4114; 2606 16921 FK CONSTRAINT codevium tasks tasks_project_id_parent_id_fkey codevium_lab
+4115; 2606 16926 FK CONSTRAINT codevium tasks tasks_project_id_source_revision_fkey codevium_lab
+4095; 2606 16727 FK CONSTRAINT codevium tree_entries tree_entries_project_id_blob_id_fkey codevium_lab
+4096; 2606 16722 FK CONSTRAINT codevium tree_entries tree_entries_project_id_tree_id_fkey codevium_lab
+4094; 2606 16702 FK CONSTRAINT codevium trees trees_project_id_fkey codevium_lab
+4120; 2606 17035 FK CONSTRAINT codevium worker_allocations worker_allocations_facility_id_fkey codevium_lab
+4121; 2606 17030 FK CONSTRAINT codevium worker_allocations worker_allocations_project_id_fkey codevium_lab
+4122; 2606 17070 FK CONSTRAINT codevium worker_allocations worker_allocations_project_id_id_version_fkey codevium_lab
+4123; 2606 17040 FK CONSTRAINT codevium worker_allocations worker_allocations_project_id_task_id_fkey codevium_lab
+4118; 2606 17045 FK CONSTRAINT codevium worker_facilities worker_facilities_project_id_allocation_id_fkey codevium_lab
+4119; 2606 16992 FK CONSTRAINT codevium worker_facilities worker_facilities_project_id_fkey codevium_lab
+4124; 2606 17065 FK CONSTRAINT codevium worker_transitions worker_transitions_project_id_allocation_id_fkey codevium_lab
+4341; 0 17199 ROW SECURITY codevium acceptances codevium_lab
+4365; 3256 17336 POLICY codevium acceptances admin_scope codevium_lab
+4345; 3256 17316 POLICY codevium authority_snapshots admin_scope codevium_lab
+4373; 3256 17344 POLICY codevium bindings admin_scope codevium_lab
+4355; 3256 17326 POLICY codevium blobs admin_scope codevium_lab
+4368; 3256 17339 POLICY codevium change_heads admin_scope codevium_lab
+4358; 3256 17329 POLICY codevium changes admin_scope codevium_lab
+4361; 3256 17332 POLICY codevium compositions admin_scope codevium_lab
+4366; 3256 17337 POLICY codevium events admin_scope codevium_lab
+4362; 3256 17333 POLICY codevium evidence admin_scope codevium_lab
+4364; 3256 17335 POLICY codevium intent_batches admin_scope codevium_lab
+4351; 3256 17322 POLICY codevium memberships admin_scope codevium_lab
+4367; 3256 17338 POLICY codevium objectives admin_scope codevium_lab
+4372; 3256 17343 POLICY codevium operations admin_scope codevium_lab
+4363; 3256 17334 POLICY codevium plans admin_scope codevium_lab
+4354; 3256 17325 POLICY codevium policies admin_scope codevium_lab
+4349; 3256 17320 POLICY codevium principals admin_scope codevium_lab
+4353; 3256 17324 POLICY codevium project_authority admin_scope codevium_lab
+4352; 3256 17323 POLICY codevium project_keys admin_scope codevium_lab
+4370; 3256 17341 POLICY codevium project_queue admin_scope codevium_lab
+4375; 3256 17346 POLICY codevium project_usage admin_scope codevium_lab
+4350; 3256 17321 POLICY codevium projects admin_scope codevium_lab
+4371; 3256 17342 POLICY codevium queue_slots admin_scope codevium_lab
+4374; 3256 17345 POLICY codevium requests admin_scope codevium_lab
+4360; 3256 17331 POLICY codevium revision_dependencies admin_scope codevium_lab
+4359; 3256 17330 POLICY codevium revisions admin_scope codevium_lab
+4346; 3256 17317 POLICY codevium security_operations admin_scope codevium_lab
+4347; 3256 17318 POLICY codevium server_meta admin_scope codevium_lab
+4369; 3256 17340 POLICY codevium tasks admin_scope codevium_lab
+4357; 3256 17328 POLICY codevium tree_entries admin_scope codevium_lab
+4356; 3256 17327 POLICY codevium trees admin_scope codevium_lab
+4348; 3256 17319 POLICY codevium trust_roots admin_scope codevium_lab
+4377; 3256 17348 POLICY codevium worker_allocations admin_scope codevium_lab
+4376; 3256 17347 POLICY codevium worker_facilities admin_scope codevium_lab
+4378; 3256 17349 POLICY codevium worker_transitions admin_scope codevium_lab
+4311; 0 16410 ROW SECURITY codevium authority_snapshots codevium_lab
+4405; 3256 17376 POLICY codevium server_meta authority_status codevium_lab
+4402; 3256 17373 POLICY codevium projects authorized_projects codevium_lab
+4342; 0 17240 ROW SECURITY codevium bindings codevium_lab
+4322; 0 16671 ROW SECURITY codevium blobs codevium_lab
+4329; 0 16835 ROW SECURITY codevium change_heads codevium_lab
+4326; 0 16767 ROW SECURITY codevium changes codevium_lab
+4330; 0 16856 ROW SECURITY codevium compositions codevium_lab
+4400; 3256 17371 POLICY codevium principals current_actor codevium_lab
+4403; 3256 17374 POLICY codevium project_authority discovery_authority codevium_lab
+4404; 3256 17375 POLICY codevium policies discovery_charter codevium_lab
+4409; 3256 17380 POLICY codevium project_queue eligible_projects codevium_lab
+4344; 0 17292 ROW SECURITY codevium events codevium_lab
+4337; 0 17075 ROW SECURITY codevium evidence codevium_lab
+4339; 0 17136 ROW SECURITY codevium intent_batches codevium_lab
+4317; 0 16556 ROW SECURITY codevium memberships codevium_lab
+4325; 0 16732 ROW SECURITY codevium objectives codevium_lab
+4340; 0 17160 ROW SECURITY codevium operations codevium_lab
+4401; 3256 17372 POLICY codevium memberships own_membership codevium_lab
+4408; 3256 17379 POLICY codevium requests own_receipts codevium_lab
+4412; 3256 17383 POLICY codevium worker_allocations own_worker_allocation codevium_lab
+4413; 3256 17384 POLICY codevium worker_transitions own_worker_transition codevium_lab
+4338; 0 17116 ROW SECURITY codevium plans codevium_lab
+4319; 0 16607 ROW SECURITY codevium policies codevium_lab
+4314; 0 16476 ROW SECURITY codevium principals codevium_lab
+4320; 0 16624 ROW SECURITY codevium project_authority codevium_lab
+4318; 0 16582 ROW SECURITY codevium project_keys codevium_lab
+4332; 0 16937 ROW SECURITY codevium project_queue codevium_lab
+4392; 3256 17363 POLICY codevium acceptances project_scope codevium_lab
+4398; 3256 17369 POLICY codevium bindings project_scope codevium_lab
+4382; 3256 17353 POLICY codevium blobs project_scope codevium_lab
+4395; 3256 17366 POLICY codevium change_heads project_scope codevium_lab
+4385; 3256 17356 POLICY codevium changes project_scope codevium_lab
+4388; 3256 17359 POLICY codevium compositions project_scope codevium_lab
+4393; 3256 17364 POLICY codevium events project_scope codevium_lab
+4389; 3256 17360 POLICY codevium evidence project_scope codevium_lab
+4391; 3256 17362 POLICY codevium intent_batches project_scope codevium_lab
+4394; 3256 17365 POLICY codevium objectives project_scope codevium_lab
+4397; 3256 17368 POLICY codevium operations project_scope codevium_lab
+4390; 3256 17361 POLICY codevium plans project_scope codevium_lab
+4381; 3256 17352 POLICY codevium policies project_scope codevium_lab
+4380; 3256 17351 POLICY codevium project_authority project_scope codevium_lab
+4379; 3256 17350 POLICY codevium project_keys project_scope codevium_lab
+4399; 3256 17370 POLICY codevium project_usage project_scope codevium_lab
+4387; 3256 17358 POLICY codevium revision_dependencies project_scope codevium_lab
+4386; 3256 17357 POLICY codevium revisions project_scope codevium_lab
+4396; 3256 17367 POLICY codevium tasks project_scope codevium_lab
+4384; 3256 17355 POLICY codevium tree_entries project_scope codevium_lab
+4383; 3256 17354 POLICY codevium trees project_scope codevium_lab
+4321; 0 16649 ROW SECURITY codevium project_usage codevium_lab
+4316; 0 16543 ROW SECURITY codevium projects codevium_lab
+4407; 3256 17378 POLICY codevium trust_roots public_roots codevium_lab
+4410; 3256 17381 POLICY codevium queue_slots queue_capacity codevium_lab
+4333; 0 16961 ROW SECURITY codevium queue_slots codevium_lab
+4343; 0 17261 ROW SECURITY codevium requests codevium_lab
+4328; 0 16814 ROW SECURITY codevium revision_dependencies codevium_lab
+4327; 0 16785 ROW SECURITY codevium revisions codevium_lab
+4315; 0 16505 ROW SECURITY codevium security_operations codevium_lab
+4313; 0 16447 ROW SECURITY codevium server_meta codevium_lab
+4406; 3256 17377 POLICY codevium authority_snapshots snapshot_status codevium_lab
+4331; 0 16886 ROW SECURITY codevium tasks codevium_lab
+4324; 0 16707 ROW SECURITY codevium tree_entries codevium_lab
+4323; 0 16690 ROW SECURITY codevium trees codevium_lab
+4312; 0 16433 ROW SECURITY codevium trust_roots codevium_lab
+4335; 0 16997 ROW SECURITY codevium worker_allocations codevium_lab
+4411; 3256 17382 POLICY codevium worker_facilities worker_capacity codevium_lab
+4334; 0 16978 ROW SECURITY codevium worker_facilities codevium_lab
+4336; 0 17050 ROW SECURITY codevium worker_transitions codevium_lab

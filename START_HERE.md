@@ -8,12 +8,38 @@ requirement is production operation for thousands of active agents across hundre
 of repositories. PostgreSQL is the server metadata direction. The [production packet](docs/milestones/B-production-server/admission.md) is admitted
 for implementation under ADR 0017 from bounded actual PostgreSQL/security-recovery
 evidence. Continue B02 implementation and qualification on the same integration
-branch/PR. [The first read API](docs/implementation/production-server.md) is implemented
-and tested with actual PostgreSQL TLS and independent API processes; mutations/
-workers and full BS-T01..10/CV-T17 remain open. K05 completion
+branch/PR. [The source content API](docs/implementation/production-server.md) is implemented
+and tested with actual PostgreSQL TLS and independent API processes. Binary
+publication and durable actor/action-scoped receipts have actual COMMIT-loss/
+API-death recovery tests. The local PR54 assembly reconciles DB-time heartbeat
+renewal with strict content/revision/heartbeat receipt validation and fresh
+charter checks on replay. Existing native reports qualify only their recorded
+inputs; the assembled source still needs actual PostgreSQL/platform checks.
+The [first-work workflow](docs/milestones/B-production-server/first-workflow.md)
+connects atomic creation, claim, checkpoint, private publication and retrieval in
+staged PostgreSQL source. Its public activation and actual database/mTLS/restart
+qualification, workers and full BS-T01..10/CV-T17 remain open. K05 completion
 is not a prerequisite. Preserve existing checks and evidence; avoid further local
 fixture optimization as a substitute for the required server. The sequence below
 describes the earlier local milestone and is subordinate to this priority.
+
+## First usable deployment
+
+[Install and use Codevium locally](docs/implementation/local-deployment.md)
+describes the first B02 deployment. The maintained installer, server and
+client initialize PostgreSQL, start Codevium, and onboard a Go repository.
+
+The first-use check is a complete workflow through the documented API or
+CLI. Two agents claim separate tasks against one baseline, publish their
+proposals, and reach an accepted revision after build, validation, and
+repair if needed. The accepted revision and its receipt must remain
+readable after a normal restart.
+
+The [retained recovery evidence](docs/milestones/B-production-server/two-agent-acceptance.md)
+belongs to the qualification backlog. Defer physical host fencing and the
+associated host-loss reruns until there is a deployed product to test.
+Continue ordinary installation checks and workflow smoke tests as part of
+getting the first deployment usable.
 
 Codevium's first objective is to establish an executable contract for autonomous
 software and infrastructure work. R01–R12 research is merged and R13 admits the bounded

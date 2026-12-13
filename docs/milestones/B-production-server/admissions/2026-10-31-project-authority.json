@@ -1,0 +1,174 @@
+{
+  "schema": "codevium.design-admission/v1",
+  "status": "admitted-for-implementation",
+  "date": "2026-10-31",
+  "actor": "Codevium project agent",
+  "authority": [
+    "owner continued execution instruction",
+    "AGENTS.md",
+    "B01 #50",
+    "ADR 0016",
+    "owner October21 atomic objective/first-task contract approval",
+    "existing B02 implementation scope under ADR0017",
+    "docs/process/document-lifecycle.md authorized-agent amendment",
+    "owner Sentinel_b54615aed3c88191bae85e47229d2ad5 (2026-10-23 22:29 UTC): Codevium FreeBSD-only; no Mac/Linux validation; FreeBSD setup remains deferred",
+    "owner Sentinel_80d97326f8108191b72cf3457419e673 (2026-10-27): Codevium macOS execution permitted for present control/client POC; broader Unix support not adopted",
+    "owner Sentinel_a77dfbf8eff48191bf6e878e1539818c (2026-10-29): external recovery signer and operator-controlled signed handoff source design approved; FreeBSD host unavailable",
+    "existing B02 #51 / BS-10 source continuation and separate source review; no new persistent credentials or production activation",
+    "owner-directed independent #51 project-creation source batch; recorded selection issue51 comment6548221617; earlier enrollment-only exclusion is not an owner hold",
+    "next explicitly selected existing #51 BS-10 project-authority source slice, issue51 comment6548454803; source-only current contract implementation"
+  ],
+  "scope": "Existing B02 source assembly plus separately selected BS-10 typed project-authority updates already specified by ADR0017/contracts.md, through the separate Admin/SDK/saved-request CLI and existing external signed-witness lifecycle. Preserve reviewed project creation and prior principal/workflow/worker source. Require current controller/recovery and exact scoped project:authority, current versions/credential and membership epochs, existing standing ceilings, immutable charter updates, guarded current used+reserved quota and named membership patches with retained history. No root/controller management, new identity/capability/schema/workload/budget architecture, live project/grant/credential/listener/service/database/native/worker execution, deployment, issuer/protection change or qualification. Public API/local POC remain unchanged; old execution results never qualify changed source.",
+  "source_base": "3dcb9992c8189ee04862fef4493b5032e36f1d5b",
+  "prerequisite_decisions": [
+    "ADR 0003",
+    "ADR 0004",
+    "ADR 0005 (reused semantic contracts, not SQLite runtime)",
+    "ADR 0006 (bounded execution scope)",
+    "ADR 0016",
+    "ADR 0017"
+  ],
+  "packet_sha256": {
+    "docs/milestones/B-production-server/PRD.md": "4c3339e87df71152b8268a8b4503a5474b9956d2730abd6454b1443857316f25",
+    "docs/milestones/B-production-server/EDD.md": "3338220ab1ee322f6ba9774b4303107f8a265486afce196e0ff68d367e0f36ce",
+    "docs/milestones/B-production-server/TDD.md": "200d02179caba490ccf0e116bb33768662c9acd6e0560d9afa7027b154345a96",
+    "docs/milestones/B-production-server/contracts.md": "5f76c7ab428f958197ba8a800803c594311e531e17bb9e5454934fd2d94c72bb",
+    "docs/milestones/B-production-server/schema.sql": "ffd9dfa82641ae9fa82140d9ca0eeb20bbf38e4acf2b69e9ac5898f25596b606",
+    "docs/milestones/B-production-server/budgets.json": "3ee66b9b1f36de4f8782f68de1fe440839bb48e7020cea6ebe58589856aa39c7",
+    "docs/milestones/B-production-server/workload.md": "52f38148810af77a116236b93701e54e15e186a91c334382385645ec97e2bdad",
+    "docs/milestones/B-production-server/recovery.md": "3a27697d684efe7f7626597f902fbb0253a82477dbaf48a943526e68e71d2d79",
+    "docs/adr/0017-production-server-contracts.md": "0b010ff2a4f4c42100a1021cdf9eab676f7ea23a32436cf714f6f8637703d8a5",
+    "docs/milestones/B-production-server/first-workflow.md": "f4da63c9d6cb388b69280f2a8cd183419d6cbf4b636dca440e581213daa4ae0b",
+    "docs/implementation/fresh-install.md": "a0a512aff8afe5a64a094b41b36a5c414c2acbb6aa72be1125821db86f9a00e5",
+    "docs/implementation/production-client.md": "01cfe3cda48adde4e3ba8b343dae9387c8139da20cb7352eb7c1659c7b0315b9",
+    "docs/milestones/B-production-server/admissions/2026-10-18.json": "1b6793cf97f69eea603264ca86273e01f4537629ebd0274d9decf809a531584b",
+    "docs/implementation/project-documents.md": "fec9f3e0cbb72060c9e1178eee63bf2eb591e531952b17fb025e207e67de1ff9",
+    "docs/milestones/N01-go-worker/PRD.md": "48fad5ce4d70d041a5a1c7ce7c4eaeab84ced07d592e5a6b3cb59687c65fb2eb",
+    "docs/milestones/N01-go-worker/EDD.md": "1364b2c63ffcae71c552d6f006d83a3faeecefb3aa7bb5be436c128f9c846ca1",
+    "docs/milestones/N01-go-worker/TDD.md": "95128a53f811fda79d66556769c0fb34cfd4af873c6789c6598125252d30dbbe",
+    "docs/milestones/N01-go-worker/admission.json": "f104c24d8756e62ae0190707acd398061dcef533bc589058f3e63c54a8fdd421",
+    "docs/milestones/N01-go-worker/dispatch.md": "67168ff5856254c30c95b030b72429963364cf39daa477c7b5f5b93452466c9d",
+    "docs/milestones/N01-go-worker/host-inputs.md": "2684430ff3f6d8fabf82c90250801af3ac1433ab93cd348c89e198a8245c824d",
+    "docs/milestones/N01-go-worker/supervisor.md": "b48588dc399c1a6a06269b9daf1b06e49635bfac72ee08023da43c4a515df660",
+    "docs/milestones/B-production-server/admissions/2026-10-24.json": "1078a1f2cb0a739f50528b4b06650d657bbdc1e5f79c19f137585d45e1a1a24c",
+    "docs/implementation/principal-admin-handoff.md": "e1df16ac11e09bfd91edb5df7116c34158d632ce98e036155c0deb38b5752f09",
+    "docs/research/admission/experiments/pins.json": "900551a95ccb461c528c57752d9e1ffabafe950bb8c9625bd48328001b607b51",
+    "docs/research/admission/macos-27.2-profile.md": "36aa34ea62de823b7eabe446c270c9f7439f3d68374df8493eb623a546f91d93",
+    "docs/milestones/B-production-server/admissions/2026-10-29.json": "8e74bd25e326ef081ad3fef6ed5aa8eaacfff4d30610f630564e9f782c245c1a",
+    "docs/implementation/project-admin.md": "a69a1f94d5903f715148a5f729168b8b5f84d2fb97a1a6b19d021c4143557061",
+    "docs/milestones/B-production-server/admissions/2026-10-31-project-create.json": "9addfec1d640a83993997fe89740b81747e1650ba26d461a5d63349f84e551b0",
+    "docs/implementation/project-authority-admin.md": "cccd883d9d7913d8ac9c88ed97ab6da2b1fa407d7a0dbb03bd121526fda26787"
+  },
+  "evidence_manifest_sha256": {
+    "docs/research/production-server/manifest.json": "025f6fd064fb45bf2e6c7cb2691bd9c42706215a7b27316fadcd06daf0c74d57",
+    "docs/research/server-admission/manifest.json": "2920f6cfa8889f3a358f35a20ea6956f3a87e0d00d64b8ac97907a59333b5491"
+  },
+  "required_unpassed_tests": [
+    "BS-T01",
+    "BS-T02",
+    "BS-T03",
+    "BS-T04",
+    "BS-T05",
+    "BS-T06",
+    "BS-T07",
+    "BS-T08",
+    "BS-T09",
+    "BS-T10",
+    "CV-T17"
+  ],
+  "unsupported_claims": [
+    "production active-agent capacity",
+    "HA/shared-filesystem/off-host DR qualification",
+    "arbitrary untrusted or native BSD execution",
+    "real provider/FWS delivery",
+    "complete forge replacement"
+  ],
+  "new_paid_infrastructure_authorized": false,
+  "supersedes_admission_commit": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
+  "amendment": "New bounded source selection for the existing typed project-authority route; preceding project-create scope exclusion is not an owner hold. Preserve the exact project-create source record, prior admissions and every executed/failed/UNKNOWN record. Deterministic patch/version semantics refine the accepted contract without adding an authority, schema or live effect. Separate source checks/review and actual applicable qualification remain required.",
+  "previous_admission": {
+    "path": "docs/milestones/B-production-server/admissions/2026-10-31-project-create.json",
+    "sha256": "9addfec1d640a83993997fe89740b81747e1650ba26d461a5d63349f84e551b0",
+    "date": "2026-10-31",
+    "source_state": "project-create source integrated and separately reviewed; runtime qualification remains open"
+  },
+  "qualification": {
+    "new_native_execution": false,
+    "current_runtime_qualified": false,
+    "production_api_qualified": false,
+    "off_host_recovery_qualified": false,
+    "public_first_workflow_route_activated": false,
+    "publication_unblocked": false,
+    "profile_candidate_qualified": false,
+    "principal_admin_runtime_qualified": false,
+    "project_create_runtime_qualified": false,
+    "project_authority_runtime_qualified": false
+  },
+  "change_inventory": [
+    {
+      "commits": [
+        "7ec635369936941b7b4734ea893b208b82c7537f"
+      ],
+      "change": "Strengthen BS-T01 freshness after authorization-lock waits; actual blocked native case remains required."
+    },
+    {
+      "commits": [
+        "d5db024a3a4b1df92531b4d7ec397885a7841e9a",
+        "5c43ec473d832e5542f57db0d485b866e536c20c"
+      ],
+      "change": "Record owner-approved atomic first objective/task workflow, narrowed heartbeat lineage and actual driver traceability explicitly NOT RUN."
+    },
+    {
+      "state": "reviewed uncommitted source",
+      "change": "Implement the existing fresh-install/witness contract as private maintenance source; actual PostgreSQL/storage/platform qualification remains open."
+    },
+    {
+      "state": "uncommitted source pending independent review",
+      "change": "Connect existing discovery/receipt/content contracts through a bounded production mTLS client including explicit original-key upload with honest unresolved outcomes; align future wire/installer/client input capture without changing historical evidence or native equality gates."
+    },
+    {
+      "state": "uncommitted approved-source implementation pending review",
+      "change": "Prepare existing native source objects and parent-linked project Markdown records offline through the production client. Production snapshot bounds match the existing admitted source profile; local bounds stay unchanged. No new document API/schema, execution authority, issuer or native admission."
+    },
+    {
+      "state": "owner-approved N01 source implementation, independent review and final checks pending",
+      "change": "First FreeBSD/amd64 bhyve Go-service source contracts and fixed guest entry, intercepted end-to-end build/test/custody path; no concrete production Boundary/issuer activation, native admission or qualification. Future exact input capture includes worker/guest/example; prior inventories and outcomes unchanged."
+    },
+    {
+      "state": "N02 source increment pending independent final review",
+      "change": "Private runner-only worker artifact transaction and original receipt/readback through existing content storage; explicit signed-registry project action and current chain bound. Existing schema/budgets/history and all qualification/activation holds unchanged."
+    },
+    {
+      "state": "N02 source continuation pending independent final review",
+      "change": "Root runner build/validate claim/checkpoint/heartbeat, current-chain historical replay and same-epoch custody renewal through existing task/content/receipt schema. Concrete facility allocation/result/retirement remains Blocked on an explicit unadopted source admission amendment; no activation or native acceptance."
+    },
+    {
+      "state": "N02 authorized-agent allocation source amendment and implementation pending final review",
+      "change": "Explicitly supersede initial N01 no-schema slice with same-PG format2 facility/allocation/history under existing worker/admin roles and free/currentproject FORCE RLS, zero facilities seeded. Old writers refuse; no live migration, grants, worker connection, host adapter, native or issuer activation."
+    },
+    {
+      "state": "N02 independent source review complete; all execution NOT RUN",
+      "change": "Existing original result/artifact SDK reads exposed through explicit CLI; cross-receipt/result/current-incarnation binding before binary output, no mutation, retry, execution or native evidence."
+    },
+    {
+      "state": "B03 independent source review complete; all execution NOT RUN",
+      "change": "Existing first-workflow envelope exposed via production SDK and private-file CLI; original identity/deadline retained, unrelated actions rejected, uncertain dispatch never retries. No endpoint/authority/native evidence or activation change. Scope and verification are recorded in issue59 comment6389667888."
+    },
+    {
+      "state": "independent source review CLEAR; actual signed-successor/DB/TLS qualification NOT RUN",
+      "change": "BS-10 non-controller principal Admin source: separate bounded Admin login/pool/maintenance executable, saved request submission, durable pending snapshot, external signed-witness publication and exact replay/atomic principal/key activation. No private signing-key interface, live service or new credential created."
+    },
+    {
+      "state": "independent profile source review CLEAR as candidate only; native renewal NOT RUN",
+      "change": "Exact macOS27.2/Darwin27.2.0 profile candidate; compiler/SDK/tool/module pins, guards, budgets and historical records unchanged. Fresh admission/product/security/resource evidence remains required."
+    },
+    {
+      "state": "selected source continuation; actual PostgreSQL/mTLS/witness/restart qualification NOT RUN",
+      "change": "BS-10 typed project creation through existing separate Admin, external witness and saved-request CLI/SDK; current controller ceilings and principal epochs; atomic project/charter/quota/memberships/key/receipt activation; no live effects or schema/authority-policy expansion."
+    },
+    {
+      "state": "selected source continuation; actual PostgreSQL/mTLS/witness/restart qualification NOT RUN",
+      "change": "BS-10 exact scoped project-authority update using existing signed current registry and pending/replay machinery; named charter/quota/membership changes, version/epoch fencing and used+reserved guard; SDK/CLI explicit route target. No implicit grant, deletion, root operation or new runtime authority."
+    }
+  ]
+}

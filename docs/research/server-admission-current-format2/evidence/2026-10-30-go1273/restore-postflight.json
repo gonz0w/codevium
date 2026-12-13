@@ -1,0 +1,9 @@
+{
+  "checked_at": "2026-10-30T12:17:20.757033+00:00",
+  "recorded_process_groups_absent": 121,
+  "both_ports_absent": true,
+  "private_permissions": true,
+  "postmaster_pid_absent": true,
+  "restore_result_sha256": "1303a262f5eb986fe82195c30e6361aee7922902bf3984e08032da64e38b1505",
+  "retention": "private fixture and witness key without intrinsic expiry retained; no deletion"
+}

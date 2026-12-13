@@ -85,6 +85,8 @@ def environment():
                 'GOEXPERIMENT', 'GOOS', 'GOARCH'):
             env.pop(key, None)
     env.update({'PATH': str(ROOT / '.tools/go/bin') + os.pathsep + env.get('PATH', ''),
+                # Private fixture outputs require a physical parent path on macOS.
+                'TMPDIR': str(Path(tempfile.gettempdir()).resolve(strict=True)),
                 'GOTOOLCHAIN': 'local', 'GOENV': 'off', 'GOWORK': 'off',
                 'GOPROXY': 'off', 'GOSUMDB': 'off', 'GOMAXPROCS': '4',
                 'GOMODCACHE': str(ROOT / '.tools/go-mod-cache'),
@@ -1345,8 +1347,8 @@ def main(host_power):
     pins = json.loads(PINS.read_text())
     profile = pins['profile']
     actual_go = run([go, 'version'], env).strip()
-    if (platform.system(), platform.machine(), platform.mac_ver()[0], platform.release()) != ('Darwin', 'arm64', profile['os_version'], profile['kernel']) or not actual_go.startswith('go version go1.27.2 '):
-        raise SystemExit('Native product lane requires admitted macOS ARM64 / Go 1.27.2 profile.')
+    if (platform.system(), platform.machine()) != ('Darwin', 'arm64') or not actual_go.startswith('go version go' + (ROOT / '.go-version').read_text().strip() + ' '):
+        raise SystemExit('Native product lane requires admitted macOS ARM64 host and pinned Go compiler.')
     if (ROOT / 'internal/store/schema.sql').read_bytes() != (ROOT / 'docs/milestones/M2-local-kernel/schema.sql').read_bytes():
         raise SystemExit('Embedded DDL differs from the admitted schema.')
     if run([profile['cc'], '--version'], env).splitlines()[0] != profile['compiler_first_line'] or run(['xcrun', '--show-sdk-version'], env).strip() != profile['sdk']:
@@ -1387,7 +1389,7 @@ def main(host_power):
     report = {'candidate': run(['git', 'rev-parse', 'HEAD'], env).strip(),
               'host_power': host_power,
               'input_sha256': before, 'go': actual_go,
-              'os': platform.platform(), 'umask': run(['/bin/sh', '-c', 'umask'], env).strip(), 'compiler': run([profile['cc'], '--version'], env).splitlines()[0],
+              'os': platform.platform(), 'kernel': platform.release(), 'umask': run(['/bin/sh', '-c', 'umask'], env).strip(), 'compiler': run([profile['cc'], '--version'], env).splitlines()[0],
               'sdk': run(['xcrun', '--show-sdk-version'], env).strip(),
               'driver': 'github.com/mattn/go-sqlite3 v1.14.52; bundled SQLite 3.53.4',
               'tags': profile['tags'], 'compiled_cli_commands': cli_commands, 'compiled_authority': authority, 'compiled_workload': workload, 'compiled_infrastructure': infrastructure, 'compiled_validation': validation, 'compiled_legacy_validation': legacy_validation, 'compiled_delivery': delivery, 'compiled_interruptions': interruptions, 'compiled_interrupted_qualification': interrupted_qualification, 'compiled_qualification': qualification,

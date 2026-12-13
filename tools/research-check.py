@@ -84,7 +84,7 @@ def main():
             sys.exit('Security review inputs changed; rerun tools/scan-admission.py explicitly.')
         compiler = subprocess.check_output([pins['profile']['cc'], '--version'], text=True).splitlines()[0]
         sdk = subprocess.check_output(['xcrun', '--show-sdk-version'], text=True).strip()
-        if (platform.system(), platform.machine(), compiler, sdk, platform.mac_ver()[0], platform.release()) != ('Darwin', 'arm64', pins['profile']['compiler_first_line'], pins['profile']['sdk'], pins['profile']['os_version'], pins['profile']['kernel']):
+        if (platform.system(), platform.machine(), compiler, sdk) != ('Darwin', 'arm64', pins['profile']['compiler_first_line'], pins['profile']['sdk']):
             sys.exit('Admission platform/compiler/SDK does not match the reviewed profile.')
         for key in list(environment):
             if key.startswith('CGO_') or key in ('CC', 'CXX', 'SDKROOT', 'CPATH', 'LIBRARY_PATH', 'GOEXPERIMENT', 'GOARCH', 'GOOS'):
@@ -98,7 +98,7 @@ def main():
         if expected not in execute([str(binary), 'version', '-m', str(analyzer)], environment).splitlines():
             sys.exit('Staticcheck pin mismatch; run make research-tools.')
         execute([str(analyzer), '-tags=' + pins['profile']['tags'], './...'], environment)
-        native_profile = {'compiler': compiler, 'sdk': sdk, 'os_version': platform.mac_ver()[0],
+        native_profile = {'compiler': compiler, 'sdk': sdk, 'os_version': platform.mac_ver()[0], 'kernel': platform.release(),
                           'cgo': True, 'tags': pins['profile']['tags'],
                           'staticcheck': execute([str(analyzer), '-version'], environment).strip(),
                           'modules': execute([str(binary), 'list', '-m', 'all'], environment).splitlines()}

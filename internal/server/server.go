@@ -23,6 +23,7 @@ import (
 )
 
 type Server struct {
+	worker   bool // Set only by explicit OpenWorker; never HTTP/config activation.
 	pool     *pgxpool.Pool
 	nonce    string
 	mu       sync.Mutex // Admission counts only; never held during SQL or request execution.
@@ -31,8 +32,11 @@ type Server struct {
 	reserved int64
 }
 type session struct {
-	actor, incarnation string
-	now                time.Time
+	validUntil                time.Time
+	actor, incarnation, class string
+	now                       time.Time
+	actions                   []string
+	grant                     charter
 }
 type charter struct {
 	Actions  []string `json:"actions"`
@@ -74,9 +78,13 @@ func (s *Server) release(project string) {
 	}
 }
 func (s *Server) reserve(n int64) bool {
+	return s.reserveWithin(n, source.MaxSourceBytes)
+}
+
+func (s *Server) reserveWithin(n int64, limit int) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if n < 0 || n > 32<<20 || n*8 > 256<<20-s.reserved {
+	if n < 0 || n > int64(limit) || n*8 > int64(limit)*8-s.reserved {
 		return false
 	}
 	s.reserved += n * 8
@@ -84,7 +92,7 @@ func (s *Server) reserve(n int64) bool {
 }
 func (s *Server) unreserve(n int64) { s.mu.Lock(); defer s.mu.Unlock(); s.reserved -= n * 8 }
 
-func (s *Server) authenticate(ctx context.Context, certs []*x509.Certificate, project string) (pgx.Tx, session, error) {
+func (s *Server) authenticate(ctx context.Context, certs []*x509.Certificate, project, action string) (pgx.Tx, session, error) {
 	var state session
 	if len(certs) == 0 {
 		return nil, state, fault(401, "identity-rejected")
@@ -103,6 +111,11 @@ func (s *Server) authenticate(ctx context.Context, certs []*x509.Certificate, pr
 			rollback(tx)
 		}
 	}()
+	if s.worker {
+		if e = prepareWorkerRole(ctx, tx); e != nil {
+			return nil, state, fault(503, "worker-unavailable")
+		}
+	}
 	var nonce, anchorDigest, metaNonce, metaDigest, mode string
 	var active bool
 	var epoch, metaEpoch int64
@@ -112,7 +125,7 @@ func (s *Server) authenticate(ctx context.Context, certs []*x509.Certificate, pr
 		return nil, state, fault(503, "recovering")
 	}
 	e = tx.QueryRow(ctx, "SELECT schema_version,activation_nonce,security_epoch,snapshot_digest,mode,resource_incarnation,clock_timestamp() FROM codevium.server_meta WHERE singleton FOR SHARE").Scan(&schemaVersion, &metaNonce, &metaEpoch, &metaDigest, &mode, &state.incarnation, &state.now)
-	if e != nil || schemaVersion != 1 || metaNonce != nonce || metaEpoch != epoch || metaDigest != anchorDigest || mode != "active" || !source.ValidID(state.incarnation, 64) {
+	if e != nil || schemaVersion != 2 || metaNonce != nonce || metaEpoch != epoch || metaDigest != anchorDigest || mode != "active" || !source.ValidID(state.incarnation, 64) {
 		return nil, state, fault(503, "recovering")
 	}
 	roots := x509.NewCertPool()
@@ -160,7 +173,7 @@ func (s *Server) authenticate(ctx context.Context, certs []*x509.Certificate, pr
 	var revoked bool
 	var notAfter time.Time
 	var credentialEpoch int64
-	e = tx.QueryRow(ctx, "SELECT cert_sha256,certificate,credential_epoch,revoked,not_after FROM codevium.principals WHERE id=$1 FOR SHARE", actor).Scan(&fingerprint, &der, &credentialEpoch, &revoked, &notAfter)
+	e = tx.QueryRow(ctx, "SELECT cert_sha256,certificate,credential_epoch,revoked,not_after,class FROM codevium.principals WHERE id=$1 FOR SHARE", actor).Scan(&fingerprint, &der, &credentialEpoch, &revoked, &notAfter, &state.class)
 	if e != nil || revoked || credentialEpoch < 1 || !notAfter.Equal(certs[0].NotAfter) || !notAfter.After(state.now) || fingerprint != security.Fingerprint(certs[0].Raw) || !bytes.Equal(der, certs[0].Raw) {
 		return nil, state, fault(401, "identity-rejected")
 	}
@@ -169,7 +182,7 @@ func (s *Server) authenticate(ctx context.Context, certs []*x509.Certificate, pr
 		var actions []string
 		var membershipEpoch int64
 		e = tx.QueryRow(ctx, "SELECT actions,epoch,revoked FROM codevium.memberships WHERE project_id=$1 AND principal_id=$2 FOR SHARE", project, actor).Scan(&actions, &membershipEpoch, &revoked)
-		if e != nil || revoked || membershipEpoch < 1 || !slices.Contains(actions, "content:read") {
+		if e != nil || revoked || membershipEpoch < 1 || action != "" && !slices.Contains(actions, action) {
 			return nil, state, fault(403, "scope-rejected")
 		}
 		_, e = tx.Exec(ctx, "SELECT set_config('codevium.project',$1,true)", project)
@@ -182,19 +195,63 @@ func (s *Server) authenticate(ctx context.Context, certs []*x509.Certificate, pr
 		if e != nil {
 			return nil, state, fault(403, "scope-rejected")
 		}
-		if e = checkCharter(policy, body, state.now, "content:read"); e != nil {
+		if e = checkCharter(policy, body, state.now, action); e != nil {
 			return nil, state, e
 		}
+		var grant charter
+		if source.DecodeCanonical(body, &grant) != nil {
+			return nil, state, fault(503, "recovering")
+		}
+		state.grant = grant
+		for _, a := range actions {
+			if slices.Contains(grant.Actions, a) {
+				state.actions = append(state.actions, a)
+			}
+		}
+		if len(state.actions) == 0 {
+			return nil, state, fault(403, "scope-rejected")
+		}
+	}
+	if e = refreshAuthentication(ctx, tx, &state, certs[0], roots, intermediates, project != ""); e != nil {
+		return nil, state, e
 	}
 	valid = true
 	return tx, state, nil
 }
+
+// Principal/membership/charter locks may wait after the initial certificate
+// verification. Complete authentication against fresh database time, including
+// every certificate in the selected current chain. This does not replace the
+// command's later effect-time authority checks.
+func refreshAuthentication(ctx context.Context, tx pgx.Tx, state *session, leaf *x509.Certificate, roots, intermediates *x509.CertPool, projectScoped bool) error {
+	var now time.Time
+	if err := tx.QueryRow(ctx, "SELECT clock_timestamp()").Scan(&now); err != nil {
+		return fault(503, "unavailable")
+	}
+	if !leaf.NotAfter.After(now) {
+		return fault(401, "identity-rejected")
+	}
+	chains, err := leaf.Verify(x509.VerifyOptions{Roots: roots, Intermediates: intermediates, CurrentTime: now, KeyUsages: []x509.ExtKeyUsage{x509.ExtKeyUsageClientAuth}})
+	if err != nil {
+		return fault(401, "identity-rejected")
+	}
+	if projectScoped && now.Unix() >= state.grant.Deadline {
+		return fault(403, "scope-rejected")
+	}
+	state.validUntil = leaf.NotAfter
+	for _, certificate := range chains[0] {
+		state.validUntil = earlier(state.validUntil, certificate.NotAfter)
+	}
+	state.now = now
+	return nil
+}
+
 func checkCharter(id string, body []byte, now time.Time, action string) error {
 	var grant charter
 	if source.ID("policy", body) != id || source.DecodeCanonical(body, &grant) != nil || grant.Budget < 0 || grant.Deadline < 1 || grant.Actions == nil || grant.Paths == nil || !slices.IsSorted(grant.Actions) || len(slices.Compact(slices.Clone(grant.Actions))) != len(grant.Actions) {
 		return fault(503, "recovering")
 	}
-	if !slices.Contains(grant.Actions, action) || now.Unix() >= grant.Deadline {
+	if action != "" && !slices.Contains(grant.Actions, action) || now.Unix() >= grant.Deadline {
 		return fault(403, "scope-rejected")
 	}
 	return nil
@@ -240,10 +297,15 @@ func (s *Server) discover(ctx context.Context, certs []*x509.Certificate, r *htt
 			return nil, "", fault(400, "invalid-envelope")
 		}
 	}
-	tx, state, e := s.authenticate(ctx, certs, "")
+	tx, state, e := s.authenticate(ctx, certs, "", "")
 	if e != nil {
 		return nil, "", e
 	}
+	return s.discoverTransaction(ctx, tx, state, after, limit)
+}
+
+// Production supplies authenticate's current discovery transaction/session.
+func (s *Server) discoverTransaction(ctx context.Context, tx pgx.Tx, state session, after string, limit int) ([]byte, string, error) {
 	defer rollback(tx)
 	// RLS grants discovery only current own-membership charters. SQL filters expiry
 	// before pagination; Go still verifies actual canonical bytes and policy IDs.
@@ -252,6 +314,7 @@ func (s *Server) discover(ctx context.Context, certs []*x509.Certificate, r *htt
 		return nil, "", fault(503, "recovering")
 	}
 	page := projectPage{Schema: "codevium.projects/v1", Projects: []projectEntry{}}
+	until := state.validUntil
 	for rows.Next() {
 		var entry projectEntry
 		var policy string
@@ -268,11 +331,27 @@ func (s *Server) discover(ctx context.Context, certs []*x509.Certificate, r *htt
 			rows.Close()
 			return nil, "", fault(503, "recovering")
 		}
+		// Keep the earliest deadline from every validated row, including lookahead.
+		var grant charter
+		if source.DecodeCanonical(body, &grant) != nil {
+			rows.Close()
+			return nil, "", fault(503, "recovering")
+		}
+		until = earlier(until, time.Unix(grant.Deadline, 0))
 		page.Projects = append(page.Projects, entry)
 	}
 	rows.Close()
 	if rows.Err() != nil {
 		return nil, "", fault(503, "recovering")
+	}
+	// The query/row reads may have waited after authentication. Observe time
+	// only after all rows are consumed/closed, and deny the whole page on expiry.
+	var now time.Time
+	if e = tx.QueryRow(ctx, "SELECT clock_timestamp()").Scan(&now); e != nil {
+		return nil, "", fault(503, "unavailable")
+	}
+	if state.validUntil.IsZero() || !until.After(now) {
+		return nil, "", fault(403, "scope-rejected")
 	}
 	if len(page.Projects) > limit {
 		page.Projects = page.Projects[:limit]
@@ -286,13 +365,19 @@ func (s *Server) discover(ctx context.Context, certs []*x509.Certificate, r *htt
 	return body, state.incarnation, e
 }
 func (s *Server) content(ctx context.Context, certs []*x509.Certificate, project, id string) ([]byte, string, error) {
-	tx, state, e := s.authenticate(ctx, certs, project)
+	tx, state, e := s.authenticate(ctx, certs, project, "content:read")
 	if e != nil {
 		return nil, "", e
 	}
+	return s.contentTransaction(ctx, tx, state, project, id)
+}
+
+// Production supplies authenticate's current content:read transaction/session.
+// On success the caller retains the reservation through its bounded write.
+func (s *Server) contentTransaction(ctx context.Context, tx pgx.Tx, state session, project, id string) ([]byte, string, error) {
 	defer rollback(tx)
 	var length int64
-	e = tx.QueryRow(ctx, "SELECT byte_length FROM codevium.blobs WHERE project_id=$1 AND id=$2", project, id).Scan(&length)
+	e := tx.QueryRow(ctx, "SELECT byte_length FROM codevium.blobs WHERE project_id=$1 AND id=$2", project, id).Scan(&length)
 	if errors.Is(e, pgx.ErrNoRows) {
 		return nil, "", fault(404, "not-found")
 	}
@@ -304,10 +389,14 @@ func (s *Server) content(ctx context.Context, certs []*x509.Certificate, project
 	}
 	// Reservation is released by the caller after its bounded network write.
 	var body []byte
-	e = tx.QueryRow(ctx, "SELECT body FROM codevium.blobs WHERE project_id=$1 AND id=$2", project, id).Scan(&body)
+	e = tx.QueryRow(ctx, "SELECT body FROM codevium.blobs WHERE project_id=$1 AND id=$2 AND byte_length=$3", project, id, length).Scan(&body)
 	if e != nil || int64(len(body)) != length || source.ID("blob", body) != id {
 		s.unreserve(length)
 		return nil, "", fault(503, "recovering")
+	}
+	if e = currentReceiptCharter(ctx, tx, state); e != nil {
+		s.unreserve(length)
+		return nil, "", e
 	}
 	if e = tx.Commit(ctx); e != nil {
 		s.unreserve(length)
@@ -330,27 +419,43 @@ func writeFault(w http.ResponseWriter, e error) {
 	_, _ = w.Write(body)
 }
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	// Production has one fixed command dispatcher. Qualification may exercise
+	// the staged implementation from a test binary without a product flag.
+	s.serveHTTP(w, r, s.command)
+}
+func (s *Server) serveHTTP(w http.ResponseWriter, r *http.Request, command func(context.Context, *http.Request, string) ([]byte, string, bool, error)) {
 	if r.TLS == nil || r.TLS.Version != tls.VersionTLS13 || len(r.TLS.PeerCertificates) == 0 {
 		writeFault(w, fault(401, "identity-rejected"))
 		return
 	}
-	if r.Method != http.MethodGet {
+	if r.Method != http.MethodGet && r.Method != http.MethodPut && r.Method != http.MethodPost {
 		writeFault(w, fault(405, "unsupported-action"))
 		return
 	}
-	if r.URL.RawPath != "" || r.URL.EscapedPath() != r.URL.Path || strings.Contains(r.URL.Path, "//") || r.ContentLength > 0 || len(r.TransferEncoding) > 0 {
+	if r.URL.RawPath != "" || r.URL.EscapedPath() != r.URL.Path || strings.Contains(r.URL.Path, "//") || strings.Contains(r.URL.Path, "/./") || strings.Contains(r.URL.Path, "/../") {
 		writeFault(w, fault(400, "invalid-envelope"))
 		return
 	}
-	project, id := "", ""
-	discovery := r.URL.Path == "/v1/projects"
+	if r.Method == http.MethodGet && (r.ContentLength != 0 || len(r.TransferEncoding) > 0) {
+		writeFault(w, fault(400, "invalid-envelope"))
+		return
+	}
+	project, id, route := "", "", ""
+	discovery := r.URL.Path == "/v1/projects" && r.Method == http.MethodGet
 	if !discovery {
 		parts := strings.Split(r.URL.Path, "/")
-		if len(parts) != 6 || parts[1] != "v1" || parts[2] != "projects" || parts[4] != "content" || !source.ValidID(parts[3], 32) || !source.ValidID(parts[5], 64) || r.URL.RawQuery != "" {
+		if (len(parts) != 5 && len(parts) != 6) || parts[1] != "v1" || parts[2] != "projects" || !source.ValidID(parts[3], 32) || r.URL.RawQuery != "" {
 			writeFault(w, fault(404, "not-found"))
 			return
 		}
-		project, id = parts[3], parts[5]
+		project, route = parts[3], parts[4]
+		if len(parts) == 6 {
+			id = parts[5]
+		}
+		if !(len(parts) == 5 && route == "commands" && r.Method == http.MethodPost || len(parts) == 6 && (route == "content" && (r.Method == http.MethodGet || r.Method == http.MethodPut) && source.ValidID(id, 64) || route == "receipts" && r.Method == http.MethodGet && source.ValidID(id, 32))) {
+			writeFault(w, fault(404, "not-found"))
+			return
+		}
 	}
 	if !s.admit(project) {
 		writeFault(w, fault(429, "overloaded"))
@@ -360,11 +465,26 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
 	_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(5 * time.Second))
+	_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(5 * time.Second))
 	var body []byte
 	var incarnation string
 	var e error
 	if discovery {
 		body, incarnation, e = s.discover(ctx, r.TLS.PeerCertificates, r)
+	} else if route == "receipts" {
+		body, incarnation, e = s.receipt(ctx, r.TLS.PeerCertificates, project, id)
+	} else if route == "commands" {
+		var replayed bool
+		body, incarnation, replayed, e = command(ctx, r, project)
+		if e == nil {
+			w.Header().Set("Codevium-Replayed", strconv.FormatBool(replayed))
+		}
+	} else if r.Method == http.MethodPut {
+		var replayed bool
+		body, incarnation, replayed, e = s.putContent(ctx, r, project, id)
+		if e == nil {
+			w.Header().Set("Codevium-Replayed", strconv.FormatBool(replayed))
+		}
 	} else {
 		body, incarnation, e = s.content(ctx, r.TLS.PeerCertificates, project, id)
 		if e == nil {
@@ -378,11 +498,20 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Codevium-Incarnation", incarnation)
 	w.Header().Set("Content-Length", strconv.Itoa(len(body)))
 	w.Header().Set("Cache-Control", "no-store")
-	if discovery {
+	if discovery || route == "receipts" || route == "commands" || r.Method == http.MethodPut {
 		w.Header().Set("Content-Type", "application/json")
 	} else {
 		w.Header().Set("Content-Type", "application/octet-stream")
 		w.Header().Set("ETag", `"`+id+`"`)
 	}
 	_, _ = w.Write(body)
+}
+
+func (s *Server) reserveRevision(ctx context.Context) (release func(), ok bool) {
+	limit := deploymentSourceBounds(ctx).SourceBytes
+	n := int64(limit)
+	if !s.reserveWithin(n, limit) {
+		return nil, false
+	}
+	return func() { s.unreserve(n) }, true
 }

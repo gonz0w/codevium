@@ -1,0 +1,327 @@
+{
+  ".go-version": {
+    "base_commit": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
+    "path": ".go-version",
+    "sha256": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
+    "edits": []
+  },
+  "cmd/codevium-server/main.go": {
+    "base_commit": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
+    "path": "cmd/codevium-server/main.go",
+    "sha256": "065b489bb3a4d0370e9437717702b20374014a1c78efc5e06d360a7e978c00f4",
+    "edits": []
+  },
+  "docs/research/admission/experiments/pins.json": {
+    "base_commit": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
+    "path": "docs/research/admission/experiments/pins.json",
+    "sha256": "024af2a96e4da30e2359827c7c4046a16008617e24ab887057acbf747b1c8437",
+    "edits": []
+  },
+  "go.mod": {
+    "base_commit": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
+    "path": "go.mod",
+    "sha256": "5cbed74fc335ddd96847fc6f4c680596a7890c51d6af33d3b7c14b89de946306",
+    "edits": []
+  },
+  "go.sum": {
+    "base_commit": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
+    "path": "go.sum",
+    "sha256": "185b47c64358a48f25569a92fe47b0033caf79dd13767237b78fea3fa94d328d",
+    "edits": []
+  },
+  "internal/security/security.go": {
+    "base_commit": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
+    "path": "internal/security/security.go",
+    "sha256": "12ac55c20bca7a18c9f9dd0dcb512c4f0aff198573a01c01dde6458edfeb8933",
+    "edits": []
+  },
+  "internal/security/security_test.go": {
+    "base_commit": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
+    "path": "internal/security/security_test.go",
+    "sha256": "895a821d25f77492587bd7cf306f94bd8d157ca7df1fbd20f740ac7b0d390529",
+    "edits": []
+  },
+  "internal/server/config.go": {
+    "base_commit": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
+    "path": "internal/server/config.go",
+    "sha256": "37c852c112cacebe41849c7eba662b7ecd38336ecdd2c60da4fc93076d09b9cb",
+    "edits": [
+      {
+        "line": 126,
+        "old": "\t\ttx, _, e := s.authenticate(ctx, state.PeerCertificates, \"\")\n",
+        "new": "\t\ttx, _, e := s.authenticate(ctx, state.PeerCertificates, \"\", \"\")\n"
+      }
+    ]
+  },
+  "internal/server/integration_proxy_test.go": {
+    "base_commit": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
+    "path": "internal/server/integration_proxy_test.go",
+    "sha256": "6b7a117c37cc43b16e54547dc78978c286f07f282b25e1ac8da10209b0eed2f2",
+    "edits": [
+      {
+        "line": 0,
+        "old": "",
+        "new": "// SPDX-License-Identifier: BSD-3-Clause\npackage server\n\nimport (\n\t\"bytes\"\n\t\"context\"\n\t\"crypto/tls\"\n\t\"crypto/x509\"\n\t\"encoding/binary\"\n\t\"io\"\n\t\"net\"\n\t\"strconv\"\n\t\"sync\"\n\t\"sync/atomic\"\n\t\"testing\"\n\t\"time\"\n)\n\n// A private lab TLS bridge preserves verified TLS on both database legs. It\n// withholds a backend-confirmed COMMIT, rather than guessing from client timing.\n// It is never linked into the product binary or exposed as a fault-injection API.\nfunc commitBridge(t *testing.T, ctx context.Context, database DatabaseConfig, certPEM, keyPEM []byte) (uint16, *atomic.Bool, <-chan struct{}) {\n\tt.Helper()\n\tpair, e := tls.X509KeyPair(certPEM, keyPEM)\n\tif e != nil {\n\t\tt.Fatal(e)\n\t}\n\troots := x509.NewCertPool()\n\troots.AppendCertsFromPEM(database.RootCA)\n\tlistener, e := net.Listen(\"tcp\", \"127.0.0.1:0\")\n\tif e != nil {\n\t\tt.Fatal(e)\n\t}\n\tvar armed atomic.Bool\n\tobserved := make(chan struct{}, 1)\n\tvar mu sync.Mutex\n\tconnections := map[net.Conn]bool{}\n\ttrack := func(c net.Conn) { mu.Lock(); defer mu.Unlock(); connections[c] = true }\n\tvar workers sync.WaitGroup\n\tworkers.Add(1)\n\tgo func() {\n\t\tdefer workers.Done()\n\t\tfor {\n\t\t\tincoming, err := listener.Accept()\n\t\t\tif err != nil {\n\t\t\t\treturn\n\t\t\t}\n\t\t\ttrack(incoming)\n\t\t\tworkers.Add(1)\n\t\t\tgo func() {\n\t\t\t\tdefer workers.Done()\n\t\t\t\tdefer incoming.Close()\n\t\t\t\t_ = incoming.SetDeadline(time.Now().Add(120 * time.Second))\n\t\t\t\tvar ssl [8]byte\n\t\t\t\tif _, err := io.ReadFull(incoming, ssl[:]); err != nil || binary.BigEndian.Uint32(ssl[:4]) != 8 || binary.BigEndian.Uint32(ssl[4:]) != 80877103 {\n\t\t\t\t\treturn\n\t\t\t\t}\n\t\t\t\tif _, err := incoming.Write([]byte(\"S\")); err != nil {\n\t\t\t\t\treturn\n\t\t\t\t}\n\t\t\t\tclient := tls.Server(incoming, &tls.Config{Certificates: []tls.Certificate{pair}, MinVersion: tls.VersionTLS13})\n\t\t\t\tif client.HandshakeContext(ctx) != nil {\n\t\t\t\t\treturn\n\t\t\t\t}\n\t\t\t\tupstream, err := (&net.Dialer{Timeout: time.Second}).DialContext(ctx, \"tcp\", net.JoinHostPort(database.Host, strconv.Itoa(int(database.Port))))\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn\n\t\t\t\t}\n\t\t\t\ttrack(upstream)\n\t\t\t\tdefer upstream.Close()\n\t\t\t\t_ = upstream.SetDeadline(time.Now().Add(120 * time.Second))\n\t\t\t\tif _, err = upstream.Write(ssl[:]); err != nil {\n\t\t\t\t\treturn\n\t\t\t\t}\n\t\t\t\tvar reply [1]byte\n\t\t\t\tif _, err = io.ReadFull(upstream, reply[:]); err != nil || reply[0] != 'S' {\n\t\t\t\t\treturn\n\t\t\t\t}\n\t\t\t\tbackend := tls.Client(upstream, &tls.Config{RootCAs: roots, ServerName: database.ServerName, MinVersion: tls.VersionTLS13})\n\t\t\t\tif backend.HandshakeContext(ctx) != nil {\n\t\t\t\t\treturn\n\t\t\t\t}\n\t\t\t\t// Initial StartupMessage has no type octet. Afterwards all frames do.\n\t\t\t\tvar size [4]byte\n\t\t\t\tif _, err = io.ReadFull(client, size[:]); err != nil {\n\t\t\t\t\treturn\n\t\t\t\t}\n\t\t\t\tn := binary.BigEndian.Uint32(size[:])\n\t\t\t\tif n < 8 || n > 16384 {\n\t\t\t\t\treturn\n\t\t\t\t}\n\t\t\t\tstartup := make([]byte, n)\n\t\t\t\tcopy(startup, size[:])\n\t\t\t\tif _, err = io.ReadFull(client, startup[4:]); err != nil {\n\t\t\t\t\treturn\n\t\t\t\t}\n\t\t\t\tif _, err = backend.Write(startup); err != nil {\n\t\t\t\t\treturn\n\t\t\t\t}\n\t\t\t\tvar drop atomic.Bool\n\t\t\t\tsent := make(chan struct{})\n\t\t\t\tgo func() {\n\t\t\t\t\tdefer close(sent)\n\t\t\t\t\tdefer upstream.Close()\n\t\t\t\t\tfor {\n\t\t\t\t\t\tframe, err := pgFrame(client)\n\t\t\t\t\t\tif err != nil {\n\t\t\t\t\t\t\treturn\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif frame[0] == 'Q' && bytes.Equal(frame[5:], []byte(\"commit\\x00\")) && armed.CompareAndSwap(true, false) {\n\t\t\t\t\t\t\tdrop.Store(true)\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif _, err = backend.Write(frame); err != nil {\n\t\t\t\t\t\t\treturn\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}()\n\t\t\t\tcommitted := false\n\t\t\t\tfor {\n\t\t\t\t\tframe, err := pgFrame(backend)\n\t\t\t\t\tif err != nil {\n\t\t\t\t\t\tbreak\n\t\t\t\t\t}\n\t\t\t\t\tif drop.Load() && frame[0] == 'C' && bytes.Equal(frame[5:], []byte(\"COMMIT\\x00\")) {\n\t\t\t\t\t\tcommitted = true\n\t\t\t\t\t\tcontinue\n\t\t\t\t\t}\n\t\t\t\t\tif committed && frame[0] == 'Z' {\n\t\t\t\t\t\tobserved <- struct{}{}\n\t\t\t\t\t\tbreak // EOF without CommandComplete/ReadyForQuery: actual lost acknowledgment.\n\t\t\t\t\t}\n\t\t\t\t\tif _, err = client.Write(frame); err != nil {\n\t\t\t\t\t\tbreak\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t_ = incoming.Close()\n\t\t\t\t_ = upstream.Close()\n\t\t\t\t<-sent\n\t\t\t}()\n\t\t}\n\t}()\n\tt.Cleanup(func() {\n\t\t_ = listener.Close()\n\t\tmu.Lock()\n\t\tfor c := range connections {\n\t\t\t_ = c.Close()\n\t\t}\n\t\tmu.Unlock()\n\t\tworkers.Wait()\n\t})\n\treturn uint16(listener.Addr().(*net.TCPAddr).Port), &armed, observed\n}\nfunc pgFrame(reader io.Reader) ([]byte, error) {\n\tvar header [5]byte\n\tif _, e := io.ReadFull(reader, header[:]); e != nil {\n\t\treturn nil, e\n\t}\n\tn := binary.BigEndian.Uint32(header[1:])\n\tif n < 4 || n > 34<<20 {\n\t\treturn nil, io.ErrUnexpectedEOF\n\t}\n\tframe := make([]byte, int(n)+1)\n\tcopy(frame, header[:])\n\t_, e := io.ReadFull(reader, frame[5:])\n\treturn frame, e\n}\n"
+      }
+    ],
+    "base_absent": true
+  },
+  "internal/server/integration_test.go": {
+    "base_commit": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
+    "path": "internal/server/integration_test.go",
+    "sha256": "95a05939bc6fbdb29265d95381ae1b258888a947b22a21dfea32d7874ecd3675",
+    "edits": [
+      {
+        "line": 78,
+        "old": "func TestPostgresMultiProcessCurrentTrustReadAPI(t *testing.T) {\n",
+        "new": "func TestPostgresMultiProcessPublicationRecoveryAPI(t *testing.T) {\n"
+      },
+      {
+        "line": 230,
+        "old": "\tgrant := charter{Actions: []string{\"content:read\", \"project:discover\"}, Budget: 100, Deadline: time.Now().Add(time.Hour).Unix(), Paths: []string{\".\"}}\n",
+        "new": "\tgrant := charter{Actions: []string{\"content:read\", \"content:write\", \"project:discover\"}, Budget: 100, Deadline: time.Now().Add(time.Hour).Unix(), Paths: []string{\".\"}}\n"
+      },
+      {
+        "line": 243,
+        "old": "\t\tsql(\"INSERT INTO codevium.blobs VALUES($1,$2,$3,$4)\", project, source.ID(\"blob\", body), body, len(body))\n",
+        "new": "\t\tsql(\"INSERT INTO codevium.blobs VALUES($1,$2,$3,$4)\", project, oracleBlobID(body), body, len(body))\n\t\tsql(\"INSERT INTO codevium.project_usage(project_id,limit_bytes,used_bytes) VALUES($1,$2,$3)\", project, 512<<20, len(body))\n"
+      },
+      {
+        "line": 334,
+        "old": "",
+        "new": "\tbridgePort, loseCommit, commitObserved := commitBridge(t, deadline, database, pgCert, pgKey)\n\tdatabase.Port = bridgePort\n"
+      },
+      {
+        "line": 371,
+        "old": "\t\treturn \"/v1/projects/\" + project + \"/content/\" + source.ID(\"blob\", contents[project])\n",
+        "new": "\t\treturn \"/v1/projects/\" + project + \"/content/\" + oracleBlobID(contents[project])\n"
+      },
+      {
+        "line": 386,
+        "old": "",
+        "new": "\tpublicationContracts(t, deadline, admin, agentA, agentB, first, second, a, b, c, actor, peer, incarnation, loseCommit, commitObserved)\n\tpublicationCrashContract(t, deadline, admin, agentA, first, second, a, actor, incarnation, process)\n\trestarted, _ := startAPI(3)\n\tfirst = restarted\n\tget(agentA, first, path(b), 200)\n"
+      },
+      {
+        "line": 391,
+        "old": "\tlargeID := source.ID(\"blob\", large)\n\tsql(\"INSERT INTO codevium.blobs VALUES($1,$2,$3,$4)\", b, largeID, large, len(large))\n",
+        "new": "\tlargeID := oracleBlobID(large)\n\tuploadRequest(t, agentA, first, b, largeID, strings.Repeat(\"f\", 32), incarnation, time.Now().Add(45*time.Second).Unix(), large, 200)\n"
+      },
+      {
+        "line": 397,
+        "old": "",
+        "new": "\tcanceledUploadContract(t, deadline, admin, agentA, first, b, largeID, incarnation)\n"
+      },
+      {
+        "line": 495,
+        "old": "\tsql(\"UPDATE codevium.blobs SET body=$1 WHERE project_id=$2\", bytes.Repeat([]byte(\"z\"), len(contents[a])), a)\n",
+        "new": "\tsql(\"UPDATE codevium.blobs SET body=$1 WHERE project_id=$2 AND id=$3\", bytes.Repeat([]byte(\"z\"), len(contents[a])), a, oracleBlobID(contents[a]))\n"
+      },
+      {
+        "line": 510,
+        "old": "\tif process.Process.Kill() != nil {\n\t\tt.Fatal(\"API crash injection failed\")\n\t}\n\trestarted, _ := startAPI(3)\n\tget(agentNew, restarted, path(b), 200)\n\tt.Logf(\"actual PostgreSQL TLS, two independent API processes plus restart, project/charter isolation, current cert/root revocation, binary integrity and fresh-anchor denial passed in %.3fs\", time.Since(started).Seconds())\n",
+        "new": "\tget(agentNew, first, path(b), 200)\n\tget(agentNew, first, \"/v1/projects/\"+a+\"/receipts/\"+strings.Repeat(\"3\", 32), 403)\n\tt.Logf(\"actual PostgreSQL TLS, two independent API processes plus restart, durable publication/receipts and server-confirmed lost COMMIT acknowledgment, project/charter isolation, current cert/root revocation, binary integrity and fresh-anchor denial passed in %.3fs\", time.Since(started).Seconds())\n"
+      }
+    ]
+  },
+  "internal/server/publication.go": {
+    "base_commit": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
+    "path": "internal/server/publication.go",
+    "sha256": "df0063cab2bf5990f1dd9b4038ea9b44f8f8df1329e5b6972429849138b8c085",
+    "edits": [
+      {
+        "line": 0,
+        "old": "",
+        "new": "// SPDX-License-Identifier: BSD-3-Clause\npackage server\n\nimport (\n\t\"context\"\n\t\"crypto/x509\"\n\t\"encoding/json\"\n\t\"errors\"\n\t\"io\"\n\t\"net/http\"\n\t\"slices\"\n\t\"strconv\"\n\t\"time\"\n\n\t\"github.com/gonz0w/codevium/internal/source\"\n\t\"github.com/gonz0w/codevium/internal/wire\"\n\t\"github.com/jackc/pgx/v5\"\n\t\"github.com/jackc/pgx/v5/pgconn\"\n)\n\ntype upload struct {\n\tRequestID   string `json:\"request_id\"`\n\tExpiresUnix int64  `json:\"expires_unix\"`\n\tIncarnation string `json:\"incarnation\"`\n\tLength      int64  `json:\"length\"`\n}\n\nfunc uploadEnvelope(r *http.Request) (upload, error) {\n\tvar u upload\n\tfor _, key := range []string{\"Content-Type\", \"Codevium-Request-ID\", \"Codevium-Expires-Unix\", \"Codevium-Incarnation\"} {\n\t\tif len(r.Header.Values(key)) != 1 {\n\t\t\treturn u, fault(400, \"invalid-envelope\")\n\t\t}\n\t}\n\tu.RequestID = r.Header.Get(\"Codevium-Request-ID\")\n\tu.Incarnation = r.Header.Get(\"Codevium-Incarnation\")\n\texpiry := r.Header.Get(\"Codevium-Expires-Unix\")\n\tvar err error\n\tu.ExpiresUnix, err = strconv.ParseInt(expiry, 10, 64)\n\tif err != nil || strconv.FormatInt(u.ExpiresUnix, 10) != expiry || !source.ValidID(u.RequestID, 32) || !source.ValidID(u.Incarnation, 64) || r.Header.Get(\"Content-Type\") != \"application/octet-stream\" || r.ContentLength < 0 || len(r.TransferEncoding) > 0 {\n\t\treturn u, fault(400, \"invalid-envelope\")\n\t}\n\tif r.ContentLength > 32<<20 {\n\t\treturn u, fault(413, \"content-limit\")\n\t}\n\tu.Length = r.ContentLength\n\treturn u, nil\n}\nfunc uploadDigest(project, id, actor string, u upload) string {\n\tbody, _ := source.Canonical(struct {\n\t\tMethod    string `json:\"method\"`\n\t\tRoute     string `json:\"route\"`\n\t\tPrincipal string `json:\"principal\"`\n\t\tUpload    upload `json:\"upload\"`\n\t\tBlobID    string `json:\"blob_id\"`\n\t}{http.MethodPut, \"/v1/projects/\" + project + \"/content/\" + id, actor, u, id})\n\treturn source.ID(\"request\", body)\n}\nfunc (s *Server) putContent(ctx context.Context, r *http.Request, project, id string) ([]byte, string, bool, error) {\n\tu, e := uploadEnvelope(r)\n\tif e != nil {\n\t\treturn nil, \"\", false, e\n\t}\n\t// Authenticate before allocation, then release SQL locks before client IO.\n\ttx, _, e := s.authenticate(ctx, r.TLS.PeerCertificates, project, \"content:write\")\n\tif e != nil {\n\t\treturn nil, \"\", false, e\n\t}\n\trollback(tx)\n\tif !s.reserve(u.Length) {\n\t\treturn nil, \"\", false, fault(503, \"content-unavailable\")\n\t}\n\tdefer s.unreserve(u.Length)\n\tbody, e := io.ReadAll(io.LimitReader(r.Body, u.Length+1))\n\tif e != nil || int64(len(body)) != u.Length {\n\t\treturn nil, \"\", false, fault(400, \"invalid-body\")\n\t}\n\tif source.ID(\"blob\", body) != id {\n\t\treturn nil, \"\", false, fault(400, \"body-mismatch\")\n\t}\n\tfor attempt := 0; attempt < 3; attempt++ {\n\t\tresponse, inc, replayed, err := s.publish(ctx, r.TLS.PeerCertificates, project, id, u, body)\n\t\tvar pg *pgconn.PgError\n\t\tif errors.As(err, &pg) && (pg.Code == \"40001\" || pg.Code == \"40P01\") && ctx.Err() == nil {\n\t\t\tcontinue\n\t\t}\n\t\treturn response, inc, replayed, err\n\t}\n\treturn nil, \"\", false, fault(503, \"unavailable\")\n}\nfunc (s *Server) publish(ctx context.Context, certs []*x509.Certificate, project, id string, u upload, body []byte) ([]byte, string, bool, error) {\n\ttx, state, e := s.authenticate(ctx, certs, project, \"content:write\")\n\tif e != nil {\n\t\treturn nil, \"\", false, e\n\t}\n\tdefer rollback(tx)\n\tdigest := uploadDigest(project, id, state.actor, u)\n\t// The unique key waits for an in-flight duplicate. A subsequent READ COMMITTED\n\t// statement observes its completed receipt; aborted reservations disappear.\n\ttag, e := tx.Exec(ctx, `INSERT INTO codevium.requests(project_id,principal_id,action,request_id,body_digest) VALUES($1,$2,'content:write',$3,$4) ON CONFLICT DO NOTHING`, project, state.actor, u.RequestID, digest)\n\tif e != nil {\n\t\treturn nil, \"\", false, e\n\t}\n\tif tag.RowsAffected() == 0 {\n\t\tvar action, stored string\n\t\tvar response []byte\n\t\tvar status int\n\t\te = tx.QueryRow(ctx, `SELECT action,body_digest,response,status FROM codevium.requests WHERE project_id=$1 AND principal_id=$2 AND request_id=$3`, project, state.actor, u.RequestID).Scan(&action, &stored, &response, &status)\n\t\tif e != nil {\n\t\t\treturn nil, \"\", false, fault(503, \"recovering\")\n\t\t}\n\t\tif stored != digest || action != \"content:write\" {\n\t\t\treturn nil, \"\", false, fault(409, \"body-conflict\")\n\t\t}\n\t\tif !validUploadReceipt(response, status, u.RequestID) {\n\t\t\treturn nil, \"\", false, fault(503, \"recovering\")\n\t\t}\n\t\t// No mutation is performed. Rollback releases current authority locks before IO.\n\t\treturn response, state.incarnation, true, nil\n\t}\n\tvar now time.Time\n\tif e = tx.QueryRow(ctx, \"SELECT clock_timestamp()\").Scan(&now); e != nil {\n\t\treturn nil, \"\", false, e\n\t}\n\tif u.ExpiresUnix <= now.Unix() || u.ExpiresUnix > now.Unix()+60 {\n\t\treturn nil, \"\", false, fault(409, \"expired-request\")\n\t}\n\tif u.Incarnation != state.incarnation {\n\t\treturn nil, \"\", false, fault(409, \"stale-incarnation\")\n\t}\n\tvar limit, used, reserved int64\n\te = tx.QueryRow(ctx, `SELECT limit_bytes,used_bytes,reserved_bytes FROM codevium.project_usage WHERE project_id=$1 FOR UPDATE`, project).Scan(&limit, &used, &reserved)\n\tif e != nil {\n\t\treturn nil, \"\", false, e\n\t}\n\tvar length int64\n\tvar equal bool\n\te = tx.QueryRow(ctx, \"SELECT byte_length,body=$3 FROM codevium.blobs WHERE project_id=$1 AND id=$2\", project, id, body).Scan(&length, &equal)\n\tif errors.Is(e, pgx.ErrNoRows) {\n\t\tif u.Length > limit-used-reserved {\n\t\t\treturn nil, \"\", false, fault(413, \"project-quota\")\n\t\t}\n\t\tif _, e = tx.Exec(ctx, \"INSERT INTO codevium.blobs VALUES($1,$2,$3,$4)\", project, id, body, u.Length); e != nil {\n\t\t\treturn nil, \"\", false, e\n\t\t}\n\t\tif _, e = tx.Exec(ctx, \"UPDATE codevium.project_usage SET used_bytes=used_bytes+$2 WHERE project_id=$1\", project, u.Length); e != nil {\n\t\t\treturn nil, \"\", false, e\n\t\t}\n\t} else if e != nil {\n\t\treturn nil, \"\", false, e\n\t} else if length != u.Length || !equal {\n\t\treturn nil, \"\", false, fault(503, \"recovering\")\n\t}\n\tdata, _ := source.Canonical(struct {\n\t\tID     string `json:\"id\"`\n\t\tLength int64  `json:\"byte_length\"`\n\t}{id, u.Length})\n\tresponse, _ := source.Canonical(wire.Response{Schema: \"codevium.responses/v1\", Category: \"ok\", RequestID: u.RequestID, Incarnation: state.incarnation, Data: data})\n\tif _, e = tx.Exec(ctx, `UPDATE codevium.requests SET response=$4,status=200 WHERE project_id=$1 AND principal_id=$2 AND request_id=$3`, project, state.actor, u.RequestID, response); e != nil {\n\t\treturn nil, \"\", false, e\n\t}\n\t// Even a transport error after a server-side COMMIT is unresolved. Never retry\n\t// here or tell a caller to manufacture another operation identity.\n\tif e = tx.Commit(ctx); e != nil {\n\t\treturn nil, \"\", false, fault(503, \"unresolved-request\")\n\t}\n\treturn response, state.incarnation, false, nil\n}\nfunc validUploadReceipt(body []byte, status int, key string) bool {\n\tvar response wire.Response\n\treturn status == 200 && source.DecodeCanonical(body, &response) == nil && response.Schema == \"codevium.responses/v1\" && response.RequestID == key && response.Category == \"ok\"\n}\n\ntype receiptQuery struct {\n\tSchema    string          `json:\"schema\"`\n\tRequestID string          `json:\"request_id\"`\n\tState     string          `json:\"state\"`\n\tResponse  json.RawMessage `json:\"response\"`\n\tStatus    *int            `json:\"status\"`\n}\n\nfunc (s *Server) receipt(ctx context.Context, certs []*x509.Certificate, project, key string) ([]byte, string, error) {\n\ttx, state, e := s.authenticate(ctx, certs, project, \"\")\n\tif e != nil {\n\t\treturn nil, \"\", e\n\t}\n\tdefer rollback(tx)\n\tresult := receiptQuery{Schema: \"codevium.receipt-query/v1\", RequestID: key, State: \"unknown\"}\n\tvar action string\n\tvar response []byte\n\tvar status int\n\te = tx.QueryRow(ctx, `SELECT action,response,status FROM codevium.requests WHERE project_id=$1 AND principal_id=$2 AND request_id=$3`, project, state.actor, key).Scan(&action, &response, &status)\n\tif e == nil {\n\t\tif !slices.Contains(state.actions, action) {\n\t\t\treturn nil, \"\", fault(403, \"scope-rejected\")\n\t\t}\n\t\tif action != \"content:write\" || !validUploadReceipt(response, status, key) {\n\t\t\treturn nil, \"\", fault(503, \"recovering\")\n\t\t}\n\t\tresult.State, result.Response, result.Status = \"committed\", response, &status\n\t} else if !errors.Is(e, pgx.ErrNoRows) {\n\t\treturn nil, \"\", fault(503, \"unavailable\")\n\t}\n\tif e = tx.Commit(ctx); e != nil {\n\t\treturn nil, \"\", fault(503, \"unavailable\")\n\t}\n\tbody, e := source.Canonical(result)\n\treturn body, state.incarnation, e\n}\n"
+      }
+    ],
+    "base_absent": true
+  },
+  "internal/server/publication_integration_test.go": {
+    "base_commit": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
+    "path": "internal/server/publication_integration_test.go",
+    "sha256": "939b8770f3cb9818b3e3b078070e345460206c877d7fdd47622d4cdee5e1cdd5",
+    "edits": [
+      {
+        "line": 0,
+        "old": "",
+        "new": "// SPDX-License-Identifier: BSD-3-Clause\npackage server\n\nimport (\n\t\"bufio\"\n\t\"bytes\"\n\t\"context\"\n\t\"crypto/sha256\"\n\t\"crypto/tls\"\n\t\"encoding/hex\"\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"io\"\n\t\"net\"\n\t\"net/http\"\n\t\"os/exec\"\n\t\"strconv\"\n\t\"strings\"\n\t\"sync/atomic\"\n\t\"testing\"\n\t\"time\"\n\n\t\"github.com/jackc/pgx/v5\"\n)\n\ntype uploadResult struct {\n\tbody                  []byte\n\tstatus                int\n\treplayed, incarnation string\n\terr                   error\n}\n\nfunc sendUpload(client *http.Client, address, project, id, key, inc string, expiry int64, body []byte) uploadResult {\n\tr, e := http.NewRequest(http.MethodPut, address+\"/v1/projects/\"+project+\"/content/\"+id, bytes.NewReader(body))\n\tif e != nil {\n\t\treturn uploadResult{err: e}\n\t}\n\tr.Header.Set(\"Content-Type\", \"application/octet-stream\")\n\tr.Header.Set(\"Codevium-Request-ID\", key)\n\tr.Header.Set(\"Codevium-Incarnation\", inc)\n\tr.Header.Set(\"Codevium-Expires-Unix\", strconv.FormatInt(expiry, 10))\n\tresponse, e := client.Do(r)\n\tif e != nil {\n\t\treturn uploadResult{err: e}\n\t}\n\tdefer response.Body.Close()\n\traw, e := io.ReadAll(io.LimitReader(response.Body, 1<<20))\n\treturn uploadResult{raw, response.StatusCode, response.Header.Get(\"Codevium-Replayed\"), response.Header.Get(\"Codevium-Incarnation\"), e}\n}\nfunc uploadRequest(t *testing.T, client *http.Client, address, project, id, key, inc string, expiry int64, body []byte, status int) uploadResult {\n\tt.Helper()\n\tresult := sendUpload(client, address, project, id, key, inc, expiry, body)\n\tif result.err != nil || result.status != status {\n\t\tt.Fatalf(\"upload status=%d expected=%d error=%v body=%s\", result.status, status, result.err, result.body)\n\t}\n\treturn result\n}\nfunc publicationContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, agent, peerClient *http.Client, first, second, a, b, c, actor, peer, inc string, lose *atomic.Bool, observed <-chan struct{}) {\n\tt.Helper()\n\tsql := func(q string, args ...any) {\n\t\tt.Helper()\n\t\tif _, e := admin.Exec(ctx, q, args...); e != nil {\n\t\t\tt.Fatalf(\"publication fixture failed (%T)\", e)\n\t\t}\n\t}\n\tcount := func(q string, args ...any) int64 {\n\t\tt.Helper()\n\t\tvar n int64\n\t\tif e := admin.QueryRow(ctx, q, args...).Scan(&n); e != nil {\n\t\t\tt.Fatal(e)\n\t\t}\n\t\treturn n\n\t}\n\tquery := func(client *http.Client, address, project, key string, status int) receiptQuery {\n\t\tt.Helper()\n\t\tresponse, e := client.Get(address + \"/v1/projects/\" + project + \"/receipts/\" + key)\n\t\tif e != nil {\n\t\t\tt.Fatal(e)\n\t\t}\n\t\tdefer response.Body.Close()\n\t\traw, e := io.ReadAll(io.LimitReader(response.Body, 1<<20))\n\t\tif e != nil || response.StatusCode != status {\n\t\t\tt.Fatalf(\"receipt status=%d expected=%d\", response.StatusCode, status)\n\t\t}\n\t\tvar result receiptQuery\n\t\tif status == 200 && json.Unmarshal(raw, &result) != nil {\n\t\t\tt.Fatal(\"invalid receipt JSON\")\n\t\t}\n\t\treturn result\n\t}\n\tkey := strings.Repeat(\"3\", 32)\n\tbody := []byte(\"durable binary publication\\x00\\xff\")\n\tid := oracleBlobID(body)\n\texpiry := time.Now().Add(45 * time.Second).Unix()\n\tused := count(\"SELECT used_bytes FROM codevium.project_usage WHERE project_id=$1\", a)\n\t// Block a real usage row, start two replicas, and observe no committed receipt\n\t// while publication is in flight. Another project must durably write meanwhile.\n\thold, e := admin.Begin(ctx)\n\tif e != nil {\n\t\tt.Fatal(e)\n\t}\n\tif _, e = hold.Exec(ctx, \"SELECT project_id FROM codevium.project_usage WHERE project_id=$1 FOR UPDATE\", a); e != nil {\n\t\tt.Fatal(e)\n\t}\n\tdefer rollback(hold)\n\tresults := make(chan uploadResult, 2)\n\tfor _, address := range []string{first, second} {\n\t\tgo func() { results <- sendUpload(agent, address, a, id, key, inc, expiry, body) }()\n\t}\n\tblocked := false\n\tfor until := time.Now().Add(700 * time.Millisecond); time.Now().Before(until); {\n\t\tif count(\"SELECT count(*) FROM pg_stat_activity WHERE application_name='codevium-api' AND wait_event_type='Lock'\") > 0 {\n\t\t\tblocked = true\n\t\t\tbreak\n\t\t}\n\t\ttime.Sleep(5 * time.Millisecond)\n\t}\n\tif !blocked {\n\t\tt.Fatal(\"publication did not reach held SQL boundary\")\n\t}\n\tunknown := query(agent, second, a, key, 200)\n\tif unknown.State != \"unknown\" || !bytes.Equal(unknown.Response, []byte(\"null\")) || unknown.Status != nil {\n\t\tt.Fatalf(\"inflight receipt falsely resolved: %+v\", unknown)\n\t}\n\tbefore := time.Now()\n\tother := []byte(\"independent project commits while A waits\")\n\tuploadRequest(t, agent, second, b, oracleBlobID(other), key, inc, expiry, other, 200)\n\tif time.Since(before) > time.Second {\n\t\tt.Fatal(\"independent publication blocked\")\n\t}\n\tif hold.Commit(ctx) != nil {\n\t\tt.Fatal(\"usage lock release failed\")\n\t}\n\tone, two := <-results, <-results\n\tif one.err != nil || two.err != nil || one.status != 200 || two.status != 200 || !bytes.Equal(one.body, two.body) || one.replayed == two.replayed || !(one.replayed == \"true\" || two.replayed == \"true\") {\n\t\tt.Fatalf(\"duplicate results differ: %+v %+v\", one, two)\n\t}\n\tif count(\"SELECT count(*) FROM codevium.requests WHERE project_id=$1 AND principal_id=$2 AND request_id=$3\", a, actor, key) != 1 || count(\"SELECT used_bytes FROM codevium.project_usage WHERE project_id=$1\", a) != used+int64(len(body)) {\n\t\tt.Fatal(\"duplicate publication charged twice\")\n\t}\n\tstored := query(agent, second, a, key, 200)\n\tif stored.State != \"committed\" || stored.Status == nil || *stored.Status != 200 || !bytes.Equal(stored.Response, one.body) {\n\t\tt.Fatal(\"receipt differs from original response\")\n\t}\n\tchanged := []byte(\"changed valid body\")\n\tuploadRequest(t, agent, first, a, oracleBlobID(changed), key, inc, expiry, changed, 409)\n\tuploadRequest(t, agent, first, a, id, key, inc, expiry+1, body, 409)\n\tuploadRequest(t, agent, first, a, id, key, strings.Repeat(\"0\", 64), expiry, body, 409)\n\tuploadRequest(t, agent, first, a, id, strings.Repeat(\"4\", 32), inc, expiry, changed, 400)\n\tuploadRequest(t, agent, first, c, id, key, inc, expiry, body, 403)\n\tquery(agent, first, c, key, 403)\n\t// Same digest/new key is a new receipt, without a second quota charge.\n\tuploadRequest(t, agent, first, a, id, strings.Repeat(\"4\", 32), inc, expiry, body, 200)\n\tif count(\"SELECT used_bytes FROM codevium.project_usage WHERE project_id=$1\", a) != used+int64(len(body)) {\n\t\tt.Fatal(\"deduplicated bytes charged twice\")\n\t}\n\t// Own membership does not allow querying another principal's receipt.\n\tsql(\"INSERT INTO codevium.memberships(project_id,principal_id,epoch,revoked,actions) VALUES($1,$2,1,false,$3)\", a, peer, []string{\"content:read\", \"content:write\"})\n\tif query(peerClient, first, a, key, 200).State != \"unknown\" {\n\t\tt.Fatal(\"foreign principal receipt exposed\")\n\t}\n\tuploadRequest(t, peerClient, first, a, id, key, inc, expiry, body, 200)\n\tsql(\"UPDATE codevium.memberships SET revoked=true,epoch=2 WHERE project_id=$1 AND principal_id=$2\", a, peer)\n\t// Action revocation denies both a replay and its stored historical receipt.\n\tsql(\"UPDATE codevium.memberships SET actions=$1,epoch=2 WHERE project_id=$2 AND principal_id=$3\", []string{\"content:read\", \"project:discover\"}, a, actor)\n\tquery(agent, second, a, key, 403)\n\tuploadRequest(t, agent, first, a, id, key, inc, expiry, body, 403)\n\tsql(\"UPDATE codevium.memberships SET actions=$1,epoch=3 WHERE project_id=$2 AND principal_id=$3\", []string{\"content:read\", \"content:write\", \"project:discover\"}, a, actor)\n\t// A quota failure rolls back the reservation, body and charge together.\n\tsql(\"UPDATE codevium.project_usage SET limit_bytes=used_bytes WHERE project_id=$1\", a)\n\tquotaKey := strings.Repeat(\"5\", 32)\n\tuploadRequest(t, agent, first, a, oracleBlobID(changed), quotaKey, inc, expiry, changed, 413)\n\tif query(agent, second, a, quotaKey, 200).State != \"unknown\" || count(\"SELECT count(*) FROM codevium.blobs WHERE project_id=$1 AND id=$2\", a, oracleBlobID(changed)) != 0 {\n\t\tt.Fatal(\"failed publication left authoritative state\")\n\t}\n\tsql(\"UPDATE codevium.project_usage SET limit_bytes=$1 WHERE project_id=$2\", 512<<20, a)\n\t// The very same failed key remains usable after capacity becomes available.\n\tuploadRequest(t, agent, second, a, oracleBlobID(changed), quotaKey, inc, expiry, changed, 200)\n\t// Lose a server-confirmed COMMIT acknowledgment on the actual TLS DB path.\n\tlostKey := strings.Repeat(\"6\", 32)\n\tlostBody := []byte(\"server confirmed commit; client must resolve original identity\")\n\tlose.Store(true)\n\tlost := uploadRequest(t, agent, first, a, oracleBlobID(lostBody), lostKey, inc, expiry, lostBody, 503)\n\tif !bytes.Contains(lost.body, []byte(\"unresolved-request\")) {\n\t\tt.Fatal(\"COMMIT ambiguity mislabeled\")\n\t}\n\tselect {\n\tcase <-observed:\n\tcase <-time.After(time.Second):\n\t\tt.Fatal(\"backend COMMIT not independently observed\")\n\t}\n\tif query(agent, second, a, lostKey, 200).State != \"committed\" {\n\t\tt.Fatal(\"lost COMMIT receipt not durable\")\n\t}\n\tresolved := uploadRequest(t, agent, second, a, oracleBlobID(lostBody), lostKey, inc, expiry, lostBody, 200)\n\tif resolved.replayed != \"true\" || count(\"SELECT count(*) FROM codevium.requests WHERE project_id=$1 AND principal_id=$2 AND request_id=$3\", a, actor, lostKey) != 1 {\n\t\tt.Fatal(\"lost COMMIT repeated effect\")\n\t}\n\t// An expired exact request resolves after a resource incarnation change. New\n\t// mutations still reject both stale incarnation and expired envelopes.\n\toldKey := strings.Repeat(\"7\", 32)\n\toldExpiry := time.Now().Add(2 * time.Second).Unix()\n\toriginal := uploadRequest(t, agent, first, a, id, oldKey, inc, oldExpiry, body, 200)\n\ttime.Sleep(time.Until(time.Unix(oldExpiry, 0)) + 10*time.Millisecond)\n\tnextInc := strings.Repeat(\"7\", 64)\n\tsql(\"UPDATE codevium.server_meta SET resource_incarnation=$1\", nextInc)\n\treplay := uploadRequest(t, agent, second, a, id, oldKey, inc, oldExpiry, body, 200)\n\tif replay.replayed != \"true\" || replay.incarnation != nextInc || !bytes.Equal(replay.body, original.body) {\n\t\tt.Fatal(\"historical replay changed response or current header\")\n\t}\n\tuploadRequest(t, agent, first, a, id, strings.Repeat(\"8\", 32), inc, time.Now().Add(40*time.Second).Unix(), body, 409)\n\tuploadRequest(t, agent, first, a, id, strings.Repeat(\"8\", 32), nextInc, oldExpiry, body, 409)\n\tsql(\"UPDATE codevium.server_meta SET resource_incarnation=$1\", inc)\n\t// The empty binary object is valid and remains project scoped.\n\tuploadRequest(t, agent, first, b, oracleBlobID(nil), strings.Repeat(\"9\", 32), inc, time.Now().Add(40*time.Second).Unix(), nil, 200)\n\tt.Log(\"publication oracle: one cross-replica receipt/effect, independent write, actor/action isolation, quota rollback, actual lost COMMIT, expired/incarnation replay passed\")\n}\n\nfunc publicationCrashContract(t *testing.T, ctx context.Context, admin *pgx.Conn, client *http.Client, first, second, project, actor, inc string, process *exec.Cmd) {\n\tt.Helper()\n\tbody := []byte(\"crash before durable publication\")\n\tid := oracleBlobID(body)\n\tkey := strings.Repeat(\"0\", 32)\n\texpiry := time.Now().Add(45 * time.Second).Unix()\n\thold, e := admin.Begin(ctx)\n\tif e != nil {\n\t\tt.Fatal(e)\n\t}\n\tdefer rollback(hold)\n\tif _, e = hold.Exec(ctx, \"SELECT project_id FROM codevium.project_usage WHERE project_id=$1 FOR UPDATE\", project); e != nil {\n\t\tt.Fatal(e)\n\t}\n\tpending := make(chan uploadResult, 1)\n\tgo func() { pending <- sendUpload(client, first, project, id, key, inc, expiry, body) }()\n\tblocked := false\n\tfor until := time.Now().Add(700 * time.Millisecond); time.Now().Before(until); {\n\t\tvar n int\n\t\tif admin.QueryRow(ctx, \"SELECT count(*) FROM pg_stat_activity WHERE application_name='codevium-api' AND wait_event_type='Lock'\").Scan(&n) != nil {\n\t\t\tt.Fatal(\"crash boundary observation failed\")\n\t\t}\n\t\tif n > 0 {\n\t\t\tblocked = true\n\t\t\tbreak\n\t\t}\n\t\ttime.Sleep(5 * time.Millisecond)\n\t}\n\tif !blocked {\n\t\tt.Fatal(\"API did not reach pre-COMMIT boundary\")\n\t}\n\tif process.Process.Kill() != nil {\n\t\tt.Fatal(\"API kill failed\")\n\t}\n\tresult := <-pending\n\tif result.err == nil && result.status == 200 {\n\t\tt.Fatal(\"killed pre-COMMIT request acknowledged success\")\n\t}\n\tif hold.Rollback(ctx) != nil {\n\t\tt.Fatal(\"crash fixture lock release failed\")\n\t}\n\tvar n int\n\tif admin.QueryRow(ctx, \"SELECT count(*) FROM codevium.requests WHERE project_id=$1 AND principal_id=$2 AND request_id=$3\", project, actor, key).Scan(&n) != nil || n != 0 {\n\t\tt.Fatal(\"pre-COMMIT kill left receipt\")\n\t}\n\tuploadRequest(t, client, second, project, id, key, inc, expiry, body, 200)\n\tif admin.QueryRow(ctx, \"SELECT count(*) FROM codevium.requests WHERE project_id=$1 AND principal_id=$2 AND request_id=$3\", project, actor, key).Scan(&n) != nil || n != 1 {\n\t\tt.Fatal(\"crash retry did not produce one receipt\")\n\t}\n\tt.Log(\"API death at backend-observed pre-COMMIT boundary: no acknowledged success; same-key retry on second process committed once\")\n}\nfunc canceledUploadContract(t *testing.T, ctx context.Context, admin *pgx.Conn, client *http.Client, address, project, id, inc string) {\n\tt.Helper()\n\ttransport := client.Transport.(*http.Transport)\n\tsocket, e := tls.DialWithDialer(&net.Dialer{Timeout: time.Second}, \"tcp\", strings.TrimPrefix(address, \"https://\"), transport.TLSClientConfig.Clone())\n\tif e != nil {\n\t\tt.Fatal(e)\n\t}\n\tdefer socket.Close()\n\t_ = socket.SetDeadline(time.Now().Add(5 * time.Second))\n\tkey := strings.Repeat(\"e\", 32)\n\t_, e = fmt.Fprintf(socket, \"PUT /v1/projects/%s/content/%s HTTP/1.1\\r\\nHost: localhost\\r\\nContent-Type: application/octet-stream\\r\\nExpect: 100-continue\\r\\nContent-Length: 33554432\\r\\nCodevium-Request-ID: %s\\r\\nCodevium-Incarnation: %s\\r\\nCodevium-Expires-Unix: %d\\r\\n\\r\\n\", project, id, key, inc, time.Now().Add(45*time.Second).Unix())\n\tif e != nil {\n\t\tt.Fatal(e)\n\t}\n\tack, err := http.ReadResponse(bufio.NewReader(socket), nil)\n\tif err != nil || ack.StatusCode != http.StatusContinue {\n\t\tt.Fatal(\"stalled upload did not reach body-read boundary\")\n\t}\n\t_ = ack.Body.Close()\n\t// No bytes follow the headers. Wait for an independent maximum read to observe\n\t// the upload's byte reservation; drain any read that won the race first.\n\treserved := false\n\tpath := address + \"/v1/projects/\" + project + \"/content/\" + id\n\tfor until := time.Now().Add(time.Second); time.Now().Before(until); {\n\t\tresponse, err := client.Get(path)\n\t\tif err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t\t_, _ = io.Copy(io.Discard, response.Body)\n\t\t_ = response.Body.Close()\n\t\tif response.StatusCode == 503 {\n\t\t\treserved = true\n\t\t\tbreak\n\t\t}\n\t\tif response.StatusCode != 200 {\n\t\t\tt.Fatal(\"unexpected competing transfer outcome\")\n\t\t}\n\t\ttime.Sleep(5 * time.Millisecond)\n\t}\n\tif !reserved {\n\t\tt.Fatal(\"stalled upload did not reserve bytes\")\n\t}\n\thold, e := admin.Begin(ctx)\n\tif e != nil {\n\t\tt.Fatal(e)\n\t}\n\t// This would time out if client IO retained the shared charter lock.\n\tif _, e = hold.Exec(ctx, \"SELECT project_id FROM codevium.project_authority WHERE project_id=$1 FOR UPDATE\", project); e != nil {\n\t\trollback(hold)\n\t\tt.Fatal(\"stalled upload retained authority locks\")\n\t}\n\trollback(hold)\n\t_ = socket.Close()\n\treclaimed := false\n\tfor until := time.Now().Add(2 * time.Second); time.Now().Before(until); {\n\t\tresponse, err := client.Get(path)\n\t\tif err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t\t_, _ = io.Copy(io.Discard, response.Body)\n\t\t_ = response.Body.Close()\n\t\tif response.StatusCode == 200 {\n\t\t\treclaimed = true\n\t\t\tbreak\n\t\t}\n\t\tif response.StatusCode != 503 {\n\t\t\tt.Fatal(\"canceled upload recovery differs\")\n\t\t}\n\t\ttime.Sleep(5 * time.Millisecond)\n\t}\n\tif !reclaimed {\n\t\tt.Fatal(\"canceled upload retained reservation\")\n\t}\n\tvar n int\n\tif admin.QueryRow(ctx, \"SELECT count(*) FROM codevium.requests WHERE project_id=$1 AND request_id=$2\", project, key).Scan(&n) != nil || n != 0 {\n\t\tt.Fatal(\"canceled upload left receipt\")\n\t}\n\tt.Log(\"stalled/canceled maximum upload: byte admission, no authority lock over client IO, reservation reclamation and no receipt passed\")\n}\n\n// Independent SHA-256 oracle from the admitted byte-identity contract. This does\n// not call the product's source hash helper.\nfunc oracleBlobID(body []byte) string {\n\th := sha256.New()\n\t_, _ = h.Write([]byte(\"codevium/blob/v1\\x00\"))\n\t_, _ = h.Write(body)\n\treturn hex.EncodeToString(h.Sum(nil))\n}\n"
+      }
+    ],
+    "base_absent": true
+  },
+  "internal/server/publication_test.go": {
+    "base_commit": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
+    "path": "internal/server/publication_test.go",
+    "sha256": "5f168aebd66776655b37fcd81a32ea7a24a2cc0ed3eb9ba47a14f01d4eaa76e5",
+    "edits": [
+      {
+        "line": 0,
+        "old": "",
+        "new": "// SPDX-License-Identifier: BSD-3-Clause\npackage server\n\nimport (\n\t\"bytes\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strings\"\n\t\"testing\"\n)\n\nfunc TestUploadEnvelopeRejectsAmbiguousControlsBeforeAllocation(t *testing.T) {\n\tvalid := func() *http.Request {\n\t\tr := httptest.NewRequest(http.MethodPut, \"https://localhost/v1/projects/\"+strings.Repeat(\"a\", 32)+\"/content/\"+strings.Repeat(\"b\", 64), bytes.NewReader([]byte(\"data\")))\n\t\tr.Header.Set(\"Content-Type\", \"application/octet-stream\")\n\t\tr.Header.Set(\"Codevium-Request-ID\", strings.Repeat(\"1\", 32))\n\t\tr.Header.Set(\"Codevium-Incarnation\", strings.Repeat(\"2\", 64))\n\t\tr.Header.Set(\"Codevium-Expires-Unix\", \"1900000000\")\n\t\treturn r\n\t}\n\tfor name, change := range map[string]func(*http.Request){\n\t\t\"missing-key\":           func(r *http.Request) { r.Header.Del(\"Codevium-Request-ID\") },\n\t\t\"duplicate-key\":         func(r *http.Request) { r.Header.Add(\"Codevium-Request-ID\", r.Header.Get(\"Codevium-Request-ID\")) },\n\t\t\"duplicate-incarnation\": func(r *http.Request) { r.Header.Add(\"Codevium-Incarnation\", r.Header.Get(\"Codevium-Incarnation\")) },\n\t\t\"duplicate-expiry\":      func(r *http.Request) { r.Header.Add(\"Codevium-Expires-Unix\", \"1900000000\") },\n\t\t\"duplicate-type\":        func(r *http.Request) { r.Header.Add(\"Content-Type\", \"application/octet-stream\") },\n\t\t\"wrong-type\":            func(r *http.Request) { r.Header.Set(\"Content-Type\", \"application/json\") },\n\t\t\"parameters\":            func(r *http.Request) { r.Header.Set(\"Content-Type\", \"application/octet-stream; charset=utf-8\") },\n\t\t\"uppercase-key\":         func(r *http.Request) { r.Header.Set(\"Codevium-Request-ID\", strings.Repeat(\"A\", 32)) },\n\t\t\"short-incarnation\":     func(r *http.Request) { r.Header.Set(\"Codevium-Incarnation\", strings.Repeat(\"2\", 32)) },\n\t\t\"overflow-expiry\":       func(r *http.Request) { r.Header.Set(\"Codevium-Expires-Unix\", \"9223372036854775808\") },\n\t\t\"alias-expiry\":          func(r *http.Request) { r.Header.Set(\"Codevium-Expires-Unix\", \"01900000000\") },\n\t\t\"unknown-length\":        func(r *http.Request) { r.ContentLength = -1 },\n\t\t\"chunked\":               func(r *http.Request) { r.TransferEncoding = []string{\"chunked\"} },\n\t\t\"oversized\":             func(r *http.Request) { r.ContentLength = (32 << 20) + 1 },\n\t} {\n\t\tt.Run(name, func(t *testing.T) {\n\t\t\tr := valid()\n\t\t\tchange(r)\n\t\t\tif _, e := uploadEnvelope(r); e == nil {\n\t\t\t\tt.Fatal(\"ambiguous upload accepted\")\n\t\t\t}\n\t\t})\n\t}\n\tfor _, length := range []int64{0, 32 << 20} {\n\t\tr := valid()\n\t\tr.ContentLength = length\n\t\tif _, e := uploadEnvelope(r); e != nil {\n\t\t\tt.Fatal(\"valid boundary rejected\")\n\t\t}\n\t}\n}\n"
+      }
+    ],
+    "base_absent": true
+  },
+  "internal/server/schema.sql": {
+    "base_commit": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
+    "path": "internal/server/schema.sql",
+    "sha256": "f7320c36315585fd8fab563c5bb3bc542d534e51558b4e826b37ce8700d72772",
+    "edits": []
+  },
+  "internal/server/server.go": {
+    "base_commit": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
+    "path": "internal/server/server.go",
+    "sha256": "9c0a9d85b5bda12269deff43370be5df29963c88e0f00e2821a181018dc86c85",
+    "edits": [
+      {
+        "line": 35,
+        "old": "",
+        "new": "\tactions            []string\n"
+      },
+      {
+        "line": 86,
+        "old": "func (s *Server) authenticate(ctx context.Context, certs []*x509.Certificate, project string) (pgx.Tx, session, error) {\n",
+        "new": "func (s *Server) authenticate(ctx context.Context, certs []*x509.Certificate, project, action string) (pgx.Tx, session, error) {\n"
+      },
+      {
+        "line": 171,
+        "old": "\t\tif e != nil || revoked || membershipEpoch < 1 || !slices.Contains(actions, \"content:read\") {\n",
+        "new": "\t\tif e != nil || revoked || membershipEpoch < 1 || action != \"\" && !slices.Contains(actions, action) {\n"
+      },
+      {
+        "line": 184,
+        "old": "\t\tif e = checkCharter(policy, body, state.now, \"content:read\"); e != nil {\n",
+        "new": "\t\tif e = checkCharter(policy, body, state.now, action); e != nil {\n"
+      },
+      {
+        "line": 186,
+        "old": "",
+        "new": "\t\t}\n\t\tvar grant charter\n\t\tif source.DecodeCanonical(body, &grant) != nil {\n\t\t\treturn nil, state, fault(503, \"recovering\")\n\t\t}\n\t\tfor _, a := range actions {\n\t\t\tif slices.Contains(grant.Actions, a) {\n\t\t\t\tstate.actions = append(state.actions, a)\n\t\t\t}\n\t\t}\n\t\tif len(state.actions) == 0 {\n\t\t\treturn nil, state, fault(403, \"scope-rejected\")\n"
+      },
+      {
+        "line": 196,
+        "old": "\tif !slices.Contains(grant.Actions, action) || now.Unix() >= grant.Deadline {\n",
+        "new": "\tif action != \"\" && !slices.Contains(grant.Actions, action) || now.Unix() >= grant.Deadline {\n"
+      },
+      {
+        "line": 242,
+        "old": "\ttx, state, e := s.authenticate(ctx, certs, \"\")\n",
+        "new": "\ttx, state, e := s.authenticate(ctx, certs, \"\", \"\")\n"
+      },
+      {
+        "line": 288,
+        "old": "\ttx, state, e := s.authenticate(ctx, certs, project)\n",
+        "new": "\ttx, state, e := s.authenticate(ctx, certs, project, \"content:read\")\n"
+      },
+      {
+        "line": 306,
+        "old": "\te = tx.QueryRow(ctx, \"SELECT body FROM codevium.blobs WHERE project_id=$1 AND id=$2\", project, id).Scan(&body)\n",
+        "new": "\te = tx.QueryRow(ctx, \"SELECT body FROM codevium.blobs WHERE project_id=$1 AND id=$2 AND byte_length=$3\", project, id, length).Scan(&body)\n"
+      },
+      {
+        "line": 336,
+        "old": "\tif r.Method != http.MethodGet {\n",
+        "new": "\tif r.Method != http.MethodGet && r.Method != http.MethodPut {\n"
+      },
+      {
+        "line": 340,
+        "old": "\tif r.URL.RawPath != \"\" || r.URL.EscapedPath() != r.URL.Path || strings.Contains(r.URL.Path, \"//\") || r.ContentLength > 0 || len(r.TransferEncoding) > 0 {\n",
+        "new": "\tif r.URL.RawPath != \"\" || r.URL.EscapedPath() != r.URL.Path || strings.Contains(r.URL.Path, \"//\") || strings.Contains(r.URL.Path, \"/./\") || strings.Contains(r.URL.Path, \"/../\") {\n"
+      },
+      {
+        "line": 344,
+        "old": "\tproject, id := \"\", \"\"\n\tdiscovery := r.URL.Path == \"/v1/projects\"\n",
+        "new": "\tif r.Method == http.MethodGet && (r.ContentLength != 0 || len(r.TransferEncoding) > 0) {\n\t\twriteFault(w, fault(400, \"invalid-envelope\"))\n\t\treturn\n\t}\n\tproject, id, route := \"\", \"\", \"\"\n\tdiscovery := r.URL.Path == \"/v1/projects\" && r.Method == http.MethodGet\n"
+      },
+      {
+        "line": 348,
+        "old": "\t\tif len(parts) != 6 || parts[1] != \"v1\" || parts[2] != \"projects\" || parts[4] != \"content\" || !source.ValidID(parts[3], 32) || !source.ValidID(parts[5], 64) || r.URL.RawQuery != \"\" {\n",
+        "new": "\t\tif len(parts) != 6 || parts[1] != \"v1\" || parts[2] != \"projects\" || !source.ValidID(parts[3], 32) || r.URL.RawQuery != \"\" {\n"
+      },
+      {
+        "line": 352,
+        "old": "\t\tproject, id = parts[3], parts[5]\n",
+        "new": "\t\tproject, id, route = parts[3], parts[5], parts[4]\n\t\tif !(route == \"content\" && source.ValidID(id, 64) || route == \"receipts\" && r.Method == http.MethodGet && source.ValidID(id, 32)) {\n\t\t\twriteFault(w, fault(404, \"not-found\"))\n\t\t\treturn\n\t\t}\n"
+      },
+      {
+        "line": 362,
+        "old": "",
+        "new": "\t_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(5 * time.Second))\n"
+      },
+      {
+        "line": 367,
+        "old": "",
+        "new": "\t} else if route == \"receipts\" {\n\t\tbody, incarnation, e = s.receipt(ctx, r.TLS.PeerCertificates, project, id)\n\t} else if r.Method == http.MethodPut {\n\t\tvar replayed bool\n\t\tbody, incarnation, replayed, e = s.putContent(ctx, r, project, id)\n\t\tif e == nil {\n\t\t\tw.Header().Set(\"Codevium-Replayed\", strconv.FormatBool(replayed))\n\t\t}\n"
+      },
+      {
+        "line": 380,
+        "old": "\tif discovery {\n",
+        "new": "\tif discovery || route == \"receipts\" || r.Method == http.MethodPut {\n"
+      }
+    ]
+  },
+  "internal/server/server_test.go": {
+    "base_commit": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
+    "path": "internal/server/server_test.go",
+    "sha256": "b715c3c3776441e61508cd8aa867a101cac65eb37abc7627ee163bcbde9e460d",
+    "edits": []
+  },
+  "internal/source/filesystem.go": {
+    "base_commit": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
+    "path": "internal/source/filesystem.go",
+    "sha256": "bc3cc9b5c24379b9652ccfbb76e821e7928ec1dbce29bc5fde0ca73ad22deb72",
+    "edits": []
+  },
+  "internal/source/model.go": {
+    "base_commit": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
+    "path": "internal/source/model.go",
+    "sha256": "c4b15a823b61c72b98283796ddf4ab6a2929c6be08e7c3f65f9a06b9bba35f17",
+    "edits": []
+  },
+  "internal/source/model_test.go": {
+    "base_commit": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
+    "path": "internal/source/model_test.go",
+    "sha256": "e07431b700d1b8de68fec5e91b64f635240922e8ef8b1337a0195f66a8f5e8f7",
+    "edits": []
+  },
+  "internal/source/server_profile.go": {
+    "base_commit": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
+    "path": "internal/source/server_profile.go",
+    "sha256": "7594305bd8c7fbdadb08ccc2697cf40b68dd6c934698181a07f090969594ba00",
+    "edits": []
+  },
+  "internal/source/server_profile_test.go": {
+    "base_commit": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
+    "path": "internal/source/server_profile_test.go",
+    "sha256": "4c18d455bf8a6c7597beae2be4e31eacc60a0fb523923d78d23dee406464b9f5",
+    "edits": []
+  },
+  "tools/product-check.py": {
+    "base_commit": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
+    "path": "tools/product-check.py",
+    "sha256": "6697a291ebb69cf2960e3ccb02534f763e48120a09a6c0090a29bfad8db1ee80",
+    "edits": []
+  },
+  "tools/server-contracts.py": {
+    "base_commit": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
+    "path": "tools/server-contracts.py",
+    "sha256": "9badf9e5fc139faa652227ba3619c886f368c54201fd5283983765583e062971",
+    "edits": [
+      {
+        "line": 2,
+        "old": "\"\"\"Run the bounded actual PostgreSQL/TLS read-API contract on the owned Linux lab.\"\"\"\n",
+        "new": "\"\"\"Run the bounded actual PostgreSQL/TLS publication/recovery contract on the owned Linux lab.\"\"\"\n"
+      },
+      {
+        "line": 79,
+        "old": "    result = {'passed': False, 'scope': 'actual Linux ARM64 PostgreSQL TLS and read API; not full BS-T01..10/CV-T17'}\n",
+        "new": "    result = {'passed': False, 'scope': 'actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17'}\n"
+      },
+      {
+        "line": 159,
+        "old": "    print('Actual PostgreSQL TLS and two-process read API passed; full production qualification remains open.')\n",
+        "new": "    print('Actual PostgreSQL TLS and two-process publication/recovery API passed; full production qualification remains open.')\n"
+      }
+    ]
+  }
+}

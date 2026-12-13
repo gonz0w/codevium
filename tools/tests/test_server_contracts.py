@@ -1,8 +1,13 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Independent evidence cannot accept exit-zero with a missing/zero RSS emitter."""
 import importlib.util
+import ast
+import json
+from types import SimpleNamespace
 from pathlib import Path
+import tempfile
 import unittest
+from unittest.mock import Mock, patch
 
 SPEC = importlib.util.spec_from_file_location('server_contracts', Path(__file__).resolve().parents[1] / 'server-contracts.py')
 SERVER = importlib.util.module_from_spec(SPEC)
@@ -16,8 +21,63 @@ def output(peaks=(16777216, 33554432, 16777216), control=67108864):
 
 
 class NativeServerEvidence(unittest.TestCase):
+    def test_read_api_inventory_includes_client_worker_and_service_fixtures(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            included = ['internal/source/model.go', 'internal/server/schema.sql',
+                        'cmd/codevium-client/main.go', 'internal/wire/worker.go',
+                        'internal/serverclient/client.go', 'cmd/codevium-install/main.go',
+                        'internal/worker/localvm/run.go', 'cmd/codevium-job-guest/main.go',
+                        'internal/toolchain/version.go', 'internal/localrelease/release.go',
+                        'internal/validation/model.go', 'examples/first-go-service/go.mod', 'examples/first-go-service/static/label.txt']
+            for name in included + ['internal/server/local.log', 'docs/example.go']:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(name)
+            captured = [p.relative_to(root).as_posix() for p in SERVER.read_api_source_paths(root)]
+            self.assertEqual(captured, sorted(included))
+            self.assertTrue(all(SERVER.is_read_api_source(name) for name in captured))
+            self.assertFalse(SERVER.is_read_api_source('internal/server/local.log'))
+
     def test_complete_positive_record(self):
         self.assertEqual(SERVER.resource_evidence(output())['conservative_api_peak_sum_bytes'], 67108864)
+
+    def test_workflow_requires_both_admin_peaks_in_combined_total(self):
+        admin = 'Linux Admin process {} kernel high-water RSS bytes: 8192'
+        raw = output().replace('including restart): 67108864', 'including restart): 67125248')
+        full = '\n'.join((raw, admin.format(1), admin.format(2)))
+        result = SERVER.resource_evidence(full, True)
+        self.assertEqual(result['admin_kernel_high_water_bytes'], {'1': 8192, '2': 8192})
+        for invalid in (raw, full.replace('Admin process 2', 'Admin process 1'),
+                        full.replace('8192', '0'), full.replace('67125248', '67108864')):
+            with self.subTest(raw=invalid), self.assertRaises(ValueError):
+                SERVER.resource_evidence(invalid, True)
+        with self.assertRaises(ValueError):
+            SERVER.resource_evidence(full)
+
+    def test_workflow_completes_only_after_its_service_cgroup_disappears(self):
+        owner = dict(name='codevium-b02-test', directory='/var/tmp/codevium-b02-test')
+        unit = owner['name'] + '-workflow.service'
+        group = '/user.slice/user@1000.service/app.slice/' + unit
+        for member, absent in [('0::' + group, True), ('0::/other.service', True),
+                               ('0::' + group, False)]:
+            with self.subTest(member=member, absent=absent):
+                def remote(argv, **kwargs):
+                    if argv[0] == 'systemd-run':
+                        self.assertIn('--property=KillMode=control-group', argv)
+                        self.assertIn('--property=RuntimeMaxSec=125s', argv)
+                        return SimpleNamespace(returncode=0)
+                    if argv[0] == 'cat':
+                        return SimpleNamespace(stdout=member)
+                    self.assertEqual(argv, ['test', '!', '-e', '/sys/fs/cgroup' + group])
+                    if not absent:
+                        raise RuntimeError('live cgroup')
+                lab = SimpleNamespace(remote=remote)
+                if absent and member == '0::' + group:
+                    self.assertEqual(SERVER.run_first_workflow(lab, owner, ['true'])[1], group)
+                else:
+                    with self.assertRaises(RuntimeError):
+                        SERVER.run_first_workflow(lab, owner, ['true'])
 
     def test_exit_zero_with_zero_or_missing_emitter_fails(self):
         for raw in ['PASS', output((0, 0, 0)), output().replace('Linux API process 2', 'missing process 2')]:
@@ -32,3 +92,100 @@ class NativeServerEvidence(unittest.TestCase):
                     output(control=0), output(control=536870913)]:
             with self.subTest(raw=raw), self.assertRaises(ValueError):
                 SERVER.resource_evidence(raw)
+
+
+class ObserverCompletion(unittest.TestCase):
+    def test_both_modes_require_complete_observation_before_cleanup(self):
+        sample = {'elapsed_seconds': 2, 'owned_data_bytes': 1234, 'vm_free_bytes': 5 << 30}
+        for first_workflow in (False, True):
+            for case in ('healthy', 'missing', 'error_only', 'error_after_sample', 'late_breach', 'still_running'):
+                with self.subTest(first_workflow=first_workflow, case=case), tempfile.TemporaryDirectory() as tmp:
+                    directory = Path(tmp)
+                    (directory / 'owner.json').write_text('{}')
+                    private = directory / 'private.env'
+                    private.touch(mode=0o600)
+                    result = {'passed': True}
+                    samples = [] if case in ('missing', 'error_only') else [sample]
+                    breaches = []
+                    observer = Mock()
+                    observer.is_alive.return_value = case == 'still_running'
+
+                    def finish_sample(timeout):
+                        if case in ('error_only', 'error_after_sample'):
+                            samples.append({'observer_error': 'TimeoutError'})
+                        if case == 'late_breach':
+                            breaches.append('data/free disk budget exceeded')
+
+                    observer.join.side_effect = finish_sample
+                    lab = Mock()
+                    with patch.object(SERVER, 'stop_first_workflow', return_value={}) as stop_lab:
+                        def finish():
+                            SERVER.finish_contract(directory, lab, first_workflow, result, 0,
+                                                   observer, samples, breaches)
+
+                        if case == 'still_running':
+                            with self.assertRaisesRegex(RuntimeError, 'unresolved'):
+                                finish()
+                            self.assertIn('UNKNOWN', result['ownership'])
+                        else:
+                            finish()
+                        self.assertEqual(stop_lab.call_count, int(first_workflow and case != 'still_running'))
+                        self.assertEqual(lab.down.call_count, int(not first_workflow and case != 'still_running'))
+                    observer.join.assert_called_once_with(timeout=15)
+                    self.assertEqual(private.exists(), first_workflow or case == 'still_running')
+                    saved = json.loads((directory / 'result.json').read_text())
+                    self.assertEqual(saved, result)
+                    self.assertEqual(saved['passed'], case == 'healthy')
+                    self.assertEqual(bool(saved.get('resource_breaches')), case != 'healthy')
+                    self.assertEqual(json.loads((directory / 'resources.json').read_text()), samples)
+
+
+class FirstWorkflowDriver(unittest.TestCase):
+    def test_existing_setup_is_reused_without_registry_or_pull(self):
+        template = (SERVER.TEMPLATE / 'bootstrap.py.txt').read_text()
+        adapted = SERVER.first_workflow_bootstrap(template)
+        parsed = ast.parse(adapted)
+        setup = next(n for n in parsed.body if isinstance(n, ast.FunctionDef) and n.name == 'up')
+        calls = [n for n in ast.walk(setup) if isinstance(n, ast.Call)]
+        self.assertFalse(any(isinstance(n.func, ast.Attribute) and n.func.attr == 'urlopen' for n in calls))
+        self.assertFalse(any(isinstance(n.func, ast.Name) and n.func.id == 'remote' and n.args and isinstance(n.args[0], ast.List) and len(n.args[0].elts) > 1 and isinstance(n.args[0].elts[1], ast.Constant) and n.args[0].elts[1].value == 'pull' for n in calls))
+        self.assertIn("command=['podman','run','--pull=never','-d'", adapted)
+        self.assertIn("owner['image'] not in local[0].get('RepoDigests',[])", adapted)
+        self.assertIn("local[0].get('Architecture')!='arm64'", adapted)
+        self.assertIn("local[0].get('Os')!='linux'", adapted)
+        self.assertEqual(template, (SERVER.TEMPLATE / 'bootstrap.py.txt').read_text())
+
+    def test_option_namespace_is_not_replaced_by_build_loop(self):
+        parsed = ast.parse((Path(SERVER.__file__)).read_text())
+        main = next(n for n in parsed.body if isinstance(n, ast.FunctionDef) and n.name == 'main')
+        assignment = next(n for n in ast.walk(main) if isinstance(n, ast.Assign) and isinstance(n.value, ast.Call) and isinstance(n.value.func, ast.Attribute) and n.value.func.attr == 'parse_args')
+        namespace = assignment.targets[0].id
+        for loop in (n for n in ast.walk(main) if isinstance(n, (ast.For, ast.comprehension))):
+            self.assertFalse(any(isinstance(n, ast.Name) and n.id == namespace for n in ast.walk(loop.target)), 'build/iteration replaced the parsed option namespace')
+
+    def test_retained_stop_binds_immutable_container_identity(self):
+        owner = {'container_id': 'a' * 64, 'name': 'codevium-b02-test', 'token': 'owner'}
+        for failure in ('none', 'before-id', 'before-owner', 'after-id', 'still-running'):
+            with self.subTest(failure=failure):
+                calls = []
+                def remote(argv, **kwargs):
+                    calls.append(argv)
+                    if argv[1] == 'stop':
+                        return SimpleNamespace(stdout='')
+                    row = {'Id': owner['container_id'], 'Name': owner['name'], 'Config': {'Labels': {'io.codevium.b02.owner': owner['token']}}, 'State': {'Running': len(calls) == 1}}
+                    if failure == 'before-id' and len(calls) == 1 or failure == 'after-id' and len(calls) > 1:
+                        row['Id'] = 'b' * 64
+                    if failure == 'before-owner':
+                        row['Config']['Labels']['io.codevium.b02.owner'] = 'different'
+                    if failure == 'still-running':
+                        row['State']['Running'] = True
+                    return SimpleNamespace(stdout=json.dumps([row]))
+                lab = SimpleNamespace(remote=remote)
+                if failure == 'none':
+                    self.assertTrue(SERVER.stop_first_workflow(lab, owner)['container_stopped'])
+                else:
+                    with self.assertRaises(RuntimeError):
+                        SERVER.stop_first_workflow(lab, owner)
+                stops = [argv for argv in calls if argv[1] == 'stop']
+                self.assertEqual(len(stops), 0 if failure.startswith('before-') else 1)
+                self.assertTrue(all(argv[-1] == owner['container_id'] for argv in calls))

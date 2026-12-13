@@ -6,7 +6,7 @@ not an interchangeable SQLite/PostgreSQL storage interface.
 ## Transactions and project boundaries
 
 Use Go 1.27.2, PostgreSQL 18.6 and pgx/v5 v5.11.0 with pgxpool, subject to the
-research dependency review and admission. The [complete format-1 DDL](schema.sql) separates migration owner, security
+research dependency review and admission. The [current format-2 DDL](schema.sql) separates migration owner, security
 Admin, API and worker roles. API/worker pools are capped at 16/4 connections per
 process; optional authenticated Admin handling uses a distinct max-2 connection
 pool per API process, never SET ROLE on an ordinary pooled connection. Installation,
@@ -171,3 +171,7 @@ from the dump. Validate the complete current signed security snapshot, immutable
 content/references and operation reconciliation before atomic activation. A failed
 migration remains recovering and restores to a fresh authority; it does not downgrade
 by deleting history or silently restarting an older binary.
+
+N02 source admission adds the [minimal worker allocation contract](../N01-go-worker/allocation.md)
+inside the same PostgreSQL authority. Format-1 evidence is retained; format-1
+writers/databases refuse the new candidate and no live/automatic migration is supplied.

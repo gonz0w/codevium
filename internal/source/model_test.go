@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -137,6 +138,55 @@ func TestBoundsAndReadVersions(t *testing.T) {
 		t.Fatal("empty tree rejected")
 	}
 }
+
+func TestNewDependenciesRejectsMalformedCausalRevisions(t *testing.T) {
+	base := Tree{}
+	for name, id := range map[string]string{
+		"empty":      "",
+		"short":      strings.Repeat("a", 63),
+		"long":       strings.Repeat("a", 65),
+		"uppercase":  strings.Repeat("A", 64),
+		"nonhex":     strings.Repeat("g", 64),
+		"whitespace": strings.Repeat("a", 63) + " ",
+	} {
+		t.Run(name, func(t *testing.T) {
+			if _, err := NewDependencies(base, base, nil, []string{id, id}); err == nil {
+				t.Fatal("constructor accepted malformed causal revision")
+			}
+			invalid := Dependencies{Reads: []Read{}, Revisions: []string{id}, Writes: []string{}}
+			if ValidateDependencies(invalid, base, base) == nil {
+				t.Fatal("validator accepted malformed causal revision")
+			}
+		})
+	}
+}
+
+func TestNewDependenciesPreservesCanonicalCausalRevisions(t *testing.T) {
+	first, second := strings.Repeat("a", 64), strings.Repeat("b", 64)
+	revisions := []string{second, first, second}
+	base := Tree{}
+	deps, err := NewDependencies(base, base, []string{"missing", "missing"}, revisions)
+	if err != nil {
+		t.Fatal(err)
+	}
+	missing, err := base.Version("missing")
+	if err != nil {
+		t.Fatal(err)
+	}
+	expected, _ := Canonical(Dependencies{
+		Reads:     []Read{{Path: "missing", Version: missing}},
+		Revisions: []string{first, second},
+		Writes:    []string{},
+	})
+	got, _ := Canonical(deps)
+	if !bytes.Equal(got, expected) || ValidateDependencies(deps, base, base) != nil {
+		t.Fatalf("valid dependency bytes changed: %s", got)
+	}
+	if len(revisions) != 3 || revisions[0] != second || revisions[1] != first || revisions[2] != second {
+		t.Fatal("constructor mutated caller revisions")
+	}
+}
+
 func TestFilesystemRoundTripAndDestinationSafety(t *testing.T) {
 	input := t.TempDir()
 	if e := os.Chmod(input, 0700); e != nil {
@@ -238,4 +288,57 @@ func FuzzSymlinkBoundary(f *testing.F) {
 			t.Fatal("link bytes changed")
 		}
 	})
+}
+
+func TestPublicationBlobIDsReuseVerifiedBaseline(t *testing.T) {
+	oldID := ID("blob", []byte("durable baseline content"))
+	newID := ID("blob", []byte("new content"))
+	secondID := ID("blob", []byte("other new content"))
+	entry := func(path, id string) Entry {
+		return Entry{Blob: &id, Kind: "file", Mode: 0644, Path: path}
+	}
+	before := Tree{entry("old.go", oldID)}
+	mixed := Tree{
+		{Kind: "directory", Mode: 0755, Path: "directory"},
+		entry("first.go", newID),
+		entry("new.go", secondID),
+		entry("renamed.go", oldID),
+		entry("repeated.go", newID),
+	}
+	tests := []struct {
+		name          string
+		before, after Tree
+		want          []string
+	}{
+		{"empty", Tree{}, Tree{}, []string{}},
+		{"unchanged", before, before, []string{}},
+		{"removed", before, Tree{}, []string{}},
+		{"rename", before, Tree{entry("renamed.go", oldID)}, []string{}},
+		{"copy", before, Tree{entry("copy.go", oldID), entry("old.go", oldID)}, []string{}},
+		{"replace", before, Tree{entry("old.go", newID)}, []string{newID}},
+		{"new and repeated paths", before, mixed, []string{newID, secondID}},
+		{"seed all unique blobs", Tree{}, mixed, []string{oldID, newID, secondID}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			slices.Sort(tc.want)
+			originalBefore, err := Canonical(tc.before)
+			if err != nil {
+				t.Fatal(err)
+			}
+			originalAfter, err := Canonical(tc.after)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got := PublicationBlobIDs(tc.before, tc.after)
+			if !slices.Equal(got, tc.want) || !slices.IsSorted(got) {
+				t.Fatalf("upload IDs %v, want %v", got, tc.want)
+			}
+			currentBefore, _ := Canonical(tc.before)
+			currentAfter, _ := Canonical(tc.after)
+			if !bytes.Equal(originalBefore, currentBefore) || !bytes.Equal(originalAfter, currentAfter) {
+				t.Fatal("publication selection changed the source trees")
+			}
+		})
+	}
 }

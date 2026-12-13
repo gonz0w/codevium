@@ -1,0 +1,24 @@
+{
+  "token": "fec8fd5881791a0a",
+  "name": "codevium-b02-fec8fd5881791a0a",
+  "volume": "codevium-b02-fec8fd5881791a0a-data",
+  "directory": "/var/tmp/codevium-b02-fec8fd5881791a0a",
+  "port": 29589,
+  "image": "docker.io/library/postgres@sha256:89f747171c4b0af0eacf5984550060be79786dbe286eb60cfa691d79d1e8b23f",
+  "ready": true,
+  "vm_free_before_bytes": 6128959488,
+  "compressed_layer_bytes": 117877840,
+  "image_inspect": "d7a8005067f55a2f8ea369e767545fd467b1943a4f0f1a48b7dc44f06c366109",
+  "container_id": "ebc2fca2637c1f47c74f72ff1dfe39b8442bbc0381c1cb7c7ecc11a6f5c1b21a",
+  "configured_memory_bytes": 805306368,
+  "configured_nano_cpus": 2000000000,
+  "version": "postgres (PostgreSQL) 18.6",
+  "actual_settings": [
+    "fsync=on",
+    "full_page_writes=on",
+    "max_connections=64",
+    "shared_buffers=12288",
+    "synchronous_commit=on"
+  ],
+  "setup_elapsed_seconds": 5.505399708636105
+}

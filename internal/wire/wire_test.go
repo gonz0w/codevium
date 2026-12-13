@@ -59,6 +59,60 @@ func TestStrictEnvelopeAndPayload(t *testing.T) {
 		t.Fatal("case alias")
 	}
 }
+
+func TestReplyRejectsInvalidReceiptIdentityAndVersions(t *testing.T) {
+	requestID := strings.Repeat("a", 32)
+	incarnation := strings.Repeat("b", 64)
+	for _, tc := range []struct {
+		name        string
+		requestID   string
+		incarnation string
+		versions    Versions
+	}{
+		{"missing-request", "", incarnation, Versions{}},
+		{"short-request", requestID[:31], incarnation, Versions{}},
+		{"uppercase-request", strings.Repeat("A", 32), incarnation, Versions{}},
+		{"missing-incarnation", requestID, "", Versions{}},
+		{"short-incarnation", requestID, incarnation[:63], Versions{}},
+		{"nonhex-incarnation", requestID, strings.Repeat("z", 64), Versions{}},
+		{"negative-objective", requestID, incarnation, Versions{Objective: -1}},
+		{"negative-task", requestID, incarnation, Versions{Task: -1}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			response, err := Reply(Command{RequestID: tc.requestID}, tc.incarnation, tc.versions, struct{}{})
+			if err == nil || response.Category == "ok" || response.Schema != "" || response.Data != nil {
+				t.Fatalf("invalid receipt produced a success envelope: %+v, %v", response, err)
+			}
+		})
+	}
+}
+
+func TestReplyPreservesValidCanonicalResponse(t *testing.T) {
+	requestID := strings.Repeat("a", 32)
+	incarnation := strings.Repeat("b", 64)
+	for _, versions := range []Versions{{}, {Objective: 1}, {Task: 2}, {Objective: 3, Task: 4}} {
+		data := struct {
+			Value string `json:"value"`
+		}{"accepted"}
+		response, err := Reply(Command{RequestID: requestID}, incarnation, versions, data)
+		if err != nil {
+			t.Fatal(err)
+		}
+		actual, err := source.Canonical(response)
+		if err != nil {
+			t.Fatal(err)
+		}
+		expected, err := source.Canonical(Response{
+			Category: "ok", Data: json.RawMessage(`{"value":"accepted"}`),
+			Incarnation: incarnation, RequestID: requestID,
+			Schema: "codevium.responses/v1", Versions: versions,
+		})
+		if err != nil || !bytes.Equal(actual, expected) {
+			t.Fatalf("valid response bytes changed: %s, %v", actual, err)
+		}
+	}
+}
+
 func FuzzCommandEnvelope(f *testing.F) {
 	f.Add(envelope())
 	f.Add([]byte(`{"schema":"codevium.commands/v1","payload":{"x":1,"x":2}}`))

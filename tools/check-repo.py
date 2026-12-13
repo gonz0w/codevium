@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-3-Clause
 """Check complete working-tree content, including committed files in CI."""
+import argparse
 import json
+import math
 import re
 import subprocess
 import sys
@@ -14,7 +16,11 @@ try:
 except ImportError:
     sys.exit("Run make tools first (PyYAML is a pinned development dependency).")
 
-ROOT = Path(__file__).resolve().parent.parent
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--snapshot-root', type=Path, help='trusted caller: inspect candidate data only; never run Git')
+args = parser.parse_args()
+SNAPSHOT = args.snapshot_root is not None
+ROOT = (args.snapshot_root if SNAPSHOT else Path(__file__).resolve().parent.parent).resolve()
 REQUIRED = (
     "README.md", "CONTRIBUTING.md", "SECURITY.md", "GOVERNANCE.md", "AGENTS.md",
     "LICENSE", "CODE_OF_CONDUCT.md", ".github/CODEOWNERS",
@@ -54,6 +60,17 @@ def json_mapping(pairs):
             raise ValueError(f"duplicate JSON key: {key}")
         result[key] = value
     return result
+
+
+def json_constant(_):
+    raise ValueError('nonfinite JSON value')
+
+
+def json_float(text):
+    value = float(text)
+    if not math.isfinite(value):
+        raise ValueError('nonfinite JSON number')
+    return value
 
 
 for name in REQUIRED:
@@ -103,11 +120,15 @@ for path in sorted(ROOT.rglob("*")):
             if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", target) or target.startswith("#"):
                 continue
             target = unquote(target.split("#", 1)[0].strip("<>"))
-            if target and not (path.parent / target).exists():
-                error(rel, f"missing local link target: {target}")
+            if target:
+                resolved = (path.parent / target).resolve()
+                if SNAPSHOT and not resolved.is_relative_to(ROOT):
+                    error(rel, "local link escapes candidate snapshot")
+                elif not resolved.exists():
+                    error(rel, f"missing local link target: {target}")
     if path.suffix in {".yml", ".yaml", ".json", ".toml"}:
         try:
-            data = (json.loads(text, object_pairs_hook=json_mapping) if path.suffix == ".json" else
+            data = (json.loads(text, object_pairs_hook=json_mapping, parse_constant=json_constant, parse_float=json_float) if path.suffix == ".json" else
                     tomllib.loads(text) if path.suffix == ".toml" else
                     yaml.load(text, Loader=StrictLoader))
         except (ValueError, yaml.YAMLError) as exc:
@@ -125,7 +146,7 @@ for path in sorted(ROOT.rglob("*")):
                     if action and not action.startswith("./") and not re.fullmatch(r"[\w.-]+/[\w./-]+@[0-9a-f]{40}", action):
                         error(rel, f"external action must use a full commit SHA: {action}")
 
-if subprocess.run(["git", "rev-parse", "--is-inside-work-tree"], cwd=ROOT, capture_output=True).returncode == 0:
+if not SNAPSHOT and subprocess.run(["git", "rev-parse", "--is-inside-work-tree"], cwd=ROOT, capture_output=True).returncode == 0:
     for args in (["git", "diff", "--check", "--", ".", ":(exclude)*.md"], ["git", "diff", "--cached", "--check", "--", ".", ":(exclude)*.md"]):
         result = subprocess.run(args, cwd=ROOT, capture_output=True, text=True)
         if result.returncode:

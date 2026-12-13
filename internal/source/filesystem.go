@@ -14,21 +14,50 @@ import (
 // Snapshot reads a local directory without following source symlinks. Opening the
 // root confines descriptor-relative reads even if a local file changes during capture.
 func Snapshot(dir string) (Tree, map[string][]byte, error) {
+	return snapshot(dir, Bounds{MaxEntries, MaxFiles, MaxFileBytes, MaxSourceBytes})
+}
+
+// SnapshotServer uses the admitted production storage profile. It never grants
+// execution capability or widens the historical local materializer's profile.
+func SnapshotServer(dir string) (Tree, map[string][]byte, error) {
+	return ServerBounds(false).Snapshot(dir)
+}
+
+func (b Bounds) Snapshot(dir string) (Tree, map[string][]byte, error) {
+	return snapshot(dir, b)
+}
+
+func snapshot(dir string, bounds Bounds) (Tree, map[string][]byte, error) {
 	r, err := os.OpenRoot(dir)
 	if err != nil {
 		return nil, nil, err
 	}
 	defer r.Close()
+	return snapshotRoot(r, bounds)
+}
+
+// SnapshotServerRoot captures through a borrowed root without reopening its path.
+// The caller retains ownership of the root and its lifetime.
+func SnapshotServerRoot(root *os.Root) (Tree, map[string][]byte, error) {
+	return ServerBounds(false).SnapshotRoot(root)
+}
+
+func (b Bounds) SnapshotRoot(root *os.Root) (Tree, map[string][]byte, error) {
+	return snapshotRoot(root, b)
+}
+
+func snapshotRoot(r *os.Root, bounds Bounds) (Tree, map[string][]byte, error) {
 	tree := Tree{}
 	blobs := map[string][]byte{}
-	err = fs.WalkDir(r.FS(), ".", func(p string, d fs.DirEntry, walkErr error) error {
+	files, total := 0, 0
+	err := fs.WalkDir(r.FS(), ".", func(p string, d fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
 		}
 		if p == "." {
 			return nil
 		}
-		if !ValidPath(p) || len(tree) >= MaxEntries {
+		if !ValidPath(p) || len(tree) >= bounds.Entries {
 			return errors.New("source path or count limit")
 		}
 		info, e := r.Lstat(p)
@@ -40,6 +69,12 @@ func Snapshot(dir string) (Tree, map[string][]byte, error) {
 		}
 		entry := Entry{Path: p}
 		var content []byte
+		if !info.IsDir() {
+			files++
+			if files > bounds.Files {
+				return errors.New("source file count limit")
+			}
+		}
 		switch {
 		case info.IsDir():
 			entry.Kind = "directory"
@@ -63,7 +98,12 @@ func Snapshot(dir string) (Tree, map[string][]byte, error) {
 				f.Close()
 				return errors.New("source changed while opening")
 			}
-			content, e = io.ReadAll(io.LimitReader(f, MaxFileBytes+1))
+			bound := min(bounds.FileBytes, bounds.SourceBytes-total)
+			if opened.Size() > int64(bound) {
+				f.Close()
+				return errors.New("source size limit")
+			}
+			content, e = io.ReadAll(io.LimitReader(f, int64(bound)+1))
 			end, statErr := f.Stat()
 			closeErr := f.Close()
 			if e != nil {
@@ -75,7 +115,7 @@ func Snapshot(dir string) (Tree, map[string][]byte, error) {
 			if closeErr != nil {
 				return closeErr
 			}
-			if len(content) > MaxFileBytes || opened.Size() != int64(len(content)) || end.Size() != opened.Size() || end.ModTime() != opened.ModTime() {
+			if len(content) > bound || opened.Size() != int64(len(content)) || end.Size() != opened.Size() || end.ModTime() != opened.ModTime() {
 				return errors.New("source changed or exceeded size limit")
 			}
 		case info.Mode()&os.ModeSymlink != 0:
@@ -92,6 +132,10 @@ func Snapshot(dir string) (Tree, map[string][]byte, error) {
 			return errors.New("unsupported source file type")
 		}
 		if entry.Kind != "directory" {
+			if len(content) > bounds.FileBytes || len(content) > bounds.SourceBytes-total {
+				return errors.New("source size limit")
+			}
+			total += len(content)
 			id := ID("blob", content)
 			entry.Blob = &id
 			blobs[id] = content
@@ -111,7 +155,8 @@ func Snapshot(dir string) (Tree, map[string][]byte, error) {
 		}
 		return 0
 	})
-	if err = tree.Validate(blobs); err != nil {
+	err = bounds.Validate(tree, blobs)
+	if err != nil {
 		return nil, nil, err
 	}
 	return tree, blobs, nil
@@ -123,12 +168,46 @@ func Populate(dir string, tree Tree, blobs map[string][]byte) error {
 	if err := tree.Validate(blobs); err != nil {
 		return err
 	}
+	return populate(dir, tree, blobs)
+}
+
+// PopulateServer materializes verified production source inside a caller-owned
+// empty directory. It does not authorize executing it or weaken local limits.
+func PopulateServer(dir string, tree Tree, blobs map[string][]byte) error {
+	return ServerBounds(false).Populate(dir, tree, blobs)
+}
+
+func (b Bounds) Populate(dir string, tree Tree, blobs map[string][]byte) error {
+	if err := b.Validate(tree, blobs); err != nil {
+		return err
+	}
+	return populate(dir, tree, blobs)
+}
+
+// PopulateServerRoot validates and materializes through a borrowed, empty root.
+// It retains the production profile and does not execute source or remove output.
+func PopulateServerRoot(root *os.Root, tree Tree, blobs map[string][]byte) error {
+	return ServerBounds(false).PopulateRoot(root, tree, blobs)
+}
+
+func (b Bounds) PopulateRoot(root *os.Root, tree Tree, blobs map[string][]byte) error {
+	if err := b.Validate(tree, blobs); err != nil {
+		return err
+	}
+	return populateRoot(root, tree, blobs)
+}
+
+func populate(dir string, tree Tree, blobs map[string][]byte) error {
 	r, err := os.OpenRoot(dir)
 	if err != nil {
 		return err
 	}
 	defer r.Close()
-	names, err := os.ReadDir(dir)
+	return populateRoot(r, tree, blobs)
+}
+
+func populateRoot(r *os.Root, tree Tree, blobs map[string][]byte) error {
+	names, err := fs.ReadDir(r.FS(), ".")
 	if err != nil {
 		return err
 	}
@@ -158,7 +237,11 @@ func Populate(dir string, tree Tree, blobs map[string][]byte) error {
 			if err != nil {
 				return err
 			}
-			_, err = f.Write(blobs[*e.Blob])
+			n, writeErr := f.Write(blobs[*e.Blob])
+			err = writeErr
+			if err == nil && n != len(blobs[*e.Blob]) {
+				err = io.ErrShortWrite
+			}
 			if err == nil {
 				err = f.Chmod(fs.FileMode(e.Mode))
 			}

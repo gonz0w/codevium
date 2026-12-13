@@ -1,0 +1,93 @@
+{
+  "schema": "codevium.vulnerability-review/v1",
+  "raw_sha256": "f64b37f6a3a28c963f72c55d31abb950386ac15f97ee581385b53de7b183a24e",
+  "returncode": 0,
+  "complete": true,
+  "config": {
+    "protocol_version": "v1.0.0",
+    "scanner_name": "govulncheck",
+    "scanner_version": "v1.9.0",
+    "db": "https://vuln.go.dev",
+    "db_last_modified": "2026-10-27T21:16:18Z",
+    "scan_level": "symbol",
+    "scan_mode": "binary"
+  },
+  "SBOM": {
+    "go_version": "go1.27.2",
+    "modules": [
+      {
+        "path": "github.com/gonz0w/codevium/research/production",
+        "version": "(devel)"
+      },
+      {
+        "path": "github.com/jackc/pgpassfile",
+        "version": "v1.0.0"
+      },
+      {
+        "path": "github.com/jackc/pgservicefile",
+        "version": "v0.0.0-20240606120523-5a60cdf6a761"
+      },
+      {
+        "path": "github.com/jackc/pgx/v5",
+        "version": "v5.11.0"
+      },
+      {
+        "path": "github.com/jackc/puddle/v2",
+        "version": "v2.2.2"
+      },
+      {
+        "path": "golang.org/x/sync",
+        "version": "v0.22.0"
+      },
+      {
+        "path": "golang.org/x/text",
+        "version": "v0.41.0"
+      },
+      {
+        "path": "stdlib",
+        "version": "go1.27.2"
+      }
+    ],
+    "roots": [
+      "github.com/gonz0w/codevium/research/production"
+    ]
+  },
+  "findings": [
+    {
+      "osv": "GO-2026-6809",
+      "fixed_version": "v1.27.3",
+      "trace": [
+        {
+          "module": "stdlib",
+          "version": "v1.27.2"
+        }
+      ]
+    },
+    {
+      "osv": "GO-2026-6809",
+      "fixed_version": "v1.27.3",
+      "trace": [
+        {
+          "module": "stdlib",
+          "version": "v1.27.2",
+          "package": "crypto/x509"
+        }
+      ]
+    },
+    {
+      "osv": "GO-2026-6809",
+      "fixed_version": "v1.27.3",
+      "trace": [
+        {
+          "module": "stdlib",
+          "version": "v1.27.2",
+          "package": "crypto/x509",
+          "function": "Verify",
+          "receiver": "Certificate"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "passed": false
+}
