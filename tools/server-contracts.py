@@ -155,7 +155,11 @@ def finish_contract(directory, lab, first_workflow, result, measured, observer, 
         record(directory / 'result.json', result)
 
 
-def contract_test(first_workflow, production_server):
+def contract_test(first_workflow, production_server, worker=False):
+    if worker:
+        if first_workflow or production_server:
+            raise ValueError('worker custody is an independent owned fixture')
+        return 'TestPostgresWorkerRecoveryAPI'
     if production_server:
         if not first_workflow:
             raise ValueError('--production-server requires --first-workflow')
@@ -165,11 +169,27 @@ def contract_test(first_workflow, production_server):
     return 'TestPostgresMultiProcessPublicationRecoveryAPI'
 
 
+def worker_input(path):
+    """Read only the pinned opaque fixture, never an executable or arbitrary project archive."""
+    if path.is_symlink() or not path.is_file():
+        raise ValueError('expected a regular service artifact')
+    with path.open('rb') as stream:
+        data = stream.read((6 << 20) + 1)
+    expected = '4ed94a9abe4a435b149beb4147b3b80188b788f699713918dc8526f2225e63d5'
+    if len(data) != 5800106 or hashlib.sha256(data).hexdigest() != expected:
+        raise ValueError('artifact differs from the Go 1.27.5 service measurement')
+    return data
+
+
 def require_test_pass(stdout, test):
     # A skipped or unmatched -test.run also exits zero.
     passes = re.findall(r'^--- PASS: (\w+) \(', stdout, re.MULTILINE)
     if passes != [test]:
         raise ValueError('missing unique pass for ' + test)
+    if test == 'TestPostgresWorkerRecoveryAPI':
+        marker = 'lost finish COMMIT reply, fresh worker pool and replacement API recovered 5800106 identical bytes over mTLS'
+        if stdout.count(marker) != 1:
+            raise ValueError('missing worker custody or restart evidence')
     if test == 'TestPostgresProductionFirstWorkAPI':
         for marker in ('production client verified the checkpoint revision, tree and both Go service files',
                        'production first-work: --config replicas and replacement passed'):
@@ -183,10 +203,16 @@ def main():
     parser.add_argument('--go-archive', type=Path, help='pinned Linux ARM64 Go archive for the first-workflow build')
     parser.add_argument('--production-server', action='store_true',
                         help='exercise the first-workflow case via codevium-server --config')
+    parser.add_argument('--worker-artifact', type=Path,
+                        help='test PostgreSQL worker custody and restart with the measured service as data only')
     args = parser.parse_args()
+    worker = args.worker_artifact is not None
+    retained = args.first_workflow or worker
     try:
-        test = contract_test(args.first_workflow, args.production_server)
-    except ValueError as error:
+        test = contract_test(args.first_workflow, args.production_server, worker)
+        if worker:
+            artifact = worker_input(args.worker_artifact)
+    except (ValueError, OSError) as error:
         parser.error(str(error))
     if args.first_workflow != (args.go_archive is not None):
         parser.error('--first-workflow requires --go-archive, used only for that test')
@@ -202,7 +228,7 @@ def main():
     directory = ROOT / '.tools/server-contracts' / uuid.uuid4().hex
     directory.mkdir(parents=True, mode=0o700)
     bootstrap = (TEMPLATE / 'bootstrap.py.txt').read_text().replace('io.codevium.b01.owner', 'io.codevium.b02.owner').replace('codevium-b01-', 'codevium-b02-')
-    if args.first_workflow:
+    if retained:
         bootstrap = first_workflow_bootstrap(bootstrap)
     (directory / 'bootstrap.py').write_text(bootstrap)
     shutil.copy2(TEMPLATE / 'image-pin.json', directory / 'image-pin.json')
@@ -249,6 +275,9 @@ def main():
     observer = None
     measured = None
     result = {'passed': False, 'scope': ('staged first-workflow actual Linux ARM64 PostgreSQL/RLS/mTLS/COMMIT-loss/restart; public activation and BSD qualification remain held' if args.first_workflow else 'actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17')}
+    if worker:
+        result['scope'] = 'Linux ARM64 PostgreSQL worker custody and lost COMMIT recovery. Intercepted guests and oracle.'
+        result['artifact_sha256'] = hashlib.sha256(artifact).hexdigest()
     if args.production_server:
         result['scope'] = 'Linux ARM64 first-work via codevium-server --config, PostgreSQL/RLS/mTLS, receipt and replacement recovery'
     try:
@@ -264,6 +293,13 @@ def main():
         with tarfile.open(fileobj=bundle, mode='w') as archive:
             for name in [*binaries, 'private.env', 'owner.json']:
                 archive.add(directory / name, arcname=name)
+            if worker:
+                info = tarfile.TarInfo('artifact')
+                info.size, info.mode = len(artifact), 0o600
+                archive.addfile(info, io.BytesIO(artifact))
+                for name in inputs:
+                    if name.startswith('examples/first-go-service/'):
+                        archive.add(directory / 'source' / name, arcname=name.removeprefix('examples/'))
             if args.production_server:
                 for name in ('go.mod', 'main.go'):
                     archive.add(directory / 'source/examples/first-go-service' / name, arcname=name)
@@ -289,7 +325,7 @@ def main():
                     samples.append({'elapsed_seconds': time.monotonic() - measured, 'owned_data_bytes': size, 'vm_free_bytes': free})
                     if size > 256 << 20 or free < 4 << 30:
                         breaches.append('data/free disk budget exceeded')
-                        if args.first_workflow:
+                        if retained:
                             stop_first_workflow(lab, owner)
                         else:
                             lab.remote(['podman', 'stop', '--time', '0', owner['name']], timeout=10)
@@ -305,7 +341,7 @@ def main():
             'CODEVIUM_TEST_SERVER_LAB=owned-linux-arm64',
             'CODEVIUM_TEST_SERVER_BINARY=./codevium-server', *test_environment,
             'timeout', '--signal=TERM', '--kill-after=5s', '120s', './server-tests', '-test.v', '-test.count=1', f'-test.run=^{test}$']
-        if args.first_workflow:
+        if retained:
             ran, group = run_first_workflow(lab, owner, argv)
             result['retired_workflow_cgroup'] = group
         else:
@@ -336,7 +372,7 @@ def main():
         raise
     finally:
         stop.set()
-        finish_contract(directory, lab, args.first_workflow, result, measured, observer, samples, breaches)
+        finish_contract(directory, lab, retained, result, measured, observer, samples, breaches)
         print('Server contract evidence:', directory)
     if not result['passed']:
         raise RuntimeError('Selected contract has unresolved resource/cleanup evidence; see ' + str(directory))

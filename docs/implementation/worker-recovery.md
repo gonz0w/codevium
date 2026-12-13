@@ -1,8 +1,7 @@
 # First Go worker · N02
 
 [Issue #60](https://github.com/gonz0w/codevium/issues/60) follows
-[B03](https://github.com/gonz0w/codevium/pull/83). This map records the source at
-`b0abdf5` before qualification. The [admission](../milestones/N01-go-worker/admission.json)
+[B03](https://github.com/gonz0w/codevium/pull/83). The worker path is under qualification. The [admission](../milestones/N01-go-worker/admission.json)
 covers source only. The production command route still refuses worker enqueue.
 No facility, worker login, issuer, host policy or execution profile is installed
 by this work.
@@ -15,13 +14,75 @@ by this work.
 | Allocation and launch · NW-02/04 | [Allocation](../../internal/server/worker_allocation.go) fences the physical facility, job, task epoch and profile. A committed start transition gives one consumable permit. [The supervisor](../../internal/server/worker_supervisor.go) checks fresh authority and the original deadline at effects. A starting record, timeout or expired lease cannot prove the guest is gone. |
 | Build and custody · NW-01/02 | [Run](../../internal/worker/run.go) retires the build guest before artifact custody and a separate test guest. [Storage](../../internal/server/worker_artifact.go) binds the original request, job digest, profile, blob ID, raw SHA-256 and charged bytes. A lost acknowledgment holds the original allocation and prevents a second store or test. |
 | Test and completion · NW-02/03/04 | The independent HTTP oracle observes the service. Both retirement proofs and stored artifact custody precede completion. The result receipt under Job ID, completed task, active decrement and slot release commit together. A lost Finish acknowledgment permits no second Finish or Hold. A test observation carries no acceptance authority. |
-| Restart · NW-04 | [Inspection](../../internal/server/worker_reconcile.go) rechecks current scope and original allocation history without mutating capacity. [CLI retrieval](../../cmd/codevium-client/worker.go) resolves the original result and its artifact request, then joins the two verified reads before writing bytes. A missing receipt is unresolved. Preserve identities, retained data and capacity debt until the original outcome is established. |
+| Restart · NW-04 | [Inspection](../../internal/server/worker_reconcile.go) rechecks current scope, allocation history, original receipts and stored bytes without mutating capacity. [CLI retrieval](../../cmd/codevium-client/worker.go) resolves the original result and its artifact request, then joins the two verified reads before writing bytes. A missing receipt is unresolved. Preserve identities, retained data and capacity debt until the original outcome is established. |
 
 The [native entry](../../internal/server/worker_native.go) exists in source.
 Before activation, run the [exact FreeBSD/amd64 acceptance](../milestones/N01-go-worker/TDD.md)
 with one admitted bhyve allocation. Verify custody across real PostgreSQL/RLS
 and mTLS interruption, independent guest retirement and authorized byte retrieval.
 The Linux pilot provides separate evidence for the local path.
+
+## PostgreSQL custody and restart · NW-01, NW-03 and NW-04
+
+A completed allocation alone is insufficient to resolve a lost reply.
+[Recovery](../../internal/server/worker_reconcile.go) checks the result request
+digest against the original facility and job, then matches the exact result and
+artifact key. For every state with recorded custody it verifies the actor-scoped
+artifact receipt, job digest, profile, blob identity, length and raw SHA-256.
+It reserves space for the profile bound before taking database locks, reads the
+blob within that limit and checks authority again after the read. Absent,
+oversized, mismatched or inaccessible evidence leaves the outcome unresolved.
+A read cannot restart a guest, resubmit a command or release a slot.
+
+### Reproduce the component contract
+
+On the existing owned local Linux ARM64 Podman lab with the pinned PostgreSQL
+18.6 image already present and at least 4 GiB free, pass one of the measured
+[service builds](first-go-service-go1275.json) as **data**. Use the pinned
+repository Go tools and module cache. The driver checks the artifact digest
+before setup, retains the isolated lab after stopping it and prints the private
+evidence directory. Run separately from other qualification workloads.
+
+```sh
+python3 tools/server-contracts.py --worker-artifact /path/to/measured/artifact
+```
+
+The [integration case](../../internal/server/worker_integration_test.go)
+installs a fresh schema and test identities. It seeds the immutable example
+revision and a fixture facility, then exercises controller enqueue, runner
+claim, rejection of replay, prepared dispatch and the real SQL worker boundary.
+On an unsupported host the FreeBSD constructor must refuse the prepared job.
+The remainder uses intercepted guest and oracle calls. No downloaded or supplied
+artifact runs in this test.
+
+After PostgreSQL confirms the final COMMIT, a TLS bridge drops the reply.
+The caller must return UNKNOWN and retain the original work. The test replaces
+one API process and the worker connection pool. It checks the surviving and
+replacement APIs over mTLS, compares every byte, rejects a stale epoch, wrong
+digest and unrelated actor, and checks unchanged quota after recovery.
+Exactly one completed job, six ordered transitions, two custody/result
+receipts, one artifact blob and zero active or ready tasks are required.
+[Regression cases](../../internal/server/worker_reconcile_test.go) additionally
+exercise missing evidence, changed keys and content, incorrect facility binding
+and authority expiry during inspection.
+
+### Observed December 13, 2026
+
+The 5,800,106-byte fixture passed on a disposable Darwin ARM64 PostgreSQL 18.6
+cluster. A separate cold restart of that cluster on a private socket in read-only
+mode confirmed the persisted receipts, content hash, exact bytes, transition
+order, empty queue and released SQL facility. That independent database check
+is separate from the command above. The Linux ARM64 command passed in 7.23 s
+with 70,910,726 bytes of database files, a 205,512,704-byte database memory
+peak and 116,576,256 bytes summed across three API high-water marks. The
+workload cgroup retired and the container and VM stopped. See [#60](https://github.com/gonz0w/codevium/issues/60)
+for input digests, attempt history and outstanding gates.
+
+These results cover the database and retrieval paths only. NW-02 and NW-05
+still need the exact admitted FreeBSD/amd64 host, independent boot and
+retirement evidence for sequential build and test guests, the real external
+HTTP oracle, supervisor journal reconciliation across interruption and measured
+resource bounds. The fixture has no issuer, signing or activation authority.
 
 ## B02 comparison · historical service
 

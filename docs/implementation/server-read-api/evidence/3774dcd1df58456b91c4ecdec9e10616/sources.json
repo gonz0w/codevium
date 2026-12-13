@@ -1,0 +1,1515 @@
+{
+  ".go-version": {
+    "path": ".go-version",
+    "sha256": "eb1d369c6cecb6ae3217b13669346d9dd0d76293741e613bd6cac689733fe4c0",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/artifact_export.go": {
+    "path": "cmd/codevium-client/artifact_export.go",
+    "sha256": "8be5a9014bb29ead86698fc9d7bf3417f4fdea0a3c4dea8098de3813368c8267",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/artifact_export_test.go": {
+    "path": "cmd/codevium-client/artifact_export_test.go",
+    "sha256": "af464feccbaa61335445e49839f65f91b5d5e09608bbc551fc39f8bd7b309dcd",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/fetch_revision.go": {
+    "path": "cmd/codevium-client/fetch_revision.go",
+    "sha256": "4f34ff59cb33558365180c06f4bfeba7ad6f55cf6910835a92b0bf30f235894d",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/fetch_revision_test.go": {
+    "path": "cmd/codevium-client/fetch_revision_test.go",
+    "sha256": "79c4064b453612e3a4ba93c3af3c2b2ef454d112c31792d9829d8a3e2ff203be",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/local_acceptance.go": {
+    "path": "cmd/codevium-client/local_acceptance.go",
+    "sha256": "bbff766cfbe9c80da9a72e02e28ce2bc44b9028f528d18227549be96958d27a6",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/local_acceptance_test.go": {
+    "path": "cmd/codevium-client/local_acceptance_test.go",
+    "sha256": "6c86fdec1a9cc814db15bcd7cd94e6f39b772a1863001b0127e8e116ae8eaee5",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/local_claim.go": {
+    "path": "cmd/codevium-client/local_claim.go",
+    "sha256": "93c621f821c441b2e6569d947720f95ba2712a1a40868498ecd3b5ff702fe2cf",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/local_claim_test.go": {
+    "path": "cmd/codevium-client/local_claim_test.go",
+    "sha256": "7c690507543ff0b2c080e2f2f5252f2801f8b98bbacad1e2d5e4bb4d474ffbac",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/local_release.go": {
+    "path": "cmd/codevium-client/local_release.go",
+    "sha256": "94e3a01f2767754b02a2543731b9f2bf9aa56861e6cb02deab4d6ddb07d32c0d",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/local_validate.go": {
+    "path": "cmd/codevium-client/local_validate.go",
+    "sha256": "0c323cdd2fcc3a5df3825b0bededb129a3ecb7a97b751b4418ab308edc681b36",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/local_validate_test.go": {
+    "path": "cmd/codevium-client/local_validate_test.go",
+    "sha256": "2f7363fb8b600544fffa8798d780c3dd26702907c7cc3e73a420e1306f447206",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/local_workflow.go": {
+    "path": "cmd/codevium-client/local_workflow.go",
+    "sha256": "7c2a802f819bf7200b92e0474cf07ae99d3900252e8b064588be45a2e5cdbc14",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/main.go": {
+    "path": "cmd/codevium-client/main.go",
+    "sha256": "904a685009adac93b805c352e5f3f6f5c129fad5d38d013b3f6cfed26dbbcd26",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/main_test.go": {
+    "path": "cmd/codevium-client/main_test.go",
+    "sha256": "12574ec7178603c77155f122c9df8386248f5cfebbc2d28cc1361efe5a3500b9",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/objective_status.go": {
+    "path": "cmd/codevium-client/objective_status.go",
+    "sha256": "1d4e77fcc80442455a29423be3b4965c01b5c59bccf9e26d99687a1f3212b480",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/objective_status_test.go": {
+    "path": "cmd/codevium-client/objective_status_test.go",
+    "sha256": "cfc847dc22ba4d8f143a9aedf7f3c4c31adc8c2e98b8d02949014481355990d0",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/profile.go": {
+    "path": "cmd/codevium-client/profile.go",
+    "sha256": "6511d97180f50ca23e7651b0bfbf0a3335b72581833b4a65d55ffebab6be61df",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/profile_test.go": {
+    "path": "cmd/codevium-client/profile_test.go",
+    "sha256": "494f36db0ecd053dbe947475be8119ab200d3af4da0545b2bdbfde04d16bdc5e",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/recover_proposal.go": {
+    "path": "cmd/codevium-client/recover_proposal.go",
+    "sha256": "c77c5b9a08b6ea9b14b7733f59d901b18f920c79cc1a769350d9ac2565535f23",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/recover_proposal_test.go": {
+    "path": "cmd/codevium-client/recover_proposal_test.go",
+    "sha256": "a0d4b4bd0dbe7f45b593a8c226eac5158a486c4527ecf0c5ac567a2e5a6e3018",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/resume_claim.go": {
+    "path": "cmd/codevium-client/resume_claim.go",
+    "sha256": "d4fb282211d74b48704dd2b0e94f19756967fc837d6b340d4812d5d0593d5bba",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/resume_claim_test.go": {
+    "path": "cmd/codevium-client/resume_claim_test.go",
+    "sha256": "6c2cb91f22440a2d8f7e0ff9a5afbe888ede93bfd246ecf292c3cd7e7ae3cad2",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/worker.go": {
+    "path": "cmd/codevium-client/worker.go",
+    "sha256": "ceee9d00299ef0d5f54a7da429440694f451ce92b623de9729dd07f7469d408c",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/worker_test.go": {
+    "path": "cmd/codevium-client/worker_test.go",
+    "sha256": "c5331f56caa1c04c744c3557c62a395f2e1486267d7c543b9061b1ec03b4e456",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/workflow.go": {
+    "path": "cmd/codevium-client/workflow.go",
+    "sha256": "82fd327bcff352ab2a35e1cfddc223fb67b0875b45a035fd267af46534fe185d",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/workflow_prepare_test.go": {
+    "path": "cmd/codevium-client/workflow_prepare_test.go",
+    "sha256": "cf8b6c81084d20def4d871a9d0b70b3082e247cdb1e874dddfa1e52444e24450",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-client/workflow_test.go": {
+    "path": "cmd/codevium-client/workflow_test.go",
+    "sha256": "72b4ae6135eb8ec4033e1748156c16b9bf40064879b4d675e601ea7196478c48",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-install/main.go": {
+    "path": "cmd/codevium-install/main.go",
+    "sha256": "eb835c97c01f05c3f88aea10c33c0635d4613b6200ea4a3d348df731417c173a",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-install/main_test.go": {
+    "path": "cmd/codevium-install/main_test.go",
+    "sha256": "a5c8d9ada23f9d4aeb7657452d3c160004e8fe2123c999a07e60d52cbcaaf00d",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-job-guest/main.go": {
+    "path": "cmd/codevium-job-guest/main.go",
+    "sha256": "06dd30c22014df3046c618341610cfc1865d1210ac263e74db1451760b63826c",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-job-guest/main_test.go": {
+    "path": "cmd/codevium-job-guest/main_test.go",
+    "sha256": "0653b45f87eb79d2b01fc6c14fc15b42faac0f827764a5dd7516f801e34cc19e",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-server/local_poc.go": {
+    "path": "cmd/codevium-server/local_poc.go",
+    "sha256": "9f881d55294e2cf0098f4c79492c98cae59959ee5ed5750a5383b4e6180cc1ac",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-server/local_poc_test.go": {
+    "path": "cmd/codevium-server/local_poc_test.go",
+    "sha256": "fd9eec66a3c798e09c0ebaa5bc4e052fa7bb8e4fb99fbab0b151633835e73486",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "cmd/codevium-server/main.go": {
+    "path": "cmd/codevium-server/main.go",
+    "sha256": "a0ac157e739d2f863735969c98c174453543f2b37392261d1dfc56604869eed8",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "docs/research/admission/experiments/pins.json": {
+    "path": "docs/research/admission/experiments/pins.json",
+    "sha256": "a56d9d7f8e060f4447f45e77ed727b9aa5f6aa05e15b0c640de9e4381e1b4f9e",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "docs/research/server-admission/evidence/attempt-20261018-082330/bootstrap.py.txt": {
+    "path": "docs/research/server-admission/evidence/attempt-20261018-082330/bootstrap.py.txt",
+    "sha256": "8ff65190d49c11479b1a3918fdc0f752983b2f4fc1dbf4c6e2ddd91f0fea9fdf",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "docs/research/server-admission/evidence/attempt-20261018-082330/image-pin.json": {
+    "path": "docs/research/server-admission/evidence/attempt-20261018-082330/image-pin.json",
+    "sha256": "0dd7b5411f6a676a17be64bf19c8b3b7b983b73bc572f84d0d0a3236829a1125",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "examples/first-go-service/docs/acceptance.md": {
+    "path": "examples/first-go-service/docs/acceptance.md",
+    "sha256": "6722056d48983fcf66baae87fb7f4b9a829fc961d689153cf2c54fbc32d4b66f",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "examples/first-go-service/docs/brief.md": {
+    "path": "examples/first-go-service/docs/brief.md",
+    "sha256": "6761b2287ae8539b966faf6817a5af3c9c172eddbd9fb82e4dee35c347316e0b",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "examples/first-go-service/docs/decision.md": {
+    "path": "examples/first-go-service/docs/decision.md",
+    "sha256": "33095d2182216bcc132ff5ff99e859d2c887538e5f4782930112a4eb70c9cb53",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "examples/first-go-service/docs/research.md": {
+    "path": "examples/first-go-service/docs/research.md",
+    "sha256": "87c4b8b45aefa81bc7629fac6e07d54cc7fd3f2e0b5cd99685db2dfb66f84875",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "examples/first-go-service/go.mod": {
+    "path": "examples/first-go-service/go.mod",
+    "sha256": "3195081078112af37ba25ae376957c40161929b5e563eb6abc59cfc301774ec8",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "examples/first-go-service/main.go": {
+    "path": "examples/first-go-service/main.go",
+    "sha256": "05debf08d177f180f309e8070abd2d57d4672c294d709056a3b536971fa3a576",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "go.mod": {
+    "path": "go.mod",
+    "sha256": "a3894b02756f504b3f05ebc1bf10335a09877c00de0e5de91bbf91609ea60ed9",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "go.sum": {
+    "path": "go.sum",
+    "sha256": "185b47c64358a48f25569a92fe47b0033caf79dd13767237b78fea3fa94d328d",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/localrelease/inspect.go": {
+    "path": "internal/localrelease/inspect.go",
+    "sha256": "8de9a89f1d08458c34077aac80a28bb6dd25e497872b08a2afb4048967ac6f9f",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/localrelease/inspect_test.go": {
+    "path": "internal/localrelease/inspect_test.go",
+    "sha256": "bc1ac60bf45f30b539b91b29b078443a96e2d926fe538aa6c0dbf8719a5b4d74",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/localrelease/install.go": {
+    "path": "internal/localrelease/install.go",
+    "sha256": "97e476d07ab453bd59594caf3bc3cd742713061eb00363a4915b731cbb1334e1",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/localrelease/install_test.go": {
+    "path": "internal/localrelease/install_test.go",
+    "sha256": "f0cfcb06e5dbb20c0112434364916806a7e3a9f8e8f082ba0b32831bb0a0b29a",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/localrelease/release.go": {
+    "path": "internal/localrelease/release.go",
+    "sha256": "73436e813f5a4dd203ff4b4981484b95191b1b6f08eebdda6fc4df6fd0573ef8",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/localrelease/release_test.go": {
+    "path": "internal/localrelease/release_test.go",
+    "sha256": "141d2a36d43c3f4fe2ec68698cbe38757cc7eef1984363a1043a7237afadc180",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/localrelease/status.go": {
+    "path": "internal/localrelease/status.go",
+    "sha256": "86343d9418e591481fa0f3fd36a3dc68cee43a84a6ffb889bf8493b8db2f94d9",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/localrelease/status_test.go": {
+    "path": "internal/localrelease/status_test.go",
+    "sha256": "b77b09ddd7bb445bc8dcf063269b5c144e0b5bef0d499c4ed45314aa3837bf79",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/security/security.go": {
+    "path": "internal/security/security.go",
+    "sha256": "12ac55c20bca7a18c9f9dd0dcb512c4f0aff198573a01c01dde6458edfeb8933",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/security/security_test.go": {
+    "path": "internal/security/security_test.go",
+    "sha256": "895a821d25f77492587bd7cf306f94bd8d157ca7df1fbd20f740ac7b0d390529",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/admin.go": {
+    "path": "internal/server/admin.go",
+    "sha256": "2b2d70a70eaa1ce90f348c360fb738abcd44c8a3a83eea2d73adbac452b2405f",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/admin_authority.go": {
+    "path": "internal/server/admin_authority.go",
+    "sha256": "41b66f631c88e06623c057361ba2e0e24bd96b225a11dc6e6927556834f1bee3",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/admin_authority_test.go": {
+    "path": "internal/server/admin_authority_test.go",
+    "sha256": "40574c675e293ecf676cd72ccc90e255ac5a24cf44efcc24876da50e48ca941b",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/admin_handoff_test.go": {
+    "path": "internal/server/admin_handoff_test.go",
+    "sha256": "751e6b49ff5b322208dd3eed3e6987d85871e28d3545d7cf4ebb8e9659dd262e",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/admin_integration_test.go": {
+    "path": "internal/server/admin_integration_test.go",
+    "sha256": "da779b301df52626311e11bb9fc3f0ac6b0fb726b89c8e4ab20cd6392957ac0d",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/admin_integration_units_test.go": {
+    "path": "internal/server/admin_integration_units_test.go",
+    "sha256": "2e37f85527348ccb8b998658d94efe89201b06bc37ee36df4065c9fc87e3afc3",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/admin_project.go": {
+    "path": "internal/server/admin_project.go",
+    "sha256": "0a1b23e2975b10487a886233f27e11a1b71a5e1365bb1fa783ac7dbbf0bf1d72",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/admin_project_test.go": {
+    "path": "internal/server/admin_project_test.go",
+    "sha256": "2e9ef67db639060bf05afd46d334ba70c79b4b5268cd2fad9ef2801c0a5ea916",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/admin_projection.go": {
+    "path": "internal/server/admin_projection.go",
+    "sha256": "7c6f1fcb36b5aaf3e0a5b60a0906077061f4b272055bb21fc846f33e36772dd5",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/admin_registry.go": {
+    "path": "internal/server/admin_registry.go",
+    "sha256": "8c77ba56d4968d1642f1e3fd8cc96368fc7309f640ce7498d8450b770ca0adaa",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/admin_witness.go": {
+    "path": "internal/server/admin_witness.go",
+    "sha256": "6c7ece33f742d09cea551f444e83a54063669b754d301b4993a85c73429845f8",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/authentication_freshness_test.go": {
+    "path": "internal/server/authentication_freshness_test.go",
+    "sha256": "2ca3c460fb8c94d9e010958aaf95e09f56d4b176a4c6f7bd8b4cc4caa181eca6",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/chain_expiry_test.go": {
+    "path": "internal/server/chain_expiry_test.go",
+    "sha256": "99a56a330a3a140cc1a72d85819dbe85b92efbbc0830a7b7b3712fc4eda2bd6c",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/command_assembly_test.go": {
+    "path": "internal/server/command_assembly_test.go",
+    "sha256": "7f679c6ab38dc8b649bc0219f04a544a2f89d49f305be76c18e9d041d591f1be",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/commands.go": {
+    "path": "internal/server/commands.go",
+    "sha256": "ce4ccd781a7a6aecc076def99dfa7bc65bbde36e7028eddf57ec3c206f030d71",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/commands_integration_test.go": {
+    "path": "internal/server/commands_integration_test.go",
+    "sha256": "bb38d145c63cca4c94a9c35c851422b816022bd54d4f3d00ec238c831ec7ebc3",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/commands_test.go": {
+    "path": "internal/server/commands_test.go",
+    "sha256": "e88167aca8557049b8e1255ed7a6beb694a85787aa5b7d8b68917e955f3223db",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/config.go": {
+    "path": "internal/server/config.go",
+    "sha256": "60ab2b376af668abd6a7869d273effc72e112c216a2df1a37d7dff2af4efa7da",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/content_expiry_test.go": {
+    "path": "internal/server/content_expiry_test.go",
+    "sha256": "30ec24cede2f66545d9fce808399cf396f58e5a55a89339a3fd20c313671c6a0",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/discovery_expiry_test.go": {
+    "path": "internal/server/discovery_expiry_test.go",
+    "sha256": "49e034ed074a249b0fc744bbcd9d9ec3616b6cb4cb10a3fd46a193fcd31c355a",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/first_work_test.go": {
+    "path": "internal/server/first_work_test.go",
+    "sha256": "8b64b25b406fc446305125e810afdd78e8c631ed4a21908617f4a588021f6709",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/governed.go": {
+    "path": "internal/server/governed.go",
+    "sha256": "d5543e7eacc47eb3307704ea0919a98ca820efc78c86b5b1b91497c253b83ed2",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/governed_integration_test.go": {
+    "path": "internal/server/governed_integration_test.go",
+    "sha256": "7f004dd2646e916790450c83baaae0797c30c148b2f38d10c4d5edb10d50d8f5",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/install.go": {
+    "path": "internal/server/install.go",
+    "sha256": "78f93180d90fc022538361cc09e539324101cec94e95389138811f64bcfd3836",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/install_finish.go": {
+    "path": "internal/server/install_finish.go",
+    "sha256": "142fb83e227d75827164a66b2ca47dedac8f12e6e6db4b7ee91410b7e439007c",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/install_finish_test.go": {
+    "path": "internal/server/install_finish_test.go",
+    "sha256": "ef017ddec034cabac4e4f9e8515b58ca2f03ec9e3960057244660512c5dbd4aa",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/install_registry.go": {
+    "path": "internal/server/install_registry.go",
+    "sha256": "17942704bfd4f530e14a08022cf3aea536a9aef2cd690907a596f014277524d8",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/install_test.go": {
+    "path": "internal/server/install_test.go",
+    "sha256": "8645bbcc899c618122a89a908f23885d0b1aac0d78592d9727aab94b7c5fffde",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/install_witness.go": {
+    "path": "internal/server/install_witness.go",
+    "sha256": "517a2556800283ecff6a4b0420dba549d9b74b2cd6e03e6acfdeec4bcbff267b",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/integration_fixture_test.go": {
+    "path": "internal/server/integration_fixture_test.go",
+    "sha256": "039d233850dcadbee5d9df71b4da4d55e331bfc197cfc1cfa9715d9646b16389",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/integration_proxy_test.go": {
+    "path": "internal/server/integration_proxy_test.go",
+    "sha256": "ea091a3125301fb8a593553c0f09398cee1aeba4c0b5520e5a09ae3a1abbccf4",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/integration_test.go": {
+    "path": "internal/server/integration_test.go",
+    "sha256": "4b41d2f239e30e0286fb45df0542b4b32f6658c7307261b15936d46ecfda14fe",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": [
+      {
+        "line": 90,
+        "old": "",
+        "new": "\tworkerRecovery\n"
+      },
+      {
+        "line": 117,
+        "old": "\tif firstWorkflow && os.Getenv(\"CODEVIUM_TEST_ADMIN_BINARY\") == \"\" {\n",
+        "new": "\tif firstWorkflow && scenario != workerRecovery && os.Getenv(\"CODEVIUM_TEST_ADMIN_BINARY\") == \"\" {\n"
+      },
+      {
+        "line": 277,
+        "old": "\tif firstWorkflow && !projectAdmin {\n",
+        "new": "\tif firstWorkflow && !projectAdmin && scenario != workerRecovery {\n"
+      },
+      {
+        "line": 326,
+        "old": "\t\tif !projectAdmin {\n",
+        "new": "\t\tif scenario == workerRecovery {\n\t\t\tinstallWorkerFixture(&initial.Snapshot.Registry, c, peer)\n\t\t} else if !projectAdmin {\n"
+      },
+      {
+        "line": 484,
+        "old": "\t\tif firstWorkflow && adminResources.measured != 2 {\n",
+        "new": "\t\tif firstWorkflow && scenario != workerRecovery && adminResources.measured != 2 {\n"
+      },
+      {
+        "line": 616,
+        "old": "",
+        "new": "\tif scenario == workerRecovery {\n\t\tdirect := database\n\t\tdirect.Port = owner.Port\n\t\tworkerRecoveryContract(t, deadline, admin, sql, direct, pgCert, pgKey, nonce, incarnation, workflowController, clientB, certB, clientA, second, process, startAPI)\n\t\treturn\n\t}\n"
+      }
+    ]
+  },
+  "internal/server/local_install.go": {
+    "path": "internal/server/local_install.go",
+    "sha256": "388b96a6e8552f1ade8d7474d957e212d41ef71c2ee9b5640b4257d5873e9021",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/local_poc.go": {
+    "path": "internal/server/local_poc.go",
+    "sha256": "f3a25b29ded7a594799b74dec7244843bef70043cae2fa0579904f23d7ebdc22",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/local_poc_test.go": {
+    "path": "internal/server/local_poc_test.go",
+    "sha256": "fae023b105def91babfb1641d3a7db669748b3a991f6e663a1ae59c013f4e5de",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/project_admin_integration_test.go": {
+    "path": "internal/server/project_admin_integration_test.go",
+    "sha256": "b5928124d0a9d8536e5b7dd0c60835475e22cd8776843041407d26a4120817b0",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/publication.go": {
+    "path": "internal/server/publication.go",
+    "sha256": "a4c748c71751a94c3e3a133e271cd12dfc9881a4248140297fd87fa494489765",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/publication_integration_test.go": {
+    "path": "internal/server/publication_integration_test.go",
+    "sha256": "939b8770f3cb9818b3e3b078070e345460206c877d7fdd47622d4cdee5e1cdd5",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/publication_test.go": {
+    "path": "internal/server/publication_test.go",
+    "sha256": "55024ab4ba99ed10e22428c6cdd9af8b8fde62a14fa410c3775a36c1c46fef27",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/quota_pilot_test.go": {
+    "path": "internal/server/quota_pilot_test.go",
+    "sha256": "b8374c49452a8c4a1ce31684e9b151d99bd74c54e95ad0f6d6d772a0b036cd82",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/revision_preparation.go": {
+    "path": "internal/server/revision_preparation.go",
+    "sha256": "2d55cf55ccf8cbf1b34d51f35dab061d0e20dfe7a6b6fc5cbe47b48cd816f5c3",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/revision_preparation_test.go": {
+    "path": "internal/server/revision_preparation_test.go",
+    "sha256": "672a4c8db9cd71bbdcf46d061e10632be4f646fb90ef4a3e6128b2e34f6c2c59",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/revision_publication.go": {
+    "path": "internal/server/revision_publication.go",
+    "sha256": "c69990b1f30661a6c7fa5f6b61671f70e4a86897e822d4c1870c31b0aa93b78b",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/revision_publication_test.go": {
+    "path": "internal/server/revision_publication_test.go",
+    "sha256": "26f862b824a4e5f9f5be7fe86494ea9bf4358b3b30e10d352e4816a4a6f1a59a",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/schema.sql": {
+    "path": "internal/server/schema.sql",
+    "sha256": "ffd9dfa82641ae9fa82140d9ca0eeb20bbf38e4acf2b69e9ac5898f25596b606",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/server.go": {
+    "path": "internal/server/server.go",
+    "sha256": "a011f4d398c618e72ba887fe599764b38c010cb10b7ae141a9f34e3d7e8d236c",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/server_test.go": {
+    "path": "internal/server/server_test.go",
+    "sha256": "b715c3c3776441e61508cd8aa867a101cac65eb37abc7627ee163bcbde9e460d",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/testdata/admin-handoff/README.md": {
+    "path": "internal/server/testdata/admin-handoff/README.md",
+    "sha256": "6e70b188288a802eb0ea7157d442d179f3e9e8c071e426eb9c2f4632c7728aaf",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/testdata/admin-handoff/agent1.crt": {
+    "path": "internal/server/testdata/admin-handoff/agent1.crt",
+    "sha256": "80a7c3c7aac4a712d8ef01852cbb0c049992a2ec04d622e49e21b72edabcc330",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/testdata/admin-handoff/agent2.crt": {
+    "path": "internal/server/testdata/admin-handoff/agent2.crt",
+    "sha256": "057ad52055fc7edff1ab7442b54d42ab0a4b11d8b1796cf091c7ef3c58a93a5f",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/testdata/admin-handoff/epoch-1.fixture": {
+    "path": "internal/server/testdata/admin-handoff/epoch-1.fixture",
+    "sha256": "b97b2f44c37d212055829a7a261c67bf8cdb0711301417019d5946c3fb31cbe1",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/testdata/admin-handoff/issuer-public-base64.txt": {
+    "path": "internal/server/testdata/admin-handoff/issuer-public-base64.txt",
+    "sha256": "7c50f12219c95b998d12ebd97830a1869cd63cd49dd0c8a0880c1125dc9f64dd",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/worker_allocation.go": {
+    "path": "internal/server/worker_allocation.go",
+    "sha256": "55d0432f9f6d8761a2c618c590223f33794100920c753bee586b5b2836b01d9a",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": [
+      {
+        "line": 37,
+        "old": "",
+        "new": "\nfunc (a workerAllocation) resultRequestDigest() string {\n\tdigest, _ := source.ObjectID(\"worker-result-request\", struct {\n\t\tFacility string     `json:\"facility\"`\n\t\tJob      worker.Job `json:\"job\"`\n\t}{a.FacilityID, a.Job})\n\treturn digest\n}\n\n"
+      },
+      {
+        "line": 197,
+        "old": "",
+        "new": "\n// Verify the original actor-scoped receipt before reading or comparing content.\nfunc workerArtifactLength(ctx context.Context, tx pgx.Tx, j worker.Job, p worker.Profile, r worker.Result, key string) (int64, error) {\n\tvar response []byte\n\tvar status int\n\terr := tx.QueryRow(ctx, `SELECT response,status FROM codevium.requests WHERE project_id=$1 AND principal_id=$2 AND request_id=$3 AND action='worker:artifact'`, j.ProjectID, j.OwnerID, key).Scan(&response, &status)\n\tif err != nil {\n\t\treturn 0, fault(409, \"artifact-unresolved\")\n\t}\n\tvar envelope wire.Response\n\tvar record workerArtifactRecord\n\tif source.DecodeCanonical(response, &envelope) != nil || !validWorkerArtifactReceipt(response, status, key) || source.DecodeCanonical(envelope.Data, &record) != nil || record.JobDigest != j.Digest() || record.ProfileID != j.ProfileID || record.ArtifactBlob != r.ArtifactBlob || record.ArtifactSHA256 != r.ArtifactSHA256 || record.ByteLength > p.Limits.ArtifactBytes || source.ID(\"worker-artifact-receipt\", response) != r.ArtifactReceipt {\n\t\treturn 0, fault(409, \"artifact-unresolved\")\n\t}\n\n\treturn record.ByteLength, nil\n}\n\n"
+      },
+      {
+        "line": 205,
+        "old": "\tvar response []byte\n\tvar status int\n\terr := tx.QueryRow(ctx, `SELECT response,status FROM codevium.requests WHERE project_id=$1 AND principal_id=$2 AND request_id=$3 AND action='worker:artifact'`, j.ProjectID, j.OwnerID, key).Scan(&response, &status)\n\tif err != nil {\n\t\treturn fault(409, \"artifact-unresolved\")\n\t}\n\tvar envelope wire.Response\n\tvar record workerArtifactRecord\n\tif source.DecodeCanonical(response, &envelope) != nil || !validWorkerArtifactReceipt(response, status, key) || source.DecodeCanonical(envelope.Data, &record) != nil || record.JobDigest != j.Digest() || record.ProfileID != j.ProfileID || record.ArtifactBlob != r.ArtifactBlob || record.ArtifactSHA256 != r.ArtifactSHA256 || record.ByteLength != int64(len(body)) || source.ID(\"worker-artifact-receipt\", response) != r.ArtifactReceipt {\n",
+        "new": "\tn, err := workerArtifactLength(ctx, tx, j, p, r, key)\n\tif err != nil || n != int64(len(body)) {\n"
+      },
+      {
+        "line": 344,
+        "old": "\t\tdigest, _ := source.ObjectID(\"worker-result-request\", struct {\n\t\t\tFacility string     `json:\"facility\"`\n\t\t\tJob      worker.Job `json:\"job\"`\n\t\t}{a.FacilityID, a.Job})\n",
+        "new": "\t\tdigest := a.resultRequestDigest()\n"
+      }
+    ]
+  },
+  "internal/server/worker_allocation_test.go": {
+    "path": "internal/server/worker_allocation_test.go",
+    "sha256": "ea2ce866a5cd67f7af500600d749ff2f3720364c3bafe7a871c8e7e5e8414f50",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/worker_artifact.go": {
+    "path": "internal/server/worker_artifact.go",
+    "sha256": "8f87868251a4625062dd9b9899fa90a45b87b85a1aa8bc497aebf8ede2ee3118",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/worker_artifact_test.go": {
+    "path": "internal/server/worker_artifact_test.go",
+    "sha256": "d81db63072f66d60792f39143f848587b24c5e052965f9ff91f5c83e91557a32",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/worker_authority.go": {
+    "path": "internal/server/worker_authority.go",
+    "sha256": "f1df8442bb5b9c67cdfef82f8352228642f267f199de48659fdef04973ea251a",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/worker_claim.go": {
+    "path": "internal/server/worker_claim.go",
+    "sha256": "30fdfeb620797e00ffac3c4cf41bd0b63faee273241a615f5745d412c7cf0ae4",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/worker_claim_test.go": {
+    "path": "internal/server/worker_claim_test.go",
+    "sha256": "d76d8439b8a759bd303781f79472d958b8a50ff0b86ec93f329a450809317a1c",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/worker_connection.go": {
+    "path": "internal/server/worker_connection.go",
+    "sha256": "9a5ff4ee07a50c349a833988ae890a9defcc874de5160ca8f81fcfb4fffb2db4",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/worker_connection_test.go": {
+    "path": "internal/server/worker_connection_test.go",
+    "sha256": "3419e65238708495a6d4c8ae275f9107a7e7163cdc897162b5eb78707e079a76",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/worker_dispatch.go": {
+    "path": "internal/server/worker_dispatch.go",
+    "sha256": "1439e1fc3bcbe56999714c821df8aa9cd27a8e1b95947c6b528743432cd16392",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/worker_dispatch_test.go": {
+    "path": "internal/server/worker_dispatch_test.go",
+    "sha256": "d7ee0ad9b0bb93e877f233c22f25ad21a38daad42482de4f375e488cb2a79365",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/worker_enqueue.go": {
+    "path": "internal/server/worker_enqueue.go",
+    "sha256": "71eccd1b2087e5fa9b82c0677599a3eafaf0d862790e418e91893727cc2771bc",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/worker_enqueue_test.go": {
+    "path": "internal/server/worker_enqueue_test.go",
+    "sha256": "aab8f64fcb2a780d1fac7cb795a365633dfd51a4221e23c14f34c224f0edb9ce",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/worker_integration_test.go": {
+    "path": "internal/server/worker_integration_test.go",
+    "sha256": "d3d6e3e72a47cdd8eb2e55dc23b6c31eff740f4fcf9b2a7affedef7b10859f7a",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": [
+      {
+        "line": 0,
+        "old": "",
+        "new": "// SPDX-License-Identifier: BSD-3-Clause\npackage server\n\nimport (\n\t\"bytes\"\n\t\"context\"\n\t\"crypto/rand\"\n\t\"crypto/sha256\"\n\t\"crypto/tls\"\n\t\"crypto/x509\"\n\t\"encoding/hex\"\n\t\"encoding/json\"\n\t\"errors\"\n\t\"os/exec\"\n\t\"slices\"\n\t\"strings\"\n\t\"testing\"\n\t\"time\"\n\n\t\"github.com/gonz0w/codevium/internal/security\"\n\t\"github.com/gonz0w/codevium/internal/serverclient\"\n\t\"github.com/gonz0w/codevium/internal/source\"\n\t\"github.com/gonz0w/codevium/internal/wire\"\n\t\"github.com/gonz0w/codevium/internal/worker\"\n\t\"github.com/jackc/pgx/v5\"\n)\n\n// Requires the owned, disposable contract cluster. PostgreSQL, RLS, mTLS,\n// lost COMMIT and API replacement are real. No guest or monitor is executed.\nfunc TestPostgresWorkerRecoveryAPI(t *testing.T) {\n\trunPostgresContract(t, workerRecovery)\n}\n\n// Only the isolated install fixture grants these actions. Project C is\n// intentionally inaccessible to the other agent. No runtime route is added.\nfunc installWorkerFixture(reg *securityRegistry, project, runner string) {\n\tactions := []string{\"checkpoint\", \"claim\", \"content:read\", \"heartbeat\", workerArtifactAction, workerEnqueueAction, workerExecuteAction}\n\tfor i := range reg.Principals {\n\t\tp := &reg.Principals[i]\n\t\tif p.PrincipalID == runner {\n\t\t\tp.Class = \"runner\"\n\t\t}\n\t\tif p.ControllerCharter != nil {\n\t\t\tall := slices.Concat(p.ControllerCharter.ProjectActions, actions)\n\t\t\tslices.Sort(all)\n\t\t\tp.ControllerCharter.ProjectActions = slices.Compact(all)\n\t\t}\n\t}\n\tfor i := range reg.Projects {\n\t\tif reg.Projects[i].ID == project {\n\t\t\treg.Projects[i].Charter.Actions = actions\n\t\t}\n\t}\n\tfor i := range reg.Memberships {\n\t\tm := &reg.Memberships[i]\n\t\tif m.ProjectID == project {\n\t\t\tm.Actions = []string{workerEnqueueAction}\n\t\t\tif m.PrincipalID == runner {\n\t\t\t\tm.Actions = []string{\"checkpoint\", \"claim\", \"content:read\", \"heartbeat\", workerArtifactAction, workerExecuteAction}\n\t\t\t}\n\t\t}\n\t}\n}\n\n// Reuse only the literal inputs and guest frame codec from the supervisor\n// fixture. No scripted transaction or authority decision participates.\ntype contractSupervisor struct {\n\t*supervisorFixture\n\tdb *pgx.Conn\n}\n\nfunc (s contractSupervisor) Start(ctx context.Context, j worker.Job, p worker.Profile, l worker.Launch) (worker.Guest, error) {\n\tvar state string\n\tif s.active != 0 || j != s.b.job || p.ID() != j.ProfileID || s.db.QueryRow(ctx, \"SELECT state FROM codevium.worker_allocations WHERE project_id=$1 AND id=$2\", j.ProjectID, j.ID).Scan(&state) != nil || state != l.Phase+\"-starting\" {\n\t\ts.t.Fatal(\"guest handoff without a committed original start intent\")\n\t}\n\ts.deadline, _ = ctx.Deadline()\n\ts.active++\n\ts.events = append(s.events, \"start \"+l.Phase)\n\treturn &supervisorGuest{f: s.supervisorFixture, name: l.Name, phase: l.Phase, ctx: ctx}, nil\n}\n\nfunc (s contractSupervisor) Complete(context.Context, worker.Job, worker.Profile, worker.Result) error {\n\ts.t.Fatal(\"unacknowledged finish released simulated physical custody\")\n\treturn worker.ErrUnknown\n}\n\nfunc workerRecoveryContract(t *testing.T, ctx context.Context, db *pgx.Conn, sql func(string, ...any), cfg DatabaseConfig, pgCert, pgKey []byte, nonce, inc string, controller, runner tls.Certificate, leaf *x509.Certificate, other tls.Certificate, second string, original *exec.Cmd, startAPI func(int) (string, *exec.Cmd)) {\n\tt.Helper()\n\tconst project = \"cccccccccccccccccccccccccccccccc\"\n\tf := supervisorFiles(t, \"first-go-service\")\n\t// Opaque custody data only. The output of #97 must never execute on this host.\n\tartifact, err := security.ReadPrivate(\"artifact\", 6<<20)\n\tdigest := sha256.Sum256(artifact)\n\tif err != nil || len(artifact) != 5800106 || hex.EncodeToString(digest[:]) != \"4ed94a9abe4a435b149beb4147b3b80188b788f699713918dc8526f2225e63d5\" {\n\t\tt.Fatal(\"expected measured Go 1.27.5 artifact\")\n\t}\n\tf.v.body = artifact\n\tf.v.a.BlobID = source.ID(\"blob\", artifact)\n\tf.v.p.Limits.ArtifactBytes = 6 << 20\n\tp, h := f.v.p, f.b.host\n\tcfg.User = \"codevium_worker_login\"\n\tcfg.Password = rand.Text()\n\tvar passwordSQL string\n\tif db.QueryRow(ctx, \"SELECT format('ALTER ROLE codevium_worker_login PASSWORD %L VALID UNTIL %L',$1::text,(clock_timestamp()+interval '10 minutes')::text)\", cfg.Password).Scan(&passwordSQL) != nil {\n\t\tt.Fatal(\"fixture credential unavailable\")\n\t}\n\tsql(\"CREATE ROLE codevium_worker_login LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS; GRANT codevium_worker TO codevium_worker_login WITH INHERIT FALSE, SET TRUE\")\n\tsql(passwordSQL)\n\t// Seed an immutable source revision and one fixture-only facility. Enqueue,\n\t// claim, execution, history, receipts and accounting use application code.\n\tsql(\"INSERT INTO codevium.worker_facilities(id,profile_id) VALUES($1,$2)\", h.Facility, p.ID())\n\ttask, objective, jobID := f.b.job.TaskID, f.b.job.ObjectiveID, strings.Repeat(\"d\", 32)\n\ttree, _ := source.Canonical(f.tree)\n\tfor id, body := range f.blobs {\n\t\tsql(\"INSERT INTO codevium.blobs VALUES($1,$2,$3,$4)\", project, id, body, len(body))\n\t}\n\tsql(\"INSERT INTO codevium.trees VALUES($1,$2,$3)\", project, f.v.f.treeID, tree)\n\tfor _, entry := range f.tree {\n\t\tsql(\"INSERT INTO codevium.tree_entries VALUES($1,$2,$3,$4,$5,$6)\", project, f.v.f.treeID, entry.Path, entry.Kind, entry.Mode, entry.Blob)\n\t}\n\tsql(\"INSERT INTO codevium.objectives(project_id,id,version,state,charter_id,budget_limit,deadline) SELECT project_id,$2,1,'running',charter_id,100,clock_timestamp()+interval '5 minutes' FROM codevium.project_authority WHERE project_id=$1\", project, objective)\n\tsql(\"INSERT INTO codevium.changes VALUES($1,$2,$3,'worker fixture')\", project, strings.Repeat(\"e\", 32), objective)\n\tsql(\"INSERT INTO codevium.revisions VALUES($1,$2,$3,$4,NULL,$5)\", project, f.v.f.revisionID, strings.Repeat(\"e\", 32), f.v.f.treeID, f.v.f.revision)\n\tport, drop, observed := commitBridgeTarget(t, ctx, cfg, pgCert, pgKey, \"INSERT INTO codevium.requests(project_id,principal_id,action,request_id,body_digest,response,status)\")\n\tbridged := cfg\n\tbridged.Port = port\n\tw, err := OpenWorker(ctx, bridged, nonce)\n\tif err != nil {\n\t\tt.Fatal(\"open worker\", err)\n\t}\n\tdefer w.Close()\n\tcerts := []*x509.Certificate{leaf}\n\tctrl, err := x509.ParseCertificate(controller.Certificate[0])\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tcp := revisionCheckpoint{Schema: \"codevium.checkpoint/v1\", Role: \"build\", Context: json.RawMessage(`{}`), Grant: charter{Actions: []string{\"checkpoint\", \"claim\", \"heartbeat\", workerArtifactAction, workerExecuteAction}, Paths: []string{\".\"}, Budget: 1, Deadline: time.Now().Unix() + 120}, Reads: []source.Read{}}\n\tpayload, _ := source.Canonical(workerEnqueuePayload{Checkpoint: cp, Kind: \"build\"})\n\tcommand := wire.Command{Schema: \"codevium.commands/v1\", Action: workerEnqueueAction, RequestID: strings.Repeat(\"a\", 32), Incarnation: &inc, ObjectiveID: &objective, TaskID: &task, BaseRevision: &f.v.f.revisionID, ExpectedVersion: 1, ExpiresUnix: time.Now().Unix() + 45, Payload: payload}\n\tif _, _, replay, err := w.workflowCommand(ctx, []*x509.Certificate{ctrl}, project, command, internalWorker); err != nil || replay {\n\t\tt.Fatal(\"enqueue\", err)\n\t}\n\tcommand.Action = \"claim\"\n\tcommand.RequestID = strings.Repeat(\"b\", 32)\n\tcommand.Payload = json.RawMessage(`{}`)\n\tpacket, err := w.prepareWorkerDispatch(ctx, certs, project, jobID, command, p)\n\tif err != nil {\n\t\tt.Fatal(\"claim and prepare\", err)\n\t}\n\tj := packet.Job\n\tf.b.job = j\n\tf.b.profile = p\n\tf.v.a.Job = j\n\tif j.TreeID != f.v.f.treeID || j.RevisionID != f.v.f.revisionID || j.Epoch != 1 {\n\t\tt.Fatal(\"prepared source differs\")\n\t}\n\tif _, err := w.prepareWorkerDispatch(ctx, certs, project, jobID, command, p); !errors.Is(err, worker.ErrUnknown) {\n\t\tt.Fatal(\"replayed claim dispatched again\", err)\n\t}\n\t// This fixture is restricted to Linux and Darwin. Check that the actual\n\t// FreeBSD constructor refuses a valid job here before any allocation.\n\tunavailable, empty, cause := w.runPreparedFreeBSDWorker(ctx, certs, packet, p, h, f.oracle())\n\tif !errors.Is(cause, worker.ErrUnavailable) || unavailable.Outcome != \"unknown\" || unavailable.JobDigest != j.Digest() || empty.Allocation != nil || len(f.events) != 0 {\n\t\tt.Fatal(\"unsupported host selected a native effect\")\n\t}\n\tdrop.Store(true)\n\tresult, snap, err := w.runPreparedWorker(ctx, certs, packet, p, h, contractSupervisor{f, db}, f.oracle())\n\tif !errors.Is(err, worker.ErrUnknown) || result.Outcome != \"unknown\" || !snap.AllocationAcknowledgmentUnknown || len(snap.Retirements) != 2 || snap.OriginalArtifactRequest == nil || !slices.Equal(f.events, []string{\"start build\", \"retire build\", \"start test\", \"external oracle\", \"retire test\"}) {\n\t\tt.Fatal(\"expected lost finish and retained original work\", err, result.Outcome, f.events)\n\t}\n\tselect {\n\tcase <-observed:\n\tcase <-time.After(time.Second):\n\t\tt.Fatal(\"backend COMMIT not observed\")\n\t}\n\tw.Close()\n\tvar charged int64\n\tif err := db.QueryRow(ctx, \"SELECT used_bytes FROM codevium.project_usage WHERE project_id=$1\", project).Scan(&charged); err != nil || charged < int64(len(artifact)) {\n\t\tt.Fatal(\"artifact not charged\", err)\n\t}\n\tif err := killContractAPI(original); err != nil {\n\t\tt.Fatal(err)\n\t}\n\t_ = original.Wait()\n\treplacement, _ := startAPI(3)\n\tfresh, err := OpenWorker(ctx, cfg, nonce)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tdefer fresh.Close()\n\tgot, err := fresh.observeWorker(ctx, certs, j, p, h.Facility)\n\tif err != nil || got.Allocation.State != \"complete\" || got.Allocation.ArtifactRequest != h.ArtifactRequest || got.Allocation.Result.Outcome != \"passed\" || len(got.History) != 6 {\n\t\tt.Fatal(\"original allocation not recovered\", err)\n\t}\n\tfor _, address := range []string{second, replacement} {\n\t\tc, err := serverclient.New(address, cfg.RootCA, runner)\n\t\tif err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t\tdefer c.Close()\n\t\tr, err := c.WorkerResult(ctx, project, jobID, j.Digest(), p.ID())\n\t\tif err != nil || r.ArtifactRequestID != h.ArtifactRequest || r.Observation != got.Allocation.Result {\n\t\t\tt.Fatal(\"result receipt differs\", err)\n\t\t}\n\t\ta, err := c.WorkerArtifact(ctx, project, r.ArtifactRequestID, j.Digest(), p.ID())\n\t\tif err != nil || a.ReceiptID != r.Observation.ArtifactReceipt || !bytes.Equal(a.Bytes, artifact) {\n\t\t\tt.Fatal(\"custody readback differs\", err)\n\t\t}\n\t\tif _, err = c.WorkerResult(ctx, project, jobID, strings.Repeat(\"0\", 64), p.ID()); err == nil {\n\t\t\tt.Fatal(\"wrong job digest accepted\")\n\t\t}\n\t}\n\tdenied, err := serverclient.New(replacement, cfg.RootCA, other)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tdefer denied.Close()\n\tif _, err = denied.WorkerResult(ctx, project, jobID, j.Digest(), p.ID()); err == nil || !strings.Contains(err.Error(), \"HTTP 403\") {\n\t\tt.Fatal(\"expected denial of foreign result\", err)\n\t}\n\t// A stale runner may neither reuse the prior job nor read a new project.\n\tstale := j\n\tstale.Epoch++\n\tif invalid, err := fresh.observeWorker(ctx, certs, stale, p, h.Facility); err == nil || invalid.Allocation.Job.ID != \"\" {\n\t\tt.Fatal(\"stale epoch recovered as current\")\n\t}\n\tvar clean bool\n\terr = db.QueryRow(ctx, `SELECT (SELECT used_bytes=$5 AND reserved_bytes=0 FROM codevium.project_usage WHERE project_id=$1) AND\n        (SELECT count(*)=1 FROM codevium.worker_allocations WHERE project_id=$1) AND\n        (SELECT count(*)=6 FROM codevium.worker_transitions WHERE project_id=$1) AND\n        (SELECT count(*)=2 FROM codevium.requests WHERE project_id=$1 AND action IN ('worker:artifact','worker:execute')) AND\n        (SELECT count(*)=1 FROM codevium.blobs WHERE project_id=$1 AND id=$2) AND\n        (SELECT active=0 AND ready=0 FROM codevium.project_queue WHERE project_id=$1) AND\n        (SELECT project_id IS NULL AND allocation_id IS NULL FROM codevium.worker_facilities WHERE id=$3) AND\n        (SELECT state='complete' AND owner_epoch=1 FROM codevium.tasks WHERE project_id=$1 AND id=$4)`, project, f.v.a.BlobID, h.Facility, task, charged).Scan(&clean)\n\tif err != nil || !clean {\n\t\tt.Fatal(\"duplicate effects or leaked SQL capacity\", err)\n\t}\n\tt.Log(\"one original job, six transitions, lost finish COMMIT reply, fresh worker pool and replacement API recovered 5800106 identical bytes over mTLS; intercepted guest and oracle only\")\n}\n"
+      }
+    ],
+    "base_absent": true
+  },
+  "internal/server/worker_native.go": {
+    "path": "internal/server/worker_native.go",
+    "sha256": "856c8e2f32b507edf9fc437008198345d0eb17b364888e30d6f891e16ff49fde",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/worker_native_test.go": {
+    "path": "internal/server/worker_native_test.go",
+    "sha256": "c6600a714e58ed30f8222a6f336aac86ab1b5e726dee8454ad68108b80625541",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/worker_reconcile.go": {
+    "path": "internal/server/worker_reconcile.go",
+    "sha256": "5913e333addf16aa32b656c020ada157c42d4a715d6f8c81cb8fc0a2943ff7d3",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": [
+      {
+        "line": 5,
+        "old": "",
+        "new": "\t\"crypto/sha256\"\n"
+      },
+      {
+        "line": 6,
+        "old": "",
+        "new": "\t\"encoding/hex\"\n"
+      },
+      {
+        "line": 10,
+        "old": "",
+        "new": "\t\"github.com/gonz0w/codevium/internal/wire\"\n"
+      },
+      {
+        "line": 27,
+        "old": "\tif !s.reserve(1 << 20) {\n",
+        "new": "\tif j.Check(p) != nil {\n\t\treturn workerObservation{}, worker.ErrUnavailable\n\t}\n\t// Account for the largest authorized artifact before acquiring DB locks.\n\tamount := (1 << 20) + p.Limits.ArtifactBytes\n\tif !s.reserve(amount) {\n"
+      },
+      {
+        "line": 30,
+        "old": "\tdefer s.unreserve(1 << 20)\n",
+        "new": "\tdefer s.unreserve(amount)\n"
+      },
+      {
+        "line": 93,
+        "old": "\tif a.State == \"complete\" && (a.Result.CheckFinal() != nil || !source.ValidID(a.ArtifactRequest, 32)) {\n",
+        "new": "\tif !workerObservationBacked(ctx, tx, a, p) {\n"
+      },
+      {
+        "line": 100,
+        "old": "",
+        "new": "}\n\n// A locally consistent transition chain cannot stand in for the original\n// committed receipts or the retained bytes. Never reissue a mutation to fill\n// an evidence gap, even after expiry or reassignment of the facility.\nfunc workerObservationBacked(ctx context.Context, tx pgx.Tx, a workerAllocation, p worker.Profile) bool {\n\tj := a.Job\n\tif a.State == \"complete\" {\n\t\tvar digest string\n\t\tvar response []byte\n\t\tvar status int\n\t\tvar reply wire.Response\n\t\tvar saved worker.ResultRecord\n\t\terr := tx.QueryRow(ctx, `SELECT body_digest,response,status FROM codevium.requests WHERE project_id=$1 AND principal_id=$2 AND request_id=$3 AND action='worker:execute'`, j.ProjectID, j.OwnerID, j.ID).Scan(&digest, &response, &status)\n\t\tif err != nil || digest != a.resultRequestDigest() || !validWorkerResultReceipt(response, status, j.ID) ||\n\t\t\tsource.DecodeCanonical(response, &reply) != nil || source.DecodeCanonical(reply.Data, &saved) != nil ||\n\t\t\tsaved.ArtifactRequestID != a.ArtifactRequest || saved.Result != a.Result {\n\t\t\treturn false\n\t\t}\n\t}\n\tif a.Result.ArtifactBlob == \"\" {\n\t\treturn a.State != \"complete\" && a.ArtifactRequest == \"\"\n\t}\n\tif !source.ValidID(a.ArtifactRequest, 32) {\n\t\treturn false\n\t}\n\tsize, err := workerArtifactLength(ctx, tx, j, p, a.Result, a.ArtifactRequest)\n\tif err != nil {\n\t\treturn false\n\t}\n\tbody, err := revisionBlob(ctx, tx, j.ProjectID, a.Result.ArtifactBlob, int(size))\n\tif err != nil || int64(len(body)) != size {\n\t\treturn false\n\t}\n\thash := sha256.Sum256(body)\n\treturn hex.EncodeToString(hash[:]) == a.Result.ArtifactSHA256\n"
+      }
+    ]
+  },
+  "internal/server/worker_reconcile_test.go": {
+    "path": "internal/server/worker_reconcile_test.go",
+    "sha256": "72f50ea54dcb7d6ddda64b30eda4d80382ebaad175fe320ced8f019ecbe41ba6",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": [
+      {
+        "line": 10,
+        "old": "",
+        "new": "\t\"github.com/gonz0w/codevium/internal/wire\"\n"
+      },
+      {
+        "line": 22,
+        "old": "\treturn []revisionSQL{allocationRoleSQL(), row, {kind: \"rows\", fragment: \"FROM codevium.worker_transitions\", rows: rows}, wfClock(v.f.now.Add(25 * time.Second))}\n",
+        "new": "\tsteps := []revisionSQL{allocationRoleSQL(), row, {kind: \"rows\", fragment: \"FROM codevium.worker_transitions\", rows: rows}}\n\tif a.State == \"complete\" {\n\t\tdata, _ := source.Canonical(worker.ResultRecord{ArtifactRequestID: a.ArtifactRequest, Result: a.Result})\n\t\tbody, _ := source.Canonical(wire.Response{Schema: \"codevium.responses/v1\", Category: \"ok\", RequestID: a.Job.ID, Incarnation: v.a.Incarnation, Versions: wire.Versions{Task: 3}, Data: data})\n\t\tdigest, _ := source.ObjectID(\"worker-result-request\", map[string]any{\"facility\": a.FacilityID, \"job\": a.Job})\n\t\tsteps = append(steps, revisionSQL{kind: \"row\", fragment: \"action='worker:execute'\", values: []any{digest, body, 200}, check: func(args []any) {\n\t\t\tif args[0] != a.Job.ProjectID || args[1] != a.Job.OwnerID || args[2] != a.Job.ID {\n\t\t\t\tpanic(\"wrong original result scope\")\n\t\t\t}\n\t\t}})\n\t}\n\tif a.Result.ArtifactBlob != \"\" {\n\t\tsteps = append(steps, revisionSQL{kind: \"row\", fragment: \"action='worker:artifact'\", values: []any{workerArtifactResponse(v.a, int64(len(v.body))), 200}, check: func(args []any) {\n\t\t\tif args[0] != a.Job.ProjectID || args[1] != a.Job.OwnerID || args[2] != v.a.RequestID {\n\t\t\t\tpanic(\"wrong original artifact scope\")\n\t\t\t}\n\t\t}})\n\t\tsteps = append(steps, blobSQL(a.Result.ArtifactBlob, v.body)...)\n\t}\n\treturn append(steps, wfClock(v.f.now.Add(25*time.Second)))\n"
+      },
+      {
+        "line": 220,
+        "old": "",
+        "new": "\nfunc TestWorkerRestartRequiresOriginalReceiptsAndBytes(t *testing.T) {\n\tfor _, problem := range []string{\"missing result\", \"different facility\", \"different outcome\", \"different artifact key\", \"missing custody\", \"foreign custody\", \"oversize\", \"missing blob\", \"changed blob\", \"expired after read\"} {\n\t\tt.Run(problem, func(t *testing.T) {\n\t\t\tv := allocationInput(t)\n\t\t\ta, history := completedObservation(v)\n\t\t\tsteps := observationSQL(v, a, history)\n\t\t\tswitch problem {\n\t\t\tcase \"missing result\":\n\t\t\t\tsteps[3].err = pgx.ErrNoRows\n\t\t\t\tsteps = steps[:4]\n\t\t\tcase \"different facility\":\n\t\t\t\tsteps[3].values[0] = strings.Repeat(\"0\", 64)\n\t\t\t\tsteps = steps[:4]\n\t\t\tcase \"different outcome\", \"different artifact key\":\n\t\t\t\tvar reply wire.Response\n\t\t\t\tif source.DecodeCanonical(steps[3].values[1].([]byte), &reply) != nil {\n\t\t\t\t\tt.Fatal(\"result fixture\")\n\t\t\t\t}\n\t\t\t\tother := worker.ResultRecord{ArtifactRequestID: a.ArtifactRequest, Result: a.Result}\n\t\t\t\tif problem == \"different outcome\" {\n\t\t\t\t\tother.Result.Outcome = \"failed\"\n\t\t\t\t} else {\n\t\t\t\t\tother.ArtifactRequestID = strings.Repeat(\"8\", 32)\n\t\t\t\t}\n\t\t\t\treply.Data, _ = source.Canonical(other)\n\t\t\t\tbody, _ := source.Canonical(reply)\n\t\t\t\tif !validWorkerResultReceipt(body, 200, a.Job.ID) {\n\t\t\t\t\tt.Fatal(\"expected individually valid receipt\")\n\t\t\t\t}\n\t\t\t\tsteps[3].values[1] = body\n\t\t\t\tsteps = steps[:4]\n\t\t\tcase \"missing custody\":\n\t\t\t\tsteps[4].err = pgx.ErrNoRows\n\t\t\t\tsteps = steps[:5]\n\t\t\tcase \"foreign custody\":\n\t\t\t\tv.a.Job.Epoch++\n\t\t\t\tsteps[4].values[0] = workerArtifactResponse(v.a, int64(len(v.body)))\n\t\t\t\tsteps = steps[:5]\n\t\t\tcase \"oversize\":\n\t\t\t\tsteps[5].values[0] = int(v.p.Limits.ArtifactBytes) + 1\n\t\t\t\tsteps = steps[:6]\n\t\t\tcase \"missing blob\":\n\t\t\t\tsteps[5].err = pgx.ErrNoRows\n\t\t\t\tsteps = steps[:6]\n\t\t\tcase \"changed blob\":\n\t\t\t\tsteps[6].values[0] = make([]byte, len(v.body))\n\t\t\t\tsteps = steps[:7]\n\t\t\tcase \"expired after read\":\n\t\t\t\tsteps[7] = wfClock(v.f.state.validUntil)\n\t\t\t}\n\t\t\ttx := v.f.tx(t, steps)\n\t\t\tgot, err := inspectWorkerAllocation(context.Background(), tx, v.f.state, a.Job, v.p, a.FacilityID)\n\t\t\ttx.done()\n\t\t\tif err == nil || got.Allocation.Job.ID != \"\" || tx.commits != 0 || tx.rollbacks != 1 {\n\t\t\t\tt.Fatal(\"restart returned an unverified completion or wrote state\", err)\n\t\t\t}\n\t\t})\n\t}\n}\n"
+      }
+    ]
+  },
+  "internal/server/worker_supervisor.go": {
+    "path": "internal/server/worker_supervisor.go",
+    "sha256": "4bb654ff087949a92302743670245e71ec64617a2c4fa34f6d7a370fdbe481a2",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/worker_supervisor_test.go": {
+    "path": "internal/server/worker_supervisor_test.go",
+    "sha256": "b15f1d3b100951547b28ef7535ebe0c12e38202876f81b84f56b98f86ff3c55c",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": [
+      {
+        "line": 46,
+        "old": "func supervisorInput(t *testing.T, failure string) *supervisorFixture {\n",
+        "new": "func supervisorFiles(t *testing.T, example string) *supervisorFixture {\n"
+      },
+      {
+        "line": 49,
+        "old": "\ttree, blobs, err := source.SnapshotServer(\"../../examples/first-go-service\")\n",
+        "new": "\ttree, blobs, err := source.SnapshotServer(example)\n"
+      },
+      {
+        "line": 80,
+        "old": "\tf := &supervisorFixture{t: t, v: v, tree: tree, blobs: blobs, failure: failure}\n",
+        "new": "\tf := &supervisorFixture{t: t, v: v, tree: tree, blobs: blobs}\n"
+      },
+      {
+        "line": 84,
+        "old": "",
+        "new": "\treturn f\n}\n\nfunc supervisorInput(t *testing.T, failure string) *supervisorFixture {\n\tt.Helper()\n\tf := supervisorFiles(t, \"../../examples/first-go-service\")\n\tf.failure = failure\n\tb, v := f.b, f.v\n"
+      }
+    ]
+  },
+  "internal/server/workflow.go": {
+    "path": "internal/server/workflow.go",
+    "sha256": "47fe4000aca871ae4285ee69e9d5d49f754dea96cf8cd0078d1c5a5781ae134f",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/workflow_create.go": {
+    "path": "internal/server/workflow_create.go",
+    "sha256": "cc6b52701e1be4f5954743c5b5de53d1b369161fa3c0b01055edce9750191a74",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/workflow_integration_test.go": {
+    "path": "internal/server/workflow_integration_test.go",
+    "sha256": "34f9815e43ce1e15fb1b99176f5d5b1f4058d808d5811d7e3e2c058b952cd5e1",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/workflow_task.go": {
+    "path": "internal/server/workflow_task.go",
+    "sha256": "a610e22245d28d9d3b33ed12f2d48e37c66ca307a3d421a8f0d1b982a9fd5cfd",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/server/workflow_test.go": {
+    "path": "internal/server/workflow_test.go",
+    "sha256": "bcad1c94a0b9bd0b6e4fb6b916b4fb13366de30b20058ea3619adeb6c1df09ad",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/serverclient/admin_authority.go": {
+    "path": "internal/serverclient/admin_authority.go",
+    "sha256": "059f9543e7828d8ce16e4d76b01b252aad1c432194db3aa41aef382d8dd1f27d",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/serverclient/admin_authority_test.go": {
+    "path": "internal/serverclient/admin_authority_test.go",
+    "sha256": "afbb9cfec5a0dcd9ba972e66fa0c4aa48f37a07272bcdb83d43319cb1165856f",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/serverclient/admin_principal.go": {
+    "path": "internal/serverclient/admin_principal.go",
+    "sha256": "197b72ad49b3bb460b6bb1e8c6c5a1d9004ac806c7cee2f002c163c5ecd6ad9d",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/serverclient/admin_principal_test.go": {
+    "path": "internal/serverclient/admin_principal_test.go",
+    "sha256": "fed93a9498c47d61b0f32540f34471c3cceede665176ba701d2db6e226138001",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/serverclient/admin_project.go": {
+    "path": "internal/serverclient/admin_project.go",
+    "sha256": "e691f34ad1969cb8029ebfc7fbbe530474ef3ed652766d70846dd5302df7e84d",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/serverclient/admin_project_test.go": {
+    "path": "internal/serverclient/admin_project_test.go",
+    "sha256": "032198639bfb97f2d2b14e4f856610cd1deacf3a31ad7ad72206b13f22dfb9da",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/serverclient/artifact.go": {
+    "path": "internal/serverclient/artifact.go",
+    "sha256": "adc927ddaef7572ce9f51cce73883ad90450ba75647b4e09e097d25b72cf15ba",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/serverclient/artifact_test.go": {
+    "path": "internal/serverclient/artifact_test.go",
+    "sha256": "0381a2d455ff72bff203e9cc7209bccf6138cc0d1d7181a2681972dfa438ae16",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/serverclient/claim_observation.go": {
+    "path": "internal/serverclient/claim_observation.go",
+    "sha256": "6489b597e3e1f13ae9d689ee7b23aa86d2fdb01d67fe53acec2bf28af102b1f1",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/serverclient/claim_observation_test.go": {
+    "path": "internal/serverclient/claim_observation_test.go",
+    "sha256": "38177fc1f4aab2941e6db5d9ff5e35447d104b2ca09e6af5a130443d73c4eafc",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/serverclient/client.go": {
+    "path": "internal/serverclient/client.go",
+    "sha256": "df4f1c6f9a57ca5e2cb5de706eef93653b25cea113bfc99b1a8c86afc03b05b7",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/serverclient/client_test.go": {
+    "path": "internal/serverclient/client_test.go",
+    "sha256": "6e5fd9ff547126c07b39bc99dfb8c06ba171cc9b8236cbfe6b89070f54a3b166",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/serverclient/fetch_revision.go": {
+    "path": "internal/serverclient/fetch_revision.go",
+    "sha256": "b2e44e777ec76222b6666c308489292a3c09ffb911168241930d9e9ebe0247a0",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/serverclient/fetch_revision_test.go": {
+    "path": "internal/serverclient/fetch_revision_test.go",
+    "sha256": "57a0c607a75964616fd0470464571fd7cbb9013a4e0c7b96ed4c6a3f2cd9ded4",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/serverclient/prepare.go": {
+    "path": "internal/serverclient/prepare.go",
+    "sha256": "d399800a15a37197a965d907bb62e5fb1449edb186536b56589885f8b07b5102",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/serverclient/prepare_test.go": {
+    "path": "internal/serverclient/prepare_test.go",
+    "sha256": "0e531bc9fb7b151d629180128b85e13313eba9537e3a01e52bda218319836f53",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/serverclient/profile.go": {
+    "path": "internal/serverclient/profile.go",
+    "sha256": "e230a6048d67c0ede96a55261989ddb5c3cbc877af6c8d9f9a7b3b97cbc718a1",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/serverclient/profile_test.go": {
+    "path": "internal/serverclient/profile_test.go",
+    "sha256": "9c05ad7d71d5555645565b66360ef7b2fe3221f5a969e2fd06365d8b86d710be",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/serverclient/publication_recovery.go": {
+    "path": "internal/serverclient/publication_recovery.go",
+    "sha256": "818ebb30840e67e9a185657727abc0379104fb3dc1ce1d83d18327677e9cc767",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/serverclient/publication_recovery_test.go": {
+    "path": "internal/serverclient/publication_recovery_test.go",
+    "sha256": "1e83f3c45ac054183a31497202bb4b7b514d8263317f51c6e44954e46d5a5938",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/serverclient/result.go": {
+    "path": "internal/serverclient/result.go",
+    "sha256": "99f10e068e62b5d9d7cbeee3137a82cdf069d1b0ce58b03a7cf30e47f0d2ee38",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/serverclient/result_test.go": {
+    "path": "internal/serverclient/result_test.go",
+    "sha256": "c09fc2cbbbd72b67e297aa2e4e1332dcee4330165d5146cd6fbe2c18117a6eab",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/serverclient/workflow.go": {
+    "path": "internal/serverclient/workflow.go",
+    "sha256": "9b41c665f7cd9e217999ac7374d12763d73578bfaad6db6c7fad342ce5170d5c",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/serverclient/workflow_prepare_test.go": {
+    "path": "internal/serverclient/workflow_prepare_test.go",
+    "sha256": "ab1eca32493a072961d73736c78e6a1ea38948af44e3912350998a13d0f54fdd",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/serverclient/workflow_test.go": {
+    "path": "internal/serverclient/workflow_test.go",
+    "sha256": "30c852923fe971dedec6512147cf1525f26bb3d2171dac2bc51db246ffdb0f7b",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/source/filesystem.go": {
+    "path": "internal/source/filesystem.go",
+    "sha256": "9bac4c4089d89ea27e428848323f9d6abb94a1ac81ca50247abc7000e1aec426",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/source/model.go": {
+    "path": "internal/source/model.go",
+    "sha256": "a2b75798f9ea5d356948255ff201e6c3372069d6bac620f768906c41b7f5efed",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/source/model_test.go": {
+    "path": "internal/source/model_test.go",
+    "sha256": "1664d2e246fdc09f345771a8a98636474ebb06c7ad37c78fbc093c609a4bc07a",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/source/same_base.go": {
+    "path": "internal/source/same_base.go",
+    "sha256": "271711fcdf09d0caafde73f3d82e89bb2ebe8bfde4377b3514e2fec66eb2ae9d",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/source/same_base_test.go": {
+    "path": "internal/source/same_base_test.go",
+    "sha256": "fcf80cf82fe528a9b578b36f7aaf4696d946c6664bf6ecfd1f78286539b00282",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/source/server_profile.go": {
+    "path": "internal/source/server_profile.go",
+    "sha256": "d5f98a66afe9fbd3f306384601f066cc98a965a61bdd2a64008fa57ffe0bf89b",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/source/server_profile_test.go": {
+    "path": "internal/source/server_profile_test.go",
+    "sha256": "b565fdd5632058af6c1169dc17d741a092897ca165bf6910ec69502b81725b8e",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/source/server_root_test.go": {
+    "path": "internal/source/server_root_test.go",
+    "sha256": "a742c5411e9e33fb2711b4183943320089c4608addf0b60bb25cfa57af486341",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/source/server_snapshot_test.go": {
+    "path": "internal/source/server_snapshot_test.go",
+    "sha256": "60bafdbfcb5587cc9a101f06d8c56d90a7cd35b3895fc037f9afa92608cefed9",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/toolchain/version.go": {
+    "path": "internal/toolchain/version.go",
+    "sha256": "7dca413d2ca606dcd73a92f7dd19da8639082749cda788b016d14176a23db106",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/validation/artifact.go": {
+    "path": "internal/validation/artifact.go",
+    "sha256": "f6bd49416c479de9da2cc5e3fd88fb92e3ada660c16a47d81362804fb7a191d4",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/validation/artifact_test.go": {
+    "path": "internal/validation/artifact_test.go",
+    "sha256": "e016e56bc2a72083f6035fbcb50cc972e2045e0159436e672d43c4124ca1f4f4",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/validation/first_service.go": {
+    "path": "internal/validation/first_service.go",
+    "sha256": "f2e7aa4b7250cace711e1d9a5607a4a2ebfe3a97926606a09a2deab63d4e9920",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/validation/go_http.go": {
+    "path": "internal/validation/go_http.go",
+    "sha256": "7f7c513cdb1cbabe3b81132a0d5ff470142d0384f99dd43f0eeb3d698535aead",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/validation/go_http_test.go": {
+    "path": "internal/validation/go_http_test.go",
+    "sha256": "3c2b347a089029b602a8827ed00d91e7d2aa107b51bbfebe3fa3833f43474b69",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/validation/manifest_compatibility_test.go": {
+    "path": "internal/validation/manifest_compatibility_test.go",
+    "sha256": "dcc4217f53f58034d7fb310ebbdc1f857ee14d41590530eb7a2db96a07b7089e",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/validation/model.go": {
+    "path": "internal/validation/model.go",
+    "sha256": "3b6c4696f720070ee9300bd249f7fc99d7c6f434b8048585a6d18c4eae79b7c2",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/validation/model_test.go": {
+    "path": "internal/validation/model_test.go",
+    "sha256": "36c68b486179d0093f094d5cb67b78b26e8814de0888f03556560cf614135d2c",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/validation/oracle.go": {
+    "path": "internal/validation/oracle.go",
+    "sha256": "1d093e40afa963ad52888c0a42a70ef9297424020823b7cfccf9802a8903e47e",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/validation/retirement.go": {
+    "path": "internal/validation/retirement.go",
+    "sha256": "94cab76e93cc5e5d09a6be4b8a07b34728eede25f6302380e30c5a2bd646352f",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/validation/runner.go": {
+    "path": "internal/validation/runner.go",
+    "sha256": "3bb2579941e4e006523010c8ab2dd5109f00369fcddc0d96d092bad4a861e16f",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/validation/session.go": {
+    "path": "internal/validation/session.go",
+    "sha256": "e8fbf74b60c90da990910c1348e8081bc5291d732938c4b7d6403ea9b50ccf8d",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/validation/session_test.go": {
+    "path": "internal/validation/session_test.go",
+    "sha256": "0a5ea389f46ba4b70effa7e412443642eddee8bec4aae8f826e351c3ca19815a",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/validation/supervised.go": {
+    "path": "internal/validation/supervised.go",
+    "sha256": "873e046b8bc790a7a60e1593a793658f282a6f8fbf4ea71f32471e6b735e1845",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/validation/usage.go": {
+    "path": "internal/validation/usage.go",
+    "sha256": "b639b421ffae5bebff52c541b601f1568c7d906a4acb624866ed398569583027",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/validation/usage_test.go": {
+    "path": "internal/validation/usage_test.go",
+    "sha256": "4de9088ccd454e1abe08d44c844d8d2e6eb912f76a1422feb9ac745e501af68d",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/validation/verified_members.go": {
+    "path": "internal/validation/verified_members.go",
+    "sha256": "306949d9771d041cc13693533d6b515e6e8f182f8a78fc5793edcdb4921ff50e",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/validation/verified_members_test.go": {
+    "path": "internal/validation/verified_members_test.go",
+    "sha256": "f859ccdd98dd5070f41ede09b1a9c3e2c7a23dff54a78829a1d9bd630a84d3b7",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/validation/verified_tree.go": {
+    "path": "internal/validation/verified_tree.go",
+    "sha256": "f1b89e03f4288d7f705eabe43ba24148c8dfb963bdce7897e788eb37102dee50",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/validation/verified_tree_test.go": {
+    "path": "internal/validation/verified_tree_test.go",
+    "sha256": "3d4f00347ebcf10779baee1045772e5742d706f75dc63ac12bf85bddf0600d4e",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/validation/workload.go": {
+    "path": "internal/validation/workload.go",
+    "sha256": "f3ef4a98c1a479b2b420f1db90542247c32375812de1136ff86b6794f9d7edec",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/validation/workload_oracle.go": {
+    "path": "internal/validation/workload_oracle.go",
+    "sha256": "6f754561440f7529850e5c64148607add0aa16a2c099f97a926c78cb1b228e10",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/validation/workload_test.go": {
+    "path": "internal/validation/workload_test.go",
+    "sha256": "1bad712a116a5ad17822bc2f934768671c85bce2e961e68f597868bfb396559f",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/wire/objective_status.go": {
+    "path": "internal/wire/objective_status.go",
+    "sha256": "5d5f5e6134d171269cf06a02295bdb9dd5a9efc0cbd71be2434a8a4ff0c71a8e",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/wire/objective_status_test.go": {
+    "path": "internal/wire/objective_status_test.go",
+    "sha256": "574c60c0fd8c77eca554d39694356d7f1842b4b12bcf0ff652aac7a214c0071e",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/wire/wire.go": {
+    "path": "internal/wire/wire.go",
+    "sha256": "9eabf3e3325c555f941a695ff40891b62c4544dffa471bc2cd813158d3f88995",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/wire/wire_test.go": {
+    "path": "internal/wire/wire_test.go",
+    "sha256": "4f25974f9bc0acd1b18d23230f6a3eb7001dc4461bbd81a65aad4bf5e25eef7c",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/wire/worker_artifact.go": {
+    "path": "internal/wire/worker_artifact.go",
+    "sha256": "f6f3f63db750fa8d81d27f17c92a2f7639350b0eec5d8540b1a42ad4ecf5715c",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/wire/worker_result.go": {
+    "path": "internal/wire/worker_result.go",
+    "sha256": "d9b395731fa96c0261ad4ca3cfe26bdabacd6b838fdb3b86aeab53adfeb3eed3",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/worker/bhyve.go": {
+    "path": "internal/worker/bhyve.go",
+    "sha256": "75821c719f094f9a3226d265f57fc0d92b4750916453c29c9a986d55fe5fb0da",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/worker/codec.go": {
+    "path": "internal/worker/codec.go",
+    "sha256": "8fc32deebddbd12c393a38b18725ff0aa883cb796f73460241de11018a4f00d9",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/worker/contracts.go": {
+    "path": "internal/worker/contracts.go",
+    "sha256": "70bb39b3029fb43b58a62da75bffb832c929c5dd3d73961d4a50e08cf27ec45d",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/worker/guest.go": {
+    "path": "internal/worker/guest.go",
+    "sha256": "685d4b2bbd4a3abdbbc216ddebf67af2bd6d978ebdb71b44ac7c83dde918728c",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/worker/host_inputs.go": {
+    "path": "internal/worker/host_inputs.go",
+    "sha256": "373e6f9b068c50edbd76aee37dd629766b524a1a51de4ad7235d5df0321e55ff",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/worker/host_inputs_test.go": {
+    "path": "internal/worker/host_inputs_test.go",
+    "sha256": "0fec4a1ec3ad4c6915fc3306232bfd7f2f25e8368b6adc6b143fa262a948119a",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/worker/localvm/protocol.go": {
+    "path": "internal/worker/localvm/protocol.go",
+    "sha256": "299669172a997a79c34a274da3cbb873ce736825549ec64e4b66edd32dd7e46c",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/worker/localvm/protocol_test.go": {
+    "path": "internal/worker/localvm/protocol_test.go",
+    "sha256": "408df9eeb175d493fb5ec1ed07a7f5a5d9def6e342d75cbde2b7d6633f7dd178",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/worker/localvm/run.go": {
+    "path": "internal/worker/localvm/run.go",
+    "sha256": "79ce39dda54f1e35afe8cec86772dd281cf79f4ae8139c9f2c2dc7a30cc61166",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/worker/native_guest.go": {
+    "path": "internal/worker/native_guest.go",
+    "sha256": "76503a0d08605bc4b1c29a08e04c919f7bcc7bc3cc9e6748c481d10041377082",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/worker/oracle.go": {
+    "path": "internal/worker/oracle.go",
+    "sha256": "1abed977887594ad7bffebd47cf9489dc6ea59e2ee65d467a3bdd03e2813bf4d",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/worker/rlimit_freebsd.go": {
+    "path": "internal/worker/rlimit_freebsd.go",
+    "sha256": "ca7116fcd7e607bbaeded40bd38b7f602b08c8ed333ea52d6518d2130ac51767",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/worker/rlimit_other.go": {
+    "path": "internal/worker/rlimit_other.go",
+    "sha256": "0f71dd697b91c02502ed33105006c9cfaec81a4da8eb8a8bacc43a9a92b22a5c",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/worker/run.go": {
+    "path": "internal/worker/run.go",
+    "sha256": "5d3de0199107a872546beae53858a291975e23a64c1f5497ea0dfc0c625f9197",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/worker/supervisor.go": {
+    "path": "internal/worker/supervisor.go",
+    "sha256": "e28dc87660a686440397e14b6c2913ee88ba8e6fd4c60181b01a5a652841968d",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/worker/supervisor_journal.go": {
+    "path": "internal/worker/supervisor_journal.go",
+    "sha256": "48836ff60def9ae318c3398fab40a7b1bebfde59be7f0ece7c19b4127611229a",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/worker/supervisor_platform_freebsd.go": {
+    "path": "internal/worker/supervisor_platform_freebsd.go",
+    "sha256": "f38dc7e530b8e7eb208b362380685feca7c7f069a0428c73e4b2525311adb5ee",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/worker/supervisor_platform_other.go": {
+    "path": "internal/worker/supervisor_platform_other.go",
+    "sha256": "5d30e84f83d5ee64452a1e073aa2aa12ed2e04ab9c0ab3d7b358082441ee3079",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/worker/supervisor_policy.go": {
+    "path": "internal/worker/supervisor_policy.go",
+    "sha256": "35210659899101dd7dd4c4fe5de681e617549f1797074accc7423fc7333703c4",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/worker/supervisor_test.go": {
+    "path": "internal/worker/supervisor_test.go",
+    "sha256": "6ea54073702295da69643416c2c38d9f29f213b6198a415863a53d7cc2221a2e",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "internal/worker/worker_test.go": {
+    "path": "internal/worker/worker_test.go",
+    "sha256": "61f9f57b3907994c8687bda49e76112f333cb8da77a22ee719e985d1c5cafb26",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "tools/product-check.py": {
+    "path": "tools/product-check.py",
+    "sha256": "48d9044a49131f0440bc5f848da0063510dc6c7000cdcc64a541342a4a8471e7",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": []
+  },
+  "tools/server-contracts.py": {
+    "path": "tools/server-contracts.py",
+    "sha256": "43c80a73411c9bef16c4c88709d9dc7ab3aaaf6cdb01ac60e2755d18507a43ef",
+    "base_commit": "4cee9e51517657200ce07333ef318a3f753375a0",
+    "edits": [
+      {
+        "line": 157,
+        "old": "def contract_test(first_workflow, production_server):\n",
+        "new": "def contract_test(first_workflow, production_server, worker=False):\n    if worker:\n        if first_workflow or production_server:\n            raise ValueError('worker custody is an independent owned fixture')\n        return 'TestPostgresWorkerRecoveryAPI'\n"
+      },
+      {
+        "line": 167,
+        "old": "",
+        "new": "def worker_input(path):\n    \"\"\"Read only the pinned opaque fixture, never an executable or arbitrary project archive.\"\"\"\n    if path.is_symlink() or not path.is_file():\n        raise ValueError('expected a regular service artifact')\n    with path.open('rb') as stream:\n        data = stream.read((6 << 20) + 1)\n    expected = '4ed94a9abe4a435b149beb4147b3b80188b788f699713918dc8526f2225e63d5'\n    if len(data) != 5800106 or hashlib.sha256(data).hexdigest() != expected:\n        raise ValueError('artifact differs from the Go 1.27.5 service measurement')\n    return data\n\n\n"
+      },
+      {
+        "line": 172,
+        "old": "",
+        "new": "    if test == 'TestPostgresWorkerRecoveryAPI':\n        marker = 'lost finish COMMIT reply, fresh worker pool and replacement API recovered 5800106 identical bytes over mTLS'\n        if stdout.count(marker) != 1:\n            raise ValueError('missing worker custody or restart evidence')\n"
+      },
+      {
+        "line": 185,
+        "old": "",
+        "new": "    parser.add_argument('--worker-artifact', type=Path,\n                        help='test PostgreSQL worker custody and restart with the measured service as data only')\n"
+      },
+      {
+        "line": 186,
+        "old": "",
+        "new": "    worker = args.worker_artifact is not None\n    retained = args.first_workflow or worker\n"
+      },
+      {
+        "line": 187,
+        "old": "        test = contract_test(args.first_workflow, args.production_server)\n    except ValueError as error:\n",
+        "new": "        test = contract_test(args.first_workflow, args.production_server, worker)\n        if worker:\n            artifact = worker_input(args.worker_artifact)\n    except (ValueError, OSError) as error:\n"
+      },
+      {
+        "line": 204,
+        "old": "    if args.first_workflow:\n",
+        "new": "    if retained:\n"
+      },
+      {
+        "line": 251,
+        "old": "",
+        "new": "    if worker:\n        result['scope'] = 'Linux ARM64 PostgreSQL worker custody and lost COMMIT recovery. Intercepted guests and oracle.'\n        result['artifact_sha256'] = hashlib.sha256(artifact).hexdigest()\n"
+      },
+      {
+        "line": 266,
+        "old": "",
+        "new": "            if worker:\n                info = tarfile.TarInfo('artifact')\n                info.size, info.mode = len(artifact), 0o600\n                archive.addfile(info, io.BytesIO(artifact))\n                for name in inputs:\n                    if name.startswith('examples/first-go-service/'):\n                        archive.add(directory / 'source' / name, arcname=name.removeprefix('examples/'))\n"
+      },
+      {
+        "line": 291,
+        "old": "                        if args.first_workflow:\n",
+        "new": "                        if retained:\n"
+      },
+      {
+        "line": 307,
+        "old": "        if args.first_workflow:\n",
+        "new": "        if retained:\n"
+      },
+      {
+        "line": 338,
+        "old": "        finish_contract(directory, lab, args.first_workflow, result, measured, observer, samples, breaches)\n",
+        "new": "        finish_contract(directory, lab, retained, result, measured, observer, samples, breaches)\n"
+      }
+    ]
+  }
+}

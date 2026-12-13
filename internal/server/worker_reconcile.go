@@ -3,11 +3,14 @@ package server
 
 import (
 	"context"
+	"crypto/sha256"
 	"crypto/x509"
+	"encoding/hex"
 	"slices"
 	"time"
 
 	"github.com/gonz0w/codevium/internal/source"
+	"github.com/gonz0w/codevium/internal/wire"
 	"github.com/gonz0w/codevium/internal/worker"
 	"github.com/jackc/pgx/v5"
 )
@@ -25,10 +28,15 @@ func (s *Server) observeWorker(ctx context.Context, certs []*x509.Certificate, j
 	}
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	if !s.reserve(1 << 20) {
+	if j.Check(p) != nil {
+		return workerObservation{}, worker.ErrUnavailable
+	}
+	// Account for the largest authorized artifact before acquiring DB locks.
+	amount := (1 << 20) + p.Limits.ArtifactBytes
+	if !s.reserve(amount) {
 		return workerObservation{}, fault(503, "content-unavailable")
 	}
-	defer s.unreserve(1 << 20)
+	defer s.unreserve(amount)
 	tx, state, err := s.authenticate(ctx, certs, j.ProjectID, workerExecuteAction)
 	if err != nil {
 		return workerObservation{}, err
@@ -91,13 +99,49 @@ func inspectWorkerAllocation(ctx context.Context, tx pgx.Tx, state session, j wo
 	if rows.Err() != nil || int64(len(history)) != a.Version || previous != a.State || history[len(history)-1].Result != a.Result {
 		return zero, worker.ErrUnknown
 	}
-	if a.State == "complete" && (a.Result.CheckFinal() != nil || !source.ValidID(a.ArtifactRequest, 32)) {
+	if !workerObservationBacked(ctx, tx, a, p) {
 		return zero, worker.ErrUnknown
 	}
 	if err = currentWorkerAuthority(ctx, tx, state); err != nil {
 		return zero, err
 	}
 	return workerObservation{Allocation: a, History: history}, nil
+}
+
+// A locally consistent transition chain cannot stand in for the original
+// committed receipts or the retained bytes. Never reissue a mutation to fill
+// an evidence gap, even after expiry or reassignment of the facility.
+func workerObservationBacked(ctx context.Context, tx pgx.Tx, a workerAllocation, p worker.Profile) bool {
+	j := a.Job
+	if a.State == "complete" {
+		var digest string
+		var response []byte
+		var status int
+		var reply wire.Response
+		var saved worker.ResultRecord
+		err := tx.QueryRow(ctx, `SELECT body_digest,response,status FROM codevium.requests WHERE project_id=$1 AND principal_id=$2 AND request_id=$3 AND action='worker:execute'`, j.ProjectID, j.OwnerID, j.ID).Scan(&digest, &response, &status)
+		if err != nil || digest != a.resultRequestDigest() || !validWorkerResultReceipt(response, status, j.ID) ||
+			source.DecodeCanonical(response, &reply) != nil || source.DecodeCanonical(reply.Data, &saved) != nil ||
+			saved.ArtifactRequestID != a.ArtifactRequest || saved.Result != a.Result {
+			return false
+		}
+	}
+	if a.Result.ArtifactBlob == "" {
+		return a.State != "complete" && a.ArtifactRequest == ""
+	}
+	if !source.ValidID(a.ArtifactRequest, 32) {
+		return false
+	}
+	size, err := workerArtifactLength(ctx, tx, j, p, a.Result, a.ArtifactRequest)
+	if err != nil {
+		return false
+	}
+	body, err := revisionBlob(ctx, tx, j.ProjectID, a.Result.ArtifactBlob, int(size))
+	if err != nil || int64(len(body)) != size {
+		return false
+	}
+	hash := sha256.Sum256(body)
+	return hex.EncodeToString(hash[:]) == a.Result.ArtifactSHA256
 }
 
 // Retained history must describe the same custody and attributable retirements

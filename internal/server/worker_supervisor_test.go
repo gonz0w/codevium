@@ -44,10 +44,10 @@ type supervisorFixture struct {
 	receipt  []byte
 }
 
-func supervisorInput(t *testing.T, failure string) *supervisorFixture {
+func supervisorFiles(t *testing.T, example string) *supervisorFixture {
 	t.Helper()
 	v := allocationInput(t)
-	tree, blobs, err := source.SnapshotServer("../../examples/first-go-service")
+	tree, blobs, err := source.SnapshotServer(example)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,10 +78,18 @@ func supervisorInput(t *testing.T, failure string) *supervisorFixture {
 	v.p.BuildImageSHA256 = hashes["build.disk"]
 	v.p.TestImageSHA256 = hashes["test.disk"]
 	v.a.Job.ProfileID = v.p.ID()
-	f := &supervisorFixture{t: t, v: v, tree: tree, blobs: blobs, failure: failure}
+	f := &supervisorFixture{t: t, v: v, tree: tree, blobs: blobs}
 	b := &workerSQLBoundary{job: v.a.Job, profile: v.p, host: workerHostConfig{Facility: strings.Repeat("6", 64), ArtifactRequest: v.a.RequestID, Root: root, OwnerUID: os.Getuid(), Tap: "tap0"}}
 	f.b = b
 	b.native = f
+	return f
+}
+
+func supervisorInput(t *testing.T, failure string) *supervisorFixture {
+	t.Helper()
+	f := supervisorFiles(t, "../../examples/first-go-service")
+	f.failure = failure
+	b, v := f.b, f.v
 	a := workerAllocation{FacilityID: b.host.Facility, Job: b.job, Result: initialWorkerResult(b.job), State: "reserved", Version: 1}
 	a1 := a
 	a1.State = "build-starting"

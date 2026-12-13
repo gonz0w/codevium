@@ -58,6 +58,29 @@ class NativeServerEvidence(unittest.TestCase):
             with self.subTest(output=output), self.assertRaises(ValueError):
                 SERVER.require_test_pass(output, test)
 
+    def test_worker_custody_uses_its_own_case_and_exact_measurement(self):
+        test = SERVER.contract_test(False, False, True)
+        self.assertEqual(test, 'TestPostgresWorkerRecoveryAPI')
+        for flags in ((True, False), (False, True), (True, True)):
+            with self.assertRaises(ValueError):
+                SERVER.contract_test(*flags, True)
+        marker = 'lost finish COMMIT reply, fresh worker pool and replacement API recovered 5800106 identical bytes over mTLS'
+        passed = f'--- PASS: {test} (1.23s)'
+        SERVER.require_test_pass(marker + '\n' + passed, test)
+        for text in (marker, passed, marker + '\n' + marker + '\n' + passed):
+            with self.assertRaises(ValueError):
+                SERVER.require_test_pass(text, test)
+        with tempfile.TemporaryDirectory() as temp:
+            file = Path(temp) / 'artifact'
+            with file.open('wb') as out:
+                out.truncate(5800106)
+            with self.assertRaisesRegex(ValueError, 'differs'):
+                SERVER.worker_input(file)
+            link = file.with_suffix('.link')
+            link.symlink_to(file)
+            with self.assertRaisesRegex(ValueError, 'regular'):
+                SERVER.worker_input(link)
+
     def test_complete_positive_record(self):
         self.assertEqual(SERVER.resource_evidence(output())['conservative_api_peak_sum_bytes'], 67108864)
 

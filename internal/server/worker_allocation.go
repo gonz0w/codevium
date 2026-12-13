@@ -35,6 +35,15 @@ type workerAllocation struct {
 	State           string        `json:"state"`
 	Version         int64         `json:"version"`
 }
+
+func (a workerAllocation) resultRequestDigest() string {
+	digest, _ := source.ObjectID("worker-result-request", struct {
+		Facility string     `json:"facility"`
+		Job      worker.Job `json:"job"`
+	}{a.FacilityID, a.Job})
+	return digest
+}
+
 type workerTransition struct {
 	AllocationID string             `json:"allocation_id"`
 	From         string             `json:"from"`
@@ -195,6 +204,24 @@ func loadWorkerAllocation(ctx context.Context, tx pgx.Tx, j worker.Job, facility
 func workerRetirementMatches(j worker.Job, proof *worker.Retirement, phase string) bool {
 	return proof != nil && proof.Name == fmt.Sprintf("codevium-%s-%d-%s", j.ID, j.Epoch, phase) && proof.Phase == phase && proof.JobDigest == j.Digest() && proof.ProfileID == j.ProfileID && source.ValidID(proof.ObservationID, 64)
 }
+
+// Verify the original actor-scoped receipt before reading or comparing content.
+func workerArtifactLength(ctx context.Context, tx pgx.Tx, j worker.Job, p worker.Profile, r worker.Result, key string) (int64, error) {
+	var response []byte
+	var status int
+	err := tx.QueryRow(ctx, `SELECT response,status FROM codevium.requests WHERE project_id=$1 AND principal_id=$2 AND request_id=$3 AND action='worker:artifact'`, j.ProjectID, j.OwnerID, key).Scan(&response, &status)
+	if err != nil {
+		return 0, fault(409, "artifact-unresolved")
+	}
+	var envelope wire.Response
+	var record workerArtifactRecord
+	if source.DecodeCanonical(response, &envelope) != nil || !validWorkerArtifactReceipt(response, status, key) || source.DecodeCanonical(envelope.Data, &record) != nil || record.JobDigest != j.Digest() || record.ProfileID != j.ProfileID || record.ArtifactBlob != r.ArtifactBlob || record.ArtifactSHA256 != r.ArtifactSHA256 || record.ByteLength > p.Limits.ArtifactBytes || source.ID("worker-artifact-receipt", response) != r.ArtifactReceipt {
+		return 0, fault(409, "artifact-unresolved")
+	}
+
+	return record.ByteLength, nil
+}
+
 func workerArtifactFromReceipt(ctx context.Context, tx pgx.Tx, j worker.Job, p worker.Profile, r worker.Result, key string, body []byte) error {
 	if !source.ValidID(key, 32) || len(body) < 1 || int64(len(body)) > p.Limits.ArtifactBytes || source.ID("blob", body) != r.ArtifactBlob {
 		return fault(409, "artifact-unresolved")
@@ -203,15 +230,8 @@ func workerArtifactFromReceipt(ctx context.Context, tx pgx.Tx, j worker.Job, p w
 	if hex.EncodeToString(hash[:]) != r.ArtifactSHA256 {
 		return fault(409, "artifact-unresolved")
 	}
-	var response []byte
-	var status int
-	err := tx.QueryRow(ctx, `SELECT response,status FROM codevium.requests WHERE project_id=$1 AND principal_id=$2 AND request_id=$3 AND action='worker:artifact'`, j.ProjectID, j.OwnerID, key).Scan(&response, &status)
-	if err != nil {
-		return fault(409, "artifact-unresolved")
-	}
-	var envelope wire.Response
-	var record workerArtifactRecord
-	if source.DecodeCanonical(response, &envelope) != nil || !validWorkerArtifactReceipt(response, status, key) || source.DecodeCanonical(envelope.Data, &record) != nil || record.JobDigest != j.Digest() || record.ProfileID != j.ProfileID || record.ArtifactBlob != r.ArtifactBlob || record.ArtifactSHA256 != r.ArtifactSHA256 || record.ByteLength != int64(len(body)) || source.ID("worker-artifact-receipt", response) != r.ArtifactReceipt {
+	n, err := workerArtifactLength(ctx, tx, j, p, r, key)
+	if err != nil || n != int64(len(body)) {
 		return fault(409, "artifact-unresolved")
 	}
 	var equal bool
@@ -342,10 +362,7 @@ func writeWorkerAllocation(ctx context.Context, tx pgx.Tx, a workerAllocation, f
 		}
 		data, _ := source.Canonical(worker.ResultRecord{ArtifactRequestID: a.ArtifactRequest, Result: a.Result})
 		response, _ := source.Canonical(wire.Response{Schema: "codevium.responses/v1", Category: "ok", RequestID: a.Job.ID, Incarnation: incarnation, Versions: wire.Versions{Task: version}, Data: data})
-		digest, _ := source.ObjectID("worker-result-request", struct {
-			Facility string     `json:"facility"`
-			Job      worker.Job `json:"job"`
-		}{a.FacilityID, a.Job})
+		digest := a.resultRequestDigest()
 		tag, err = tx.Exec(ctx, `INSERT INTO codevium.requests(project_id,principal_id,action,request_id,body_digest,response,status) VALUES($1,$2,'worker:execute',$3,$4,$5,200) ON CONFLICT DO NOTHING`, a.Job.ProjectID, a.Job.OwnerID, a.Job.ID, digest, response)
 		if err != nil {
 			return err
