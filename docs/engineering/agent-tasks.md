@@ -5,6 +5,24 @@ from immutable Suite-Standards revision `e9653b677a3b295d5a7c2d507f86cdc3805bd94
 Use the issue for scope, ownership and acceptance. Follow the [project policy](../../PROJECT.md)
 for routing, verification and review.
 
+## Delivery and ownership
+
+Apply [Suite-Standards backlog delivery](https://github.com/gonz0w/suite-standards/blob/4aeb70ae4d7423c4ae7d52c025f94af4fb53ff22/docs/backlog-delivery.md)
+at the reviewed revision linked here. Cam (@gonz0w) owns milestone priority.
+The assigned lead records the outcome, selected issues, exclusions, owner,
+dependencies, acceptance and exit on GitHub before pulling work. Start with
+the [release queue](../backlog/README.md#work-queue). Limit work to two active
+batches across Codevium and one per implementer, including blocked and review
+work. Finish or unblock inherited work before pulling beyond those limits.
+
+Keep selected ready members together through integration. Record new findings
+on their owning issues. Only the owner or a controller with standing scope
+authority can change membership or priority. Record each attempt's input,
+budget, result and remaining allowance. Reconcile uncertain effects before
+retrying. Replacement preserves prior spend and evidence. Recheck invalidated
+evidence after a composition or policy change. Keep source review, native
+qualification and release decisions separate.
+
 ## Local path and command index
 
 - Start with the issue in the [canonical backlog](../backlog/backlog.json) and the

@@ -36,63 +36,6 @@
   ],
   "issues": [
     {
-      "id": "B01",
-      "title": "research(server): admit the production PostgreSQL server and capacity contract",
-      "milestone": "Production server baseline",
-      "labels": [
-        "research",
-        "area/architecture"
-      ],
-      "dependencies": [],
-      "objective": "Execute the owner-authorized production pivot in ADR 0016 without waiting for K05: resolve only the remaining transaction, content publication, concurrency and recovery boundaries and admit the production PRD/EDD/TDD.",
-      "deliverables": [
-        "Record ownership under the authorized project agent and retain the owner direction in ADR 0016; select PostgreSQL server metadata without another generic database comparison.",
-        "One bounded real-PostgreSQL transaction/failure/load experiment: independent-project concurrency, hot-project contention, receipt replay/ambiguous COMMIT, stale owner/security rejection and durable content publication failure. Record exact inputs and failures.",
-        "Admit production PRD/EDD/TDD and prerequisite decisions for driver/version/dependency review, schema and project isolation, pooled API transactions, worker claims/fencing, content/artifact durability and retention, trust/secret boundaries, deployment and independent backup/restore.",
-        "Freeze CV-024/CV-T17 workload and budgets before measurement: initially plan 2000 active agents across 200 repositories; specify request mix/think times, source/history sizes, contention, bursts and sustained rates, p95/p99/error/queue/resource/cost limits, duration, hardware and recovery/RPO/RTO.",
-        "Map reusable K01-K04 contracts and regression cases into server tests; distinguish SQLite-specific implementations, incomplete M2 evidence and new production qualification. Update downstream issue scope/dependencies together."
-      ],
-      "acceptance": [
-        "Recorded evidence resolves the admitted transaction/content/recovery decisions; no blanket global command mutex or single writer serializes independent projects.",
-        "The admitted contract counts durable commands, revisions, governing acceptance and observed delivery separately; synthetic delivery/connection counts cannot qualify actual production operation.",
-        "Continue ready B02 work on the same integration branch/PR; no mandatory human admission or intermediate merge. No runtime implementation is admitted by product direction alone."
-      ],
-      "timebox": "One bounded experiment with declared host/runtime/token budgets before execution; stop research when the named admission decisions are resolved.",
-      "state": "closed"
-    },
-    {
-      "id": "B02",
-      "title": "feat(server): deliver and qualify the admitted multi-project production server",
-      "milestone": "Production server baseline",
-      "labels": [
-        "implementation",
-        "area/architecture"
-      ],
-      "dependencies": [
-        "B01"
-      ],
-      "objective": "Implement the B01-admitted server lifecycle using PostgreSQL and durable content storage, preserving correctness contracts while supporting the first-release high-volume multi-project workload.",
-      "deliverables": [
-        "Real multi-project authenticated source/work APIs, project-scoped concurrent transactions and durable receipts; pooled connections and independently scalable API/worker processes with claims, epochs, fairness, quotas and backpressure. Implement ADR 0017 and the source-bound B-production-server admission, including current-trust activation and the distinct server source/execution profile; preserve M2 bounds.",
-        "Durable content-addressed publication, evidence/artifact references and recovery-safe retention; exact composition/authority checks, atomic governing acceptance and operation intent, with external work outside transactions. B02 now implements binary PUT and actor/action-scoped receipt queries with current authorization, cross-replica duplicate/quota accounting, backend-confirmed lost-COMMIT recovery and pre-commit API death tests. Revision/work publication and full production gates remain open.",
-        "Reconcile the reviewed heartbeat and private revision/receipt source in one PR54 candidate. Preserve strict action-specific receipt shapes and current charter checks after replay waits; historical native evidence does not qualify a new assembly. Private revision publication remains HTTP-unsupported pending actual PostgreSQL qualification.",
-        "Implement the owner-approved first-work contract: controller-only atomic objective and explicit initial root task, narrowed immutable checkpoint, queue/quota reservation and durable receipt; connect agent claim/context checkpoint/private publication/task and revision retrieval. Staged source only until actual PostgreSQL/mTLS/concurrency/COMMIT-loss/restart and native acceptance; keep public activation held and all existing gates unchanged.",
-        "Qualify the complete first-work workflow with the focused explicit --first-workflow PostgreSQL/RLS/mTLS driver: actual competing claims, durable checkpoints/proposals, backend-confirmed COMMIT loss, pre-COMMIT API death, restart and different-principal resume from a persisted deterministic revision ID. Source driver is prepared; execution is NOT RUN and still requires exact admission, accepted environment/cache and original ownership reconciliation. Keep production routes inactive and preserve all native/protection gates.",
-        "Integrate independent validation, worker replacement/cancellation and provider execution boundaries with qualified capabilities; track N01/G01/G02/I01/D01/O02/O01/S01 gaps explicitly instead of presenting a metadata benchmark as a finished production factory.",
-        "Actual PostgreSQL multi-process regression/load/fault/restore evidence for CV-024/CV-T17 at the B01-admitted workload, tail latency, contention, resource/cost and operational budgets. Preserve rejected stale work, ambiguous results and cleanup debt.",
-        "Deployment/upgrade/backup/restore and supported-platform documentation with exact tested topology; replace SQLite runtime assumptions directly without building dual-backend abstractions by default. The local installation and ordinary-restart evidence are in docs/implementation/local-deployment.md.",
-        "Recheck the client certificate/current chain and project charter against fresh database time at authentication completion after authorization-lock waits. Retain actual blocked-transaction/native BS-T01 coverage and later effect-time expiry as unqualified; scripted regressions prove only source behavior.",
-        "Apply ADR 0018 and docs/research/bsd-lab/server-fixture.md: migrate lab server qualification from the recorded Linux/Podman profile to an admitted BSD profile without changing assertions, numeric budgets or current CI. Keep component evidence separate from BS-T01..10/CV-T17 and the 200-repository/2,000-client capacity contract; missing native memory/lifetime metrics block qualification."
-      ],
-      "acceptance": [
-        "Independent projects progress concurrently; revoked/stale/cross-project work is denied, retries do not duplicate committed mutations, and crashes/restore preserve authoritative identities and recovery records.",
-        "The frozen active-agent/multi-repository load and fault matrix passes on actual server dependencies; report all failures and do not infer throughput from proposal rates or connected clients.",
-        "Keep one coherent integration PR through admission, implementation, affected regression checks and qualification; run full required candidate checks at the assembled outcome. Full production release additionally requires the qualified execution/provider/forge capabilities in S01."
-      ],
-      "timebox": "Set by the admitted B01 contract; focused implementation checks followed by assembled qualification, avoiding repeated unaffected native fixture campaigns.",
-      "state": "open"
-    },
-    {
       "id": "F00",
       "title": "chore(foundation): establish repository and execution readiness",
       "milestone": "M0 Foundation",
@@ -112,6 +55,53 @@
         "Issue mappings are committed and protections/limitations are recorded."
       ],
       "timebox": "Bootstrap setup.",
+      "state": "open"
+    },
+    {
+      "id": "C01",
+      "title": "chore(ci): design separate hygiene and platform qualification gates",
+      "milestone": "M0 Foundation",
+      "labels": [
+        "foundation",
+        "research"
+      ],
+      "dependencies": [],
+      "objective": "Deliver the reviewed source/native policy, approved offline mechanics and owner-selected exact unpublished workflow/rollback candidate while preserving live native qualification and publication controls.",
+      "deliverables": [
+        "Reviewed policy, trust/source binding, independent negative scenarios and staged activation/rollback design in existing issue56.",
+        "Owner-selected manual standard-library classifier, mechanical result propagation, exact-author guard, fictional Git regression evidence and reference documentation; no active workflow, Makefile, hook, runner, product or historical-evidence change.",
+        "Owner-selected unpublished workflow/source-only Actions adapter, external verifier admission, exact separate bootstrap, negative-case tests and exact activation/rollback proposal; no live control, runner, publication or native execution.",
+        "Any later actual adoption dossier, native execution, check/protection/freeze transition and publication requires its own exact reviewed source, authority and check evidence; the offline increment grants none.",
+        "Owner-selected source-selector isolation preparation on the existing runner: four job selectors, explicit lint label, regression evidence, docs and exact-source review; no live label change, new trial or main transition."
+      ],
+      "acceptance": [
+        "Review the source/native policy and adversarial design scenarios without treating documentation as executed implementation or native qualification.",
+        "The selected offline increment has meaningful observed red/green, applicable permitted source checks and separate exact-source review; synthetic authority/results are not live enforcement or qualification.",
+        "The exact workflow/rollback candidate has meaningful offline failure cases, source/lint/secret checks, normal hooks and separate final source/control-proposal review; live provider enforcement and activation remain unperformed.",
+        "Keep existing required gates and holds; separately record any later implementation/activation scope and actual check results. No forged status, bypass, automatic native dispatch, new initial adoption or closed unmet product acceptance.",
+        "The isolation fix rejects the frozen legacy native selectors, requires the source selector for every candidate job, records meaningful RED/GREEN and retains the unavailable paused-dispatch result without claiming executed source checks."
+      ],
+      "timebox": "One bounded isolation fix preparation after the unavailable paused-dispatch source stage, with scoped local gates, normal hooks and separate final review. No live workflow/label mutation, source push, fresh CI trial, native/model execution, install or main transition is selected; stop at the tested signed candidate and concrete next decision.",
+      "state": "open"
+    },
+    {
+      "id": "C02",
+      "title": "chore(storage): preflight retained runner output before tool allocation",
+      "milestone": "M0 Foundation",
+      "labels": [
+        "foundation"
+      ],
+      "dependencies": [],
+      "objective": "Prevent repeated local runner cache growth with explicit read-only capacity gates while preserving source, required evidence and current execution holds.",
+      "deliverables": [
+        "Scoped cache preflight before attachment, including external runner output and documented 20 GB budget, 2 GB peak and 200 GB host reserve.",
+        "Portable storage guard pinned to reviewed Agent Temper source, local lifecycle instructions and offline failure tests."
+      ],
+      "acceptance": [
+        "Offline positive and failure regressions pass; actual source review distinguishes source preparation from admitted runner execution.",
+        "No data deletion, native/product campaign, security change or automatic runner activation; existing C01 admission and mandatory checks remain binding."
+      ],
+      "timebox": "One isolated source candidate, small standard-library tests and independent review. Stop before live execution/publication that needs current exact-source admission.",
       "state": "open"
     },
     {
@@ -438,6 +428,32 @@
       "state": "open"
     },
     {
+      "id": "P01",
+      "title": "docs(product): define forge replacement coverage and bootstrap exit gates",
+      "milestone": "M6 Native forge replacement",
+      "labels": [
+        "decision",
+        "area/product"
+      ],
+      "dependencies": [
+        "R13"
+      ],
+      "objective": "Make replacement of the source forge, CI/CD and infrastructure toolchain a traceable product outcome with a bounded first supported project class.",
+      "deliverables": [
+        "A native-forge replacement roadmap linked from the vision, milestones and execution guide, with stable requirements and issue ownership.",
+        "Explicit minimum coverage for projects/work/docs, source migration, execution/actions, artifacts/releases/secrets, native infrastructure and operations.",
+        "A self-hosting exit gate and a comparison method covering verified outcomes, configuration, interventions, resource cost and injected failures; record current implementation limits."
+      ],
+      "acceptance": [
+        "Every replacement requirement maps to an issue and a concrete qualification gate; new work does not silently expand the admitted M2 runtime.",
+        "The first target is agent-built Go services and Codevium itself, delivered through qualified FWS operations; unsupported targets remain explicit.",
+        "Git, hosted forges, external Actions/workflow services, Terraform/OpenTofu and Argo are optional integrations in the native lifecycle; routine human approval is absent.",
+        "Related work is grouped into capability-sized PRs, with K03/K04/K05 still the immediate kernel queue."
+      ],
+      "timebox": "One coherent roadmap and issue-publication change; detailed runtime designs remain just in time.",
+      "state": "open"
+    },
+    {
       "id": "K01",
       "title": "feat(source): implement admitted immutable revisions and workspace materialization",
       "milestone": "M2 Local kernel proof",
@@ -545,45 +561,133 @@
       "state": "open"
     },
     {
-      "id": "K05",
-      "title": "test(system): qualify the autonomous local kernel scenario",
-      "milestone": "M2 Local kernel proof",
+      "id": "B01",
+      "title": "research(server): admit the production PostgreSQL server and capacity contract",
+      "milestone": "Production server baseline",
       "labels": [
-        "implementation",
-        "area/testing"
+        "research",
+        "area/architecture"
       ],
-      "dependencies": [
-        "K03",
-        "K04"
-      ],
-      "objective": "Run the complete code-to-infrastructure-to-repair scenario with reproducible failure evidence.",
+      "dependencies": [],
+      "objective": "Execute the owner-authorized production pivot in ADR 0016 without waiting for K05: resolve only the remaining transaction, content publication, concurrency and recovery boundaries and admit the production PRD/EDD/TDD.",
       "deliverables": [
-        "Recorded CV-T01\u2013CV-T12 and CV-T14\u2013CV-T16 matrix, source/artifact identities, complete latency/resource/conflict/recovery samples, cleanup inventory, and restore report; CV-T13 remains the later console gate.",
-        "Implement the admitted M2 contract in docs/milestones/M2-local-kernel/ (PRD, EDD, TDD, schema and budgets); preserve the exact admission scope and record actual qualification separately.",
-        "Identify reusable native lifecycle evidence and the fixture-only limits feeding P01/S01 replacement qualification; the bounded kernel proof does not close the forge replacement milestone.",
-        "Consume K03 component crash/fence/dependency/cleanup evidence and actual private subprocess fixture, then run the complete admitted scenario and all quantitative gates; component success alone does not establish K05 completion.",
-        "Consume K04 governed build/oracle/evidence and atomic promotion/intent evidence, including controller loss during an actual compiler run. Qualify remaining runner-loss/cancellation/retained-cache debt, issuer rotation, backup/restore after acceptance, observed release health and all 30 seeded full scenarios; a single K04 capability run does not close K05.",
-        "Observed-release and supervised interruption evidence is recorded in docs/implementation/delivery.md, docs/implementation/verifier-recovery.md and work-results.json. Keep K05 open until all 30 full scenarios and complete workload/RSS/CPU/storage gates pass at one candidate.",
-        "Native command/proposal workload evidence in docs/implementation/kernel-workload.md and compiled_workload covers 1000 durable TLS checkpoints, crash/receipt/epoch checks and 18 seeded 50-file/64-KiB proposal rounds. Preserve the explicit unqualified governed-acceptance throughput gate; component proposal timing and final disk bytes do not close integrated RSS/CPU/storage or 30-scenario requirements.",
-        "Native lifecycle/resource qualification in docs/implementation/native-resources.md and native-scenarios.json records all 30 normal-wait Go/synthetic scenarios with five-ms sampling, compiler wait CPU, conservative control CPU bounds, complete RSS/state traces, restore/drift/cleanup and persisted accounting. ADR 0008 separates actual/active sampling cadence from retained terminal visibility without changing numeric budgets; preserve prior failed matrices. Require the reviewed failure-matrix audit and governed throughput at one executable inventory; qualify the conservative interrupted-compiler CPU bound under ADR 0009 while leaving exact attribution unclaimed; do not equate these 30 runs with completed M2 admission.",
-        "Qualify the existing six actual-compiler interruption schedules with native RSS/state/cadence/control CPU and the ADR 0009 conservative build CPU capacity bound through proved session retirement. Retain missing/failed waits honestly, require exact successful composition waits after recovery and preserve all outcomes in interrupted-scenarios.json. The bound does not claim exact aborted CPU attribution; governed throughput remains unqualified and reviewed failure coverage is reported separately.",
-        "Enforce the ADR 0010 reviewed 36-case qualification-matrix.json against exact passed Go tests and digest/input-bound normal/interrupted native reports. Include actual process kills before/after governing promotion COMMIT; verify atomic source/proof/intent/accounting/receipt, exact causal lineage, no external effect and stale-incarnation denial. Private transaction artifacts establish that mechanism only.",
-        "Retain first-proposal/negative-proof/repair-ready/observed-commit monotonic windows and distinct governing promotions for every normal native lifecycle. Charge complete build/oracle/upload time; independently recompute phases, min/p50/p95/max and serial aggregate. Keep the original 10 accepted changes/second and eight-builder 50-file/64-KiB governed workload unqualified; the fixed three-agent/five-file measurement and structural proposal lane cannot replace it.",
-        "Expose reviewed failure coverage and m2_qualified separately in work-results. Capability CI must enforce the coverage catalog; make qualify must refuse completed M2 until the admitted governed workload/rate and every other gate qualify. No silent budget reduction, cross-composition proof reuse or provider/platform/isolation claim is authorized by this measurement decision.",
-        "Apply ADR 0011 bounded validation source transfer: metadata-only jobs, existing authenticated chunk inspection, exact source/size/identity/freshness checks, maximum-source and adversarial regressions, and native normal/interrupted lifecycle evidence. Retain the current WAL checkpoint policy after the inconclusive comparative spike; keep governed throughput and M2 unqualified.",
-        "Apply ADR 0012: separately initialized fixed eight-builder/fifty-file/64-KiB governed profile, eleven exact trees and independent eight-behavior HTTP oracle; preserve legacy manifest/oracle/defaults. Prove eight owned API clients at a launch barrier, exact distinct edits and negative/repair causal evidence, complete source transfer and client-inclusive native accounting across all thirty normal and six interruption schedules plus a legacy lifecycle. Keep 10 distinct accepted revisions/s and all other budgets unchanged; reject declared dimensions without executed profile/barrier/source/proof evidence.",
-        "Apply ADR 0013: evaluate current complete verification independently of historical failed attempts; retain original failures and expose private same-input history. Keep known unresolved observations in an input-bound portable blocker inventory so clean caches or source edits cannot qualify M2. Every current resource/cadence/correctness gate still applies; full qualification additionally requires evidence-backed historical disposition and the unchanged numeric throughput target.",
-        "Apply ADR 0014 bounded batched source reads: complete canonical identity, every referenced byte and tree/mirror semantics remain checked on every read, without cross-request caches or authority reuse. Retain deterministic SQL-call and exploratory CPU/allocation evidence separately from full native qualification; require maximum-size, fresh corruption, actual BLOB-storage and empty/deduplicated/link regressions. No numeric gate or historical qualification blocker changes.",
-        "Apply ADR 0015: construct only the selected validation profile and reuse at most 32 successful exact-full-byte credential fingerprint derivations per Store. Every call still performs bounded fresh private-file reads and full hashes; current authority, rotation/revocation and COMMIT guards remain uncached. Preserve canonical legacy/wide policy bytes and IDs; require warm-tamper, same-size/mtime, rollback, retention and race contracts plus complete native/CI evidence. Private nested profiles are not overall speedup or qualification evidence; preserve all numeric and historical gates.",
-        "ADR 0016 redirects immediate work to B01/B02. Preserve these open gates and all failed evidence; K05 completion is no longer a prerequisite for production server, runner or project design. Do not spend further fixture-optimization batches as a substitute for production capacity.",
-        "ADR 0018 preserves this historical Mac local-native profile, tests, budgets, failures and open qualification. It is separate existing scope, not a BSD lab beta prerequisite. Do not delete tests, relabel receipts as BSD, weaken current gates or reuse a consumed native approval."
+        "Record ownership under the authorized project agent and retain the owner direction in ADR 0016; select PostgreSQL server metadata without another generic database comparison.",
+        "One bounded real-PostgreSQL transaction/failure/load experiment: independent-project concurrency, hot-project contention, receipt replay/ambiguous COMMIT, stale owner/security rejection and durable content publication failure. Record exact inputs and failures.",
+        "Admit production PRD/EDD/TDD and prerequisite decisions for driver/version/dependency review, schema and project isolation, pooled API transactions, worker claims/fencing, content/artifact durability and retention, trust/secret boundaries, deployment and independent backup/restore.",
+        "Freeze CV-024/CV-T17 workload and budgets before measurement: initially plan 2000 active agents across 200 repositories; specify request mix/think times, source/history sizes, contention, bursts and sustained rates, p95/p99/error/queue/resource/cost limits, duration, hardware and recovery/RPO/RTO.",
+        "Map reusable K01-K04 contracts and regression cases into server tests; distinguish SQLite-specific implementations, incomplete M2 evidence and new production qualification. Update downstream issue scope/dependencies together."
       ],
       "acceptance": [
-        "No human approval event occurs during normal execution.",
-        "All admitted failure cases and budgets pass at one exact candidate.",
-        "Simulator qualification is not presented as native or FWS support."
+        "Recorded evidence resolves the admitted transaction/content/recovery decisions; no blanket global command mutex or single writer serializes independent projects.",
+        "The admitted contract counts durable commands, revisions, governing acceptance and observed delivery separately; synthetic delivery/connection counts cannot qualify actual production operation.",
+        "Continue ready B02 work on the same integration branch/PR; no mandatory human admission or intermediate merge. No runtime implementation is admitted by product direction alone."
       ],
-      "timebox": "Set by admitted M2 design.",
+      "timebox": "One bounded experiment with declared host/runtime/token budgets before execution; stop research when the named admission decisions are resolved.",
+      "state": "closed"
+    },
+    {
+      "id": "F01",
+      "title": "chore(delivery): adopt central backlog-driven product work",
+      "milestone": "Production server baseline",
+      "labels": [
+        "foundation"
+      ],
+      "dependencies": [],
+      "objective": "Contributors select a small ready queue for the first useful production Go-service journey using authoritative Suite-Standards, with source and native acceptance visibly separate. Parent: B02. Contributor directions and story mapping only. Keep product qualification and deployment separate.",
+      "deliverables": [
+        "Short AGENTS/CONTRIBUTING pointer to the central authoritative delivery source, plus genuine Codevium commands/WIP/qualification overrides.",
+        "Map B03 and N02 to their parent acceptance, separate the usable local demonstration from production release, and reconcile inherited PRs without resetting work."
+      ],
+      "acceptance": [
+        "The exact reviewed merged central path/revision and local owner/commands/WIP are recorded without copying a competing standard.",
+        "B03/N02 have observable acceptance, scope/non-goals, parent/dependency links, proportional tests and Ready/Done; all operational/native acceptance remains open until demonstrated.",
+        "Issue-to-acceptance PR mapping and actual source/qualification status are visible; no new runtime batch or misleading closure."
+      ],
+      "timebox": "One documentation and backlog integration with the required publication checks.",
+      "state": "open"
+    },
+    {
+      "id": "B03",
+      "title": "feat(workflow): create publish and resume one Go-service objective",
+      "milestone": "Production server baseline",
+      "labels": [
+        "implementation",
+        "area/architecture"
+      ],
+      "dependencies": [
+        "B01"
+      ],
+      "objective": "An authorized controller creates an objective/first task; an agent claims/checkpoints/publishes a Go-service revision and a replacement retrieves/resumes it after restart without duplicate mutations. Parent: B02. Use the approved first-workflow contract. Exclude build, deployment, issuer changes and unqualified activation.",
+      "deliverables": [
+        "Qualify the existing staged first-workflow path on its exact assembled server/installer/client source.",
+        "Retrieve persisted task/checkpoint/revision/content using the expected revision ID after different-principal replacement."
+      ],
+      "acceptance": [
+        "Controller-only atomic creation and duplicates/quota rollback create no partial work.",
+        "Claims/checkpoints/publication enforce current ownership/epoch, narrowed grants and fresh DB time after waits; revoked/cross-project/RLS/mTLS negatives reject.",
+        "Backend-confirmed lost COMMIT and pre-COMMIT API death preserve original request/revision identities without resubmission; restart/replacement retrieves the durable checkpoint/source and resumes.",
+        "Applicable assembled native/storage/recovery qualification and current review/gates pass before public activation; full B02/CV-T17 remains separate and mandatory."
+      ],
+      "timebox": "One admitted integration boundary for the complete workflow. Preserve prior attempts and receipts.",
+      "state": "open"
+    },
+    {
+      "id": "B02",
+      "title": "feat(server): deliver and qualify the admitted multi-project production server",
+      "milestone": "Production server baseline",
+      "labels": [
+        "implementation",
+        "area/architecture"
+      ],
+      "dependencies": [
+        "B01"
+      ],
+      "objective": "Implement the B01-admitted server lifecycle using PostgreSQL and durable content storage, preserving correctness contracts while supporting the first-release high-volume multi-project workload.",
+      "deliverables": [
+        "Real multi-project authenticated source/work APIs, project-scoped concurrent transactions and durable receipts; pooled connections and independently scalable API/worker processes with claims, epochs, fairness, quotas and backpressure. Implement ADR 0017 and the source-bound B-production-server admission, including current-trust activation and the distinct server source/execution profile; preserve M2 bounds.",
+        "Durable content-addressed publication, evidence/artifact references and recovery-safe retention; exact composition/authority checks, atomic governing acceptance and operation intent, with external work outside transactions. B02 now implements binary PUT and actor/action-scoped receipt queries with current authorization, cross-replica duplicate/quota accounting, backend-confirmed lost-COMMIT recovery and pre-commit API death tests. Revision/work publication and full production gates remain open.",
+        "Reconcile the reviewed heartbeat and private revision/receipt source in one PR54 candidate. Preserve strict action-specific receipt shapes and current charter checks after replay waits; historical native evidence does not qualify a new assembly. Private revision publication remains HTTP-unsupported pending actual PostgreSQL qualification.",
+        "Implement the owner-approved first-work contract: controller-only atomic objective and explicit initial root task, narrowed immutable checkpoint, queue/quota reservation and durable receipt; connect agent claim/context checkpoint/private publication/task and revision retrieval. Staged source only until actual PostgreSQL/mTLS/concurrency/COMMIT-loss/restart and native acceptance; keep public activation held and all existing gates unchanged.",
+        "Qualify the complete first-work workflow with the focused explicit --first-workflow PostgreSQL/RLS/mTLS driver: actual competing claims, durable checkpoints/proposals, backend-confirmed COMMIT loss, pre-COMMIT API death, restart and different-principal resume from a persisted deterministic revision ID. Source driver is prepared; execution is NOT RUN and still requires exact admission, accepted environment/cache and original ownership reconciliation. Keep production routes inactive and preserve all native/protection gates.",
+        "Integrate independent validation, worker replacement/cancellation and provider execution boundaries with qualified capabilities; track N01/G01/G02/I01/D01/O02/O01/S01 gaps explicitly instead of presenting a metadata benchmark as a finished production factory.",
+        "Actual PostgreSQL multi-process regression/load/fault/restore evidence for CV-024/CV-T17 at the B01-admitted workload, tail latency, contention, resource/cost and operational budgets. Preserve rejected stale work, ambiguous results and cleanup debt.",
+        "Deployment/upgrade/backup/restore and supported-platform documentation with exact tested topology; replace SQLite runtime assumptions directly without building dual-backend abstractions by default. The local installation and ordinary-restart evidence are in docs/implementation/local-deployment.md.",
+        "Recheck the client certificate/current chain and project charter against fresh database time at authentication completion after authorization-lock waits. Retain actual blocked-transaction/native BS-T01 coverage and later effect-time expiry as unqualified; scripted regressions prove only source behavior.",
+        "Apply ADR 0018 and docs/research/bsd-lab/server-fixture.md: migrate lab server qualification from the recorded Linux/Podman profile to an admitted BSD profile without changing assertions, numeric budgets or current CI. Keep component evidence separate from BS-T01..10/CV-T17 and the 200-repository/2,000-client capacity contract; missing native memory/lifetime metrics block qualification."
+      ],
+      "acceptance": [
+        "Independent projects progress concurrently; revoked/stale/cross-project work is denied, retries do not duplicate committed mutations, and crashes/restore preserve authoritative identities and recovery records.",
+        "The frozen active-agent/multi-repository load and fault matrix passes on actual server dependencies; report all failures and do not infer throughput from proposal rates or connected clients.",
+        "Keep one coherent integration PR through admission, implementation, affected regression checks and qualification; run full required candidate checks at the assembled outcome. Full production release additionally requires the qualified execution/provider/forge capabilities in S01."
+      ],
+      "timebox": "Set by the admitted B01 contract; focused implementation checks followed by assembled qualification, avoiding repeated unaffected native fixture campaigns.",
+      "state": "open"
+    },
+    {
+      "id": "N02",
+      "title": "feat(worker): build test and retrieve one isolated Go service",
+      "milestone": "M3 Native runners",
+      "labels": [
+        "implementation",
+        "area/runners"
+      ],
+      "dependencies": [
+        "B01"
+      ],
+      "objective": "From an authorized published Go-service revision, return a durably retrievable artifact and externally observed HTTP result, then inspect/resume the original job after interruption without duplicating uncertain execution. Parent: N01. One FreeBSD/amd64 bhyve allocation. Independent source work can proceed after B01. Operational activation also requires B03 qualification and an admitted whole-service artifact budget. Exclude fleets, provisioning and deployment.",
+      "deliverables": [
+        "Runner-class build/validate transactions bound to current project/objective/task, exact source/tree, policy/incarnation and epoch using fresh DB time.",
+        "Concrete pinned FreeBSD host lifecycle enforcement with no home shares/ambient network, aggregate resource bounds, original durable reservation and independently attributable sequential guest retirement.",
+        "Actual artifact bytes persisted/read back via existing B02 content and a job/epoch/profile-bound receipt, plus authorized result/artifact retrieval and original-key recovery."
+      ],
+      "acceptance": [
+        "Stale/revoked/cross-project authority cannot start or complete effects; source and job mapping reject mismatches.",
+        "Build retirement precedes separate test guest; unsupported/uncertain enforcement retains original capacity without a namespace reset.",
+        "Durable external custody and both retirement proofs precede result completion; independent fixed HTTP oracle is outside candidate control and never candidate-issued acceptance.",
+        "Artifact/result retrieval and restart/COMMIT-loss reconciliation retain original identities and reject duplicate effects.",
+        "Actual exact-input native qualification precedes activation; B02 4-MiB planning-artifact mismatch requires a whole-service capacity admission, never an implicit cap waiver."
+      ],
+      "timebox": "One scoped worker integration with focused tests. Run the complete native acceptance only under its own admitted plan.",
       "state": "open"
     },
     {
@@ -610,6 +714,62 @@
         "Qualify bounded action/build execution, result/log transport and cancellation; integrate artifact/secret handling through G02 before real delivery rather than requiring an external Actions service."
       ],
       "timebox": "Design after B01 production admission; independent of K05 completion.",
+      "state": "open"
+    },
+    {
+      "id": "G02",
+      "title": "epic(delivery): implement artifacts releases and scoped execution secrets",
+      "milestone": "M3 Native runners",
+      "labels": [
+        "epic",
+        "area/delivery"
+      ],
+      "dependencies": [
+        "P01",
+        "N01"
+      ],
+      "objective": "Own the artifacts, execution credentials and release records needed for native CI/CD and real-provider delivery.",
+      "deliverables": [
+        "Admitted design and implementation for content-addressed artifact storage, exact-input provenance, release/environment records and scoped secret references/delivery.",
+        "Qualified runner integration for logs/results and reusable build/action definitions with pinned identities, declared capabilities and bounded cache retention; select required package/container formats from actual delivery consumers.",
+        "Credential rotation/revocation, artifact access control, retention/GC and backup boundaries; secrets never enter source snapshots, ordinary logs or portable exports."
+      ],
+      "acceptance": [
+        "Build and retrieve an artifact through native interfaces without an external CI/action service; mutation or source/tool/environment mismatch prevents evidence reuse and release.",
+        "A release records exact source composition, artifact, acceptance evidence, infrastructure plan and observed environment; a successful build alone cannot mark delivery healthy.",
+        "Prove unauthorized artifact fetch, expired runner credentials, cancellation, secret/log exposure and unsafe cache reuse are rejected or contained under the admitted threat model.",
+        "Restore required artifacts and provenance with an independent recovery path, and qualify every package/container format claimed; record storage/transfer/cleanup budgets."
+      ],
+      "timebox": "Admit with M3 runner evidence and deliver one artifact-to-release path before D01; defer format breadth.",
+      "state": "open"
+    },
+    {
+      "id": "I01",
+      "title": "epic(infra): deliver services from concise native resource declarations",
+      "milestone": "M4 FWS delivery",
+      "labels": [
+        "epic",
+        "area/infrastructure"
+      ],
+      "dependencies": [
+        "P01",
+        "B02",
+        "R11"
+      ],
+      "objective": "Extend the proven native planner into a small service-level interface owning code, infrastructure and deployment as one lifecycle.",
+      "deliverables": [
+        "Just-in-time admitted desired-service schema and capability negotiation for artifact, execution, configuration, storage, networking, health, budget and retirement as supported by actual targets.",
+        "Mapping from a service declaration to typed versioned plans and owned resource bindings, with observe/import/drift/replace/delete and explicit unsupported operations.",
+        "An executable service example and dependency/partial-failure qualification shared with D01; adapters keep target API ownership and independent recovery limits.",
+        "Apply ADR 0016 and B01 production admission; retain existing native/isolation/provider gates while replacing dependence on SQLite proof completion with the production server contract."
+      ],
+      "acceptance": [
+        "A first supported service can be declared and delivered without mandatory workflow YAML, Terraform/OpenTofu, Argo or arbitrary generated infrastructure programs.",
+        "Changing a declaration produces an inspectable exact-input plan and rejects stale observations, changed authority, exceeded budgets and unsupported capabilities before new effects.",
+        "Demonstrate discovery/import, lost-result reconciliation, bounded drift repair, replacement and retirement/cleanup on qualified operations; no duplicate resources or invented global rollback.",
+        "Measure authored configuration and operator/agent steps for the same service outcome; list unsupported FWS operations as blockers rather than implementing them in sibling projects."
+      ],
+      "timebox": "Design after K05 and actual provider inventory; integrate one useful service capability with D01.",
       "state": "open"
     },
     {
@@ -642,6 +802,33 @@
       "state": "open"
     },
     {
+      "id": "O02",
+      "title": "epic(operations): implement independent recovery upgrades and retention",
+      "milestone": "M5 Autonomous operation",
+      "labels": [
+        "epic",
+        "area/operations"
+      ],
+      "dependencies": [
+        "P01",
+        "D01"
+      ],
+      "objective": "Make the native forge recoverable and maintainable independently of the infrastructure it manages.",
+      "deliverables": [
+        "Admitted operational design and implementation for source/work/artifact/resource backup and restore, schema upgrades, credential recovery, quotas and safe retention/GC.",
+        "A minimal independently stored recovery bundle and runbook, audit/health signals, recovery ordering and provider inventory reconciliation before effect dispatch.",
+        "Declared RPO/RTO, retention, disk/resource and upgrade/rollback budgets plus adversarial failure fixtures consumed by O01 qualification."
+      ],
+      "acceptance": [
+        "On a clean supported host, recover from an independent bundle while the original authority and its managed deployment are unavailable; restore historical identity without reviving revoked authority.",
+        "Reconcile uncertain external effects before new mutations, retain unresolved cleanup debt and prove artifact/source/resource reference safety during GC.",
+        "Qualify interrupted upgrades, disk exhaustion, backup corruption and credential rotation, with explicit supported upgrade/recovery paths and measured budgets.",
+        "Audit and operational health remain accessible through authenticated machine interfaces without depending on the optional console."
+      ],
+      "timebox": "Implement one independent recovery/upgrade path after real delivery; O01 qualifies multi-host and unattended behavior.",
+      "state": "open"
+    },
+    {
       "id": "O01",
       "title": "epic(operations): qualify multiple hosts and unattended maintenance",
       "milestone": "M5 Autonomous operation",
@@ -665,32 +852,6 @@
         "Measure local/cloud agent coordination, throughput, resource growth and repair costs against declared workloads; support claims identify actual hosting, execution and provider coverage."
       ],
       "timebox": "Design after real delivery qualification.",
-      "state": "open"
-    },
-    {
-      "id": "P01",
-      "title": "docs(product): define forge replacement coverage and bootstrap exit gates",
-      "milestone": "M6 Native forge replacement",
-      "labels": [
-        "decision",
-        "area/product"
-      ],
-      "dependencies": [
-        "R13"
-      ],
-      "objective": "Make replacement of the source forge, CI/CD and infrastructure toolchain a traceable product outcome with a bounded first supported project class.",
-      "deliverables": [
-        "A native-forge replacement roadmap linked from the vision, milestones and execution guide, with stable requirements and issue ownership.",
-        "Explicit minimum coverage for projects/work/docs, source migration, execution/actions, artifacts/releases/secrets, native infrastructure and operations.",
-        "A self-hosting exit gate and a comparison method covering verified outcomes, configuration, interventions, resource cost and injected failures; record current implementation limits."
-      ],
-      "acceptance": [
-        "Every replacement requirement maps to an issue and a concrete qualification gate; new work does not silently expand the admitted M2 runtime.",
-        "The first target is agent-built Go services and Codevium itself, delivered through qualified FWS operations; unsupported targets remain explicit.",
-        "Git, hosted forges, external Actions/workflow services, Terraform/OpenTofu and Argo are optional integrations in the native lifecycle; routine human approval is absent.",
-        "Related work is grouped into capability-sized PRs, with K03/K04/K05 still the immediate kernel queue."
-      ],
-      "timebox": "One coherent roadmap and issue-publication change; detailed runtime designs remain just in time.",
       "state": "open"
     },
     {
@@ -724,33 +885,6 @@
       "state": "open"
     },
     {
-      "id": "G02",
-      "title": "epic(delivery): implement artifacts releases and scoped execution secrets",
-      "milestone": "M3 Native runners",
-      "labels": [
-        "epic",
-        "area/delivery"
-      ],
-      "dependencies": [
-        "P01",
-        "N01"
-      ],
-      "objective": "Own the artifacts, execution credentials and release records needed for native CI/CD and real-provider delivery.",
-      "deliverables": [
-        "Admitted design and implementation for content-addressed artifact storage, exact-input provenance, release/environment records and scoped secret references/delivery.",
-        "Qualified runner integration for logs/results and reusable build/action definitions with pinned identities, declared capabilities and bounded cache retention; select required package/container formats from actual delivery consumers.",
-        "Credential rotation/revocation, artifact access control, retention/GC and backup boundaries; secrets never enter source snapshots, ordinary logs or portable exports."
-      ],
-      "acceptance": [
-        "Build and retrieve an artifact through native interfaces without an external CI/action service; mutation or source/tool/environment mismatch prevents evidence reuse and release.",
-        "A release records exact source composition, artifact, acceptance evidence, infrastructure plan and observed environment; a successful build alone cannot mark delivery healthy.",
-        "Prove unauthorized artifact fetch, expired runner credentials, cancellation, secret/log exposure and unsafe cache reuse are rejected or contained under the admitted threat model.",
-        "Restore required artifacts and provenance with an independent recovery path, and qualify every package/container format claimed; record storage/transfer/cleanup budgets."
-      ],
-      "timebox": "Admit with M3 runner evidence and deliver one artifact-to-release path before D01; defer format breadth.",
-      "state": "open"
-    },
-    {
       "id": "G03",
       "title": "epic(migration): import existing projects and export portable native history",
       "milestone": "M6 Native forge replacement",
@@ -778,62 +912,6 @@
         "Reject tampered archives and invalid paths; interrupted/repeated import does not duplicate authoritative changes or infrastructure effects."
       ],
       "timebox": "One migration/cutover capability after K05; do not promise every Git object or forge feature.",
-      "state": "open"
-    },
-    {
-      "id": "I01",
-      "title": "epic(infra): deliver services from concise native resource declarations",
-      "milestone": "M4 FWS delivery",
-      "labels": [
-        "epic",
-        "area/infrastructure"
-      ],
-      "dependencies": [
-        "P01",
-        "B02",
-        "R11"
-      ],
-      "objective": "Extend the proven native planner into a small service-level interface owning code, infrastructure and deployment as one lifecycle.",
-      "deliverables": [
-        "Just-in-time admitted desired-service schema and capability negotiation for artifact, execution, configuration, storage, networking, health, budget and retirement as supported by actual targets.",
-        "Mapping from a service declaration to typed versioned plans and owned resource bindings, with observe/import/drift/replace/delete and explicit unsupported operations.",
-        "An executable service example and dependency/partial-failure qualification shared with D01; adapters keep target API ownership and independent recovery limits.",
-        "Apply ADR 0016 and B01 production admission; retain existing native/isolation/provider gates while replacing dependence on SQLite proof completion with the production server contract."
-      ],
-      "acceptance": [
-        "A first supported service can be declared and delivered without mandatory workflow YAML, Terraform/OpenTofu, Argo or arbitrary generated infrastructure programs.",
-        "Changing a declaration produces an inspectable exact-input plan and rejects stale observations, changed authority, exceeded budgets and unsupported capabilities before new effects.",
-        "Demonstrate discovery/import, lost-result reconciliation, bounded drift repair, replacement and retirement/cleanup on qualified operations; no duplicate resources or invented global rollback.",
-        "Measure authored configuration and operator/agent steps for the same service outcome; list unsupported FWS operations as blockers rather than implementing them in sibling projects."
-      ],
-      "timebox": "Design after K05 and actual provider inventory; integrate one useful service capability with D01.",
-      "state": "open"
-    },
-    {
-      "id": "O02",
-      "title": "epic(operations): implement independent recovery upgrades and retention",
-      "milestone": "M5 Autonomous operation",
-      "labels": [
-        "epic",
-        "area/operations"
-      ],
-      "dependencies": [
-        "P01",
-        "D01"
-      ],
-      "objective": "Make the native forge recoverable and maintainable independently of the infrastructure it manages.",
-      "deliverables": [
-        "Admitted operational design and implementation for source/work/artifact/resource backup and restore, schema upgrades, credential recovery, quotas and safe retention/GC.",
-        "A minimal independently stored recovery bundle and runbook, audit/health signals, recovery ordering and provider inventory reconciliation before effect dispatch.",
-        "Declared RPO/RTO, retention, disk/resource and upgrade/rollback budgets plus adversarial failure fixtures consumed by O01 qualification."
-      ],
-      "acceptance": [
-        "On a clean supported host, recover from an independent bundle while the original authority and its managed deployment are unavailable; restore historical identity without reviving revoked authority.",
-        "Reconcile uncertain external effects before new mutations, retain unresolved cleanup debt and prove artifact/source/resource reference safety during GC.",
-        "Qualify interrupted upgrades, disk exhaustion, backup corruption and credential rotation, with explicit supported upgrade/recovery paths and measured budgets.",
-        "Audit and operational health remain accessible through authenticated machine interfaces without depending on the optional console."
-      ],
-      "timebox": "Implement one independent recovery/upgrade path after real delivery; O01 qualifies multi-host and unattended behavior.",
       "state": "open"
     },
     {
@@ -870,50 +948,45 @@
       "state": "open"
     },
     {
-      "id": "C01",
-      "title": "chore(ci): design separate hygiene and platform qualification gates",
-      "milestone": "M0 Foundation",
+      "id": "K05",
+      "title": "test(system): qualify the autonomous local kernel scenario",
+      "milestone": "M2 Local kernel proof",
       "labels": [
-        "foundation",
-        "research"
+        "implementation",
+        "area/testing"
       ],
-      "dependencies": [],
-      "objective": "Deliver the reviewed source/native policy, approved offline mechanics and owner-selected exact unpublished workflow/rollback candidate while preserving live native qualification and publication controls.",
+      "dependencies": [
+        "K03",
+        "K04"
+      ],
+      "objective": "Run the complete code-to-infrastructure-to-repair scenario with reproducible failure evidence.",
       "deliverables": [
-        "Reviewed policy, trust/source binding, independent negative scenarios and staged activation/rollback design in existing issue56.",
-        "Owner-selected manual standard-library classifier, mechanical result propagation, exact-author guard, fictional Git regression evidence and reference documentation; no active workflow, Makefile, hook, runner, product or historical-evidence change.",
-        "Owner-selected unpublished workflow/source-only Actions adapter, external verifier admission, exact separate bootstrap, negative-case tests and exact activation/rollback proposal; no live control, runner, publication or native execution.",
-        "Any later actual adoption dossier, native execution, check/protection/freeze transition and publication requires its own exact reviewed source, authority and check evidence; the offline increment grants none.",
-        "Owner-selected source-selector isolation preparation on the existing runner: four job selectors, explicit lint label, regression evidence, docs and exact-source review; no live label change, new trial or main transition."
+        "Recorded CV-T01–CV-T12 and CV-T14–CV-T16 matrix, source/artifact identities, complete latency/resource/conflict/recovery samples, cleanup inventory, and restore report; CV-T13 remains the later console gate.",
+        "Implement the admitted M2 contract in docs/milestones/M2-local-kernel/ (PRD, EDD, TDD, schema and budgets); preserve the exact admission scope and record actual qualification separately.",
+        "Identify reusable native lifecycle evidence and the fixture-only limits feeding P01/S01 replacement qualification; the bounded kernel proof does not close the forge replacement milestone.",
+        "Consume K03 component crash/fence/dependency/cleanup evidence and actual private subprocess fixture, then run the complete admitted scenario and all quantitative gates; component success alone does not establish K05 completion.",
+        "Consume K04 governed build/oracle/evidence and atomic promotion/intent evidence, including controller loss during an actual compiler run. Qualify remaining runner-loss/cancellation/retained-cache debt, issuer rotation, backup/restore after acceptance, observed release health and all 30 seeded full scenarios; a single K04 capability run does not close K05.",
+        "Observed-release and supervised interruption evidence is recorded in docs/implementation/delivery.md, docs/implementation/verifier-recovery.md and work-results.json. Keep K05 open until all 30 full scenarios and complete workload/RSS/CPU/storage gates pass at one candidate.",
+        "Native command/proposal workload evidence in docs/implementation/kernel-workload.md and compiled_workload covers 1000 durable TLS checkpoints, crash/receipt/epoch checks and 18 seeded 50-file/64-KiB proposal rounds. Preserve the explicit unqualified governed-acceptance throughput gate; component proposal timing and final disk bytes do not close integrated RSS/CPU/storage or 30-scenario requirements.",
+        "Native lifecycle/resource qualification in docs/implementation/native-resources.md and native-scenarios.json records all 30 normal-wait Go/synthetic scenarios with five-ms sampling, compiler wait CPU, conservative control CPU bounds, complete RSS/state traces, restore/drift/cleanup and persisted accounting. ADR 0008 separates actual/active sampling cadence from retained terminal visibility without changing numeric budgets; preserve prior failed matrices. Require the reviewed failure-matrix audit and governed throughput at one executable inventory; qualify the conservative interrupted-compiler CPU bound under ADR 0009 while leaving exact attribution unclaimed; do not equate these 30 runs with completed M2 admission.",
+        "Qualify the existing six actual-compiler interruption schedules with native RSS/state/cadence/control CPU and the ADR 0009 conservative build CPU capacity bound through proved session retirement. Retain missing/failed waits honestly, require exact successful composition waits after recovery and preserve all outcomes in interrupted-scenarios.json. The bound does not claim exact aborted CPU attribution; governed throughput remains unqualified and reviewed failure coverage is reported separately.",
+        "Enforce the ADR 0010 reviewed 36-case qualification-matrix.json against exact passed Go tests and digest/input-bound normal/interrupted native reports. Include actual process kills before/after governing promotion COMMIT; verify atomic source/proof/intent/accounting/receipt, exact causal lineage, no external effect and stale-incarnation denial. Private transaction artifacts establish that mechanism only.",
+        "Retain first-proposal/negative-proof/repair-ready/observed-commit monotonic windows and distinct governing promotions for every normal native lifecycle. Charge complete build/oracle/upload time; independently recompute phases, min/p50/p95/max and serial aggregate. Keep the original 10 accepted changes/second and eight-builder 50-file/64-KiB governed workload unqualified; the fixed three-agent/five-file measurement and structural proposal lane cannot replace it.",
+        "Expose reviewed failure coverage and m2_qualified separately in work-results. Capability CI must enforce the coverage catalog; make qualify must refuse completed M2 until the admitted governed workload/rate and every other gate qualify. No silent budget reduction, cross-composition proof reuse or provider/platform/isolation claim is authorized by this measurement decision.",
+        "Apply ADR 0011 bounded validation source transfer: metadata-only jobs, existing authenticated chunk inspection, exact source/size/identity/freshness checks, maximum-source and adversarial regressions, and native normal/interrupted lifecycle evidence. Retain the current WAL checkpoint policy after the inconclusive comparative spike; keep governed throughput and M2 unqualified.",
+        "Apply ADR 0012: separately initialized fixed eight-builder/fifty-file/64-KiB governed profile, eleven exact trees and independent eight-behavior HTTP oracle; preserve legacy manifest/oracle/defaults. Prove eight owned API clients at a launch barrier, exact distinct edits and negative/repair causal evidence, complete source transfer and client-inclusive native accounting across all thirty normal and six interruption schedules plus a legacy lifecycle. Keep 10 distinct accepted revisions/s and all other budgets unchanged; reject declared dimensions without executed profile/barrier/source/proof evidence.",
+        "Apply ADR 0013: evaluate current complete verification independently of historical failed attempts; retain original failures and expose private same-input history. Keep known unresolved observations in an input-bound portable blocker inventory so clean caches or source edits cannot qualify M2. Every current resource/cadence/correctness gate still applies; full qualification additionally requires evidence-backed historical disposition and the unchanged numeric throughput target.",
+        "Apply ADR 0014 bounded batched source reads: complete canonical identity, every referenced byte and tree/mirror semantics remain checked on every read, without cross-request caches or authority reuse. Retain deterministic SQL-call and exploratory CPU/allocation evidence separately from full native qualification; require maximum-size, fresh corruption, actual BLOB-storage and empty/deduplicated/link regressions. No numeric gate or historical qualification blocker changes.",
+        "Apply ADR 0015: construct only the selected validation profile and reuse at most 32 successful exact-full-byte credential fingerprint derivations per Store. Every call still performs bounded fresh private-file reads and full hashes; current authority, rotation/revocation and COMMIT guards remain uncached. Preserve canonical legacy/wide policy bytes and IDs; require warm-tamper, same-size/mtime, rollback, retention and race contracts plus complete native/CI evidence. Private nested profiles are not overall speedup or qualification evidence; preserve all numeric and historical gates.",
+        "ADR 0016 redirects immediate work to B01/B02. Preserve these open gates and all failed evidence; K05 completion is no longer a prerequisite for production server, runner or project design. Do not spend further fixture-optimization batches as a substitute for production capacity.",
+        "ADR 0018 preserves this historical Mac local-native profile, tests, budgets, failures and open qualification. It is separate existing scope, not a BSD lab beta prerequisite. Do not delete tests, relabel receipts as BSD, weaken current gates or reuse a consumed native approval."
       ],
       "acceptance": [
-        "Review the source/native policy and adversarial design scenarios without treating documentation as executed implementation or native qualification.",
-        "The selected offline increment has meaningful observed red/green, applicable permitted source checks and separate exact-source review; synthetic authority/results are not live enforcement or qualification.",
-        "The exact workflow/rollback candidate has meaningful offline failure cases, source/lint/secret checks, normal hooks and separate final source/control-proposal review; live provider enforcement and activation remain unperformed.",
-        "Keep existing required gates and holds; separately record any later implementation/activation scope and actual check results. No forged status, bypass, automatic native dispatch, new initial adoption or closed unmet product acceptance.",
-        "The isolation fix rejects the frozen legacy native selectors, requires the source selector for every candidate job, records meaningful RED/GREEN and retains the unavailable paused-dispatch result without claiming executed source checks."
+        "No human approval event occurs during normal execution.",
+        "All admitted failure cases and budgets pass at one exact candidate.",
+        "Simulator qualification is not presented as native or FWS support."
       ],
-      "timebox": "One bounded isolation fix preparation after the unavailable paused-dispatch source stage, with scoped local gates, normal hooks and separate final review. No live workflow/label mutation, source push, fresh CI trial, native/model execution, install or main transition is selected; stop at the tested signed candidate and concrete next decision.",
-      "state": "open"
-    },
-    {
-      "id": "C02",
-      "title": "chore(storage): preflight retained runner output before tool allocation",
-      "milestone": "M0 Foundation",
-      "labels": [
-        "foundation"
-      ],
-      "dependencies": [],
-      "objective": "Prevent repeated local runner cache growth with explicit read-only capacity gates while preserving source, required evidence and current execution holds.",
-      "deliverables": [
-        "Scoped cache preflight before attachment, including external runner output and documented 20 GB budget, 2 GB peak and 200 GB host reserve.",
-        "Portable storage guard pinned to reviewed Agent Temper source, local lifecycle instructions and offline failure tests."
-      ],
-      "acceptance": [
-        "Offline positive and failure regressions pass; actual source review distinguishes source preparation from admitted runner execution.",
-        "No data deletion, native/product campaign, security change or automatic runner activation; existing C01 admission and mandatory checks remain binding."
-      ],
-      "timebox": "One isolated source candidate, small standard-library tests and independent review. Stop before live execution/publication that needs current exact-source admission.",
+      "timebox": "Set by admitted M2 design.",
       "state": "open"
     }
   ]

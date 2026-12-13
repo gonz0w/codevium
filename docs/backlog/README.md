@@ -2,8 +2,10 @@
 
 `backlog.json` is the canonical bootstrap issue contract. GitHub holds live
 discussion and progress; `github.json` maps stable IDs to published issue URLs.
-Update contracts deliberately and run `python3 tools/sync-backlog.py --apply`.
-The sync uses embedded markers, preserves discussion, and checks dependencies.
+Validate with `python3 tools/check-backlog.py`. Review live issue bodies before
+publishing. The bulk `tools/sync-backlog.py --apply` command replaces bodies
+and retains comments. Preserve extended work packets and appended evidence
+with targeted edits when the renderer cannot reproduce them.
 
 GitHub issue state is authoritative for live progress. An `open` bootstrap state
 does not reopen completed issues during synchronization; `closed` explicitly
@@ -16,46 +18,25 @@ outcome-level placeholders and must be decomposed at their milestone start.
 
 ## Work queue
 
-Current priority under [ADR 0016](../adr/0016-production-server-priority.md):
-B01 admits the PostgreSQL production server and first-release capacity contract;
-B02 implements and qualifies it in the same integration outcome. Their published issues are #50 and #51. B01 is admitted under ADR 0017; B02 is implementing the [first read API](../implementation/production-server.md);
-its full source/work/worker and production qualification scope stays open. K05 stays open with
-its evidence intact, but no longer blocks production work. Earlier queue wording
-that says K05 is next is superseded by this priority.
+Use the [canonical contracts](backlog.json) for prerequisites and acceptance.
+GitHub issues hold current ownership, attempts and progress. The table gives
+the order for pulling work. A parent stays open until all its gates pass.
 
-| ID | Work | Prerequisites |
+| Order | Outcome | Entry and exit |
 |---|---|---|
-| [B01](https://github.com/gonz0w/codevium/issues/50) | research(server): admit the production PostgreSQL server and capacity contract | Ready; owner-authorized ADR 0016 |
-| [B02](https://github.com/gonz0w/codevium/issues/51) | feat(server): deliver and qualify the admitted multi-project production server | [B01](https://github.com/gonz0w/codevium/issues/50) |
-| [F00](https://github.com/gonz0w/codevium/issues/1) | chore(foundation): establish repository and execution readiness | Ready |
-| [R01](https://github.com/gonz0w/codevium/issues/2) | research(authority): define objective lifecycle and autonomous operating charter | Ready |
-| [R02](https://github.com/gonz0w/codevium/issues/3) | research(source): compare native snapshots patches and hybrid change models | Ready |
-| [R03](https://github.com/gonz0w/codevium/issues/4) | research(state): select durable metadata content and recovery boundaries | [R02](https://github.com/gonz0w/codevium/issues/3) |
-| [R04](https://github.com/gonz0w/codevium/issues/5) | research(composition): define dependency invalidation and independent contracts | [R01](https://github.com/gonz0w/codevium/issues/2), [R02](https://github.com/gonz0w/codevium/issues/3) |
-| [R05](https://github.com/gonz0w/codevium/issues/6) | research(execution): prove recovery fencing and ambiguous effect semantics | Ready |
-| [R06](https://github.com/gonz0w/codevium/issues/7) | research(infra): design native resource planning and adapter capabilities | Ready |
-| [R07](https://github.com/gonz0w/codevium/issues/8) | research(agents): define durable work protocol and deterministic agent fixtures | Ready |
-| [R08](https://github.com/gonz0w/codevium/issues/9) | research(evidence): define provenance trust and evidence reuse | [R01](https://github.com/gonz0w/codevium/issues/2), [R02](https://github.com/gonz0w/codevium/issues/3) |
-| [R09](https://github.com/gonz0w/codevium/issues/10) | research(runners): qualify isolation options and capability boundaries | Ready |
-| [R10](https://github.com/gonz0w/codevium/issues/11) | research(testing): specify autonomous scenario failure matrix and budgets | Ready |
-| [R11](https://github.com/gonz0w/codevium/issues/12) | research(fws): inventory suite conventions and actual deployment capabilities | Ready |
-| [R12](https://github.com/gonz0w/codevium/issues/13) | research(console): map BSD Classic views to the autonomous control API | Ready |
-| [R13](https://github.com/gonz0w/codevium/issues/14) | docs(design): admit the local kernel PRD EDD and TDD | [R01](https://github.com/gonz0w/codevium/issues/2), [R02](https://github.com/gonz0w/codevium/issues/3), [R03](https://github.com/gonz0w/codevium/issues/4), [R04](https://github.com/gonz0w/codevium/issues/5), [R05](https://github.com/gonz0w/codevium/issues/6), [R06](https://github.com/gonz0w/codevium/issues/7), [R07](https://github.com/gonz0w/codevium/issues/8), [R08](https://github.com/gonz0w/codevium/issues/9), [R09](https://github.com/gonz0w/codevium/issues/10), [R10](https://github.com/gonz0w/codevium/issues/11), [R11](https://github.com/gonz0w/codevium/issues/12), [R12](https://github.com/gonz0w/codevium/issues/13) |
-| [K01](https://github.com/gonz0w/codevium/issues/15) | feat(source): implement admitted immutable revisions and workspace materialization | [R13](https://github.com/gonz0w/codevium/issues/14) |
-| [K02](https://github.com/gonz0w/codevium/issues/16) | feat(execution): implement durable objectives work ownership and agent protocol | [K01](https://github.com/gonz0w/codevium/issues/15) |
-| [K03](https://github.com/gonz0w/codevium/issues/17) | feat(infra): implement native plans and synthetic provider reconciliation | [K02](https://github.com/gonz0w/codevium/issues/16) |
-| [K04](https://github.com/gonz0w/codevium/issues/18) | feat(evidence): implement composition validation and autonomous promotion | [K02](https://github.com/gonz0w/codevium/issues/16), [K03](https://github.com/gonz0w/codevium/issues/17) |
-| [K05](https://github.com/gonz0w/codevium/issues/19) | test(system): qualify the autonomous local kernel scenario | [K03](https://github.com/gonz0w/codevium/issues/17), [K04](https://github.com/gonz0w/codevium/issues/18) |
-| [N01](https://github.com/gonz0w/codevium/issues/20) | epic(runners): qualify real isolated BSD execution | [B01](https://github.com/gonz0w/codevium/issues/50) |
-| [D01](https://github.com/gonz0w/codevium/issues/21) | epic(fws): deliver and reconcile a service through FWS APIs | [N01](https://github.com/gonz0w/codevium/issues/20), [R11](https://github.com/gonz0w/codevium/issues/12), [G02](https://github.com/gonz0w/codevium/issues/32), [I01](https://github.com/gonz0w/codevium/issues/34) |
-| [O01](https://github.com/gonz0w/codevium/issues/22) | epic(operations): qualify multiple hosts and unattended maintenance | [D01](https://github.com/gonz0w/codevium/issues/21), [O02](https://github.com/gonz0w/codevium/issues/35) |
-| [P01](https://github.com/gonz0w/codevium/issues/30) | docs(product): define forge replacement coverage and bootstrap exit gates | [R13](https://github.com/gonz0w/codevium/issues/14) |
-| [G01](https://github.com/gonz0w/codevium/issues/31) | epic(forge): implement projects work documents and authorized discovery | [P01](https://github.com/gonz0w/codevium/issues/30), B02, [G02](https://github.com/gonz0w/codevium/issues/32) |
-| [G02](https://github.com/gonz0w/codevium/issues/32) | epic(delivery): implement artifacts releases and scoped execution secrets | [P01](https://github.com/gonz0w/codevium/issues/30), [N01](https://github.com/gonz0w/codevium/issues/20) |
-| [G03](https://github.com/gonz0w/codevium/issues/33) | epic(migration): import existing projects and export portable native history | [P01](https://github.com/gonz0w/codevium/issues/30), B02, [G01](https://github.com/gonz0w/codevium/issues/31), [G02](https://github.com/gonz0w/codevium/issues/32) |
-| [I01](https://github.com/gonz0w/codevium/issues/34) | epic(infra): deliver services from concise native resource declarations | [P01](https://github.com/gonz0w/codevium/issues/30), B02, [R11](https://github.com/gonz0w/codevium/issues/12) |
-| [O02](https://github.com/gonz0w/codevium/issues/35) | epic(operations): implement independent recovery upgrades and retention | [P01](https://github.com/gonz0w/codevium/issues/30), [D01](https://github.com/gonz0w/codevium/issues/21) |
-| [S01](https://github.com/gonz0w/codevium/issues/36) | epic(factory): qualify self-hosted forge replacement and comparative outcomes | B02, [G01](https://github.com/gonz0w/codevium/issues/31), [G02](https://github.com/gonz0w/codevium/issues/32), [G03](https://github.com/gonz0w/codevium/issues/33), [I01](https://github.com/gonz0w/codevium/issues/34), [O01](https://github.com/gonz0w/codevium/issues/22) |
+| 1 · Production server | [B03 #59](https://github.com/gonz0w/codevium/issues/59) in [B02 #51](https://github.com/gonz0w/codevium/issues/51) | B01 admitted. Finish the production first-work route under the [activation contract](../milestones/B-production-server/first-workflow.md). Prove recovery on the exact candidate. B02 also requires isolation, capacity and restore evidence. |
+| 2 · M3 | [N02 #60](https://github.com/gonz0w/codevium/issues/60) in [N01 #20](https://github.com/gonz0w/codevium/issues/20), then [G02 #32](https://github.com/gonz0w/codevium/issues/32) | N02 source can proceed after B01. Activation needs qualified B03, an admitted artifact budget and native worker evidence. G02 needs P01 and N01. |
+| 3 · M4 | [I01 #34](https://github.com/gonz0w/codevium/issues/34) then [D01 #21](https://github.com/gonz0w/codevium/issues/21) | I01 needs P01, B02 and R11. D01 needs I01, G02, N01 and R11. |
+| 4 · M5 | [O02 #35](https://github.com/gonz0w/codevium/issues/35) then [O01 #22](https://github.com/gonz0w/codevium/issues/22) | Recover and upgrade after D01 and P01, then qualify unattended operation. |
+| 5 · M6 | [G01 #31](https://github.com/gonz0w/codevium/issues/31), [G03 #33](https://github.com/gonz0w/codevium/issues/33), [S01 #36](https://github.com/gonz0w/codevium/issues/36) | G01 needs P01, B02 and G02. Prove migration after G01. S01 also needs I01 and O01 before bootstrap exit. |
+| Separate · M2 | [K05 #19](https://github.com/gonz0w/codevium/issues/19) | Preserve failed samples and outstanding performance gates. [ADR 0016](../adr/0016-production-server-priority.md) removes this from the production critical path. |
+
+The [local demonstration](../implementation/local-deployment.md) covers two
+agents, repair, signed acceptance and restart. The release gate remains the
+[production packet](../milestones/B-production-server/README.md), including
+BS-T01..10 and CV-T17. Decompose later epics against admitted designs when
+selected. [F01 #58](https://github.com/gonz0w/codevium/issues/58) owns the
+[contributor workflow](../engineering/agent-tasks.md).
 
 ## Product direction coverage
 
@@ -79,7 +60,7 @@ recovery/upgrades/retention; S01 (#36) qualifies self-hosting and comparative
 outcomes at M6. All seven contracts are published with stable issue markers.
 
 K03 native infrastructure and K04 governed validation are implemented as coherent
-capabilities; K05 integrated qualification is next. P01 adds no M2
+capabilities; K05 retains its own qualification gates. P01 adds no M2
 prerequisite or runtime scope. N01/G02 provide real execution and delivery inputs;
 I01/D01 integrate real services; O02/O01 establish recoverable operations. G01/G03
 complete native project adoption before S01 proves bootstrap independence. Later
@@ -89,8 +70,7 @@ establish implementation or provider support.
 
 [The Scion review](../research/2026-10-15-scion.md) adds query, immutable-object
 reuse and publication-cost criteria to existing G01/N01/S01 contracts. It adds
-no epic, dependency, M2 workload or new runtime admission. K05 remains next;
-new optimization work must preserve exact acceptance and prove useful outcomes.
+no epic, dependency, M2 workload or new runtime admission. New optimization work must preserve exact acceptance and prove useful outcomes.
 
 ## Working rules
 
@@ -102,5 +82,4 @@ and admission criteria establish whether dependent work is actually ready.
 B01 transaction/content/claim research is recorded in the
 [PostgreSQL evidence batch](../research/production-server/README.md). The
 [production packet](../milestones/B-production-server/README.md) is admitted for
-implementation under [ADR 0017](../adr/0017-production-server-contracts.md). B01/B02 stay on the same
-integration branch; no merge checkpoint is requested for the experiment.
+implementation under [ADR 0017](../adr/0017-production-server-contracts.md).

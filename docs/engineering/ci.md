@@ -7,7 +7,7 @@ integrated the source-only adapter through [PR67](https://github.com/gonz0w/code
 Ordinary source hygiene and applicable native qualification are separate results.
 Use [source admission and recovery](ci-activation.md) for the standing procedure;
 [issue #56](https://github.com/gonz0w/codevium/issues/56) owns the actual transition
-evidence and remaining documentation acceptance.
+evidence.
 
 GitHub remains the bootstrap development control plane. Jobs reuse the existing
 private macOS ARM64 runner and pinned tools. A source result establishes no product
@@ -25,6 +25,10 @@ from host tooling and external clients. Its proposed BSD fixtures do not change
 existing runner selection, evidence or required checks.
 
 ## Active gates
+
+The [product route](local-product-ci.md) supplies all three required checks
+for reviewed, labeled product PRs. Its dedicated runner verifies the bound
+merge with the full verifier. The following describes the source route.
 
 PRs require actual `repo-hygiene`, `pr-title` and `dco` results from GitHub Actions.
 Hygiene uses an independently admitted verifier root, exact content contracts,
