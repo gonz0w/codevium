@@ -789,6 +789,7 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 	if e != nil {
 		t.Fatal(e)
 	}
+	defer rollback(hold)
 	if _, e = hold.Exec(deadline, "SELECT project_id FROM codevium.project_authority WHERE project_id=$1 FOR UPDATE", a); e != nil {
 		t.Fatal(e)
 	}
@@ -804,22 +805,7 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 		}
 		slow <- err
 	}()
-	blocked := false
-	for until := time.Now().Add(700 * time.Millisecond); time.Now().Before(until); {
-		var n int
-		if admin.QueryRow(deadline, "SELECT count(*) FROM pg_stat_activity WHERE application_name='codevium-api' AND wait_event_type='Lock'").Scan(&n) != nil {
-			t.Fatal("lock observation failed")
-		}
-		if n > 0 {
-			blocked = true
-			break
-		}
-		time.Sleep(5 * time.Millisecond)
-	}
-	if !blocked {
-		_ = hold.Rollback(deadline)
-		t.Fatal("request did not reach held SQL boundary")
-	}
+	waitForAPIBlock(t, deadline, hold)
 	before := time.Now()
 	get(agentA, second, path(b), 200)
 	if time.Since(before) > time.Second {
@@ -854,11 +840,7 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 	if bytes.Contains(badResponse, []byte("zzzz")) {
 		t.Fatal("corrupt source leaked")
 	}
-	grant.Deadline = time.Now().Add(-time.Second).Unix()
-	expired, _ := source.Canonical(grant)
-	expiredID := source.ID("policy", expired)
-	sql("INSERT INTO codevium.policies VALUES($1,$2,$3)", a, expiredID, expired)
-	sql("UPDATE codevium.project_authority SET charter_id=$1,version=2,policy_epoch=2 WHERE project_id=$2", expiredID, a)
+	publicationExpiryContracts(t, deadline, admin, agentNew, first, second, a, b, actor, incarnation, grant)
 	if json.Unmarshal(get(agentNew, second, "/v1/projects?limit=1", 200), &page) != nil || len(page.Projects) != 1 || page.Projects[0].ID != b || page.NextCursor != nil {
 		t.Fatal("expired charter broke authorized pagination")
 	}

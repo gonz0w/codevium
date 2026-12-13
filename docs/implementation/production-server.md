@@ -15,9 +15,9 @@ not include the historical SQLite store. It currently implements:
   key and atomic content/quota/response commit. Equal content adds no quota charge.
 - `GET /v1/projects/{project}/receipts/{request}`: originating principal and current
   stored-action authority; original committed response/status, or explicit unknown.
-- `POST /v1/projects/{project}/commands`: the selected heartbeat implementation
-  renews a current task owner's lease using database time. Revision publication
-  and every other command remain unsupported over HTTP.
+- `POST /v1/projects/{project}/commands`: the [first-work route](#first-work-workflow)
+  supports objective creation, claim, heartbeat, checkpoint, task-bound revision
+  publication and inspection. Worker enqueue and pilot governance remain private.
 
 All supported routes require real TLS 1.3 client certificates and current DB identity/root state
 on every supported request, including persistent connections. Ordinary process
@@ -33,8 +33,8 @@ hold; a zero-row completion rejects and rolls back staged content, quota and
 reservation. Exact content replay and committed/unknown receipt queries recheck
 the charter after lookup, without reapplying historical request expiry or
 incarnation. Scripted PostgreSQL-boundary regressions cover these guards and
-unchanged lost-COMMIT classification. Actual PostgreSQL contention/native checks
-remain required before publication of this source follow-up.
+unchanged lost-COMMIT classification. The [blocked publication checks](#blocked-publication-and-replay)
+exercise actual PostgreSQL contention.
 
 The BS-01 authentication follow-up reads fresh database time after the principal,
 membership and charter lock waits, then re-verifies the client certificate and
@@ -43,9 +43,9 @@ authenticated transaction. Leaf expiry at its exact deadline is rejected, as in
 the principal binding check. Discovery refreshes certificate validity without
 requiring a project charter. A failed clock read denies authentication. The
 scripted transaction and disposable in-memory certificate regressions cover
-these completion-time boundaries; they do not qualify actual PostgreSQL waits,
-revocation ordering, or certificate/charter expiry during later operation waits.
-Those effect-time and native acceptance gates remain open.
+these completion-time boundaries. The two-API lab also checks charter expiry
+and membership restriction during actual waits. Expiry of individual certificates
+during waits and the full rotation matrix still need native coverage.
 
 The BS-01/BS-06 stored-upload receipt validator also checks the documented canonical
 `{id,byte_length}` result, 64-hex content/incarnation identities and the original
@@ -302,7 +302,7 @@ Heartbeat validates the checkpoint lineage and cannot renew beyond its grant.
 `workflow` handles the staged PostgreSQL fixture and the two explicit local
 modes. They share one HTTP allowlist for first-work and pilot governance.
 Worker enqueue remains internal even when its envelope is well formed.
-The unmerged B03 candidate uses the ordinary `codevium-server --config`
+The [merged B03 server](https://github.com/gonz0w/codevium/pull/83) uses the ordinary `codevium-server --config`
 entry point. Its command route accepts create-objective for one root task
 without a base, claim, checkpoint, task-bound publish-revision, task or
 revision inspection and heartbeat. A proposal never advances the accepted
@@ -434,3 +434,39 @@ inputs. Go 1.27.5 passed 2,159 cases across 21 race-tested packages, three
 bounded fuzz targets, six interrupted schedules, 30 normal schedules and
 40 of 40 reviewed cases. Two historical M2 blockers remain open. These
 results do not qualify full M2 or production throughput.
+
+## Blocked publication and replay
+
+[B02 #51](https://github.com/gonz0w/codevium/issues/51#issuecomment-7680100160)
+covers these BS-T01 and BS-T02 cases. Run `python3 tools/server-contracts.py`
+in the owned Linux ARM64 lab. The [test](../../internal/server/lock_expiry_integration_test.go)
+uses PostgreSQL time to schedule expiry 250–500 ms ahead. It observes an API
+backend blocked by the fixture transaction with `pg_blocking_pids` before
+expiry and checks the same backend after expiry. The fixture must release
+the lock within the existing one-second timeout. In the authentication case
+an authorized control reaches body verification and returns 400 for an
+incorrect digest. The same upload blocked past charter expiry must return 403
+before reaching that verification.
+
+The [December 13 run](server-read-api/evidence/9ea9884e80a64889aa4697ad17aef566/contracts.stdout)
+used PostgreSQL 18.6 and two mTLS API processes plus a replacement. An upload
+to project B used the same principal and request key while A was blocked.
+
+| Project A wait | A result | B upload through acknowledgement |
+| --- | --- | ---: |
+| Request expires at quota lock | 409 expired-authority | 7.27 ms |
+| Charter expires at quota lock | 409 expired-authority | 6.27 ms |
+| Charter expires at authorization lock | 403 scope-rejected | 10.04 ms |
+
+Independent SQL reads found B's committed receipt and matching bytes in each
+case. A had no receipt or blob and unchanged used and reserved quota.
+A separate [replay test](../../internal/server/publication_integration_test.go)
+committed a membership restriction while an exact retry waited. The retry,
+a fresh upload retry and a receipt lookup through the other API were denied.
+Restoring permission exposed the original committed response unchanged.
+
+The [driver result](server-read-api/evidence/9ea9884e80a64889aa4697ad17aef566/result.json)
+records 15.19 s for the contract. [Cleanup](server-read-api/cleanup-all.json)
+confirmed removal of the owned container, volume and private directory.
+These timings describe individual requests. The full BS-T01/02 matrix,
+multi-worker fairness, off-host restore and CV-T17 capacity remain open.

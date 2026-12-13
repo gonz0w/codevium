@@ -107,17 +107,7 @@ func publicationContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, ag
 	for _, address := range []string{first, second} {
 		go func() { results <- sendUpload(agent, address, a, id, key, inc, expiry, body) }()
 	}
-	blocked := false
-	for until := time.Now().Add(700 * time.Millisecond); time.Now().Before(until); {
-		if count("SELECT count(*) FROM pg_stat_activity WHERE application_name='codevium-api' AND wait_event_type='Lock'") > 0 {
-			blocked = true
-			break
-		}
-		time.Sleep(5 * time.Millisecond)
-	}
-	if !blocked {
-		t.Fatal("publication did not reach held SQL boundary")
-	}
+	waitForAPIBlock(t, ctx, hold)
 	unknown := query(agent, second, a, key, 200)
 	if unknown.State != "unknown" || !bytes.Equal(unknown.Response, []byte("null")) || unknown.Status != nil {
 		t.Fatalf("inflight receipt falsely resolved: %+v", unknown)
@@ -161,11 +151,34 @@ func publicationContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, ag
 	}
 	uploadRequest(t, peerClient, first, a, id, key, inc, expiry, body, 200)
 	sql("UPDATE codevium.memberships SET revoked=true,epoch=2 WHERE project_id=$1 AND principal_id=$2", a, peer)
-	// Action revocation denies both a replay and its stored historical receipt.
-	sql("UPDATE codevium.memberships SET actions=$1,epoch=2 WHERE project_id=$2 AND principal_id=$3", []string{"content:read", "project:discover"}, a, actor)
+	// Commit a restriction while an exact replay waits on this membership.
+	// The blocked request, a fresh retry and the other API's receipt lookup
+	// must all see the restriction without losing the original receipt.
+	revoke, e := admin.Begin(ctx)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer rollback(revoke)
+	if _, e = revoke.Exec(ctx, "UPDATE codevium.memberships SET actions=$1,epoch=2 WHERE project_id=$2 AND principal_id=$3", []string{"content:read", "project:discover"}, a, actor); e != nil {
+		t.Fatal(e)
+	}
+	started := time.Now()
+	go func() { results <- sendUpload(agent, first, a, id, key, inc, expiry, body) }()
+	waitForAPIBlock(t, ctx, revoke)
+	if e = revoke.Commit(ctx); e != nil || time.Since(started) >= time.Second {
+		t.Fatalf("membership restriction missed lock budget: %v", e)
+	}
+	denied := <-results
+	if denied.err != nil || denied.status != 403 || denied.replayed != "" || !bytes.Contains(denied.body, []byte("scope-rejected")) {
+		t.Fatal("blocked replay bypassed membership restriction", denied.status, denied.err)
+	}
 	query(agent, second, a, key, 403)
 	uploadRequest(t, agent, first, a, id, key, inc, expiry, body, 403)
 	sql("UPDATE codevium.memberships SET actions=$1,epoch=3 WHERE project_id=$2 AND principal_id=$3", []string{"content:read", "content:write", "project:discover"}, a, actor)
+	if restored := query(agent, second, a, key, 200); restored.State != "committed" || !bytes.Equal(restored.Response, one.body) {
+		t.Fatal("membership restriction changed the stored receipt")
+	}
+	t.Log("membership restriction committed ahead of a blocked replay: both replicas denied access, original receipt recovered after regrant")
 	// A quota failure rolls back the reservation, body and charge together.
 	sql("UPDATE codevium.project_usage SET limit_bytes=used_bytes WHERE project_id=$1", a)
 	quotaKey := strings.Repeat("5", 32)
@@ -232,21 +245,7 @@ func publicationCrashContract(t *testing.T, ctx context.Context, admin *pgx.Conn
 	}
 	pending := make(chan uploadResult, 1)
 	go func() { pending <- sendUpload(client, first, project, id, key, inc, expiry, body) }()
-	blocked := false
-	for until := time.Now().Add(700 * time.Millisecond); time.Now().Before(until); {
-		var n int
-		if admin.QueryRow(ctx, "SELECT count(*) FROM pg_stat_activity WHERE application_name='codevium-api' AND wait_event_type='Lock'").Scan(&n) != nil {
-			t.Fatal("crash boundary observation failed")
-		}
-		if n > 0 {
-			blocked = true
-			break
-		}
-		time.Sleep(5 * time.Millisecond)
-	}
-	if !blocked {
-		t.Fatal("API did not reach pre-COMMIT boundary")
-	}
+	waitForAPIBlock(t, ctx, hold)
 	if process.Process.Kill() != nil {
 		t.Fatal("API kill failed")
 	}

@@ -33,21 +33,6 @@ func sendCommand(client *http.Client, address, project string, c wire.Command) u
 	return uploadResult{raw, response.StatusCode, response.Header.Get("Codevium-Replayed"), response.Header.Get("Codevium-Incarnation"), e}
 }
 
-// heartbeatExpiryWindow schedules an integer-second request deadline without
-// exceeding the API's unchanged one-second PostgreSQL lock_timeout. Return a
-// deadline only when it is 250..500ms away on the database clock; otherwise wait
-// toward that window and sample the database again. No host clock grants authority.
-func heartbeatExpiryWindow(now time.Time) (int64, time.Duration) {
-	remaining := time.Second - time.Duration(now.Nanosecond())
-	if remaining > 500*time.Millisecond {
-		return 0, remaining - 500*time.Millisecond
-	}
-	if remaining < 250*time.Millisecond {
-		return 0, remaining + 500*time.Millisecond
-	}
-	return now.Unix() + 1, 0
-}
-
 // Called only by the explicitly owned actual PostgreSQL/two-API contract. SQL
 // fixture mutations are privileged lab setup, never a claim of Admin support.
 func heartbeatContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, agent, peerClient *http.Client, first, second, a, b, c, actor, peer, inc string, lose *atomic.Bool, observed <-chan struct{}) {
@@ -149,20 +134,7 @@ func heartbeatContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, agen
 	waiting.RequestID = strings.Repeat("a2", 16)
 	go func() { results <- sendCommand(agent, first, a, waiting) }()
 	// Observe the real SQL lock boundary rather than assuming a goroutine ran.
-	blocked := false
-	for until := time.Now().Add(700 * time.Millisecond); time.Now().Before(until); {
-		if e = admin.QueryRow(ctx, `SELECT count(*) FROM pg_stat_activity WHERE application_name='codevium-api' AND wait_event_type='Lock'`).Scan(&count); e != nil {
-			t.Fatal(e)
-		}
-		if count > 0 {
-			blocked = true
-			break
-		}
-		time.Sleep(5 * time.Millisecond)
-	}
-	if !blocked {
-		t.Fatal("heartbeat did not reach held task lock")
-	}
+	waitForAPIBlock(t, ctx, hold)
 	before := time.Now()
 	independent := command
 	independent.RequestID = strings.Repeat("a3", 16)
@@ -198,58 +170,10 @@ func heartbeatContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, agen
 	}
 	expiring := command
 	expiring.RequestID = strings.Repeat("a7", 16)
-	// Align to a real DB-clock boundary before starting the API request. A
-	// two-second expiry hold would trigger the existing one-second lock timeout
-	// and test unavailability instead of post-wait request expiry.
-	aligned := false
-	for until := time.Now().Add(2 * time.Second); time.Now().Before(until); {
-		var dbNow time.Time
-		if e = admin.QueryRow(ctx, "SELECT clock_timestamp()").Scan(&dbNow); e != nil {
-			t.Fatal(e)
-		}
-		var pause time.Duration
-		expiring.ExpiresUnix, pause = heartbeatExpiryWindow(dbNow)
-		if pause == 0 {
-			aligned = true
-			break
-		}
-		time.Sleep(pause)
-	}
-	if !aligned {
-		t.Fatal("could not align request expiry within SQL lock budget")
-	}
+	expiring.ExpiresUnix = nextLockDeadline(t, ctx, admin)
 	go func() { results <- sendCommand(agent, first, a, expiring) }()
-	blocked = false
-	for until := time.Now().Add(700 * time.Millisecond); time.Now().Before(until); {
-		if e = admin.QueryRow(ctx, `SELECT count(*) FROM pg_stat_activity WHERE application_name='codevium-api' AND wait_event_type='Lock'`).Scan(&count); e != nil {
-			t.Fatal(e)
-		}
-		if count > 0 {
-			blocked = true
-			break
-		}
-		time.Sleep(5 * time.Millisecond)
-	}
-	if !blocked {
-		t.Fatal("short request did not reach held task lock")
-	}
-	// Observe database time after the deadline; do not assume host/DB wall
-	// clocks agree. The initial 500ms maximum leaves margin below lock_timeout.
-	crossed := false
-	for until := time.Now().Add(650 * time.Millisecond); time.Now().Before(until); {
-		var dbNow time.Time
-		if e = admin.QueryRow(ctx, "SELECT clock_timestamp()").Scan(&dbNow); e != nil {
-			t.Fatal(e)
-		}
-		if dbNow.Unix() >= expiring.ExpiresUnix {
-			crossed = true
-			break
-		}
-		time.Sleep(5 * time.Millisecond)
-	}
-	if !crossed {
-		t.Fatal("request deadline did not cross within unchanged SQL lock budget")
-	}
+	pid := waitForAPIBlock(t, ctx, hold)
+	holdAcrossDeadline(t, ctx, hold, pid, expiring.ExpiresUnix)
 	if hold.Commit(ctx) != nil {
 		t.Fatal("request-expiry lock release failed")
 	}

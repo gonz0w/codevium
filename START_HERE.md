@@ -2,19 +2,19 @@
 
 ## Current execution priority
 
-Continue [N02 #60](https://github.com/gonz0w/codevium/issues/60) under
-[N01 #20](https://github.com/gonz0w/codevium/issues/20). Read the
-[worker recovery map and capacity decision](docs/implementation/worker-recovery.md)
+Continue [B02 #51](https://github.com/gonz0w/codevium/issues/51) with the
+[production server tests](docs/milestones/B-production-server/TDD.md).
+[B03 #59](https://github.com/gonz0w/codevium/issues/59) merged in
+[#83](https://github.com/gonz0w/codevium/pull/83). Build on the
+[publication and recovery evidence](docs/implementation/production-server.md)
+to verify isolation, worker fairness, restore and sustained load under
+[ADR 0016](docs/adr/0016-production-server-priority.md).
+
+[N02 #60](https://github.com/gonz0w/codevium/issues/60) stays open under
+[N01 #20](https://github.com/gonz0w/codevium/issues/20) for native FreeBSD
+qualification. Read the [worker recovery map](docs/implementation/worker-recovery.md)
 before selecting native inputs. The [worker packet](docs/milestones/N01-go-worker/PRD.md)
 admits source work. The 6 MiB first-service budget covers planning only.
-A FreeBSD execution profile remains pending.
-
-[B03 #59](https://github.com/gonz0w/codevium/issues/59) merged in
-[#83](https://github.com/gonz0w/codevium/pull/83). Its
-[production server checks](docs/implementation/production-server.md)
-cover first-work publication and recovery. [B02 #51](https://github.com/gonz0w/codevium/issues/51)
-retains the wider [production gates](docs/milestones/B-production-server/README.md)
-under [ADR 0016](docs/adr/0016-production-server-priority.md).
 
 Follow the [release queue](docs/backlog/README.md#work-queue) for worker and
 delivery dependencies. Neither the local demonstration nor the staged results
