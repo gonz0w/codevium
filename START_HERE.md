@@ -2,17 +2,18 @@
 
 ## Current execution priority
 
-Start with [B03 #59](https://github.com/gonz0w/codevium/issues/59), the first
-workflow within [B02 #51](https://github.com/gonz0w/codevium/issues/51).
-[ADR 0016](docs/adr/0016-production-server-priority.md) sets production priority.
-B01 admitted the [PostgreSQL design](docs/milestones/B-production-server/admission.md).
+Continue [N02 #60](https://github.com/gonz0w/codevium/issues/60) under
+[N01 #20](https://github.com/gonz0w/codevium/issues/20). Read the
+[worker recovery map and capacity decision](docs/implementation/worker-recovery.md)
+before selecting native inputs. The [worker packet](docs/milestones/N01-go-worker/PRD.md)
+admits source work. A FreeBSD execution profile remains pending.
 
-Compare the installed local path and staged tests with the production command
-allowlist in the [workflow contract](docs/milestones/B-production-server/first-workflow.md).
-Keep the route closed until the exact production candidate passes its activation
-gates. Verify controller creation, claim, checkpoint, publication and replacement
-retrieval through mTLS, including revoked authority, lost COMMIT and API death.
-Retain original request IDs and receipts across restart.
+[B03 #59](https://github.com/gonz0w/codevium/issues/59) merged in
+[#83](https://github.com/gonz0w/codevium/pull/83). Its
+[production server checks](docs/implementation/production-server.md)
+cover first-work publication and recovery. [B02 #51](https://github.com/gonz0w/codevium/issues/51)
+retains the wider [production gates](docs/milestones/B-production-server/README.md)
+under [ADR 0016](docs/adr/0016-production-server-priority.md).
 
 Follow the [release queue](docs/backlog/README.md#work-queue) for worker and
 delivery dependencies. Neither the local demonstration nor the staged results

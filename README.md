@@ -30,9 +30,10 @@ under ADR 0017. [B02's server capability](docs/implementation/production-server.
 provides current mTLS project discovery, verified binary content publication/reads
 and durable receipt recovery through PostgreSQL. Start with the [release queue](docs/backlog/README.md#work-queue).
 The [first-work workflow](docs/milestones/B-production-server/first-workflow.md)
-has [local and staged recovery evidence](https://github.com/gonz0w/codevium/issues/59#issuecomment-7333689398).
-Production activation, native worker qualification and full server load and
-restore testing remain open.
+passed [production-route recovery checks](https://github.com/gonz0w/codevium/issues/59#issuecomment-7677921978).
+Next, [N02](docs/implementation/worker-recovery.md) covers worker recovery
+and artifact capacity. Native qualification, full server load and restore
+testing remain open.
 
 **Current stage:** K01/K02 provide a native immutable source store, a protected
 local authority and authenticated agent clients. Three deterministic agents publish
