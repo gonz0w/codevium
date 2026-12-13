@@ -28,16 +28,11 @@ retrieval of the accepted revision after restart.
 **Production priority:** [B01 is admitted](docs/milestones/B-production-server/admission.md)
 under ADR 0017. [B02's server capability](docs/implementation/production-server.md)
 provides current mTLS project discovery, verified binary content publication/reads
-and durable receipt recovery through PostgreSQL. The local PR54 assembly also
-includes DB-time heartbeat renewal and its receipt recovery; its portable checks
-do not qualify the assembled PostgreSQL/platform behavior. The [approved first-work workflow](docs/milestones/B-production-server/first-workflow.md)
-now has staged PostgreSQL creation, claim, checkpoint, publication and retrieval
-source. Public activation, actual workflow qualification, workers
-and full production qualification remain
-open; the existing local implementation below is historical capability evidence.
-The [private revision transaction](docs/implementation/production-server.md#private-revision-transaction-increment)
-now supplies staged source verification and atomic PostgreSQL publication/receipt
-source; its public command route remains unsupported pending actual qualification.
+and durable receipt recovery through PostgreSQL. Start with the [release queue](docs/backlog/README.md#work-queue).
+The [first-work workflow](docs/milestones/B-production-server/first-workflow.md)
+has [local and staged recovery evidence](https://github.com/gonz0w/codevium/issues/59#issuecomment-7333689398).
+Production activation, native worker qualification and full server load and
+restore testing remain open.
 
 **Current stage:** K01/K02 provide a native immutable source store, a protected
 local authority and authenticated agent clients. Three deterministic agents publish

@@ -1,0 +1,146 @@
+{
+  "format": 1,
+  "issue": 64,
+  "method": "passive source and contract inspection only",
+  "date": "2026-10-31",
+  "research_base_commit": "1b325c93d76a59d72a485f0efec6c2259e72d4c0",
+  "inspected_candidate_head": "3dcb9992c8189ee04862fef4493b5032e36f1d5b",
+  "inspected_candidate_dirty": true,
+  "input_set_sha256": "5dfe55b0c25b2c0e2c354cb77cb2d7ba8d66428096ffe1b878b5bb197a8582bf",
+  "entries": [
+    {
+      "path": "docs/adr/0016-production-server-priority.md",
+      "sha256": "1374a81349eb83a465a024d74eaeaf91f1de060ebb507188f461d4084104f9b3",
+      "bytes": 5295,
+      "research_base_sha256": "1374a81349eb83a465a024d74eaeaf91f1de060ebb507188f461d4084104f9b3"
+    },
+    {
+      "path": "docs/adr/0017-production-server-contracts.md",
+      "sha256": "0b010ff2a4f4c42100a1021cdf9eab676f7ea23a32436cf714f6f8637703d8a5",
+      "bytes": 7072,
+      "research_base_sha256": "0b010ff2a4f4c42100a1021cdf9eab676f7ea23a32436cf714f6f8637703d8a5"
+    },
+    {
+      "path": "docs/implementation/agent-work.md",
+      "sha256": "48b44b3257bc6426a50cb20684605df46a29f34dd3ee8f6b20601b7af6674585",
+      "bytes": 13554,
+      "research_base_sha256": "48b44b3257bc6426a50cb20684605df46a29f34dd3ee8f6b20601b7af6674585"
+    },
+    {
+      "path": "docs/implementation/project-documents.md",
+      "sha256": "fec9f3e0cbb72060c9e1178eee63bf2eb591e531952b17fb025e207e67de1ff9",
+      "bytes": 5971,
+      "research_base_sha256": null
+    },
+    {
+      "path": "docs/implementation/validation.md",
+      "sha256": "dd99e69db0582b5580f07756aa4cba2dd04f40eb75c1195f4cade8227d3cea35",
+      "bytes": 13377,
+      "research_base_sha256": "dd99e69db0582b5580f07756aa4cba2dd04f40eb75c1195f4cade8227d3cea35"
+    },
+    {
+      "path": "docs/implementation/work-results.json",
+      "sha256": "99ec1ae99d7de0012690bd70826f0cdf6d213cfe5c25496c5fd489396ce17727",
+      "bytes": 585918,
+      "research_base_sha256": "99ec1ae99d7de0012690bd70826f0cdf6d213cfe5c25496c5fd489396ce17727"
+    },
+    {
+      "path": "docs/milestones/B-production-server/first-workflow.md",
+      "sha256": "f4da63c9d6cb388b69280f2a8cd183419d6cbf4b636dca440e581213daa4ae0b",
+      "bytes": 11107,
+      "research_base_sha256": "2b9c6d60a106964cde7f8a5c19d9d298b2bf79ab44a2abc4abf63d786d23c5de"
+    },
+    {
+      "path": "docs/milestones/M2-local-kernel/PRD.md",
+      "sha256": "1afc60062351f338f72b39bee61cf6839293ef6a8d810b16c3c3dc96ac251457",
+      "bytes": 10699,
+      "research_base_sha256": "1afc60062351f338f72b39bee61cf6839293ef6a8d810b16c3c3dc96ac251457"
+    },
+    {
+      "path": "docs/product/vision.md",
+      "sha256": "f17de2e0cfd57d8b2fdc37a48d34fc0813a5571086c65d1eb9f4c238cff29926",
+      "bytes": 9495,
+      "research_base_sha256": "d8af289e5f325d426b9bd4e6234a3660b255452bc31d5f7716100e25c1694028"
+    },
+    {
+      "path": "internal/server/revision_publication.go",
+      "sha256": "0a111c1e1aaf2d1e888d5950a1527e58cc51eaf823c28f86a4747d39a26b0acb",
+      "bytes": 24178,
+      "research_base_sha256": "5a09bfd4eddeddce31b2aefa747f351ed482a469092a0de659d32f6cc23ddc39"
+    },
+    {
+      "path": "internal/server/schema.sql",
+      "sha256": "ffd9dfa82641ae9fa82140d9ca0eeb20bbf38e4acf2b69e9ac5898f25596b606",
+      "bytes": 31006,
+      "research_base_sha256": "f7320c36315585fd8fab563c5bb3bc542d534e51558b4e826b37ce8700d72772"
+    },
+    {
+      "path": "internal/server/worker_allocation.go",
+      "sha256": "6db6e1c977e558acf1d6b8034ea816605f195dd5cb0824508bac580139bcee92",
+      "bytes": 19328,
+      "research_base_sha256": null
+    },
+    {
+      "path": "internal/server/worker_dispatch.go",
+      "sha256": "57ee68bf5edf6d78513cf4896ab0141a2abf2f2fc0faf47c4c2175aff535ef5f",
+      "bytes": 5807,
+      "research_base_sha256": null
+    },
+    {
+      "path": "internal/server/worker_enqueue.go",
+      "sha256": "71eccd1b2087e5fa9b82c0677599a3eafaf0d862790e418e91893727cc2771bc",
+      "bytes": 4213,
+      "research_base_sha256": null
+    },
+    {
+      "path": "internal/server/worker_reconcile.go",
+      "sha256": "7def2fa205884338a0ac556e659ce194153ce44f6a7efbe7cc2b6200a073e25d",
+      "bytes": 6845,
+      "research_base_sha256": null
+    },
+    {
+      "path": "internal/server/worker_supervisor.go",
+      "sha256": "4bb654ff087949a92302743670245e71ec64617a2c4fa34f6d7a370fdbe481a2",
+      "bytes": 17505,
+      "research_base_sha256": null
+    },
+    {
+      "path": "internal/server/workflow.go",
+      "sha256": "60a07a62c5fc2f510b0d433319c10808a1ebc224d757a40eff94cc2c766f4c68",
+      "bytes": 13303,
+      "research_base_sha256": "cd0bb91ab2f341fa9b5730876e56e3cfbde553172a26d42fcf8bd35fc0dd96f9"
+    },
+    {
+      "path": "internal/server/workflow_create.go",
+      "sha256": "face475160344e555e20dd5c6813ea914f0cfb4068c565cfcc07144b80333c61",
+      "bytes": 6113,
+      "research_base_sha256": "5f6b2d5a9e7ba5259737e5e148ad044a3253ff59a0679f3438da8ac838a2dd76"
+    },
+    {
+      "path": "internal/server/workflow_task.go",
+      "sha256": "fa577a3c52f5c95564b239cd54178006a8dcb000047b15d127332128d40de716",
+      "bytes": 12754,
+      "research_base_sha256": "c4802a1d6db066e63c2826008d8ec90ea429099dba9eb89068af1b0dd83d70ff"
+    },
+    {
+      "path": "internal/wire/wire.go",
+      "sha256": "e3263cfde60a319913e3441c58bc9cb5ade3f75752bbb950fe0f79dc35107d87",
+      "bytes": 6073,
+      "research_base_sha256": "e3263cfde60a319913e3441c58bc9cb5ade3f75752bbb950fe0f79dc35107d87"
+    },
+    {
+      "path": "internal/worker/contracts.go",
+      "sha256": "70bb39b3029fb43b58a62da75bffb832c929c5dd3d73961d4a50e08cf27ec45d",
+      "bytes": 5939,
+      "research_base_sha256": null
+    },
+    {
+      "path": "internal/worker/run.go",
+      "sha256": "5d3de0199107a872546beae53858a291975e23a64c1f5497ea0dfc0c625f9197",
+      "bytes": 7882,
+      "research_base_sha256": null
+    }
+  ],
+  "evidence_limit": "Hashes identify the retained unpublished source bytes. They do not publish or qualify those bytes, or reproduce them from the research base alone. No mechanism execution was performed.",
+  "temper_revision": "cf928f4120b687f34f1b1f974603a4979b5b874c"
+}
