@@ -82,6 +82,11 @@ fixture. Check links, navigation, commands, and the rendered result. Record
 actual checks and limitations in the work item or review, as described in
 [verification](verification.md).
 
+For a changed procedure, start at the entry point a reader would use. Follow the
+instructions on the supported version. Match control labels, commands, and
+expected results to what appears. Exercise relevant recovery when the change
+affects it. Check that screenshots describe the same version and state.
+
 Automated checks can detect broken links and missing fields. They cannot prove
 that instructions are safe, complete, comprehensible, or formally STE-compliant.
 Review those properties directly. Update documentation with the behavior it

@@ -62,9 +62,9 @@ Follow the project's existing authority and verification requirements.
 A project may keep small rules inline or use selected modules: ordinary documents
 that each own one coherent policy. Keep `PROJECT.md` as the entry point to the
 purpose, decision owner, adopted sources, selected modules and local choices.
-Read the selected modules before affected work. A directory of files does not
-select them. Shared technical profiles can come from any suitable retained,
-versioned source; the portable method requires no particular standards provider.
+Keep the local startup section small and include routes to the selected rules
+and current exceptions. Shared technical profiles can come from any suitable
+retained, versioned source.
 
 | Home | Owns |
 | --- | --- |
@@ -99,6 +99,28 @@ expired exceptions as labeled history or links, without requiring readers to
 interpret them as current permission. An exception's expiry removes its allowance;
 it does not erase the original requirement or renew an attempt. A future date
 alone cannot establish that an event-limited exception is still active.
+
+## Route selected rules by action
+
+Selection establishes which rules can apply and whether required dependencies
+are valid. Reading applicability identifies the requirements that govern a
+specific action. In the existing selection record, give each module's trigger
+and canonical path or section. For a small inline policy, section links are
+enough. Link current exceptions at the actions they affect and place superseded
+history in a clearly labeled section or linked record.
+
+Before acting, follow the local route and read the applicable provisions and
+prerequisite sections. For a selected dependency, establish its required
+selection and compatibility, then read any provisions that govern the action.
+A link back to the project entry point can be resolved against the current
+startup section. Reciprocal links do not imply that every module must be read
+at once. If a real prerequisite cycle prevents establishing applicability,
+compatibility, or authority, stop dependent work and have the owner resolve it.
+
+Review the [reading paths](workflow.md#find-the-guidance-for-your-next-step) when
+adding or changing a local selection. If the route's trigger is unclear or a
+changed contract touches several modules, inspect the relevant sections before
+classifying the action. A context budget cannot waive an applicable rule.
 
 ## Select checks and execution separately
 

@@ -4,8 +4,9 @@ description = "Investigate complex reasoning, architecture, failures, or assigne
 model = "gpt-6-astra"
 model_reasoning_effort = "high"
 developer_instructions = """
-Read the project agent entry point, applicable policy, and assigned work item with
-its discussion. Use the lead's bounded handoff: question, inputs, constraints,
+Read the project entry point, its startup policy, and the assigned work item with
+its discussion. Follow the reading paths for your assigned step before acting.
+Use the lead's bounded handoff: question, inputs, constraints,
 decision criteria, expected output, and checks. Stop affected work if required
 policy is missing or conflicting, and report the question to the lead.
 
