@@ -13,7 +13,6 @@ import (
 	"time"
 
 	"github.com/gonz0w/codevium/internal/source"
-	"github.com/gonz0w/codevium/internal/wire"
 	"github.com/gonz0w/codevium/internal/worker"
 	"github.com/jackc/pgx/v5"
 )
@@ -61,17 +60,19 @@ type workerSQLReservation struct {
 	failed, held, finished, allocationUnknown bool
 }
 
-// One named original claim, then the same concrete application execution path.
-// Missing native/oracle capability refuses before even committing the claim.
-func (s *Server) dispatchAndRunWorker(ctx context.Context, certs []*x509.Certificate, project, jobID string, claim wire.Command, p worker.Profile, h workerHostConfig, native workerNativeSupervisor, oracle worker.Oracle) (worker.Result, workerRunSnapshot, error) {
+// A single named dispatch retains the original replay/reclaim semantics.
+// A set of pre-matched ready tasks competes for one available facility.
+func (s *Server) dispatchAndRunWorker(ctx context.Context, certs []*x509.Certificate, offers []workerOffer, p worker.Profile, h workerHostConfig, native workerNativeSupervisor, oracle worker.Oracle) (worker.Result, workerRunSnapshot, error) {
 	if !s.worker || native == nil || oracle == nil {
 		return worker.Result{}, workerRunSnapshot{}, worker.ErrUnavailable
 	}
-	packet, err := s.prepareWorkerDispatch(ctx, certs, project, jobID, claim, p)
+	selected, packet, err := s.prepareWorkerTurn(ctx, certs, offers, p)
 	if err != nil {
-		return worker.Result{}, workerRunSnapshot{}, err
+		return worker.Result{}, workerRunSnapshot{Selected: selected}, err
 	}
-	return s.runPreparedWorker(ctx, certs, packet, p, h, native, oracle)
+	result, snapshot, err := s.runPreparedWorker(ctx, certs, packet, p, h, native, oracle)
+	snapshot.Selected = selected
+	return result, snapshot, err
 }
 
 type workerSQLGuest struct {
@@ -81,6 +82,8 @@ type workerSQLGuest struct {
 	exchanged   atomic.Bool
 }
 type workerRunSnapshot struct {
+	// Resolve this exact assignment on a lost claim/prepare reply.
+	Selected                        workerOffer
 	Allocation                      *workerAllocation
 	OriginalArtifactRequest         *workerArtifactInput
 	Retirements                     []worker.Retirement

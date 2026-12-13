@@ -1,0 +1,14 @@
+=== RUN   TestPostgresResilienceAPI
+    integration_test.go:666: four workers verified 350 claims, 200 projects, max opportunity gap 200, locked project and task skipped in 27.111024ms, worker peak RSS sum 79949824 bytes
+    integration_test.go:667: fresh anchor refused restored authority, 34 application tables and 405 blobs verified, 201995 portable bytes in 663.271966ms
+    integration_test.go:667: HTTP at 0s: 15000 scheduled, 14998 completed within window, outcomes map[content:4990 receipt:4990 replay:4990 write:30], p95 9.239647ms p99 22.823782ms max lag 29.188995ms drain 13.134059ms
+    integration_test.go:667: HTTP at 30s: 30000 scheduled, 29991 completed within window, outcomes map[content:9980 receipt:9980 replay:9980 write:60], p95 14.468073ms p99 48.155192ms max lag 99.716107ms drain 4.586912ms
+    integration_test.go:667: HTTP at 1m0s: 15000 scheduled, 14998 completed within window, outcomes map[content:4990 receipt:4990 replay:4990 write:30], p95 9.354675ms p99 19.821366ms max lag 91.122462ms drain 1.656202ms
+    integration_test.go:667: all 60000 scheduled responses verified, snapshot receipts 42, final receipts 122
+    integration_test.go:131: Linux control kernel high-water RSS bytes: 26701824
+    integration_test.go:581: Linux API process 3 kernel high-water RSS bytes: 26701824
+    integration_test.go:581: Linux API process 2 kernel high-water RSS bytes: 21512192
+    integration_test.go:581: Linux API process 1 kernel high-water RSS bytes: 21757952
+    integration_test.go:485: conservative sum of all API process high-water RSS bytes (including restart): 69971968
+--- PASS: TestPostgresResilienceAPI (98.43s)
+PASS

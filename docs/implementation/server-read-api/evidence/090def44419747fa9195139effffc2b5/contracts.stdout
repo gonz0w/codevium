@@ -1,0 +1,77 @@
+=== RUN   TestPostgresSustainedAPI
+    integration_test.go:682: HTTP at 0s: 15000 scheduled, 14998 completed within window, outcomes map[content:4991 receipt:4988 replay:4991 write:30], p95 8.106529ms p99 11.775914ms max lag 10.884539ms drain 2.052196ms
+    integration_test.go:682: HTTP at 30s: 30000 scheduled, 29993 completed within window, outcomes map[content:9981 receipt:9978 replay:9981 write:60], p95 12.987295ms p99 42.199167ms max lag 14.868418ms drain 3.3692ms
+    integration_test.go:682: HTTP at 1m0s: 15000 scheduled, 14997 completed within window, outcomes map[content:4990 receipt:4988 replay:4992 write:30], p95 8.70773ms p99 20.156853ms max lag 19.974345ms drain 2.701972ms
+    integration_test.go:682: HTTP at 1m30s: 15000 scheduled, 14999 completed within window, outcomes map[content:4991 receipt:4990 replay:4989 write:30], p95 7.408409ms p99 12.868855ms max lag 5.055003ms drain 3.719772ms
+    integration_test.go:682: HTTP at 2m0s: 15000 scheduled, 14998 completed within window, outcomes map[content:4992 receipt:4987 replay:4991 write:30], p95 7.393422ms p99 18.983422ms max lag 35.055787ms drain 2.248768ms
+    integration_test.go:682: HTTP at 2m30s: 15000 scheduled, 14998 completed within window, outcomes map[content:4988 receipt:4990 replay:4992 write:30], p95 6.879443ms p99 7.761222ms max lag 3.361855ms drain 4.643212ms
+    integration_test.go:682: HTTP at 3m0s: 15000 scheduled, 14998 completed within window, outcomes map[content:4945 read/429:93 receipt:4944 replay:4939 replay/429:49 write:30], p95 8.995799ms p99 561.215215ms max lag 418.865893ms drain 3.643013ms
+    integration_test.go:682: response or arrival mismatch
+    integration_test.go:682: HTTP at 3m30s: 15000 scheduled, 14997 completed within window, outcomes map[content:4991 receipt:4987 replay:4992 write:30], p95 8.199219ms p99 9.734477ms max lag 6.132694ms drain 2.113282ms
+    integration_test.go:682: HTTP at 4m0s: 15000 scheduled, 14998 completed within window, outcomes map[content:4989 receipt:4990 replay:4991 write:30], p95 13.604208ms p99 145.598122ms max lag 156.725182ms drain 5.631819ms
+    integration_test.go:682: HTTP at 4m30s: 15000 scheduled, 14999 completed within window, outcomes map[content:4992 receipt:4988 replay:4990 write:30], p95 101.771768ms p99 252.09692ms max lag 167.789527ms drain 1.239295ms
+    integration_test.go:682: HTTP at 5m0s: 15000 scheduled, 14997 completed within window, outcomes map[content:4990 receipt:4988 replay:4992 write:30], p95 9.746413ms p99 18.588075ms max lag 13.058371ms drain 3.259812ms
+    integration_test.go:682: HTTP at 5m30s: 30000 scheduled, 29992 completed within window, outcomes map[content:9907 read/429:154 receipt:9899 replay:9906 replay/429:74 write:60], p95 90.059596ms p99 346.508916ms max lag 91.952101ms drain 4.232233ms
+    integration_test.go:682: response or arrival mismatch
+    integration_test.go:682: HTTP at 6m0s: 15000 scheduled, 14997 completed within window, outcomes map[content:4988 receipt:4990 replay:4992 write:30], p95 14.647585ms p99 24.524573ms max lag 20.526216ms drain 5.50227ms
+    integration_test.go:682: HTTP at 6m30s: 15000 scheduled, 14998 completed within window, outcomes map[content:4954 read/429:82 receipt:4946 replay:4948 replay/429:40 write:29 write/429:1], p95 23.18489ms p99 556.254346ms max lag 351.911987ms drain 2.20869ms
+    integration_test.go:682: response or arrival mismatch
+    integration_test.go:682: HTTP at 7m0s: 15000 scheduled, 14998 completed within window, outcomes map[content:4991 receipt:4987 replay:4992 write:30], p95 13.009564ms p99 53.298536ms max lag 43.048978ms drain 1.545167ms
+    integration_test.go:682: HTTP at 7m30s: 15000 scheduled, 14998 completed within window, outcomes map[content:4642 read/429:688 receipt:4649 replay:4635 replay/429:356 write:27 write/429:3], p95 1.044194892s p99 2.214898615s max lag 2.248329213s drain 4.197946ms
+    integration_test.go:682: response or arrival mismatch
+    integration_test.go:682: steady HTTP component budget exceeded
+    integration_test.go:682: HTTP at 8m0s: 15000 scheduled, 14998 completed within window, outcomes map[content:4992 receipt:4988 replay:4990 write:30], p95 9.326562ms p99 21.42703ms max lag 14.21877ms drain 2.595636ms
+    integration_test.go:682: HTTP at 8m30s: 15000 scheduled, 14997 completed within window, outcomes map[content:4990 receipt:4988 replay:4992 write:30], p95 8.521466ms p99 11.681648ms max lag 7.828163ms drain 3.333857ms
+    integration_test.go:682: HTTP at 9m0s: 15000 scheduled, 14998 completed within window, outcomes map[content:4991 receipt:4990 replay:4989 write:30], p95 8.525042ms p99 10.30084ms max lag 9.323167ms drain 3.913216ms
+    integration_test.go:682: HTTP at 9m30s: 15000 scheduled, 14999 completed within window, outcomes map[content:4992 receipt:4987 replay:4991 write:30], p95 9.188308ms p99 14.296113ms max lag 8.368092ms drain 1.927882ms
+    integration_test.go:682: HTTP at 10m0s: 15000 scheduled, 14996 completed within window, outcomes map[content:4988 receipt:4990 replay:4992 write:30], p95 8.19289ms p99 10.940135ms max lag 5.797113ms drain 7.628472ms
+    integration_test.go:682: HTTP at 10m30s: 30000 scheduled, 29991 completed within window, outcomes map[content:9893 read/429:184 receipt:9883 replay:9898 replay/429:82 write:60], p95 107.52939ms p99 347.342998ms max lag 173.249698ms drain 11.767454ms
+    integration_test.go:682: response or arrival mismatch
+    integration_test.go:682: HTTP at 11m0s: 15000 scheduled, 14998 completed within window, outcomes map[content:4989 receipt:4990 replay:4991 write:30], p95 10.387892ms p99 16.536954ms max lag 13.023039ms drain 6.334025ms
+    integration_test.go:682: HTTP at 11m30s: 15000 scheduled, 14998 completed within window, outcomes map[content:4992 receipt:4988 replay:4990 write:30], p95 10.58722ms p99 22.189657ms max lag 55.624966ms drain 2.410821ms
+    integration_test.go:682: HTTP at 12m0s: 15000 scheduled, 14996 completed within window, outcomes map[content:4990 receipt:4988 replay:4992 write:30], p95 10.059839ms p99 16.748829ms max lag 23.368694ms drain 3.713931ms
+    integration_test.go:682: HTTP at 12m30s: 15000 scheduled, 14998 completed within window, outcomes map[content:4991 receipt:4990 replay:4989 write:30], p95 9.431013ms p99 14.74469ms max lag 10.426669ms drain 5.057889ms
+    integration_test.go:682: HTTP at 13m0s: 15000 scheduled, 14998 completed within window, outcomes map[content:4992 receipt:4987 replay:4991 write:30], p95 8.924427ms p99 10.853445ms max lag 4.830276ms drain 2.321977ms
+    integration_test.go:682: HTTP at 13m30s: 15000 scheduled, 14998 completed within window, outcomes map[content:4988 receipt:4990 replay:4992 write:30], p95 8.937731ms p99 10.593976ms max lag 3.419146ms drain 3.532977ms
+    integration_test.go:682: HTTP at 14m0s: 15000 scheduled, 14996 completed within window, outcomes map[content:4992 receipt:4990 replay:4988 write:30], p95 16.94747ms p99 50.730358ms max lag 36.416204ms drain 7.10277ms
+    integration_test.go:682: HTTP at 14m30s: 15000 scheduled, 14998 completed within window, outcomes map[content:4991 receipt:4987 replay:4992 write:30], p95 12.058237ms p99 31.126488ms max lag 52.218305ms drain 2.168087ms
+    integration_test.go:682: HTTP at 15m0s: 15000 scheduled, 14997 completed within window, outcomes map[content:4989 receipt:4990 replay:4991 write:30], p95 9.637432ms p99 23.611909ms max lag 21.797552ms drain 16.358632ms
+    integration_test.go:682: HTTP at 15m30s: 30000 scheduled, 29995 completed within window, outcomes map[content:9914 read/429:130 receipt:9914 replay:9912 replay/429:70 write:60], p95 52.379666ms p99 236.690529ms max lag 308.510523ms drain 7.359241ms
+    integration_test.go:682: response or arrival mismatch
+    integration_test.go:682: HTTP at 16m0s: 15000 scheduled, 14998 completed within window, outcomes map[content:4991 receipt:4990 replay:4989 write:30], p95 10.394905ms p99 31.251724ms max lag 55.576611ms drain 5.401724ms
+    integration_test.go:682: HTTP at 16m30s: 15000 scheduled, 14998 completed within window, outcomes map[content:4992 receipt:4987 replay:4991 write:30], p95 9.215641ms p99 11.524682ms max lag 8.884406ms drain 2.381569ms
+    integration_test.go:682: HTTP at 17m0s: 15000 scheduled, 14997 completed within window, outcomes map[content:4988 receipt:4990 replay:4992 write:30], p95 9.436899ms p99 12.251426ms max lag 25.70776ms drain 6.213834ms
+    integration_test.go:682: HTTP at 17m30s: 15000 scheduled, 14998 completed within window, outcomes map[content:4992 receipt:4990 replay:4988 write:30], p95 9.313548ms p99 11.642552ms max lag 15.123907ms drain 1.328072ms
+    integration_test.go:682: HTTP at 18m0s: 15000 scheduled, 14998 completed within window, outcomes map[content:4991 receipt:4987 replay:4992 write:30], p95 9.514501ms p99 11.43514ms max lag 3.000441ms drain 2.40624ms
+    integration_test.go:682: HTTP at 18m30s: 15000 scheduled, 14998 completed within window, outcomes map[content:4989 receipt:4990 replay:4991 write:30], p95 10.831381ms p99 91.054355ms max lag 52.653394ms drain 5.679221ms
+    integration_test.go:682: HTTP at 19m0s: 15000 scheduled, 14998 completed within window, outcomes map[content:4992 receipt:4988 replay:4990 write:30], p95 9.602103ms p99 12.518162ms max lag 7.643488ms drain 2.190071ms
+    integration_test.go:682: HTTP at 19m30s: 15000 scheduled, 14996 completed within window, outcomes map[content:4990 receipt:4988 replay:4992 write:30], p95 10.092397ms p99 102.69668ms max lag 168.351553ms drain 4.555374ms
+    integration_test.go:682: HTTP at 20m0s: 15000 scheduled, 14998 completed within window, outcomes map[content:4991 receipt:4990 replay:4989 write:30], p95 9.190023ms p99 11.150974ms max lag 5.313125ms drain 5.62566ms
+    integration_test.go:682: HTTP at 20m30s: 30000 scheduled, 29996 completed within window, outcomes map[content:9980 receipt:9977 replay:9983 write:60], p95 12.401056ms p99 22.570942ms max lag 69.124072ms drain 8.027266ms
+    integration_test.go:682: HTTP at 21m0s: 15000 scheduled, 14998 completed within window, outcomes map[content:4983 read/429:18 receipt:4981 replay:4982 replay/429:6 write:30], p95 98.130318ms p99 434.443132ms max lag 181.182307ms drain 2.118054ms
+    integration_test.go:682: response or arrival mismatch
+    integration_test.go:682: HTTP at 21m30s: 15000 scheduled, 14999 completed within window, outcomes map[content:4991 receipt:4987 replay:4992 write:30], p95 6.864288ms p99 7.738118ms max lag 3.515978ms drain 1.381785ms
+    integration_test.go:682: HTTP at 22m0s: 15000 scheduled, 14998 completed within window, outcomes map[content:4989 receipt:4990 replay:4991 write:30], p95 14.34458ms p99 31.300582ms max lag 52.333044ms drain 7.030636ms
+    integration_test.go:682: HTTP at 22m30s: 15000 scheduled, 14999 completed within window, outcomes map[content:4992 receipt:4988 replay:4990 write:30], p95 8.043857ms p99 10.375955ms max lag 5.503196ms drain 3.039325ms
+    integration_test.go:682: HTTP at 23m0s: 15000 scheduled, 14997 completed within window, outcomes map[content:4990 receipt:4988 replay:4992 write:30], p95 9.374051ms p99 16.296558ms max lag 16.631086ms drain 2.370266ms
+    integration_test.go:682: HTTP at 23m30s: 15000 scheduled, 14999 completed within window, outcomes map[content:4991 receipt:4990 replay:4989 write:30], p95 9.569822ms p99 14.370057ms max lag 5.139228ms drain 3.64119ms
+    integration_test.go:682: HTTP at 24m0s: 15000 scheduled, 14998 completed within window, outcomes map[content:4992 receipt:4987 replay:4991 write:30], p95 9.760422ms p99 20.850686ms max lag 12.934372ms drain 2.057869ms
+    integration_test.go:682: HTTP at 24m30s: 15000 scheduled, 14996 completed within window, outcomes map[content:4988 receipt:4990 replay:4992 write:30], p95 10.958354ms p99 108.637674ms max lag 85.501895ms drain 9.714747ms
+    integration_test.go:682: HTTP at 25m0s: 15000 scheduled, 14999 completed within window, outcomes map[content:4992 receipt:4990 replay:4988 write:30], p95 9.080337ms p99 22.39007ms max lag 36.189409ms drain 2.145862ms
+    integration_test.go:682: HTTP at 25m30s: 30000 scheduled, 29996 completed within window, outcomes map[content:9980 receipt:9977 replay:9983 write:60], p95 9.049208ms p99 14.451122ms max lag 5.428245ms drain 6.6203ms
+    integration_test.go:682: HTTP at 26m0s: 15000 scheduled, 14998 completed within window, outcomes map[content:4992 receipt:4988 replay:4990 write:30], p95 7.94875ms p99 11.388542ms max lag 4.034496ms drain 1.552905ms
+    integration_test.go:682: HTTP at 26m30s: 15000 scheduled, 14997 completed within window, outcomes map[content:4929 read/429:119 receipt:4930 replay:4937 replay/429:55 write:29 write/429:1], p95 14.096759ms p99 732.37958ms max lag 277.702023ms drain 2.28723ms
+    integration_test.go:682: response or arrival mismatch
+    integration_test.go:682: HTTP at 27m0s: 15000 scheduled, 14999 completed within window, outcomes map[content:4991 receipt:4990 replay:4989 write:30], p95 8.129622ms p99 22.059571ms max lag 18.593609ms drain 4.285133ms
+    integration_test.go:682: HTTP at 27m30s: 15000 scheduled, 14994 completed within window, outcomes map[content:4992 receipt:4987 replay:4991 write:30], p95 9.386473ms p99 23.389802ms max lag 48.71205ms drain 13.958675ms
+    integration_test.go:682: HTTP at 28m0s: 15000 scheduled, 14996 completed within window, outcomes map[content:4988 receipt:4990 replay:4992 write:30], p95 9.28914ms p99 15.333029ms max lag 30.522974ms drain 6.472084ms
+    integration_test.go:682: HTTP at 28m30s: 15000 scheduled, 14997 completed within window, outcomes map[content:4992 receipt:4990 replay:4988 write:30], p95 10.434231ms p99 15.119151ms max lag 9.011703ms drain 3.543716ms
+    integration_test.go:682: HTTP at 29m0s: 15000 scheduled, 14997 completed within window, outcomes map[content:4991 receipt:4987 replay:4992 write:30], p95 12.728584ms p99 24.769861ms max lag 27.768179ms drain 3.533136ms
+    integration_test.go:682: HTTP at 29m30s: 15000 scheduled, 14998 completed within window, outcomes map[content:4989 receipt:4990 replay:4991 write:30], p95 8.707044ms p99 19.876383ms max lag 10.601136ms drain 4.608861ms
+    integration_test.go:138: Linux control kernel high-water RSS bytes: 338960384
+    integration_test.go:593: Linux API process 3 kernel high-water RSS bytes: 337743872
+    integration_test.go:593: Linux API process 2 kernel high-water RSS bytes: 101855232
+    integration_test.go:593: Linux API process 1 kernel high-water RSS bytes: 103329792
+    integration_test.go:497: conservative sum of all API process high-water RSS bytes (including restart): 542928896
+--- FAIL: TestPostgresSustainedAPI (1808.84s)
+FAIL

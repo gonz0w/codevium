@@ -7,7 +7,9 @@ Continue [B02 #51](https://github.com/gonz0w/codevium/issues/51) with the
 [B03 #59](https://github.com/gonz0w/codevium/issues/59) merged in
 [#83](https://github.com/gonz0w/codevium/pull/83). Build on the
 [publication and recovery evidence](docs/implementation/production-server.md)
-to verify isolation, worker fairness, restore and sustained load under
+and the [worker, restore and HTTP results](docs/implementation/production-server.md#worker-turns-local-restore-and-http-load).
+Investigate the sustained overload and tail-latency failure before claiming
+capacity. Keep independent restore and real worker service gates open under
 [ADR 0016](docs/adr/0016-production-server-priority.md).
 
 [N02 #60](https://github.com/gonz0w/codevium/issues/60) stays open under

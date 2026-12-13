@@ -470,3 +470,111 @@ records 15.19 s for the contract. [Cleanup](server-read-api/cleanup-all.json)
 confirmed removal of the owned container, volume and private directory.
 These timings describe individual requests. The full BS-T01/02 matrix,
 multi-worker fairness, off-host restore and CV-T17 capacity remain open.
+
+## Worker turns, local restore and HTTP load
+
+[B02 #51](https://github.com/gonz0w/codevium/issues/51) · December 13, 2026.
+The [component plan](https://github.com/gonz0w/codevium/issues/51#issuecomment-7680757701)
+and [longer HTTP window](https://github.com/gonz0w/codevium/issues/51#issuecomment-7681082552)
+apply the [admitted budgets](../milestones/B-production-server/budgets.json).
+**Sustained HTTP qualification failed.** Keep BS-T04, BS-T08, BS-T09 and
+CV-T17 open.
+
+### Worker selection
+
+The [private supervisor](../../internal/server/worker_supervisor.go) takes
+original named assignments matched to the available facility and profile.
+A single assignment preserves directed recovery. For a batch the
+[selector](../../internal/server/worker_turn.go) reads the runner's eligible
+projects in ticket order, then authenticates each project again. It reserves
+the original request before locking the objective, task and queue in that
+order. A skipped lock or changed ticket rolls the reservation back. An actual
+claim attempt returns the selected identity even on an ambiguous commit.
+Resolve the original request before scheduling more work. A sequence gap is
+neither an attempt epoch nor evidence of dispatch. Successful ready worker
+claims update the queue ticket, active count, slot, lease, epoch and receipt
+in one transaction. No public worker route or native facility was enabled.
+
+The [reviewed resilience run](server-read-api/evidence/b17f2ed197114006a0eaabdf98db41b6/contracts.stdout)
+used 200 SQL-seeded projects. Ten had 16 jobs each and 190 had one each.
+An initial controller probe skipped a held queue, task and objective to
+claim independent work in 31.18 ms. Four separate runner processes competed
+for the remainder. All 350 tasks reached epoch and attempt one with 350
+committed claims, correct project counters and 400 free queue slots. The
+largest gap in successful dispatch opportunities was **200**, at the limit.
+The test also checked missing execution authority and stale version rollback.
+This measures ready-task claims. Build throughput, execution-slot scheduling,
+repeated refill, cancellation, claimant loss and drain under real service
+remain separate gates.
+
+### Restore under live traffic
+
+At 35 s of a 90 s two-project mTLS run, the driver exported a repeatable-read
+snapshot and passed it to PostgreSQL 18.6 `pg_dump` for schema `codevium`
+alone. It bounded the archive at 32 MiB while streaming and restored it in a
+single transaction into a new database on the same instance. All 34 application
+tables matched by ordered row hashes. The driver separately checked 405
+blob hashes and lengths. The snapshot contained 42 actor receipts and the
+live database finished with 122. A fresh inactive anchor denied authentication.
+The local copy and checks took 0.812 s. This is a denial and consistency test
+with fixture authority and shared cluster roles. It leaves independent backup
+storage, new logins, current signed witness reconciliation, outstanding
+effects, activation, and off-host RPO/RTO unqualified.
+
+### Thirty-minute HTTP result
+
+The [sustained run](server-read-api/evidence/090def44419747fa9195139effffc2b5/contracts.stdout)
+used two real API processes, 2,000 distinct mTLS identities, 200 projects and
+one outstanding request per identity. Seeded shuffled client phases used
+500 scheduled requests/s for 270 s and 1,000/s for 30 s in each five-minute
+cycle. The six bursts began 30 s into each cycle. Latency includes scheduling
+lag. Late arrivals remained scheduled. The test counted each response once
+without retrying overloads.
+
+| Scheduled phase | Requests | Verified successes | HTTP 429 |
+| --- | ---: | ---: | ---: |
+| Steady | 810,000 | 808,489 | 1,511 |
+| Bursts | 180,000 | 179,306 | 694 |
+| Total | 990,000 | 987,795 | 2,205 |
+
+The 60 windows account for all arrivals. Successes comprise 328,644 binary
+reads, 328,526 receipt reads, 328,650 exact PUT replays and 1,975 new PUT
+receipts for existing 8 KiB content. The 429 responses covered 1,468 reads,
+732 replays and five new writes. The SQL count matched 2,000 setup receipts
+plus the successful new writes across all projects and identities. Per-project
+charges stayed at one object each. This checks aggregate durable counts.
+
+Eight windows saw overload. In the steady window starting at 7 min 30 s,
+p95 was 1.044 s and p99 was 2.215 s against 250 ms and 1 s targets. Maximum
+arrival lag was 2.248 s in that window. The longest gap between independent
+[resource samples](server-read-api/evidence/090def44419747fa9195139effffc2b5/resources.json)
+was 4.498 s near the same interval. All windows drained within 17 ms of
+their scheduled ends. A timing gap alone cannot identify which process stalled.
+Keep the [failed receipt](server-read-api/evidence/090def44419747fa9195139effffc2b5/result.json).
+Next distinguish client wake-up lag, VM pauses, API admission and pool waits
+with synchronized traces on separate load and server resources. Preserve
+the same arrival times and admission caps. Measure retry debt separately.
+
+This subset omits leased tasks, full history and revision traffic, the hot
+mutation mix and the concurrent execution, governance and delivery lane.
+The 2-vCPU, 768 MiB PostgreSQL container is below the qualification topology.
+
+### Reproduction and scope
+
+Use the owned Linux ARM64 lab described above. Run the following modes serially
+with a fresh measurement budget. The default publication test stays unchanged.
+
+| Command suffix for `python3 tools/server-contracts.py` | Evidence |
+| --- | --- |
+| `--resilience` | [Initial probe](server-read-api/evidence/4f52690b624b45a6b4572572f7e98cc6/result.json) and [rerun after lock-order and streaming fixes](server-read-api/evidence/b17f2ed197114006a0eaabdf98db41b6/result.json) |
+| `--http-window preflight` | [90-second credential and traffic preflight](server-read-api/evidence/0a2be64ad80c4b7c8db92f701d35ae04/contracts.stdout) |
+| `--http-window sustained` | [1,800-second HTTP window](server-read-api/evidence/090def44419747fa9195139effffc2b5/contracts.stdout) |
+| No suffix | [Publication, lost reply and restart regression](server-read-api/evidence/064e414750044b61aed0608dcb254884/contracts.stdout) |
+
+Only the sustained mode extends disposable server and database certificate
+validity to 35 minutes and sets a 1,950 s test timeout with a 2,100 s
+container fail-safe. The five [recorded runs](server-read-api/results.json)
+used 2,126.70 of 2,400 measured seconds. All five [owned labs](server-read-api/cleanup-all.json)
+were removed. Earlier probes keep their original source bindings. The
+reviewed resilience, sustained and publication runs used the same executable
+inputs on base `835ca4f`.

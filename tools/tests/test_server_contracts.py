@@ -58,6 +58,32 @@ class NativeServerEvidence(unittest.TestCase):
             with self.subTest(output=output), self.assertRaises(ValueError):
                 SERVER.require_test_pass(output, test)
 
+    def test_http_windows_reject_wrong_duration_and_missing_or_duplicate_proofs(self):
+        for window, total in [('preflight', 60000), ('sustained', 990000)]:
+            test = SERVER.contract_test(False, False, window=window)
+            passed = f'--- PASS: {test} (1811s)'
+            marker = f'verified {total} scheduled HTTP outcomes, 2000 identities, 200 projects,'
+            SERVER.require_test_pass(marker + '\n' + passed, test)
+            for wrong in ('', marker.replace(str(total), '500'), marker * 2):
+                with self.assertRaises(ValueError):
+                    SERVER.require_test_pass(wrong + '\n' + passed, test)
+            with self.assertRaises(ValueError):
+                SERVER.contract_test(False, False, resilience=True, window=window)
+
+    def test_resilience_requires_its_own_run_and_all_three_proofs(self):
+        case = SERVER.contract_test(False, False, resilience=True)
+        self.assertEqual(case, 'TestPostgresResilienceAPI')
+        for flags in ((True, False, False), (False, True, False), (False, False, True)):
+            with self.assertRaises(ValueError):
+                SERVER.contract_test(*flags, resilience=True)
+        markers = ['four workers verified 350 claims', 'fresh anchor refused restored authority',
+                   'all 60000 scheduled responses verified', f'--- PASS: {case} (101s)']
+        SERVER.require_test_pass('\n'.join(markers), case)
+        for marker in markers:
+            for change in ('', marker + '\n' + marker):
+                with self.assertRaises(ValueError):
+                    SERVER.require_test_pass('\n'.join(markers).replace(marker, change), case)
+
     def test_worker_custody_uses_its_own_case_and_exact_measurement(self):
         test = SERVER.contract_test(False, False, True)
         self.assertEqual(test, 'TestPostgresWorkerRecoveryAPI')

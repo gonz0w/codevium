@@ -234,6 +234,12 @@ func (s *Server) workflowCommand(ctx context.Context, certs []*x509.Certificate,
 // tx/state are supplied only by current project/action authentication in the
 // application. Tests use the same transaction code through pgx's boundary.
 func (s *Server) workflowTransaction(ctx context.Context, tx pgx.Tx, state session, project string, c wire.Command) ([]byte, string, bool, error) {
+	return s.workflowTransactionAtTurn(ctx, tx, state, project, c, nil)
+}
+
+// Only the internal ready-task selector supplies an ordering ticket. Reserve
+// the same request identity before taking any objective, task or queue locks.
+func (s *Server) workflowTransactionAtTurn(ctx context.Context, tx pgx.Tx, state session, project string, c wire.Command, turn *queueTurn) ([]byte, string, bool, error) {
 	if c.Action == "heartbeat" {
 		return s.heartbeatTransaction(ctx, tx, state, project, c)
 	}
@@ -279,6 +285,11 @@ func (s *Server) workflowTransaction(ctx context.Context, tx pgx.Tx, state sessi
 			return nil, "", false, err
 		}
 		return body, state.incarnation, true, nil
+	}
+	if turn != nil {
+		if err := turn.lock(ctx, tx, c); err != nil {
+			return nil, "", false, err
+		}
 	}
 	now, err := workflowTime(ctx, tx, state, c)
 	if err != nil {

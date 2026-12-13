@@ -72,6 +72,16 @@ func (s *Server) prepareWorkerDispatch(ctx context.Context, certs []*x509.Certif
 	if err != nil {
 		return zero, err
 	}
+	return s.prepareClaimedWorker(ctx, certs, project, jobID, task, p)
+}
+
+// Both directed claims and fair selection must pass the same current
+// authority, revision, source and profile checks before any native work.
+func (s *Server) prepareClaimedWorker(ctx context.Context, certs []*x509.Certificate, project, jobID string, task workflowTask, p worker.Profile) (preparedWorkerDispatch, error) {
+	var zero preparedWorkerDispatch
+	if !s.worker {
+		return zero, worker.ErrUnavailable
+	}
 	if !s.reserve(2 << 20) {
 		return zero, fault(503, "content-unavailable")
 	}

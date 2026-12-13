@@ -39,6 +39,10 @@ import (
 )
 
 func leaf(t *testing.T, ca *x509.Certificate, key *ecdsa.PrivateKey, id, hostname string) (tls.Certificate, *x509.Certificate, []byte, []byte) {
+	return labLeaf(t, ca, key, id, hostname, 30*time.Minute)
+}
+
+func labLeaf(t *testing.T, ca *x509.Certificate, key *ecdsa.PrivateKey, id, hostname string, lifetime time.Duration) (tls.Certificate, *x509.Certificate, []byte, []byte) {
 	t.Helper()
 	private, e := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if e != nil {
@@ -48,7 +52,7 @@ func leaf(t *testing.T, ca *x509.Certificate, key *ecdsa.PrivateKey, id, hostnam
 	if e != nil {
 		t.Fatal(e)
 	}
-	template := &x509.Certificate{SerialNumber: serial, Subject: pkix.Name{CommonName: "disposable leaf"}, NotBefore: time.Now().Add(-time.Minute), NotAfter: time.Now().Add(30 * time.Minute), KeyUsage: x509.KeyUsageDigitalSignature}
+	template := &x509.Certificate{SerialNumber: serial, Subject: pkix.Name{CommonName: "disposable leaf"}, NotBefore: time.Now().Add(-time.Minute), NotAfter: time.Now().Add(lifetime), KeyUsage: x509.KeyUsageDigitalSignature}
 	if id != "" {
 		uri, _ := url.Parse("urn:codevium:principal:" + id)
 		template.URIs = []*url.URL{uri}
@@ -89,6 +93,9 @@ const (
 	productionRecovery
 	projectAdministration
 	workerRecovery
+	resilienceRecovery
+	loadPreflight
+	sustainedLoad
 )
 
 func TestPostgresMultiProcessPublicationRecoveryAPI(t *testing.T) {
@@ -104,7 +111,8 @@ func TestPostgresProjectAdminAPI(t *testing.T) {
 	runPostgresContract(t, projectAdministration)
 }
 func runPostgresContract(t *testing.T, scenario postgresScenario) {
-	firstWorkflow := scenario != publicationRecovery
+	httpLoad := scenario == loadPreflight || scenario == sustainedLoad
+	firstWorkflow := scenario != publicationRecovery && scenario != resilienceRecovery && !httpLoad
 	projectAdmin := scenario == projectAdministration
 	lab := os.Getenv("CODEVIUM_TEST_SERVER_LAB")
 	if lab != "owned-linux-arm64" && lab != "owned-darwin-arm64-component" {
@@ -135,6 +143,11 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 	budget := 120 * time.Second
 	if os.Getenv("CODEVIUM_TEST_LOCAL_VM") != "" {
 		budget = 185 * time.Second
+	}
+	lifetime := 30 * time.Minute
+	if scenario == sustainedLoad {
+		budget = 1950 * time.Second
+		lifetime = 35 * time.Minute
 	}
 	deadline, cancel := context.WithTimeout(context.Background(), budget)
 	// Later child cleanup must verify and retire owned APIs before cancellation.
@@ -250,7 +263,7 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 		dir = t.TempDir()
 	}
 	ca, caKey, caPEM := testCA(t)
-	_, _, pgCert, pgKey := leaf(t, ca, caKey, "", "postgres.codevium.test")
+	_, _, pgCert, pgKey := labLeaf(t, ca, caKey, "", "postgres.codevium.test", lifetime)
 	certPath := filepath.Join(dir, "postgres.crt")
 	keyPath := filepath.Join(dir, "postgres.key")
 	if os.WriteFile(certPath, pgCert, 0600) != nil || os.WriteFile(keyPath, pgKey, 0600) != nil {
@@ -301,7 +314,7 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 	if !projectAdmin {
 		clientNew, newCert, _, _ = leaf(t, ca, caKey, actor, "")
 	}
-	_, _, serverCert, serverKey := leaf(t, ca, caKey, "", "localhost")
+	_, _, serverCert, serverKey := labLeaf(t, ca, caKey, "", "localhost", lifetime)
 	var workflowController, governingVerifier tls.Certificate
 	var governingSigner ed25519.PrivateKey
 	var installation InstallStatus
@@ -614,7 +627,9 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 		}
 		return reaper.reap()
 	}
-	database.Port = bridgePort
+	if scenario != resilienceRecovery && !httpLoad {
+		database.Port = bridgePort
+	}
 	first, process := startAPI(1)
 	second, _ := startAPI(2)
 	if scenario == workerRecovery {
@@ -658,6 +673,31 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 			t.Fatal("authority incarnation changed")
 		}
 		return body
+	}
+	if httpLoad {
+		count := arrivalCount
+		if scenario == sustainedLoad {
+			count = sustainedArrivals
+		}
+		check := runContentWindow(t, deadline, admin, ca, caKey, makeClient, first, second, incarnation, count)
+		if err := killContractAPI(process); err != nil {
+			t.Fatal(err)
+		}
+		_ = process.Wait()
+		replacement, _ := startAPI(3)
+		recheckLoadReceipt(t, check, replacement)
+		return
+	}
+	if scenario == resilienceRecovery {
+		qualifyWorkerTurns(t, deadline, admin, database, nonce, incarnation, ca, caKey)
+		qualifyLocalRestore(t, deadline, admin, cfg, owner, database, agentA, certA, first, second, a, b, actor, incarnation)
+		if err := killContractAPI(process); err != nil {
+			t.Fatal(err)
+		}
+		_ = process.Wait()
+		replacement, _ := startAPI(3)
+		get(agentA, replacement, "/v1/projects/"+a+"/receipts/"+strings.Repeat("4", 32), 200)
+		return
 	}
 	// Exercise the real production read client before the selected workflow, with
 	// the same current mTLS identity and verified server root. This does not
