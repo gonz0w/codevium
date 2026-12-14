@@ -2,7 +2,7 @@
 
 This is the agent HTTP portion of [B02](https://github.com/gonz0w/codevium/issues/51)
 and [CV-T17](../milestones/B-production-server/workload.md).
-[Results and remaining work](production-server.md#independent-leased-agents)
+[Results and remaining work](production-server.md#leased-dispatch-recovery)
 include failures. The worker, execution and restore budgets remain separate gates.
 
 ## Optional command forms
@@ -81,3 +81,25 @@ most 250 ms and p99 at most 1 s. Burst backlog must drain within 60 s.
 Any failed response fails this test. Database samples every 100 ms observe
 transactions and lock waits, not client pool acquisition time. A sample
 can miss short waits.
+
+## Diagnosing queue delay
+
+For each process, the [dispatcher](../../internal/server/leased_queue_test.go)
+selects the idle owner with the earliest original arrival. At most one
+head per owner can wait in the heap. The timer wakes for earlier work when
+an active owner finishes. The four active slots still span both APIs.
+
+The [timing analysis](../../internal/server/leased_pressure_test.go) runs
+after dispatch. It splits each scheduled duration into three parts.
+
+* Owner wait ends when the preceding call on that identity completes.
+  It is zero if the owner was already idle at the scheduled time.
+* Ready wait covers the remaining interval before starting the call,
+  including scheduler delay.
+* Active time includes request construction, HTTP, storage and response
+  validation. It is not a direct measure of SQL service time.
+
+Each 30-second record includes per-process totals in milliseconds and
+active totals in route order. These sums can exceed wall time because
+different owners run concurrently. Individual route percentiles cover
+active time only. The original latency gates still use the full duration.

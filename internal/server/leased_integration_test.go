@@ -174,6 +174,7 @@ func checkLeasedTraffic(t *testing.T, reports []agentReport, pids []int, total i
 			verified[c.kind]++
 		}
 	})
+	logLeasedPressure(t, results)
 	for i := 0; i < total; {
 		n := 15000
 		if i%cycleArrivals == 15000 {

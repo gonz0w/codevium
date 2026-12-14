@@ -732,3 +732,68 @@ passed on the sustained candidate, including lost commit acknowledgement,
 authority expiry and restart. Keep [B02](https://github.com/gonz0w/codevium/issues/51)
 open for latency, shared worker and API load, independent restore and
 the remaining production gates.
+
+## Leased dispatch recovery
+
+The [December 14 rerun](server-read-api/evidence/613cc81b8b0246efa7815da26849724c/contracts.stdout)
+passed all 54 steady windows and all six bursts. The 1,800-second test
+verified 990,000 of 990,000 responses. The rates, eight independent processes,
+2,000 mTLS owners, four active calls per process, nine routes, database and
+[thresholds](../milestones/B-production-server/workload.md) stayed the same.
+The change is confined to the agent load driver. The
+[previous failure](#independent-leased-agents) remains in the inventory.
+
+| Phase | Verified | Minimum timely per window | Worst p95 | Worst p99 | Maximum drain |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Steady | 810,000 | 14,996 of 15,000 | 47.21 ms | 443.18 ms | 12.35 ms |
+| Burst | 180,000 | 29,988 of 30,000 | 157.69 ms | 333.28 ms | 28.37 ms |
+
+PostgreSQL reported 2,000 live leases, 200 charged projects, 109,000 summed
+versions, 624,500 committed receipts and 72,500 revisions including setup.
+The replacement API found the setup receipt. The separate
+[publication and recovery test](server-read-api/evidence/735ebdf53e8f48fcaa59fee8a7f0177b/contracts.stdout)
+passed on the same source, including lost commit acknowledgement.
+
+### What delayed dispatch
+
+Each owner previously waited on a shared channel after its preceding call
+finished. During a backlog, an overdue upload or renewal could return to
+the back of that queue behind more recent arrivals. The
+[new dispatcher](../../internal/server/leased_queue_test.go) keeps only
+the next call of each idle owner in a heap. When a call finishes, its
+successor competes by original arrival index. A completion also wakes a
+dispatcher waiting on a later timer. Calls are never issued early or
+concurrently for the same owner. All wait time counts.
+
+Two separate 90-second diagnostics held the 1,000 arrivals due in the
+interval [40 s, 41 s) until second 41, inside the burst. Both verified 60,000
+responses against the unshifted schedule. The hold is visible in the
+archived source and logs. It was removed before the final preflight and
+sustained run.
+
+| One-second hold | Maximum start lag | Burst p95 | Burst p99 |
+| --- | ---: | ---: | ---: |
+| [Previous queue](server-read-api/evidence/55d7288486394fb698af8316bd12a0d5/contracts.stdout) | 1.713 s | 222 ms | 1.011 s |
+| [Oldest eligible first](server-read-api/evidence/4798a58cfa5c443f9f498783f3ec2d03/contracts.stdout) | 1.025 s | 356 ms | 910 ms |
+
+Maximum lag beyond the one-second hold fell from 713 to 25 ms. The p95
+trade-off matters. Serving overdue work first can make newer callers wait.
+The [unpaused baseline](server-read-api/evidence/5c6cecef3112439dbcd10f0500885c7d/contracts.stdout)
+and [unpaused candidate](server-read-api/evidence/6d4e4d21cd0a486eb1bcff6d0847f0c4/contracts.stdout)
+both passed. The controlled pause demonstrates queue amplification. It
+does not identify the original host stall or establish repeatability across
+different host loads. No extra guest probes ran during the timed rerun.
+
+The [873 disk samples](server-read-api/evidence/613cc81b8b0246efa7815da26849724c/resources.json)
+show at least 5,103,529,984 bytes free. [Final data](server-read-api/evidence/613cc81b8b0246efa7815da26849724c/result.json)
+measured 4,646,030,501 bytes, with database peak memory of 771,751,936
+bytes and no OOM kill. Client peaks summed to 467,955,712 bytes before
+report encoding. API peaks including replacement summed to 416,915,456
+bytes. The controller reached 163,270,656 bytes. The six labs together
+took 2,261.07 measured seconds within the 2,400-second budget. All retired
+their owned database, volume and temporary directory.
+
+This passes the [agent HTTP workload](leased-agents.md) on this local lab.
+[B02](https://github.com/gonz0w/codevium/issues/51) remains open for
+concurrent real worker service, governance, delivery, contention and
+independent recovery. The full CV-T17 gate remains unqualified.

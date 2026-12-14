@@ -9,10 +9,10 @@ Continue [B02 #51](https://github.com/gonz0w/codevium/issues/51) with the
 [publication and recovery evidence](docs/implementation/production-server.md)
 and the [worker, restore and HTTP results](docs/implementation/production-server.md#worker-turns-local-restore-and-http-load).
 The [bounded-client HTTP subset](docs/implementation/production-server.md#bounded-client-dispatch-and-sustained-reruns)
-passed. The [independent leased-agent test](docs/implementation/production-server.md#independent-leased-agents)
-verified all 990,000 responses but missed three steady latency windows.
-Next address queueing and qualify concurrent worker service and independent
-restore before claiming capacity under
+passed. The [leased-agent rerun](docs/implementation/production-server.md#leased-dispatch-recovery)
+verified all 990,000 responses and passed all 60 windows after a dispatch
+queue fix. Next qualify concurrent worker service, governance, delivery,
+contention and independent restore before claiming capacity under
 [ADR 0016](docs/adr/0016-production-server-priority.md).
 
 [N02 #60](https://github.com/gonz0w/codevium/issues/60) stays open under
