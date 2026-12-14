@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "scope": "Linux ARM64 mTLS content and receipt sustained window only. No CV-T17 or execution claim.",
+  "returncode": 0,
+  "measured_seconds": 1809.6973471670062,
+  "final_owned_data_bytes": 132230298,
+  "database_cgroup_peak_bytes": 331620352,
+  "database_memory_events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "native_process_resources": {
+    "api_kernel_high_water_bytes": {
+      "3": 355258368,
+      "2": 99790848,
+      "1": 99332096
+    },
+    "control_kernel_high_water_bytes": 355258368,
+    "conservative_api_peak_sum_bytes": 554381312
+  }
+}

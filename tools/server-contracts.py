@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-3-Clause
 """Run the bounded actual PostgreSQL/TLS publication/recovery contract on the owned Linux lab."""
+from contextlib import contextmanager
 from pathlib import Path
 import argparse
 import hashlib
@@ -10,6 +11,7 @@ import json
 import os
 import re
 import runpy
+import select
 import shlex
 import shutil
 import subprocess
@@ -114,6 +116,65 @@ def run_first_workflow(lab, owner, argv):
     return ran, str(group)
 
 
+# During long HTTP runs keep the VM connection open. The owned data measurement
+# still runs inside the database container and free space is for the guest's /var.
+DISK_COMMAND = r'''
+while IFS= read -rt 12 sequence; do
+    if [[ "$sequence" == stop ]]; then exit 0; fi
+    used=$(timeout 8 podman exec "$1" du -sb /var/lib/postgresql </dev/null)
+    free=$(df -Pk /var | awk 'END {print $4}')
+    printf '%s %s %s\n' "$sequence" "${used%%[[:space:]]*}" "$free"
+done
+exit 1
+'''
+
+
+def disk_sample(process, sequence):
+    deadline = time.monotonic() + 10
+    message = f'{sequence}\n'.encode()
+    if process.stdin.write(message) != len(message):
+        raise RuntimeError('incomplete disk observation request')
+    data = b''
+    while not data.endswith(b'\n'):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0 or not select.select([process.stdout], [], [], remaining)[0]:
+            raise TimeoutError('disk observation timed out')
+        part = process.stdout.read(128)
+        if not part or len(data) + len(part) > 128:
+            raise ValueError('missing or oversized disk observation')
+        data += part
+    if not re.fullmatch(rb'[1-9][0-9]* [1-9][0-9]* [0-9]+\n', data):
+        raise ValueError('invalid disk observation')
+    reply, size, free = map(int, data.split())
+    if reply != sequence:
+        raise ValueError('out of order disk observation')
+    return size, free * 1024
+
+
+@contextmanager
+def disk_reader(lab, name, streaming, seconds):
+    if not streaming:
+        def once(_):
+            size = int(lab.remote(['podman', 'exec', name, 'du', '-sb', '/var/lib/postgresql'], timeout=10).stdout.split()[0])
+            free = int(lab.remote(['df', '-Pk', '/var'], timeout=10).stdout.splitlines()[-1].split()[3]) * 1024
+            return size, free
+        yield once
+        return
+
+    command = ['timeout', str(seconds + 15), 'bash', '-euo', 'pipefail', '-c', DISK_COMMAND, 'disk-reader', name]
+    with subprocess.Popen(['podman', 'machine', 'ssh', '--', shlex.join(command)],
+                          bufsize=0, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as process:
+        try:
+            yield lambda sequence: disk_sample(process, sequence)
+            process.stdin.write(b'stop\n')
+            if process.wait(timeout=3) != 0:
+                raise RuntimeError('disk observation session failed')
+        finally:
+            if process.poll() is None:
+                process.kill()
+
+
+
 def finish_contract(directory, lab, first_workflow, result, measured, observer, samples, breaches):
     """Finish the observer before deciding acceptance or disposing of its lab."""
     observer_pending = False
@@ -196,9 +257,18 @@ def require_test_pass(stdout, test):
         raise ValueError('missing unique pass for ' + test)
     if test in ('TestPostgresLoadPreflightAPI', 'TestPostgresSustainedAPI'):
         total = 990000 if test == 'TestPostgresSustainedAPI' else 60000
-        marker = f'verified {total} scheduled HTTP outcomes, 2000 identities, 200 projects,'
+        receipts = 3980 if total == 990000 else 2120
+        marker = f'verified {total} scheduled HTTP outcomes, 2000 identities, 200 projects, {receipts} receipts in '
         if stdout.count(marker) != 1:
             raise ValueError('missing HTTP load proof')
+        waves = re.findall(r'warm read wave bounded=(true|false) verified=([0-9]+) HTTP429=([0-9]+)$', stdout, re.MULTILINE)
+        if total == 60000:
+            if (len(waves) != 2 or stdout.count('warm read wave') != 2 or waves[0][0] != 'false'
+                    or int(waves[0][1]) + int(waves[0][2]) != 256 or not 1 <= int(waves[0][2]) <= 128
+                    or waves[1] != ('true', '256', '0')):
+                raise ValueError('missing paired admission proof')
+        elif 'warm read wave' in stdout:
+            raise ValueError('fault probe inside sustained run')
     if test == 'TestPostgresResilienceAPI':
         for marker in ('four workers verified 350 claims', 'fresh anchor refused restored authority',
                        'all 60000 scheduled responses verified'):
@@ -352,21 +422,20 @@ def main():
         measured = time.monotonic()
 
         def observe():
-            while not stop.wait(2):
-                try:
-                    size = int(lab.remote(['podman', 'exec', owner['name'], 'du', '-sb', '/var/lib/postgresql'], timeout=10).stdout.split()[0])
-                    free = int(lab.remote(['df', '-Pk', '/var'], timeout=10).stdout.splitlines()[-1].split()[3]) * 1024
-                    samples.append({'elapsed_seconds': time.monotonic() - measured, 'owned_data_bytes': size, 'vm_free_bytes': free})
-                    if size > 256 << 20 or free < 4 << 30:
-                        breaches.append('data/free disk budget exceeded')
-                        if retained:
-                            stop_first_workflow(lab, owner)
-                        else:
-                            lab.remote(['podman', 'stop', '--time', '0', owner['name']], timeout=10)
-                        return
-                except Exception as error:
-                    samples.append({'observer_error': type(error).__name__})
-                    return
+            try:
+                with disk_reader(lab, owner['name'], bool(args.http_window), test_seconds) as read:
+                    while not stop.wait(2):
+                        size, free = read(len(samples) + 1)
+                        samples.append({'elapsed_seconds': time.monotonic() - measured, 'owned_data_bytes': size, 'vm_free_bytes': free})
+                        if size > 256 << 20 or free < 4 << 30:
+                            breaches.append('data/free disk budget exceeded')
+                            if retained:
+                                stop_first_workflow(lab, owner)
+                            else:
+                                lab.remote(['podman', 'stop', '--time', '0', owner['name']], timeout=10)
+                            return
+            except Exception as error:
+                samples.append({'observer_error': type(error).__name__})
 
         observer = threading.Thread(target=observe, daemon=True)
         observer.start()

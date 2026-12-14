@@ -2,7 +2,7 @@
   "schema": "codevium.server-read-evidence/v1",
   "date": "2026-11-29",
   "source_archive_base": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
-  "primary_run": "064e414750044b61aed0608dcb254884",
+  "primary_run": "40150c1eb21c4459ac620dc00107c196",
   "runs": [
     {
       "run": "223ed25ed11f410fa7c94b3514cc6977",
@@ -861,6 +861,259 @@
         },
         "control_kernel_high_water_bytes": 186974208,
         "conservative_api_peak_sum_bytes": 394485760
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "9859eabd52e541efb507499e951e23da",
+      "result": {
+        "passed": true,
+        "scope": "Linux ARM64 mTLS content and receipt preflight window only. No CV-T17 or execution claim.",
+        "returncode": 0,
+        "measured_seconds": 100.53201533399988,
+        "final_owned_data_bytes": 108345430,
+        "database_cgroup_peak_bytes": 297422848,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 274243584,
+            "2": 97079296,
+            "1": 95256576
+          },
+          "control_kernel_high_water_bytes": 276180992,
+          "conservative_api_peak_sum_bytes": 466579456
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 274243584,
+          "2": 97079296,
+          "1": 95256576
+        },
+        "control_kernel_high_water_bytes": 276180992,
+        "conservative_api_peak_sum_bytes": 466579456
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "d29464a335e2462a988034a4062ea561",
+      "result": {
+        "passed": false,
+        "scope": "Linux ARM64 mTLS content and receipt sustained window only. No CV-T17 or execution claim.",
+        "returncode": 1,
+        "measured_seconds": 1810.712766791985,
+        "final_owned_data_bytes": 140733594,
+        "database_cgroup_peak_bytes": 342605824,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "error": "actual server contract failed or exceeded its frozen budget"
+      },
+      "resources": {},
+      "resource_evidence_accepted": false
+    },
+    {
+      "run": "16e1cabb7dda4d71b10f22e9cc7d8e6d",
+      "result": {
+        "passed": true,
+        "scope": "Linux ARM64 mTLS content and receipt preflight window only. No CV-T17 or execution claim.",
+        "returncode": 0,
+        "measured_seconds": 100.94088941597147,
+        "final_owned_data_bytes": 108476514,
+        "database_cgroup_peak_bytes": 305672192,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 274378752,
+            "2": 96133120,
+            "1": 95989760
+          },
+          "control_kernel_high_water_bytes": 274518016,
+          "conservative_api_peak_sum_bytes": 466501632
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 274378752,
+          "2": 96133120,
+          "1": 95989760
+        },
+        "control_kernel_high_water_bytes": 274518016,
+        "conservative_api_peak_sum_bytes": 466501632
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "347559f8249f4b7b87abed751a1e5d28",
+      "result": {
+        "passed": false,
+        "scope": "Linux ARM64 mTLS content and receipt sustained window only. No CV-T17 or execution claim.",
+        "returncode": 0,
+        "measured_seconds": 1809.177707332943,
+        "final_owned_data_bytes": 126864538,
+        "database_cgroup_peak_bytes": 303357952,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 352546816,
+            "2": 96813056,
+            "1": 96387072
+          },
+          "control_kernel_high_water_bytes": 353050624,
+          "conservative_api_peak_sum_bytes": 545746944
+        },
+        "resource_breaches": [
+          "mandatory resource observation failed"
+        ]
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 352546816,
+          "2": 96813056,
+          "1": 96387072
+        },
+        "control_kernel_high_water_bytes": 353050624,
+        "conservative_api_peak_sum_bytes": 545746944
+      },
+      "resource_evidence_accepted": false
+    },
+    {
+      "run": "f9019740e7f74df6bc75c847010e1ace",
+      "result": {
+        "passed": true,
+        "scope": "Linux ARM64 mTLS content and receipt preflight window only. No CV-T17 or execution claim.",
+        "returncode": 0,
+        "measured_seconds": 99.8708601660328,
+        "final_owned_data_bytes": 107796530,
+        "database_cgroup_peak_bytes": 313163776,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 274046976,
+            "2": 95948800,
+            "1": 96317440
+          },
+          "control_kernel_high_water_bytes": 274329600,
+          "conservative_api_peak_sum_bytes": 466313216
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 274046976,
+          "2": 95948800,
+          "1": 96317440
+        },
+        "control_kernel_high_water_bytes": 274329600,
+        "conservative_api_peak_sum_bytes": 466313216
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "9d0cd3684b474657829c2e094a08230b",
+      "result": {
+        "passed": true,
+        "scope": "Linux ARM64 mTLS content and receipt sustained window only. No CV-T17 or execution claim.",
+        "returncode": 0,
+        "measured_seconds": 1809.6973471670062,
+        "final_owned_data_bytes": 132230298,
+        "database_cgroup_peak_bytes": 331620352,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 355258368,
+            "2": 99790848,
+            "1": 99332096
+          },
+          "control_kernel_high_water_bytes": 355258368,
+          "conservative_api_peak_sum_bytes": 554381312
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 355258368,
+          "2": 99790848,
+          "1": 99332096
+        },
+        "control_kernel_high_water_bytes": 355258368,
+        "conservative_api_peak_sum_bytes": 554381312
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "40150c1eb21c4459ac620dc00107c196",
+      "result": {
+        "passed": true,
+        "scope": "actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17",
+        "returncode": 0,
+        "measured_seconds": 16.265813582984265,
+        "final_owned_data_bytes": 135742278,
+        "database_cgroup_peak_bytes": 359387136,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 225910784,
+            "2": 149749760,
+            "1": 19554304
+          },
+          "control_kernel_high_water_bytes": 185483264,
+          "conservative_api_peak_sum_bytes": 395214848
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 225910784,
+          "2": 149749760,
+          "1": 19554304
+        },
+        "control_kernel_high_water_bytes": 185483264,
+        "conservative_api_peak_sum_bytes": 395214848
       },
       "resource_evidence_accepted": true
     }
