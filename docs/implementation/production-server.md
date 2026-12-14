@@ -551,9 +551,9 @@ arrival lag was 2.248 s in that window. The longest gap between independent
 was 4.498 s near the same interval. All windows drained within 17 ms of
 their scheduled ends. A timing gap alone cannot identify which process stalled.
 Keep the [failed receipt](server-read-api/evidence/090def44419747fa9195139effffc2b5/result.json).
-Next distinguish client wake-up lag, VM pauses, API admission and pool waits
-with synchronized traces on separate load and server resources. Preserve
-the same arrival times and admission caps. Measure retry debt separately.
+The [reruns](#bounded-client-dispatch-and-sustained-reruns) below separate
+client wake-up, dispatch and transport timing. Traces on separate load and
+server resources and retry debt remain open.
 
 This subset omits leased tasks, full history and revision traffic, the hot
 mutation mix and the concurrent execution, governance and delivery lane.
@@ -578,3 +578,82 @@ used 2,126.70 of 2,400 measured seconds. All five [owned labs](server-read-api/c
 were removed. Earlier probes keep their original source bindings. The
 reviewed resilience, sustained and publication runs used the same executable
 inputs on base `835ca4f`.
+
+### Bounded client dispatch and sustained reruns
+
+The [original run](server-read-api/evidence/090def44419747fa9195139effffc2b5/contracts.stdout)
+returned HTTP 429 for 2,205 requests. Its fixed placement gave each API only
+five clients per project, each with at most one request outstanding. Those
+lanes cannot exhaust the per-project cap of 16. The handler rejected requests
+at its aggregate 128-slot limit before starting their SQL transactions.
+Late wakes let many clients send together. The evidence does not isolate
+the cause of the original VM scheduling delay.
+
+The Go client now shares eight active requests per HTTPS host and port
+within a process. Up to 2,000 outstanding requests per destination include
+those waiting. Each client retains its own mTLS transport. Waiting consumes
+the request deadline. A canceled or excess request fails locally. A transport
+error or response close releases the slot. Separate processes and aliases
+do not share the limit. The server admission and database pools are unchanged.
+
+The [preflight](server-read-api/evidence/f9019740e7f74df6bc75c847010e1ace/contracts.stdout)
+sent two waves of 256 simultaneous receipt reads through the same warm
+identities on one replica. Each wave waited on a briefly held fixture row.
+Direct dispatch produced 128 verified reads and 128 HTTP 429s. Bounded
+dispatch verified all 256. Both probes ran outside the 90-second window.
+All 60,000 scheduled requests then verified. The sustained scenario omits
+the probe. Both use the production dispatch wrapper with the lab transports.
+
+| Client limit per destination | Preflight | 30-minute result | Measured seconds including preflight |
+| --- | --- | --- | ---: |
+| 32 | [Passed](server-read-api/evidence/9859eabd52e541efb507499e951e23da/result.json) | [Failed steady latency](server-read-api/evidence/d29464a335e2462a988034a4062ea561/contracts.stdout) | 1,911.24 |
+| 8 | [Passed](server-read-api/evidence/16e1cabb7dda4d71b10f22e9cc7d8e6d/result.json) | [Failed resource observation](server-read-api/evidence/347559f8249f4b7b87abed751a1e5d28/result.json) | 1,910.12 |
+| 8 with persistent disk observer | [Passed](server-read-api/evidence/f9019740e7f74df6bc75c847010e1ace/result.json) | [Passed HTTP subset and resources](server-read-api/evidence/9d0cd3684b474657829c2e094a08230b/result.json) | 1,925.83 including [publication and restart](server-read-api/evidence/40150c1eb21c4459ac620dc00107c196/contracts.stdout) |
+
+All three reruns eliminated observed rejections. At width 32 both pools
+reached 32 sampled transactions in aggregate. The steady window at 9 min
+still failed at 616 ms p95 and 1,038 ms p99. At roughly 500 requests/s per
+replica during bursts, eight slots allow a 16 ms average service time at
+saturation. This limits the client's contribution during catch-up to half
+a pool. The first eight-slot run passed its [traffic assertions](server-read-api/evidence/347559f8249f4b7b87abed751a1e5d28/contracts.stdout).
+The [disk observer](server-read-api/evidence/347559f8249f4b7b87abed751a1e5d28/resources.json)
+timed out after its 438.36 s sample, invalidating resource acceptance.
+
+Only the HTTP modes now reuse one local VM connection for disk observation.
+Each poll requires a fresh numbered reply with database bytes from inside
+the container and guest free space on `/var`. The two-second wait, disk
+limits, mandatory final checks and failure on observer error remain in
+force. The two eight-slot campaigns used identical API and test binaries.
+Each candidate had its own 2,400 s ceiling. All seven owned labs were
+[removed](server-read-api/cleanup-all.json). The Mac used
+`caffeinate -i` scoped to the test command.
+
+#### Final window results
+
+The [60 windows](server-read-api/evidence/9d0cd3684b474657829c2e094a08230b/contracts.stdout)
+verified 329,380 content reads, 329,258 receipt reads, 329,382 replays and
+1,980 new writes. SQL counted 3,980 successful receipts including 2,000
+setup receipts. All 200 projects retained one content charge each. No late
+arrival was dropped or rescheduled. No overload was retried.
+
+| Phase | Scheduled and verified | Worst window p95 | Worst window p99 | Maximum drain |
+| --- | ---: | ---: | ---: | ---: |
+| Steady | 810,000 | 77.7 ms | 507.2 ms | 7.11 ms |
+| Burst | 180,000 | 566.5 ms | 739.3 ms | 6.32 ms |
+
+The 250 ms p95 and 1 s p99 gates apply to steady windows. Burst recovery
+has a 60 s limit. The slowest burst still incurred substantial queueing.
+Latency includes the original schedule delay, request preparation, dispatch
+wait, transport and response validation. The maximum pre-send interval was
+788 ms. The fixture observed up to 16 transactions and no lock wait across
+17,997 database snapshots. Snapshots can miss short waits and cannot measure
+pgx acquisition time. The [869 disk samples](server-read-api/evidence/9d0cd3684b474657829c2e094a08230b/resources.json)
+had a maximum gap of 2.26 s.
+
+This covers the content and receipt subset of the
+[CV-T17 workload](../milestones/B-production-server/workload.md).
+Qualification still needs independent client processes, all leased-task
+routes and hot writes, concurrent real worker service, governance, delivery
+and independent restore. Keep [B02](https://github.com/gonz0w/codevium/issues/51)
+open. The [original failure](server-read-api/evidence/090def44419747fa9195139effffc2b5/result.json)
+and both failed reruns remain in the evidence inventory.

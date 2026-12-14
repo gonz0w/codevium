@@ -71,6 +71,9 @@ func TestClientPrivateConfigurationAndTLSOrigin(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer c.Close()
+	if tr, ok := c.http.Transport.(boundedTransport); !ok || tr.base != c.transport || tr.dispatch != &localDispatch {
+		t.Fatal("client bypassed shared dispatch or lost its identity transport")
+	}
 	if c.transport.Proxy != nil || c.transport.TLSClientConfig.InsecureSkipVerify || c.transport.TLSClientConfig.MinVersion != tls.VersionTLS13 || c.transport.TLSClientConfig.MaxVersion != tls.VersionTLS13 || !c.transport.DisableCompression {
 		t.Fatal("transport lost explicit TLS/no-proxy bounds")
 	}

@@ -1,0 +1,18 @@
+=== RUN   TestPostgresLoadPreflightAPI
+    integration_test.go:682: warm read wave bounded=false verified=128 HTTP429=128
+    integration_test.go:682: warm read wave bounded=true verified=256 HTTP429=0
+    integration_test.go:682: HTTP at 0s: 15000 scheduled, 14999 completed within window, outcomes map[content:4991 receipt:4988 replay:4991 write:30], p95 6.338032ms p99 7.198968ms max lag 7.620039ms drain 362.691µs
+    integration_test.go:682: diagnostics at 0s: pre-send >=1ms 1 max 2.289486ms transport-through-validation max 27.974704ms, DB samples 299 peak transactions 8 locked 0 tick lag 1.498777ms query max 785.301µs
+    integration_test.go:682: HTTP at 30s: 30000 scheduled, 29997 completed within window, outcomes map[content:9981 receipt:9978 replay:9981 write:60], p95 7.49314ms p99 12.743925ms max lag 4.881739ms drain 2.25576ms
+    integration_test.go:682: diagnostics at 30s: pre-send >=1ms 181 max 45.545578ms transport-through-validation max 65.936735ms, DB samples 300 peak transactions 14 locked 0 tick lag 1.237483ms query max 1.65752ms
+    integration_test.go:682: HTTP at 1m0s: 15000 scheduled, 14998 completed within window, outcomes map[content:4990 receipt:4988 replay:4992 write:30], p95 6.338591ms p99 7.579639ms max lag 3.164361ms drain 913.98µs
+    integration_test.go:682: diagnostics at 1m0s: pre-send >=1ms 0 max 380.375µs transport-through-validation max 17.641761ms, DB samples 300 peak transactions 4 locked 0 tick lag 1.428071ms query max 879.042µs
+    integration_test.go:682: durable receipts 2120 including 120 measured new writes, charged projects 200
+    integration_test.go:682: verified 60000 scheduled HTTP outcomes, 2000 identities, 200 projects, 2120 receipts in 1m30.0072474s
+    integration_test.go:138: Linux control kernel high-water RSS bytes: 274329600
+    integration_test.go:593: Linux API process 3 kernel high-water RSS bytes: 274046976
+    integration_test.go:593: Linux API process 2 kernel high-water RSS bytes: 95948800
+    integration_test.go:593: Linux API process 1 kernel high-water RSS bytes: 96317440
+    integration_test.go:497: conservative sum of all API process high-water RSS bytes (including restart): 466313216
+--- PASS: TestPostgresLoadPreflightAPI (98.89s)
+PASS

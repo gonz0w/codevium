@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/gonz0w/codevium/internal/security"
+	"github.com/gonz0w/codevium/internal/serverclient"
 	"github.com/gonz0w/codevium/internal/source"
 	"github.com/jackc/pgx/v5"
 )
@@ -98,8 +99,24 @@ func runContentWindow(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.
 	if t.Failed() {
 		t.FailNow()
 	}
+	if total == arrivalCount {
+		readWave(t, ctx, db, clients, first, false)
+	}
+	probes := make([]sendProbe, loadIdentities)
+	for lane, c := range clients {
+		probes[lane].base = c.client.Transport
+		c.client.Transport = serverclient.BoundDispatch(&probes[lane])
+	}
+	if total == arrivalCount {
+		readWave(t, ctx, db, clients, first, true)
+	}
 	results := make([]arrivalResult, total)
+	waits := make([]time.Duration, total)
+	samples := make([]databaseSample, scheduledOffset(total)/(30*time.Second))
+	done := make(chan struct{})
+	var observer sync.WaitGroup
 	start := time.Now()
+	observer.Go(func() { observeLoad(t, ctx, db, start, samples, done) })
 	for lane, c := range clients {
 		group.Go(func() {
 			for i := lane; i < total; i += loadIdentities {
@@ -108,21 +125,30 @@ func runContentWindow(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.
 				}
 				at := start.Add(scheduledOffset(i))
 				time.Sleep(time.Until(at))
-				lag := time.Since(at)
+				ready := time.Now()
+				probes[lane].sent = time.Time{}
 				// Rotate the write marker between clients instead of selecting the
 				// same four principals on every pass through the arrival schedule.
 				outcome := c.target.request(c.client, c.address, i+i/loadIdentities)
-				results[i] = arrivalResult{time.Since(at), lag, outcome}
+				results[i] = arrivalResult{time.Since(at), ready.Sub(at), outcome}
+				if sent := probes[lane].sent; !sent.IsZero() {
+					waits[i] = sent.Sub(ready)
+				} else {
+					t.Error("scheduled request did not reach transport", i)
+				}
 			}
 		})
 	}
 	group.Wait()
-	for i := 0; i < total; {
+	close(done)
+	observer.Wait()
+	for i, window := 0, 0; i < total; window++ {
 		n := 15000
 		if i%cycleArrivals == 15000 {
 			n = 30000
 		}
 		checkWindow(t, results[i:i+n], i)
+		logLoad(t, i, results[i:i+n], waits[i:i+n], samples[window])
 		i += n
 	}
 	writes := 0
@@ -138,6 +164,7 @@ func runContentWindow(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.
 	if err != nil || actors != 2000 || projects != 200 || charged != 200 || receipts != loadIdentities+writes {
 		t.Fatal("unexpected durable HTTP counts", err, actors, projects, charged, receipts, writes)
 	}
+	t.Logf("durable receipts %d including %d measured new writes, charged projects %d", receipts, writes, charged)
 	if !t.Failed() {
 		t.Logf("verified %d scheduled HTTP outcomes, %d identities, %d projects, %d receipts in %s", total, actors, projects, receipts, time.Since(start))
 	}

@@ -102,7 +102,7 @@ func New(endpoint string, rootCA []byte, certificate tls.Certificate) (*Client, 
 		return nil, errors.New("client certificate/key mismatch")
 	}
 	t := &http.Transport{Proxy: nil, DisableCompression: true, ForceAttemptHTTP2: false, TLSNextProto: map[string]func(string, *tls.Conn) http.RoundTripper{}, TLSHandshakeTimeout: 5 * time.Second, ResponseHeaderTimeout: 5 * time.Second, MaxResponseHeaderBytes: 16384, MaxConnsPerHost: 2, MaxIdleConnsPerHost: 2, IdleConnTimeout: 30 * time.Second, TLSClientConfig: &tls.Config{MinVersion: tls.VersionTLS13, MaxVersion: tls.VersionTLS13, RootCAs: roots, Certificates: []tls.Certificate{certificate}, NextProtos: []string{"http/1.1"}}}
-	return &Client{actor: actor, endpoint: "https://" + u.Host, transport: t, http: &http.Client{Transport: t, Timeout: 5 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
+	return &Client{actor: actor, endpoint: "https://" + u.Host, transport: t, http: &http.Client{Transport: BoundDispatch(t), Timeout: 5 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
 }
 
 func parseClientOrigin(endpoint string) (*url.URL, error) {

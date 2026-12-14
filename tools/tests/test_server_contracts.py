@@ -21,6 +21,34 @@ def output(peaks=(16777216, 33554432, 16777216), control=67108864):
 
 
 class NativeServerEvidence(unittest.TestCase):
+    def test_disk_stream_requires_current_complete_sample(self):
+        child = Mock()
+        child.stdin.write.return_value = 2
+        with patch.object(SERVER.select, 'select', return_value=([child.stdout], [], [])):
+            child.stdout.read.side_effect = [b'2 123', b'4 4194304\n']
+            self.assertEqual(SERVER.disk_sample(child, 2), (1234, 4 << 30))
+            for raw in (b'', b'1 1234 4194304\n', b'2 0 4194304\n', b'2 100 -1\n',
+                        b'2 1 1\n3 2 2\n', b'x' * 129):
+                child.stdout.read.side_effect = [raw]
+                with self.assertRaises(ValueError):
+                    SERVER.disk_sample(child, 2)
+        with patch.object(SERVER.select, 'select', return_value=([], [], [])), self.assertRaises(TimeoutError):
+            SERVER.disk_sample(child, 2)
+
+    def test_disk_stream_failure_is_not_a_clean_stop(self):
+        with patch.object(SERVER.subprocess, 'Popen') as popen:
+            child = popen.return_value.__enter__.return_value
+            child.wait.return_value = 1
+            with self.assertRaisesRegex(RuntimeError, 'session failed'):
+                with SERVER.disk_reader(None, 'owned', True, 120):
+                    pass
+            child.wait.assert_called_once_with(timeout=3)
+            child.poll.return_value = None
+            with self.assertRaises(TimeoutError):
+                with SERVER.disk_reader(None, 'owned', True, 120):
+                    raise TimeoutError()
+            child.kill.assert_called_once()
+
     def test_read_api_inventory_includes_client_worker_and_service_fixtures(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -62,11 +90,22 @@ class NativeServerEvidence(unittest.TestCase):
         for window, total in [('preflight', 60000), ('sustained', 990000)]:
             test = SERVER.contract_test(False, False, window=window)
             passed = f'--- PASS: {test} (1811s)'
-            marker = f'verified {total} scheduled HTTP outcomes, 2000 identities, 200 projects,'
-            SERVER.require_test_pass(marker + '\n' + passed, test)
-            for wrong in ('', marker.replace(str(total), '500'), marker * 2):
+            receipts = 2120 if window == 'preflight' else 3980
+            marker = f'verified {total} scheduled HTTP outcomes, 2000 identities, 200 projects, {receipts} receipts in 90s'
+            waves = 'warm read wave bounded=false verified=128 HTTP429=128\nwarm read wave bounded=true verified=256 HTTP429=0\n'
+            proof = (waves if window == 'preflight' else '') + marker + '\n' + passed
+            SERVER.require_test_pass(proof, test)
+            for wrong in ('', marker.replace(str(total), '500'), marker * 2, marker.replace(str(receipts), '2000')):
                 with self.assertRaises(ValueError):
-                    SERVER.require_test_pass(wrong + '\n' + passed, test)
+                    SERVER.require_test_pass(proof.replace(marker, wrong), test)
+            with self.assertRaises(ValueError):
+                SERVER.require_test_pass(waves + proof, test)
+            if window == 'preflight':
+                for wrong in ('', waves.replace('verified=128', 'verified=127'),
+                              waves.replace('verified=128 HTTP429=128', 'verified=256 HTTP429=0'),
+                              waves.replace('verified=256 HTTP429=0', 'verified=255 HTTP429=1')):
+                    with self.assertRaises(ValueError):
+                        SERVER.require_test_pass(proof.replace(waves, wrong), test)
             with self.assertRaises(ValueError):
                 SERVER.contract_test(False, False, resilience=True, window=window)
 
