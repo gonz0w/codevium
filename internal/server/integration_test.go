@@ -96,6 +96,8 @@ const (
 	resilienceRecovery
 	loadPreflight
 	sustainedLoad
+	leasedPreflight
+	leasedSustained
 )
 
 func TestPostgresMultiProcessPublicationRecoveryAPI(t *testing.T) {
@@ -111,7 +113,8 @@ func TestPostgresProjectAdminAPI(t *testing.T) {
 	runPostgresContract(t, projectAdministration)
 }
 func runPostgresContract(t *testing.T, scenario postgresScenario) {
-	httpLoad := scenario == loadPreflight || scenario == sustainedLoad
+	leased := scenario == leasedPreflight || scenario == leasedSustained
+	httpLoad := scenario == loadPreflight || scenario == sustainedLoad || leased
 	firstWorkflow := scenario != publicationRecovery && scenario != resilienceRecovery && !httpLoad
 	projectAdmin := scenario == projectAdministration
 	lab := os.Getenv("CODEVIUM_TEST_SERVER_LAB")
@@ -145,7 +148,10 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 		budget = 185 * time.Second
 	}
 	lifetime := 30 * time.Minute
-	if scenario == sustainedLoad {
+	if scenario == leasedPreflight {
+		budget = 210 * time.Second
+	}
+	if scenario == sustainedLoad || scenario == leasedSustained {
 		budget = 1950 * time.Second
 		lifetime = 35 * time.Minute
 	}
@@ -673,6 +679,25 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 			t.Fatal("authority incarnation changed")
 		}
 		return body
+	}
+	if leased {
+		count := arrivalCount
+		if scenario == leasedSustained {
+			count = sustainedArrivals
+		}
+		pair := runLeasedWindow(t, deadline, admin, ca, caKey, incarnation, first, second, count)
+		if err := killContractAPI(process); err != nil {
+			t.Fatal(err)
+		}
+		_ = process.Wait()
+		replacement, _ := startAPI(3)
+		raw := get(makeClient(pair), replacement, "/v1/projects/"+turnID(1)+"/receipts/"+turnID(999999), 200)
+		var receipt receiptQuery
+		if json.Unmarshal(raw, &receipt) != nil || receipt.RequestID != turnID(999999) || receipt.State != "committed" || receipt.Status == nil || *receipt.Status != 200 {
+			t.Fatal("lost leased receipt on restart")
+		}
+		t.Log("replacement API verified leased checkpoint receipt")
+		return
 	}
 	if httpLoad {
 		count := arrivalCount

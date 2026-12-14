@@ -48,7 +48,7 @@ func revisionCommand(c wire.Command) (wire.Command, revisionPublicationPayload, 
 	if c.Action != "publish-revision" {
 		return c, p, fault(405, "unsupported-action")
 	}
-	p, err = wire.Payload[revisionPublicationPayload](c)
+	p, _, err = publicationMetadata(c)
 	if err != nil || c.ObjectiveID == nil || c.Incarnation == nil || !source.ValidID(p.ChangeID, 32) ||
 		!source.ValidID(p.ManifestBlob, 64) || !source.ValidID(p.DependenciesBlob, 64) || !source.ValidID(p.TreeID, 64) ||
 		len(p.Intent) == 0 || len(p.Intent) > 4096 || strings.ContainsRune(p.Intent, 0) || !sameRevision(p.ParentID, c.BaseRevision) {
@@ -268,13 +268,29 @@ func (s *Server) writeRevision(ctx context.Context, tx pgx.Tx, state session, pr
 	if *c.Incarnation != state.incarnation {
 		return nil, false, fault(409, "stale-incarnation")
 	}
-	// One full aggregate slot bounds this private publication's staged content and
-	// metadata processing; no second maximum publication runs concurrently per API.
-	releaseSource, ok := s.reserveRevision(ctx)
-	if !ok {
-		return nil, false, fault(503, "content-unavailable")
+	// Keep the legacy maximum reservation. Inline metadata selects a smaller
+	// independently enforced content ceiling for both verification stages.
+	_, inline, err := publicationMetadata(c)
+	if err != nil {
+		return nil, false, err
 	}
-	defer releaseSource()
+	verify := verifyRevisionTree
+	if inline != nil {
+		if !s.reserve(inlineTreeBytes) {
+			return nil, false, fault(503, "content-unavailable")
+		}
+		defer s.unreserve(inlineTreeBytes)
+		blobs := make(map[string][]byte)
+		verify = func(ctx context.Context, tx pgx.Tx, project string, tree source.Tree) error {
+			return verifyInlineTree(ctx, tx, project, tree, blobs)
+		}
+	} else {
+		releaseSource, ok := s.reserveRevision(ctx)
+		if !ok {
+			return nil, false, fault(503, "content-unavailable")
+		}
+		defer releaseSource()
+	}
 	var objectiveVersion int64
 	var objectiveState, policyID string
 	var objectiveDeadline time.Time
@@ -335,13 +351,18 @@ func (s *Server) writeRevision(ctx context.Context, tx pgx.Tx, state session, pr
 	if !until.After(now) {
 		return nil, false, fault(403, "scope-rejected")
 	}
-	manifest, err := revisionBlob(ctx, tx, project, p.ManifestBlob, source.MaxManifestBytes)
-	if err != nil {
-		return nil, false, err
-	}
-	deps, err := revisionBlob(ctx, tx, project, p.DependenciesBlob, source.MaxManifestBytes)
-	if err != nil {
-		return nil, false, err
+	var manifest, deps []byte
+	if inline != nil {
+		manifest, deps = inline.Manifest, inline.Dependencies
+	} else {
+		manifest, err = revisionBlob(ctx, tx, project, p.ManifestBlob, source.MaxManifestBytes)
+		if err != nil {
+			return nil, false, err
+		}
+		deps, err = revisionBlob(ctx, tx, project, p.DependenciesBlob, source.MaxManifestBytes)
+		if err != nil {
+			return nil, false, err
+		}
 	}
 	var parentBody, parentManifest []byte
 	if p.ParentID != nil {
@@ -360,7 +381,7 @@ func (s *Server) writeRevision(ctx context.Context, tx pgx.Tx, state session, pr
 		if err != nil {
 			return nil, false, err
 		}
-		if err = verifyRevisionTree(ctx, tx, project, tree); err != nil {
+		if err = verify(ctx, tx, project, tree); err != nil {
 			return nil, false, err
 		}
 	}
@@ -378,7 +399,7 @@ func (s *Server) writeRevision(ctx context.Context, tx pgx.Tx, state session, pr
 			return nil, false, fault(403, "scope-rejected")
 		}
 	}
-	if err = verifyRevisionTree(ctx, tx, project, prepared.tree); err != nil {
+	if err = verify(ctx, tx, project, prepared.tree); err != nil {
 		return nil, false, err
 	}
 	for _, id := range prepared.revision.Dependencies.Revisions {
@@ -517,11 +538,21 @@ func insertPreparedRevision(ctx context.Context, tx pgx.Tx, project, objective s
 	charge := int64(0)
 	if tag.RowsAffected() == 1 {
 		charge += int64(len(p.treeBody))
-		for _, entry := range p.tree {
-			if _, err = tx.Exec(ctx, `INSERT INTO codevium.tree_entries(project_id,tree_id,path,kind,mode,blob_id) VALUES($1,$2,$3,$4,$5,$6)`, project, p.treeID, entry.Path, entry.Kind, entry.Mode, entry.Blob); err != nil {
+		if len(p.tree) >= 16 {
+			_, err = tx.Exec(ctx, `INSERT INTO codevium.tree_entries(project_id,tree_id,path,kind,mode,blob_id)
+ SELECT $1,$2,path,kind,mode,blob FROM jsonb_to_recordset($3::jsonb)
+ AS entry(path text,kind text,mode integer,blob text)`, project, p.treeID, string(p.treeBody))
+			if err != nil {
 				return err
 			}
+		} else {
+			for _, entry := range p.tree {
+				if _, err = tx.Exec(ctx, `INSERT INTO codevium.tree_entries(project_id,tree_id,path,kind,mode,blob_id) VALUES($1,$2,$3,$4,$5,$6)`, project, p.treeID, entry.Path, entry.Kind, entry.Mode, entry.Blob); err != nil {
+					return err
+				}
+			}
 		}
+
 	}
 	var equal bool
 	if err = tx.QueryRow(ctx, `SELECT body=$3 FROM codevium.trees WHERE project_id=$1 AND id=$2`, project, p.treeID, p.treeBody).Scan(&equal); err != nil {

@@ -17,7 +17,13 @@ func checkpointContext(c wire.Command) json.RawMessage {
 	p, err := wire.Payload[struct {
 		Context json.RawMessage `json:"context"`
 	}](c)
-	if err != nil || len(p.Context) == 0 || string(p.Context) == "null" {
+	if err != nil {
+		var ok bool
+		if p.Context, ok = checkpointSummary(c); !ok {
+			return nil
+		}
+	}
+	if len(p.Context) == 0 || string(p.Context) == "null" {
 		return nil
 	}
 	normalized, err := wire.Normalize(p.Context)
@@ -296,12 +302,20 @@ func (s *Server) inspectWorkflow(ctx context.Context, tx pgx.Tx, state session, 
 			return nil, fault(503, "recovering")
 		}
 		data = status
-	} else if p.Kind == "task" {
+	} else if p.Kind == "history" || p.Kind == "delivery-status" {
+		data, err = inspectProgress(ctx, tx, state, o, project, *c.ObjectiveID, p)
+		if err != nil {
+			return nil, err
+		}
+	} else if p.Kind == "task" || p.Kind == "task-summary" {
 		task, e := loadWorkflowTask(ctx, tx, state, project, *c.ObjectiveID, *p.ID, c.Action, o, false)
 		if e != nil {
 			return nil, e
 		}
 		data = task
+		if p.Kind == "task-summary" {
+			data = summarizeTask(task)
+		}
 		versions.Task = task.Version
 		until = workflowUntil(state, o, task)
 	} else {

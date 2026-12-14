@@ -86,6 +86,28 @@ class NativeServerEvidence(unittest.TestCase):
             with self.subTest(output=output), self.assertRaises(ValueError):
                 SERVER.require_test_pass(output, test)
 
+    def test_leased_window_requires_process_mix_and_durable_proof(self):
+        test = SERVER.contract_test(False, False, window='leased-preflight')
+        self.assertEqual(test, 'TestPostgresLeasedPreflightAPI')
+        self.assertEqual(SERVER.contract_test(False, False, window='leased-sustained'), 'TestPostgresLeasedSustainedAPI')
+        mix = '[18000 7000 3500 7000 3500 7000 7000 3500 3500]'
+        lines = [f'agent process {i} pid {i+100} identities 250 attempts 7500 peak RSS bytes 1234' for i in range(8)]
+        lines.extend(['verified 60000 leased arrivals across 8 processes, 2000 owners and 200 projects, aggregate agent peak RSS bytes 9872',
+                      f'scheduled {mix} verified {mix} errors map[]',
+                      'replacement API verified leased checkpoint receipt',
+                      'SQL live leases 2000 agents 2000 projects 200 charged 200 versions 11000 receipts 37500 '
+                      '[heartbeat checkpoint upload publish] [18000 9000 7000 3500] revisions 23500',
+                      f'--- PASS: {test} (100s)'])
+        good = '\n'.join(lines)
+        SERVER.require_test_pass(good, test)
+        for before, after in [('pid 101', 'pid 102'), ('7500', '7400'), ('9872', '9873'), ('23500', '23499'),
+                              ('live leases 2000', 'live leases 1999'), ('verified ' + mix, 'verified []')]:
+            with self.assertRaises(ValueError):
+                SERVER.require_test_pass(good.replace(before, after), test)
+        for line in lines:
+            with self.assertRaises(ValueError):
+                SERVER.require_test_pass(good.replace(line, ''), test)
+
     def test_http_windows_reject_wrong_duration_and_missing_or_duplicate_proofs(self):
         for window, total in [('preflight', 60000), ('sustained', 990000)]:
             test = SERVER.contract_test(False, False, window=window)

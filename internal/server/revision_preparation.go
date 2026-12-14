@@ -70,7 +70,7 @@ func prepareRevisionMetadata(c wire.Command, manifest, dependencies, parentBody,
 	if _, err = wire.Parse(encoded); err != nil {
 		return out, errRevisionPreparation
 	}
-	p, err := wire.Payload[revisionPublicationPayload](c)
+	p, _, err := publicationMetadata(c)
 	if err != nil || !source.ValidID(p.ChangeID, 32) || len(p.Intent) == 0 || len(p.Intent) > 4096 || strings.ContainsRune(p.Intent, 0) ||
 		!source.ValidID(p.ManifestBlob, 64) || !source.ValidID(p.DependenciesBlob, 64) || !source.ValidID(p.TreeID, 64) ||
 		(p.ParentID == nil) != (c.BaseRevision == nil) || (p.ParentID != nil && (*p.ParentID != *c.BaseRevision || !source.ValidID(*p.ParentID, 64))) {

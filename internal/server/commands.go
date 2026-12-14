@@ -49,7 +49,7 @@ func parseCommand(r *http.Request) (wire.Command, error) {
 		}
 	case "inspect":
 		p, err := workflowInspection(c)
-		if err != nil || (p.Kind != "task" && p.Kind != "revision") {
+		if err != nil || (p.Kind != "task" && p.Kind != "revision" && p.Kind != "task-summary" && p.Kind != "history" && p.Kind != "delivery-status") {
 			return c, fault(400, "invalid-envelope")
 		}
 	default:
