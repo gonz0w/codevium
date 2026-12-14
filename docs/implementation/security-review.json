@@ -109,10 +109,12 @@
     "internal/server/integration_fixture_test.go": "039d233850dcadbee5d9df71b4da4d55e331bfc197cfc1cfa9715d9646b16389",
     "internal/server/integration_proxy_test.go": "ea091a3125301fb8a593553c0f09398cee1aeba4c0b5520e5a09ae3a1abbccf4",
     "internal/server/integration_test.go": "18511f4d21f9449ede4d7a780ded09ca1f387bab6e490c0c3614ec60085ea041",
-    "internal/server/leased_agent_test.go": "f1206dc5eaf81e34b69748c293996ca313eca1572f8c825f3a4b66c8d9319c90",
+    "internal/server/leased_agent_test.go": "bf6fb97feb5d5387224be8a4ad722e6d0b8fab4499f806a6b3ff038a6f805d13",
     "internal/server/leased_contract_test.go": "4dd40ebffb00c586976e5f394233468b50aef2024bbdd232bb58b0805f17f0b9",
     "internal/server/leased_fixture_test.go": "fa89ef1f9a9976959e4d276f2683e9c01f9517622c8b6847d73abf688aee2561",
-    "internal/server/leased_integration_test.go": "db55207319236b597ed5da9cc0e2db258faf6ff3e21a2b3631ed28f191ffa862",
+    "internal/server/leased_integration_test.go": "f2bb2061493e3f3c4986eff6f4b44b3a1eb8b19282da43f9dbab156274b1e273",
+    "internal/server/leased_pressure_test.go": "2fcad09b475ee1a583897db343e18e1ae859f206d706103e9694bf8c26b8f1b6",
+    "internal/server/leased_queue_test.go": "2a0dcafea515cc711b3dedbf818f8a7208fe9c4f1023b1c9899d3c74b123299b",
     "internal/server/leased_schedule_test.go": "93a4a6b580996dfb5b499b1698f2cace6637fb177651b69e1b7273643b78ccdf",
     "internal/server/load_dispatch_test.go": "649ca840a0b4b2582cc75a90654094ae33b5e83ef2e47ef73fa808152dce1847",
     "internal/server/local_install.go": "388b96a6e8552f1ade8d7474d957e212d41ef71c2ee9b5640b4257d5873e9021",
@@ -330,7 +332,7 @@
   "scans": [
     {
       "mode": "source",
-      "raw_sha256": "6a6055616cbeb3491fd66ed8f336004c5156faf09dcf27e16416dfc983f17307",
+      "raw_sha256": "d98179d712c092a6e819b4fd74bdaad4c900d3f9747010d85ed00d1fa3085632",
       "config": {
         "protocol_version": "v1.0.0",
         "scanner_name": "govulncheck",
