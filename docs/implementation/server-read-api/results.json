@@ -2,7 +2,7 @@
   "schema": "codevium.server-read-evidence/v1",
   "date": "2026-11-29",
   "source_archive_base": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
-  "primary_run": "40150c1eb21c4459ac620dc00107c196",
+  "primary_run": "18c65f58dd484a67b0470cc0ccfd6412",
   "runs": [
     {
       "run": "223ed25ed11f410fa7c94b3514cc6977",
@@ -1114,6 +1114,139 @@
         },
         "control_kernel_high_water_bytes": 185483264,
         "conservative_api_peak_sum_bytes": 395214848
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "efeda90eea584c6caff477b9213fe091",
+      "result": {
+        "passed": false,
+        "scope": "Linux ARM64 independent leased-preflight agent HTTP workload. No worker service or full CV-T17 claim.",
+        "owned_data_cap_bytes": 5368709120,
+        "returncode": 1,
+        "measured_seconds": 109.32010079198517,
+        "final_owned_data_bytes": 588752880,
+        "database_cgroup_peak_bytes": 805310464,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 70,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "error": "actual server contract failed or exceeded its frozen budget",
+        "resource_breaches": [
+          "final data or database memory budget exceeded"
+        ]
+      },
+      "resources": {},
+      "resource_evidence_accepted": false
+    },
+    {
+      "run": "25da310adce142b18dfcf59a93369763",
+      "result": {
+        "passed": false,
+        "scope": "Linux ARM64 independent leased-preflight agent HTTP workload. No worker service or full CV-T17 claim.",
+        "owned_data_cap_bytes": 5368709120,
+        "returncode": 1,
+        "measured_seconds": 115.14222499995958,
+        "final_owned_data_bytes": 587106288,
+        "database_cgroup_peak_bytes": 771751936,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 86,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "error": "actual server contract failed or exceeded its frozen budget"
+      },
+      "resources": {},
+      "resource_evidence_accepted": false
+    },
+    {
+      "run": "3f17d0e8600b4af4ab37497c7b87a519",
+      "result": {
+        "passed": false,
+        "scope": "Linux ARM64 independent leased-preflight agent HTTP workload. No worker service or full CV-T17 claim.",
+        "owned_data_cap_bytes": 5368709120,
+        "returncode": 1,
+        "measured_seconds": 112.28014287503902,
+        "final_owned_data_bytes": 588449776,
+        "database_cgroup_peak_bytes": 771751936,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 74,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "error": "actual server contract failed or exceeded its frozen budget"
+      },
+      "resources": {},
+      "resource_evidence_accepted": false
+    },
+    {
+      "run": "0f3f6fb6894b4bfbaebf68bbb5c54158",
+      "result": {
+        "passed": false,
+        "scope": "Linux ARM64 independent leased-sustained agent HTTP workload. No worker service or full CV-T17 claim.",
+        "owned_data_cap_bytes": 5368709120,
+        "returncode": 1,
+        "measured_seconds": 1825.7155853749719,
+        "final_owned_data_bytes": 4682091685,
+        "database_cgroup_peak_bytes": 771751936,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 1437,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "error": "actual server contract failed or exceeded its frozen budget"
+      },
+      "resources": {},
+      "resource_evidence_accepted": false
+    },
+    {
+      "run": "18c65f58dd484a67b0470cc0ccfd6412",
+      "result": {
+        "passed": true,
+        "scope": "actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17",
+        "returncode": 0,
+        "measured_seconds": 21.034655417024624,
+        "final_owned_data_bytes": 135742278,
+        "database_cgroup_peak_bytes": 359718912,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 225660928,
+            "2": 149774336,
+            "1": 19574784
+          },
+          "control_kernel_high_water_bytes": 252063744,
+          "conservative_api_peak_sum_bytes": 395010048
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 225660928,
+          "2": 149774336,
+          "1": 19574784
+        },
+        "control_kernel_high_water_bytes": 252063744,
+        "conservative_api_peak_sum_bytes": 395010048
       },
       "resource_evidence_accepted": true
     }

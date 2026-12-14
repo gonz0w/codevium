@@ -657,3 +657,78 @@ routes and hot writes, concurrent real worker service, governance, delivery
 and independent restore. Keep [B02](https://github.com/gonz0w/codevium/issues/51)
 open. The [original failure](server-read-api/evidence/090def44419747fa9195139effffc2b5/result.json)
 and both failed reruns remain in the evidence inventory.
+
+## Independent leased agents
+
+The [30-minute run](server-read-api/evidence/0f3f6fb6894b4bfbaebf68bbb5c54158/contracts.stdout)
+on December 13, 2026 verified all 990,000 responses but **failed** the
+steady latency gate. Eight independent OS processes drove 2,000 mTLS
+identities against two API processes and PostgreSQL. See the
+[commands, limits and reproduction steps](leased-agents.md).
+The test covers the nine agent routes in the
+[admitted mix](../milestones/B-production-server/workload.md). It excludes
+worker traffic, execution, promotion, delivery and fault-phase contention.
+
+| Scheduled requests | Verified | Durable effect |
+| --- | ---: | --- |
+| Heartbeat | 360,000 | All 2,000 original owners live at the end |
+| Checkpoint | 105,000 | 107,000 checkpoint receipts including setup |
+| Binary upload | 105,000 | Two 8 KiB files per proposal |
+| Native publication | 52,500 | 72,500 revisions including 20,000 seeded |
+| Task inspection and exact replay | 105,000 each | No new receipts |
+| Discovery, eight-entry history and delivery status | 52,500 each | Read only |
+
+PostgreSQL confirmed 624,500 receipts, 109,000 summed task versions and
+200 charged projects. A replacement API found a committed setup receipt.
+All 54 steady windows cleared 13,500 timely responses, with a minimum of
+14,763. Three missed the 250 ms p95 and 1 s p99 limits. All six bursts
+cleared the 60 s drain gate. Times below are measured from the original
+schedule, with queueing included in percentiles.
+
+| Window start | Phase | p95 | p99 | Maximum start lag | Maximum active call |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 9 min 30 s | Steady | 3.195 s | 5.538 s | 8.185 s | 1.032 s |
+| 10 min 30 s | Worst burst | 4.250 s | 7.433 s | 10.136 s | 316 ms |
+| 11 min | Steady | 1.166 s | 4.150 s | 6.786 s | 194 ms |
+| 29 min 30 s | Steady | 683 ms | 1.291 s | 2.827 s | 477 ms |
+
+The worst burst took 7.272 s to drain. The other five finished draining
+within 118 ms. The maxima above need not describe the same request. Waiting
+before dispatch contributed to latency even outside bursts. Across 17,988
+database samples, up to 32 transactions and five lock waiters were visible.
+These observations cannot attribute individual delays to SQL locks, pool
+admission, filesystem stalls or process scheduling. Correlate per-process
+queue and per-route service times with database and host waits on the next
+run. Preserve the original arrivals and latency limits.
+
+The [resource record](server-read-api/evidence/0f3f6fb6894b4bfbaebf68bbb5c54158/result.json)
+and [865 samples](server-read-api/evidence/0f3f6fb6894b4bfbaebf68bbb5c54158/resources.json)
+show 4,682,091,685 final database bytes, 4,371,742,720 minimum free bytes
+and 771,751,936 bytes peak database memory. No OOM kill was recorded.
+Summed API peaks including replacement were 410,902,528 bytes, the
+controller reached 119,349,248 bytes and summed client peaks before report
+encoding were 494,649,344 bytes. The failed run contributes no passing
+resource qualification.
+
+### Leased preflights and regression
+
+All three 90-second preflights failed and remain in the inventory.
+The [first](server-read-api/evidence/efeda90eea584c6caff477b9213fe091/contracts.stdout)
+lost three leases with 104 HTTP 409 responses and exceeded the memory
+ceiling by one page. The [second](server-read-api/evidence/25da310adce142b18dfcf59a93369763/contracts.stdout)
+kept every lease live after reducing redundant metadata and file processing,
+increasing PostgreSQL from two to four CPUs and limiting the container to
+736 MiB. Burst drain fell from 22.92 s to 7.74 s, but the following steady
+p95 reached 697 ms. These first two fixtures changed one file per seeded
+step. All measured proposals changed two. The
+[third](server-read-api/evidence/3f17d0e8600b4af4ab37497c7b87a519/contracts.stdout)
+also seeded two changes per step and enforced the tighter heartbeat
+response cap. Assigning two active calls per API per process still missed
+the following steady gate with 17.34 s burst drain. The sustained run
+instead shared four slots per process across both endpoints.
+
+The separate [publication and recovery regression](server-read-api/evidence/18c65f58dd484a67b0470cc0ccfd6412/contracts.stdout)
+passed on the sustained candidate, including lost commit acknowledgement,
+authority expiry and restart. Keep [B02](https://github.com/gonz0w/codevium/issues/51)
+open for latency, shared worker and API load, independent restore and
+the remaining production gates.

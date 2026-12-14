@@ -1,0 +1,27 @@
+=== RUN   TestPostgresLeasedPreflightAPI
+    integration_test.go:688: SQL live leases 1997 agents 2000 projects 200 charged 200 versions 10889 receipts 37396 [heartbeat checkpoint upload publish] [17985 8941 7000 3470] revisions 23470
+    integration_test.go:688: durable leased workload mismatch
+    integration_test.go:688: agent process 0 pid 3200 identities 250 attempts 7564 peak RSS bytes 51187712
+    integration_test.go:688: agent process 1 pid 3201 identities 250 attempts 7564 peak RSS bytes 51666944
+    integration_test.go:688: agent process 2 pid 3202 identities 250 attempts 7513 peak RSS bytes 50585600
+    integration_test.go:688: agent process 3 pid 3209 identities 250 attempts 7539 peak RSS bytes 51716096
+    integration_test.go:688: agent process 4 pid 3210 identities 250 attempts 7446 peak RSS bytes 51216384
+    integration_test.go:688: agent process 5 pid 3212 identities 250 attempts 7471 peak RSS bytes 50847744
+    integration_test.go:688: agent process 6 pid 3217 identities 250 attempts 7446 peak RSS bytes 51367936
+    integration_test.go:688: agent process 7 pid 3225 identities 250 attempts 7457 peak RSS bytes 52174848
+    integration_test.go:688: leased at 0s scheduled 15000 within 14996 failures 0 p95 68.956983ms p99 270.075189ms lag 692.811779ms drain 23.544493ms
+    integration_test.go:688: leased at 30s scheduled 30000 within 24748 failures 60 p95 20.242675436s p99 22.907394411s lag 25.274031599s drain 22.915819856s
+    integration_test.go:688: leased window missed budget 30s
+    integration_test.go:688: leased at 1m0s scheduled 15000 within 14906 failures 44 p95 12.582134139s p99 17.976866608s lag 22.444454502s drain 135.912444ms
+    integration_test.go:688: leased window missed budget 1m0s
+    integration_test.go:688: leased routes [heartbeat checkpoint discovery inspect history replay upload publication status] scheduled [18000 7000 3500 7000 3500 7000 7000 3500 3500] verified [17985 6941 3500 7000 3500 7000 7000 3470 3500] errors map[checkpoint/409:59 heartbeat/409:15 publication/409:30]
+    integration_test.go:688: hot checkpoints 3500 uploads 3500 publications 1750
+    integration_test.go:688: leased mix or responses
+    integration_test.go:699: replacement API verified leased checkpoint receipt
+    integration_test.go:141: Linux control kernel high-water RSS bytes: 40210432
+    integration_test.go:599: Linux API process 3 kernel high-water RSS bytes: 40210432
+    integration_test.go:599: Linux API process 2 kernel high-water RSS bytes: 136179712
+    integration_test.go:599: Linux API process 1 kernel high-water RSS bytes: 133623808
+    integration_test.go:503: conservative sum of all API process high-water RSS bytes (including restart): 310013952
+--- FAIL: TestPostgresLeasedPreflightAPI (108.07s)
+FAIL

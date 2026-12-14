@@ -218,8 +218,10 @@ def finish_contract(directory, lab, first_workflow, result, measured, observer, 
 
 def contract_test(first_workflow, production_server, worker=False, resilience=False, window=None):
     if window is not None:
-        if first_workflow or production_server or worker or resilience or window not in ('preflight', 'sustained'):
+        if first_workflow or production_server or worker or resilience or window not in ('preflight', 'sustained', 'leased-preflight', 'leased-sustained'):
             raise ValueError('HTTP window requires an independent lab')
+        if window.startswith('leased-'):
+            return 'TestPostgresLeasedPreflightAPI' if window == 'leased-preflight' else 'TestPostgresLeasedSustainedAPI'
         return 'TestPostgresLoadPreflightAPI' if window == 'preflight' else 'TestPostgresSustainedAPI'
     if resilience:
         if first_workflow or production_server or worker:
@@ -255,6 +257,24 @@ def require_test_pass(stdout, test):
     passes = re.findall(r'^--- PASS: (\w+) \(', stdout, re.MULTILINE)
     if passes != [test]:
         raise ValueError('missing unique pass for ' + test)
+    if test in ('TestPostgresLeasedPreflightAPI', 'TestPostgresLeasedSustainedAPI'):
+        total = 990000 if test == 'TestPostgresLeasedSustainedAPI' else 60000
+        counts = ([360000, 105000, 52500, 105000, 52500, 105000, 105000, 52500, 52500] if total == 990000
+                  else [18000, 7000, 3500, 7000, 3500, 7000, 7000, 3500, 3500])
+        mix = '[' + ' '.join(map(str, counts)) + ']'
+        agents = re.findall(r'agent process (\d+) pid (\d+) identities 250 attempts (\d+) peak RSS bytes (\d+)$', stdout, re.MULTILINE)
+        peak = sum(int(row[3]) for row in agents)
+        if (len(agents) != 8 or {int(row[0]) for row in agents} != set(range(8))
+                or len({int(row[1]) for row in agents}) != 8 or any(min(map(int, row[1:])) < 1 for row in agents)
+                or sum(int(row[2]) for row in agents) != total or peak > 1 << 30):
+            raise ValueError('invalid independent client evidence')
+        for marker in (f'verified {total} leased arrivals across 8 processes, 2000 owners and 200 projects, aggregate agent peak RSS bytes {peak}',
+                       f'scheduled {mix} verified {mix} errors map[]',
+                       'replacement API verified leased checkpoint receipt',
+                       f'SQL live leases 2000 agents 2000 projects 200 charged 200 versions {4000+counts[1]} receipts {2000+counts[0]+counts[1]+counts[6]+counts[7]} '
+                       f'[heartbeat checkpoint upload publish] [{counts[0]} {2000+counts[1]} {counts[6]} {counts[7]}] revisions {20000+counts[7]}'):
+            if stdout.count(marker) != 1:
+                raise ValueError('missing unique leased workload proof: ' + marker)
     if test in ('TestPostgresLoadPreflightAPI', 'TestPostgresSustainedAPI'):
         total = 990000 if test == 'TestPostgresSustainedAPI' else 60000
         receipts = 3980 if total == 990000 else 2120
@@ -295,11 +315,13 @@ def main():
                         help='test PostgreSQL worker custody and restart with the measured service as data only')
     parser.add_argument('--resilience', action='store_true',
                         help='bounded worker contention, local restore and HTTP load on a disposable lab')
-    parser.add_argument('--http-window', choices=('preflight', 'sustained'),
-                        help='explicit 90 or 1800 s content and receipt component workload')
+    parser.add_argument('--http-window', choices=('preflight', 'sustained', 'leased-preflight', 'leased-sustained'),
+                        help='explicit 90 or 1800 s content or independently sharded leased-agent workload')
     args = parser.parse_args()
-    sustained = args.http_window == 'sustained'
-    test_seconds = 1950 if sustained else 120
+    sustained = args.http_window in ('sustained', 'leased-sustained')
+    leased = args.http_window in ('leased-preflight', 'leased-sustained')
+    test_seconds = 1950 if sustained else (210 if leased else 120)
+    data_cap = (5 << 30) if leased else (256 << 20)
     worker = args.worker_artifact is not None
     retained = args.first_workflow or worker
     try:
@@ -322,6 +344,11 @@ def main():
     directory = ROOT / '.tools/server-contracts' / uuid.uuid4().hex
     directory.mkdir(parents=True, mode=0o700)
     bootstrap = (TEMPLATE / 'bootstrap.py.txt').read_text().replace('io.codevium.b01.owner', 'io.codevium.b02.owner').replace('codevium-b01-', 'codevium-b02-')
+    if leased:
+        for old, new in [("'--cpus=2'", "'--cpus=4'"), ("'--memory=768m'", "'--memory=736m'")]:
+            if bootstrap.count(old) != 1:
+                raise ValueError('unexpected disposable lab resources')
+            bootstrap = bootstrap.replace(old, new)
     if sustained:
         # Only the explicit 30-minute HTTP window needs a longer container
         # safety timer. Existing contract modes keep all original limits.
@@ -377,6 +404,9 @@ def main():
     result = {'passed': False, 'scope': ('staged first-workflow actual Linux ARM64 PostgreSQL/RLS/mTLS/COMMIT-loss/restart; public activation and BSD qualification remain held' if args.first_workflow else 'actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17')}
     if args.http_window:
         result['scope'] = f'Linux ARM64 mTLS content and receipt {args.http_window} window only. No CV-T17 or execution claim.'
+    if leased:
+        result.update(scope=f'Linux ARM64 independent {args.http_window} agent HTTP workload. No worker service or full CV-T17 claim.',
+                      owned_data_cap_bytes=data_cap)
     if args.resilience:
         result['scope'] = 'Linux ARM64 worker claims, same-host restore denial and HTTP subset. No execution, off-host DR or CV-T17.'
     if worker:
@@ -393,6 +423,8 @@ def main():
             raise RuntimeError('owned PostgreSQL setup failed')
         owner = json.loads((directory / 'owner.json').read_text())
         assert lab.owned(owner['name'], owner['token'])
+        if leased and owner['vm_free_before_bytes'] < data_cap + (4 << 30):
+            raise RuntimeError('leased-agent lab needs the owned data cap plus 4 GiB free')
         bundle = io.BytesIO()
         with tarfile.open(fileobj=bundle, mode='w') as archive:
             for name in [*binaries, 'private.env', 'owner.json']:
@@ -427,7 +459,7 @@ def main():
                     while not stop.wait(2):
                         size, free = read(len(samples) + 1)
                         samples.append({'elapsed_seconds': time.monotonic() - measured, 'owned_data_bytes': size, 'vm_free_bytes': free})
-                        if size > 256 << 20 or free < 4 << 30:
+                        if size > data_cap or free < 4 << 30:
                             breaches.append('data/free disk budget exceeded')
                             if retained:
                                 stop_first_workflow(lab, owner)
@@ -456,7 +488,7 @@ def main():
         memory_events = lab.remote(['podman', 'exec', owner['name'], 'cat', '/sys/fs/cgroup/memory.events']).stdout
         memory_peak = int(lab.remote(['podman', 'exec', owner['name'], 'cat', '/sys/fs/cgroup/memory.peak']).stdout)
         events = {line.split()[0]: int(line.split()[1]) for line in memory_events.splitlines()}
-        if final_data > 256 << 20 or events.get('oom_kill', 0) != 0 or memory_peak > 768 << 20:
+        if final_data > data_cap or events.get('oom_kill', 0) != 0 or memory_peak > 768 << 20:
             breaches.append('final data or database memory budget exceeded')
         result.update(returncode=ran.returncode, measured_seconds=time.monotonic() - measured,
                       final_owned_data_bytes=final_data, database_cgroup_peak_bytes=memory_peak,

@@ -167,10 +167,7 @@ func workflowEnvelope(c wire.Command) (wire.Command, error) {
 	case "inspect":
 		p, e := workflowInspection(c)
 		if e != nil || c.ObjectiveID == nil || c.TaskID != nil || c.BaseRevision != nil || c.ExpectedVersion != 0 || c.WorkerEpoch != 0 ||
-			p.Offset != 0 || (p.Kind != "task" && p.Kind != "revision" && p.Kind != "composition" && p.Kind != "objective") || p.ID == nil ||
-			((p.Kind == "task" || p.Kind == "objective") && !source.ValidID(*p.ID, 32)) ||
-			(p.Kind == "objective" && *p.ID != *c.ObjectiveID) ||
-			(p.Kind != "task" && p.Kind != "objective" && !source.ValidID(*p.ID, 64)) {
+			p.Offset != 0 || p.ID == nil || !validInspectionID(p.Kind, *p.ID, *c.ObjectiveID) {
 			return c, fault(400, "invalid-envelope")
 		}
 	case "publish-revision":
@@ -336,6 +333,11 @@ func (s *Server) workflowTransactionAtTurn(ctx context.Context, tx pgx.Tx, state
 		var objective workflowObjective
 		task, objective, until, err = mutateWorkflowTask(ctx, tx, state, project, c, now)
 		data, versions = task, wire.Versions{Objective: objective.version, Task: task.Version}
+		if c.Action == "checkpoint" {
+			if _, compact := checkpointSummary(c); compact {
+				data = summarizeTask(task)
+			}
+		}
 	default:
 		return nil, "", false, fault(405, "unsupported-action")
 	}
@@ -413,6 +415,9 @@ func validWorkflowReceipt(action string, body []byte, status int, key string) bo
 	}
 	if action != "claim" && action != "checkpoint" && action != workerEnqueueAction {
 		return false
+	}
+	if action == "checkpoint" && validCheckpointSummary(response) {
+		return true
 	}
 	var task workflowTask
 	if source.DecodeCanonical(response.Data, &task) != nil || !validWorkflowTask(task) || task.Version != response.Versions.Task {
