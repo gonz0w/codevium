@@ -1,0 +1,42 @@
+=== RUN   TestPostgresLeasedPreflightAPI
+    integration_test.go:688: SQL live leases 2000 agents 2000 projects 200 charged 200 versions 11000 receipts 37500 [heartbeat checkpoint upload publish] [18000 9000 7000 3500] revisions 23500
+    integration_test.go:688: agent process 0 pid 3266 identities 250 attempts 7564 peak RSS bytes 44040192
+    integration_test.go:688: agent process 1 pid 3267 identities 250 attempts 7564 peak RSS bytes 43614208
+    integration_test.go:688: agent process 2 pid 3268 identities 250 attempts 7513 peak RSS bytes 44228608
+    integration_test.go:688: agent process 3 pid 3269 identities 250 attempts 7539 peak RSS bytes 44834816
+    integration_test.go:688: agent process 4 pid 3279 identities 250 attempts 7446 peak RSS bytes 44314624
+    integration_test.go:688: agent process 5 pid 3280 identities 250 attempts 7471 peak RSS bytes 44163072
+    integration_test.go:688: agent process 6 pid 3284 identities 250 attempts 7446 peak RSS bytes 44474368
+    integration_test.go:688: agent process 7 pid 3294 identities 250 attempts 7457 peak RSS bytes 44802048
+    leased_pressure_test.go:67: pressure at 0s max owner 11.895179ms ready 3.896439ms process calls/owner/ready/active ms [1921/35/1089/8974 1884/26/1106/8634 1897/17/1104/8655 1870/30/1074/8534 1878/33/1092/8534 1857/30/1088/8474 1847/61/1069/8316 1846/36/1062/8325] route active ms [25057 8619 1472 4733 2990 4352 7133 11018 3070]
+    leased_pressure_test.go:67: pressure at 30s max owner 32.691391ms ready 14.025244ms process calls/owner/ready/active ms [3782/3739/1880/28205 3772/3717/1853/28043 3734/3621/1871/27550 3790/4040/1911/28216 3708/3804/1806/27303 3746/3765/1932/27889 3714/3591/1863/27406 3754/3681/1878/27800] route active ms [42841 33976 7140 22290 14153 18160 33844 39974 10032]
+    leased_pressure_test.go:67: pressure at 1m0s max owner 153.057804ms ready 122.307763ms process calls/owner/ready/active ms [1861/174/1667/9272 1908/35/1382/9513 1882/467/1366/9311 1879/76/1084/9246 1860/298/2027/9354 1868/49/1093/9200 1885/68/1746/9340 1857/33/1210/8960] route active ms [27712 9406 1828 5370 3279 4405 7668 11351 3176]
+    integration_test.go:688: active route heartbeat calls 18000 total 1m35.6103813s p95 8.458728ms p99 11.020309ms max 158.792308ms
+    integration_test.go:688: active route checkpoint calls 7000 total 52.001941238s p95 10.70663ms p99 13.872406ms max 163.000276ms
+    integration_test.go:688: active route discovery calls 3500 total 10.441317541s p95 4.966643ms p99 7.032794ms max 155.65327ms
+    integration_test.go:688: active route inspect calls 7000 total 32.394764906s p95 7.271463ms p99 9.440198ms max 149.204774ms
+    integration_test.go:688: active route history calls 3500 total 20.424579985s p95 8.964793ms p99 11.338388ms max 157.401042ms
+    integration_test.go:688: active route replay calls 7000 total 26.919066768s p95 5.970698ms p99 7.530758ms max 21.239425ms
+    integration_test.go:688: active route upload calls 7000 total 48.646514073s p95 10.523794ms p99 13.441497ms max 131.266265ms
+    integration_test.go:688: active route publication calls 3500 total 1m2.345096505s p95 22.937611ms p99 29.23298ms max 157.504918ms
+    integration_test.go:688: active route status calls 3500 total 16.279706979s p95 6.775528ms p99 9.216029ms max 58.203667ms
+    integration_test.go:688: active max at 0s duration 28.007215ms
+    integration_test.go:688: leased at 0s scheduled 15000 within 14996 failures 0 p95 13.361656ms p99 16.187744ms lag 11.899887ms drain 8.198817ms
+    integration_test.go:688: active max at 30s duration 54.280909ms
+    integration_test.go:688: leased at 30s scheduled 30000 within 29992 failures 0 p95 25.076641ms p99 30.72432ms lag 32.693516ms drain 20.007843ms
+    integration_test.go:688: active max at 1m0s duration 163.000276ms
+    integration_test.go:688: leased at 1m0s scheduled 15000 within 14996 failures 0 p95 14.141361ms p99 18.540759ms lag 153.060846ms drain 6.967937ms
+    integration_test.go:688: leased routes [heartbeat checkpoint discovery inspect history replay upload publication status] scheduled [18000 7000 3500 7000 3500 7000 7000 3500 3500] verified [18000 7000 3500 7000 3500 7000 7000 3500 3500] errors map[]
+    integration_test.go:688: hot checkpoints 3500 uploads 3500 publications 1750
+    integration_test.go:688: verified 60000 leased arrivals across 8 processes, 2000 owners and 200 projects, aggregate agent peak RSS bytes 354471936
+    integration_test.go:688: database at 0s samples 299 peak transactions 4 locked 0 tick lag 1.134529ms query max 1.876106ms
+    integration_test.go:688: database at 30s samples 300 peak transactions 11 locked 0 tick lag 2.37537ms query max 3.165622ms
+    integration_test.go:688: database at 1m0s samples 300 peak transactions 28 locked 1 tick lag 1.572472ms query max 798.416µs
+    integration_test.go:699: replacement API verified leased checkpoint receipt
+    integration_test.go:141: Linux control kernel high-water RSS bytes: 42233856
+    integration_test.go:599: Linux API process 3 kernel high-water RSS bytes: 42233856
+    integration_test.go:599: Linux API process 2 kernel high-water RSS bytes: 115257344
+    integration_test.go:599: Linux API process 1 kernel high-water RSS bytes: 113401856
+    integration_test.go:503: conservative sum of all API process high-water RSS bytes (including restart): 270893056
+--- PASS: TestPostgresLeasedPreflightAPI (106.40s)
+PASS

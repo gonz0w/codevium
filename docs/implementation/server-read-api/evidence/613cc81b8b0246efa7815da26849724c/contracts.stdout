@@ -1,0 +1,270 @@
+=== RUN   TestPostgresLeasedSustainedAPI
+    integration_test.go:688: SQL live leases 2000 agents 2000 projects 200 charged 200 versions 109000 receipts 624500 [heartbeat checkpoint upload publish] [360000 107000 105000 52500] revisions 72500
+    integration_test.go:688: agent process 0 pid 3283 identities 250 attempts 124406 peak RSS bytes 58703872
+    integration_test.go:688: agent process 1 pid 3284 identities 250 attempts 124386 peak RSS bytes 58159104
+    integration_test.go:688: agent process 2 pid 3285 identities 250 attempts 124335 peak RSS bytes 58679296
+    integration_test.go:688: agent process 3 pid 3292 identities 250 attempts 124371 peak RSS bytes 58884096
+    integration_test.go:688: agent process 4 pid 3295 identities 250 attempts 123107 peak RSS bytes 57987072
+    integration_test.go:688: agent process 5 pid 3298 identities 250 attempts 123154 peak RSS bytes 58261504
+    integration_test.go:688: agent process 6 pid 3303 identities 250 attempts 123096 peak RSS bytes 58437632
+    integration_test.go:688: agent process 7 pid 3305 identities 250 attempts 123145 peak RSS bytes 58843136
+    leased_pressure_test.go:67: pressure at 0s max owner 13.357771ms ready 2.290501ms process calls/owner/ready/active ms [1921/76/1052/9865 1884/70/1075/9589 1897/54/1050/9600 1870/63/1044/9353 1878/64/1045/9456 1857/59/1060/9419 1847/103/1039/9245 1846/67/1042/9187] route active ms [28038 9461 1693 5350 3443 4745 8160 11630 3195]
+    leased_pressure_test.go:67: pressure at 30s max owner 609.816943ms ready 571.183091ms process calls/owner/ready/active ms [3782/11641/39472/36986 3772/11826/40850/36891 3734/13224/34710/36875 3790/27422/65292/37998 3708/13434/35876/36121 3746/15632/42441/37575 3714/16140/47080/36745 3754/17734/54888/37297] route active ms [57829 44985 9969 29987 19653 24486 46263 49673 13644]
+    leased_pressure_test.go:67: pressure at 1m0s max owner 35.538647ms ready 7.065225ms process calls/owner/ready/active ms [1861/137/1063/9676 1908/104/1064/10119 1882/86/1060/9802 1879/159/1061/10020 1860/50/1043/9593 1868/155/1074/9703 1885/64/1086/9689 1857/58/1055/9483] route active ms [29165 9679 1691 5507 3559 4867 8390 11938 3289]
+    leased_pressure_test.go:67: pressure at 1m30s max owner 62.20843ms ready 16.021495ms process calls/owner/ready/active ms [1889/184/1050/10862 1851/105/1011/10594 1912/110/1048/11084 1901/174/1041/10871 1889/378/1038/10894 1848/119/1028/10448 1855/146/1036/10654 1855/87/1020/10306] route active ms [32303 10559 1957 6255 4014 5303 9362 12489 3470]
+    leased_pressure_test.go:67: pressure at 2m0s max owner 106.211848ms ready 33.194516ms process calls/owner/ready/active ms [1889/243/1079/11972 1910/201/1040/11902 1873/135/1034/11616 1902/202/1070/12001 1831/161/1101/11451 1863/201/1047/11752 1858/293/1050/11463 1874/448/1172/11896] route active ms [35892 11429 2179 6914 4473 5720 10465 13307 3674]
+    leased_pressure_test.go:67: pressure at 2m30s max owner 15.187567ms ready 3.037877ms process calls/owner/ready/active ms [1900/164/1046/11241 1880/170/1026/11129 1876/118/1028/11039 1835/109/1023/10653 1901/152/1027/11257 1850/124/1020/10768 1882/164/1016/10978 1876/133/1045/10900] route active ms [33363 10664 2023 6457 4180 5344 9854 12706 3375]
+    leased_pressure_test.go:67: pressure at 3m0s max owner 58.077093ms ready 28.715962ms process calls/owner/ready/active ms [1876/135/1083/11783 1890/264/1166/12293 1868/151/1044/11713 1906/260/1045/12157 1841/315/1054/11594 1904/245/1079/12247 1833/205/1043/11490 1882/162/1067/11981] route active ms [36425 11527 2215 6980 4522 5830 10549 13589 3621]
+    leased_pressure_test.go:67: pressure at 3m30s max owner 26.866494ms ready 12.34387ms process calls/owner/ready/active ms [1869/167/1034/11407 1881/158/1006/11478 1879/168/1047/11438 1881/143/1029/11521 1879/168/1045/11569 1886/142/1034/11590 1892/189/1048/11679 1833/218/1041/11154] route active ms [34940 11122 2103 6749 4367 5599 10218 13229 3508]
+    leased_pressure_test.go:67: pressure at 4m0s max owner 14.530589ms ready 3.008708ms process calls/owner/ready/active ms [1875/133/1024/11343 1855/146/1001/11384 1929/180/1018/12044 1893/160/1034/11584 1863/157/1023/11422 1820/126/1020/10935 1883/173/1034/11495 1882/162/1026/11423] route active ms [34803 11133 2100 6682 4340 5553 10284 13274 3461]
+    leased_pressure_test.go:67: pressure at 4m30s max owner 16.460301ms ready 3.058928ms process calls/owner/ready/active ms [1908/140/1052/11173 1900/143/1056/11209 1875/123/1033/10850 1888/122/1045/10958 1860/159/1057/10657 1879/124/1035/11015 1840/136/1016/10468 1850/148/1007/10656] route active ms [32858 10625 1983 6307 4121 5342 9666 12737 3347]
+    leased_pressure_test.go:67: pressure at 5m0s max owner 20.167794ms ready 3.162512ms process calls/owner/ready/active ms [1877/117/1047/10531 1914/114/1024/10835 1879/96/1038/10580 1846/102/986/10219 1887/108/1025/10589 1843/105/1016/10172 1872/121/1045/10405 1882/121/1017/10513] route active ms [31326 10333 1901 6002 3962 5115 9228 12546 3430]
+    leased_pressure_test.go:67: pressure at 5m30s max owner 36.079456ms ready 8.246696ms process calls/owner/ready/active ms [3750/3929/1879/28770 3755/3892/1863/28721 3782/4112/1875/29059 3793/4205/1890/29190 3702/3898/1828/28088 3750/3850/1897/28631 3758/4131/1836/28924 3710/3630/1835/28163] route active ms [44486 35057 7223 23054 14601 18513 34894 41201 10517]
+    leased_pressure_test.go:67: pressure at 6m0s max owner 36.434789ms ready 12.105284ms process calls/owner/ready/active ms [1918/108/1091/10726 1858/99/1031/10277 1882/101/1034/10478 1880/102/1048/10258 1890/109/1078/10632 1871/90/1034/10243 1839/181/1008/10039 1862/105/1029/10160] route active ms [31076 10222 1892 5910 3887 5006 9022 12379 3417]
+    leased_pressure_test.go:67: pressure at 6m30s max owner 14.868212ms ready 2.932255ms process calls/owner/ready/active ms [1876/86/1071/9961 1905/87/1053/10297 1871/62/1054/9875 1914/86/1059/10264 1856/88/1047/9851 1838/74/1014/9724 1869/113/1047/9917 1871/94/1036/10012] route active ms [29862 9885 1771 5714 3678 4921 8664 12110 3294]
+    leased_pressure_test.go:67: pressure at 7m0s max owner 12.304463ms ready 1.431082ms process calls/owner/ready/active ms [1904/111/1057/10490 1863/92/1042/10192 1865/106/1033/10135 1852/88/1018/10054 1879/97/1022/10216 1884/88/1044/10310 1871/108/1036/10097 1882/110/1059/10217] route active ms [30508 10087 1842 5864 3835 5009 8909 12312 3346]
+    leased_pressure_test.go:67: pressure at 7m30s max owner 7.264994ms ready 2.835593ms process calls/owner/ready/active ms [1861/63/1016/9650 1910/101/1078/10130 1881/66/1042/9839 1891/74/1052/9806 1833/55/1020/9358 1897/66/1064/9952 1848/76/1026/9570 1879/64/1027/9734] route active ms [29044 9694 1737 5572 3625 4846 8454 11787 3281]
+    leased_pressure_test.go:67: pressure at 8m0s max owner 16.088089ms ready 2.045884ms process calls/owner/ready/active ms [1857/78/1032/9661 1888/83/1051/9859 1923/69/1047/10031 1878/74/1039/9756 1887/76/1062/9787 1847/53/1058/9420 1890/91/1047/9756 1830/71/1018/9378] route active ms [28857 9679 1729 5496 3619 4811 8344 11848 3266]
+    leased_pressure_test.go:67: pressure at 8m30s max owner 94.267277ms ready 34.927671ms process calls/owner/ready/active ms [1906/278/1030/11467 1860/133/1031/11394 1873/124/1035/11246 1874/239/1017/11044 1875/323/1124/11453 1849/186/1029/10887 1880/160/1103/11611 1883/217/1149/11219] route active ms [34130 11054 2089 6556 4302 5608 10004 13000 3577]
+    leased_pressure_test.go:67: pressure at 9m0s max owner 11.886452ms ready 3.513664ms process calls/owner/ready/active ms [1896/98/1051/10533 1886/102/1040/10404 1891/103/1043/10347 1910/142/1057/10688 1867/102/1066/10239 1862/102/1054/10230 1832/104/1036/9817 1856/104/1012/10125] route active ms [30751 10149 1861 5877 3863 5096 9000 12422 3365]
+    leased_pressure_test.go:67: pressure at 9m30s max owner 13.668974ms ready 3.039028ms process calls/owner/ready/active ms [1891/123/1063/10710 1894/101/1063/10706 1867/108/1041/10517 1865/93/1035/10423 1849/105/1052/10389 1868/108/1072/10439 1883/111/1047/10533 1883/118/1050/10615] route active ms [31665 10375 1896 6045 3946 5206 9234 12562 3401]
+    leased_pressure_test.go:67: pressure at 10m0s max owner 25.710115ms ready 6.989279ms process calls/owner/ready/active ms [1867/131/1047/11340 1887/201/1056/11668 1854/124/1041/11078 1901/258/1039/11649 1869/155/1056/11313 1906/153/1050/11589 1849/174/1067/11247 1867/156/1037/11163] route active ms [34481 11139 2085 6575 4303 5587 10013 13324 3541]
+    leased_pressure_test.go:67: pressure at 10m30s max owner 54.824755ms ready 7.676829ms process calls/owner/ready/active ms [3776/4070/1879/29211 3767/4127/1888/29155 3809/4255/1864/29651 3787/4302/1883/29213 3717/4051/1863/28501 3715/3775/1840/28558 3704/3802/1840/28528 3725/3951/1868/28570] route active ms [44796 35342 7292 23092 14676 18632 35266 41770 10522]
+    leased_pressure_test.go:67: pressure at 11m0s max owner 13.690646ms ready 2.416874ms process calls/owner/ready/active ms [1893/117/1037/10564 1893/118/1049/10687 1886/106/1046/10554 1869/102/1039/10375 1886/110/1059/10561 1824/108/1025/10025 1895/111/1043/10548 1854/106/1016/10250] route active ms [31249 10306 1903 5948 3914 5117 9107 12612 3409]
+    leased_pressure_test.go:67: pressure at 11m30s max owner 14.434282ms ready 3.162646ms process calls/owner/ready/active ms [1888/132/1056/10862 1876/126/1046/10906 1856/108/1024/10629 1876/129/1039/10823 1850/102/1025/10438 1901/150/1055/11084 1864/122/1048/10602 1889/129/1042/10812] route active ms [32413 10516 1939 6223 4032 5283 9475 12886 3387]
+    leased_pressure_test.go:67: pressure at 12m0s max owner 12.085101ms ready 2.922118ms process calls/owner/ready/active ms [1860/82/1050/9946 1896/112/1059/10301 1894/87/1062/10219 1894/83/1038/10216 1867/75/1047/9978 1875/84/1050/10067 1859/101/1039/9975 1855/90/1018/9975] route active ms [30122 9977 1799 5729 3766 4970 8732 12287 3294]
+    leased_pressure_test.go:67: pressure at 12m30s max owner 22.10406ms ready 3.037605ms process calls/owner/ready/active ms [1888/73/1058/9807 1874/72/1042/9784 1915/99/1100/10107 1883/68/1115/9804 1886/79/1046/9804 1839/81/1040/9418 1876/95/1070/9636 1839/67/1041/9487] route active ms [28916 9671 1713 5489 3546 4813 8360 12072 3268]
+    leased_pressure_test.go:67: pressure at 13m0s max owner 15.725353ms ready 2.718249ms process calls/owner/ready/active ms [1888/107/1041/10629 1883/125/1044/10780 1865/115/1043/10581 1904/130/1037/10838 1828/107/1019/10107 1875/92/1036/10535 1859/116/1047/10315 1898/117/1034/10639] route active ms [31503 10365 1899 6025 3982 5149 9265 12859 3376]
+    leased_pressure_test.go:67: pressure at 13m30s max owner 69.261023ms ready 19.330122ms process calls/owner/ready/active ms [1899/357/1051/11654 1884/236/1157/11805 1893/227/1060/11346 1844/270/1052/11156 1908/184/1088/11715 1844/137/1077/11209 1872/221/1040/11355 1856/196/1038/11073] route active ms [34419 11186 2126 6621 4398 5614 10065 13282 3601]
+    leased_pressure_test.go:67: pressure at 14m0s max owner 17.39327ms ready 2.833581ms process calls/owner/ready/active ms [1877/51/1069/9086 1902/34/1065/9214 1856/58/1055/8968 1891/47/1042/9175 1834/50/1060/8745 1897/54/1073/9256 1859/54/1072/8851 1884/54/1072/9166] route active ms [26691 9021 1552 5019 3244 4493 7669 11648 3125]
+    leased_pressure_test.go:67: pressure at 14m30s max owner 12.675441ms ready 2.18707ms process calls/owner/ready/active ms [1870/1/1081/7684 1858/21/1067/7669 1876/2/1073/7710 1899/7/1112/7790 1882/5/1083/7740 1895/9/1078/7743 1871/24/1078/7694 1849/14/1052/7462] route active ms [22407 7615 1239 4230 2624 3816 6319 10530 2713]
+    leased_pressure_test.go:67: pressure at 15m0s max owner 62.970294ms ready 39.06479ms process calls/owner/ready/active ms [1876/58/1082/8228 1882/134/1260/8454 1937/150/1106/8713 1891/185/1066/8392 1866/44/1112/8217 1808/11/1080/7949 1882/31/1082/8055 1858/15/1058/7874] route active ms [24291 8124 1392 4579 2882 4077 6828 10831 2877]
+    leased_pressure_test.go:67: pressure at 15m30s max owner 25.249688ms ready 8.240437ms process calls/owner/ready/active ms [3804/3258/1854/25840 3778/3224/1852/25612 3736/2969/1805/25051 3761/3074/1811/25291 3734/3085/1794/25163 3741/3044/1819/25333 3713/2848/1786/24796 3733/2979/1818/25167] route active ms [38753 30761 6672 19936 12993 16489 30441 37311 8896]
+    leased_pressure_test.go:67: pressure at 16m0s max owner 10.841858ms ready 2.964335ms process calls/owner/ready/active ms [1872/14/1078/7647 1891/20/1084/7848 1865/7/1068/7667 1872/7/1049/7744 1848/6/1058/7500 1895/12/1093/7911 1871/18/1048/7637 1886/16/1094/7744] route active ms [22615 7599 1269 4251 2659 3768 6364 10474 2697]
+    leased_pressure_test.go:67: pressure at 16m30s max owner 8.105684ms ready 2.280755ms process calls/owner/ready/active ms [1859/23/1065/8537 1884/30/1076/8772 1930/35/1094/9093 1900/29/1068/8813 1867/20/1106/8611 1849/24/1042/8483 1870/39/1066/8692 1841/31/1049/8385] route active ms [25499 8703 1467 4784 3019 4369 7257 11236 3052]
+    leased_pressure_test.go:67: pressure at 17m0s max owner 15.365702ms ready 2.109191ms process calls/owner/ready/active ms [1917/24/1087/8369 1881/18/1082/8212 1885/12/1058/8161 1862/19/1074/7996 1887/23/1063/8155 1862/16/1041/7985 1860/42/1061/7946 1846/25/1050/7915] route active ms [23764 8004 1336 4463 2839 4007 6767 10750 2808]
+    leased_pressure_test.go:67: pressure at 17m30s max owner 11.493955ms ready 1.561069ms process calls/owner/ready/active ms [1875/12/1078/7476 1878/3/1067/7601 1863/3/1054/7390 1916/6/1116/7753 1853/3/1070/7375 1850/4/1047/7323 1870/18/1088/7400 1895/8/1082/7471] route active ms [21820 7350 1219 4152 2565 3675 6164 10235 2608]
+    leased_pressure_test.go:67: pressure at 18m0s max owner 11.810341ms ready 1.548617ms process calls/owner/ready/active ms [1903/17/1087/7681 1867/10/1061/7556 1882/15/1094/7492 1861/17/1077/7485 1886/4/1058/7600 1878/1/1074/7693 1861/28/1070/7468 1862/25/1048/7461] route active ms [22100 7410 1231 4163 2610 3724 6227 10341 2629]
+    leased_pressure_test.go:67: pressure at 18m30s max owner 9.823978ms ready 1.595383ms process calls/owner/ready/active ms [1862/10/1077/7322 1922/7/1096/7689 1869/0/1058/7379 1876/1/1090/7413 1826/4/1045/7067 1890/1/1086/7425 1874/1/1063/7322 1881/0/1084/7386] route active ms [21505 7249 1195 4059 2541 3631 6057 10173 2593]
+    leased_pressure_test.go:67: pressure at 19m0s max owner 12.889819ms ready 2.667566ms process calls/owner/ready/active ms [1858/5/1068/7433 1865/18/1075/7569 1920/3/1078/7801 1896/10/1072/7605 1890/9/1083/7612 1856/3/1081/7322 1869/26/1056/7537 1846/14/1039/7318] route active ms [21989 7413 1218 4140 2579 3690 6194 10323 2650]
+    leased_pressure_test.go:67: pressure at 19m30s max owner 16.866973ms ready 2.132037ms process calls/owner/ready/active ms [1907/27/1094/8639 1887/18/1080/8520 1881/8/1062/8386 1872/22/1099/8335 1878/23/1082/8451 1837/16/1069/8115 1879/63/1060/8422 1859/36/1084/8311] route active ms [24585 8405 1386 4609 2904 4230 6982 11126 2952]
+    leased_pressure_test.go:67: pressure at 20m0s max owner 13.218462ms ready 1.662275ms process calls/owner/ready/active ms [1897/34/1088/8706 1882/20/1099/8689 1874/22/1062/8573 1901/28/1088/8869 1860/20/1058/8425 1868/23/1091/8497 1842/31/1059/8227 1876/27/1059/8440] route active ms [25101 8557 1451 4718 2980 4281 7133 11213 2991]
+    leased_pressure_test.go:67: pressure at 20m30s max owner 69.143216ms ready 25.182035ms process calls/owner/ready/active ms [3747/3300/1901/26391 3779/3435/1951/26885 3754/3509/2026/26623 3769/3446/1928/26518 3722/3525/1907/26209 3750/3360/2016/26648 3743/3262/1913/26464 3736/3533/1896/26392] route active ms [40963 32417 6896 21056 13761 17218 32075 38369 9376]
+    leased_pressure_test.go:67: pressure at 21m0s max owner 99.425202ms ready 35.933096ms process calls/owner/ready/active ms [1899/105/1045/10933 1875/102/1123/10688 1921/306/1109/11171 1890/110/1163/10779 1865/117/1039/10563 1842/284/1159/10524 1848/181/1109/10652 1860/100/1021/10421] route active ms [32309 10651 1979 6166 4078 5253 9324 12500 3470]
+    leased_pressure_test.go:67: pressure at 21m30s max owner 464.430279ms ready 429.512802ms process calls/owner/ready/active ms [1886/2674/9033/15712 1905/4347/14386/16322 1870/2544/9806/16233 1891/1590/14060/16553 1852/1027/11440/15632 1895/1651/12023/16118 1840/2010/6517/14797 1861/1092/8272/15659] route active ms [48978 15255 3271 9497 6093 7962 13964 16941 5065]
+    leased_pressure_test.go:67: pressure at 22m0s max owner 22.61891ms ready 2.823031ms process calls/owner/ready/active ms [1892/143/1050/11124 1866/135/1024/11053 1878/128/1029/10941 1871/130/1007/10806 1883/134/1036/11005 1836/125/1012/10591 1896/151/1055/11096 1878/159/1026/10869] route active ms [32932 10742 2008 6238 4183 5310 9703 12949 3419]
+    leased_pressure_test.go:67: pressure at 22m30s max owner 14.658102ms ready 3.041527ms process calls/owner/ready/active ms [1887/115/1023/10557 1880/107/1054/10679 1873/117/1032/10418 1885/120/1023/10558 1857/93/1027/10243 1895/116/1041/10725 1854/147/1027/10268 1869/132/995/10500] route active ms [31431 10382 1908 5946 4029 5102 9266 12541 3343]
+    leased_pressure_test.go:67: pressure at 23m0s max owner 14.711539ms ready 2.269915ms process calls/owner/ready/active ms [1861/132/1012/10485 1908/113/1053/10773 1882/101/1021/10619 1879/114/1021/10622 1860/120/1036/10452 1868/135/1056/10438 1885/134/1041/10612 1857/136/1007/10408] route active ms [31614 10451 1917 5955 4077 5106 9357 12598 3332]
+    leased_pressure_test.go:67: pressure at 23m30s max owner 14.607413ms ready 2.870264ms process calls/owner/ready/active ms [1889/122/1042/10692 1851/117/1033/10528 1912/117/1051/10877 1901/122/1055/10812 1889/134/1040/10700 1848/103/1016/10298 1855/139/1006/10366 1855/124/994/10329] route active ms [31681 10480 1915 5994 4071 5151 9338 12592 3380]
+    leased_pressure_test.go:67: pressure at 24m0s max owner 19.930626ms ready 2.507489ms process calls/owner/ready/active ms [1889/85/1064/9982 1910/95/1035/10211 1873/89/1048/9942 1902/87/1049/10137 1831/73/1014/9526 1863/84/1044/9820 1858/96/1015/9684 1874/93/1021/9845] route active ms [29509 9870 1737 5550 3653 4836 8562 12185 3243]
+    leased_pressure_test.go:67: pressure at 24m30s max owner 15.506441ms ready 3.120896ms process calls/owner/ready/active ms [1900/82/1045/9558 1880/77/1022/9445 1876/83/1032/9487 1835/64/1051/9103 1901/79/1069/9602 1850/67/1020/9189 1882/84/1043/9444 1876/64/1064/9223] route active ms [27857 9333 1659 5236 3485 4589 8091 11724 3075]
+    leased_pressure_test.go:67: pressure at 25m0s max owner 20.400872ms ready 3.670296ms process calls/owner/ready/active ms [1876/14/1076/8110 1890/14/1067/8236 1868/16/1064/8030 1906/25/1070/8227 1841/29/1034/7804 1904/37/1089/8421 1833/25/1044/7879 1882/11/1062/8127] route active ms [23792 7990 1331 4449 2840 3977 6723 10919 2811]
+    leased_pressure_test.go:67: pressure at 25m30s max owner 31.688732ms ready 7.136686ms process calls/owner/ready/active ms [3775/3069/1834/25805 3755/3049/1834/25658 3808/3330/1828/26095 3753/3188/1830/25487 3733/3283/1838/25467 3719/2913/1797/25171 3750/3177/1860/25628 3707/2918/1821/24891] route active ms [39158 30978 6639 20138 13138 16593 30666 37942 8949]
+    leased_pressure_test.go:67: pressure at 26m0s max owner 51.072777ms ready 25.617407ms process calls/owner/ready/active ms [1883/167/1189/9677 1902/200/1069/9595 1873/141/1106/9327 1909/172/1099/9811 1874/128/1084/9495 1851/307/1073/9250 1867/69/1068/8923 1841/228/1054/9287] route active ms [28205 9225 1608 5313 3359 4595 7879 12036 3144]
+    leased_pressure_test.go:67: pressure at 26m30s max owner 13.546567ms ready 3.079389ms process calls/owner/ready/active ms [1890/18/1082/8160 1857/7/1038/8021 1863/20/1056/8067 1873/12/1056/8139 1869/23/1051/8196 1877/22/1069/8163 1871/51/1067/8176 1900/23/1074/8232] route active ms [23812 8011 1353 4489 2833 4024 6754 11077 2801]
+    leased_pressure_test.go:67: pressure at 27m0s max owner 601.106779ms ready 533.322537ms process calls/owner/ready/active ms [1871/1975/13501/15410 1895/1420/15239/14974 1882/4668/13791/14412 1881/5115/18318/15021 1855/2457/18626/14737 1889/1031/14437/15319 1861/3340/12787/14522 1866/4151/19109/14656] route active ms [45723 14305 3008 8762 5784 8515 12523 16197 4233]
+    leased_pressure_test.go:67: pressure at 27m30s max owner 35.301875ms ready 18.363544ms process calls/owner/ready/active ms [1860/224/1101/9215 1896/97/1098/9333 1918/147/1083/9654 1885/175/1079/9347 1860/103/1066/8928 1842/174/1075/9004 1896/108/1083/9354 1843/22/1032/8673] route active ms [27334 8936 1554 5160 3303 4510 7768 11920 3022]
+    leased_pressure_test.go:67: pressure at 28m0s max owner 24.103437ms ready 2.845212ms process calls/owner/ready/active ms [1918/22/1095/8473 1858/24/1023/8140 1882/15/1063/8234 1880/19/1048/8120 1890/11/1067/8300 1871/17/1067/8115 1839/53/1046/8018 1862/22/1051/8081] route active ms [24038 8026 1342 4467 2859 3999 6799 11155 2795]
+    leased_pressure_test.go:67: pressure at 28m30s max owner 11.945253ms ready 2.132413ms process calls/owner/ready/active ms [1876/12/1062/8125 1905/12/1089/8315 1871/13/1041/8120 1914/16/1086/8453 1856/15/1087/8093 1838/13/1031/7929 1869/30/1046/8070 1871/19/1049/8110] route active ms [23894 7996 1339 4459 2859 3981 6768 11150 2770]
+    leased_pressure_test.go:67: pressure at 29m0s max owner 172.257131ms ready 166.923075ms process calls/owner/ready/active ms [1904/255/1459/9209 1863/5/1390/8932 1865/26/1894/8934 1852/664/2238/8932 1879/17/1875/9162 1884/105/1649/9072 1871/32/1438/8893 1882/177/1578/8963] route active ms [26941 8887 1735 4873 3188 4679 7179 11486 3129]
+    leased_pressure_test.go:67: pressure at 29m30s max owner 4.875712ms ready 2.153627ms process calls/owner/ready/active ms [1861/19/1053/8189 1910/22/1066/8526 1881/13/1057/8269 1891/37/1056/8346 1833/9/1028/7869 1897/14/1086/8423 1848/20/1040/8079 1879/18/1108/8229] route active ms [24160 8083 1361 4519 2885 4035 6848 11175 2863]
+    integration_test.go:688: active route heartbeat calls 360000 total 31m0.703547878s p95 7.591916ms p99 11.584133ms max 531.627741ms
+    integration_test.go:688: active route checkpoint calls 105000 total 12m14.474237946s p95 9.843661ms p99 15.676764ms max 511.823216ms
+    integration_test.go:688: active route discovery calls 52500 total 2m19.825060687s p95 4.265629ms p99 7.463503ms max 367.108767ms
+    integration_test.go:688: active route inspect calls 105000 total 7m20.376566931s p95 6.364963ms p99 10.703782ms max 458.054751ms
+    integration_test.go:688: active route history calls 52500 total 4m45.551625463s p95 8.04351ms p99 13.277517ms max 382.124027ms
+    integration_test.go:688: active route replay calls 105000 total 6m15.800520992s p95 5.190931ms p99 8.210177ms max 421.181736ms
+    integration_test.go:688: active route upload calls 105000 total 11m9.266885357s p95 9.438528ms p99 15.170675ms max 587.348561ms
+    integration_test.go:688: active route publication calls 52500 total 15m1.509336824s p95 21.789747ms p99 31.78936ms max 594.016681ms
+    integration_test.go:688: active route status calls 52500 total 3m56.715231137s p95 6.320902ms p99 9.748735ms max 217.481672ms
+    integration_test.go:688: active max at 0s duration 22.200312ms
+    integration_test.go:688: leased at 0s scheduled 15000 within 14996 failures 0 p95 13.104147ms p99 17.239492ms lag 13.361855ms drain 4.30603ms
+    integration_test.go:688: active max at 30s duration 397.370349ms
+    integration_test.go:688: leased at 30s scheduled 30000 within 29992 failures 0 p95 157.690911ms p99 333.275368ms lag 609.81986ms drain 18.659679ms
+    integration_test.go:688: active max at 1m0s duration 55.760598ms
+    integration_test.go:688: leased at 1m0s scheduled 15000 within 14996 failures 0 p95 14.602341ms p99 19.045761ms lag 35.543522ms drain 2.37795ms
+    integration_test.go:688: active max at 1m30s duration 74.428926ms
+    integration_test.go:688: leased at 1m30s scheduled 15000 within 14996 failures 0 p95 15.656128ms p99 19.839704ms lag 62.213971ms drain 6.148998ms
+    integration_test.go:688: active max at 2m0s duration 77.000942ms
+    integration_test.go:688: leased at 2m0s scheduled 15000 within 14996 failures 0 p95 16.693253ms p99 21.653582ms lag 106.215598ms drain 5.953232ms
+    integration_test.go:688: active max at 2m30s duration 23.319105ms
+    integration_test.go:688: leased at 2m30s scheduled 15000 within 14996 failures 0 p95 15.132729ms p99 18.516186ms lag 15.19165ms drain 3.860392ms
+    integration_test.go:688: active max at 3m0s duration 80.233682ms
+    integration_test.go:688: leased at 3m0s scheduled 15000 within 14996 failures 0 p95 16.868424ms p99 22.472565ms lag 58.080635ms drain 6.233215ms
+    integration_test.go:688: active max at 3m30s duration 51.280788ms
+    integration_test.go:688: leased at 3m30s scheduled 15000 within 14996 failures 0 p95 16.293215ms p99 19.61728ms lag 26.869494ms drain 6.218424ms
+    integration_test.go:688: active max at 4m0s duration 28.716923ms
+    integration_test.go:688: leased at 4m0s scheduled 15000 within 14996 failures 0 p95 15.723667ms p99 19.31758ms lag 14.534589ms drain 7.656764ms
+    integration_test.go:688: active max at 4m30s duration 39.951031ms
+    integration_test.go:688: leased at 4m30s scheduled 15000 within 14996 failures 0 p95 14.747377ms p99 18.767065ms lag 16.465718ms drain 5.207449ms
+    integration_test.go:688: active max at 5m0s duration 27.776677ms
+    integration_test.go:688: leased at 5m0s scheduled 15000 within 14996 failures 0 p95 14.973506ms p99 18.470697ms lag 20.176211ms drain 4.367097ms
+    integration_test.go:688: active max at 5m30s duration 39.854183ms
+    integration_test.go:688: leased at 5m30s scheduled 30000 within 29988 failures 0 p95 26.099448ms p99 31.931206ms lag 36.084331ms drain 28.368448ms
+    integration_test.go:688: active max at 6m0s duration 61.274165ms
+    integration_test.go:688: leased at 6m0s scheduled 15000 within 14996 failures 0 p95 14.347642ms p99 18.688395ms lag 36.436039ms drain 3.922214ms
+    integration_test.go:688: active max at 6m30s duration 31.849474ms
+    integration_test.go:688: leased at 6m30s scheduled 15000 within 14996 failures 0 p95 13.780216ms p99 18.435229ms lag 14.874378ms drain 5.420257ms
+    integration_test.go:688: active max at 7m0s duration 29.928419ms
+    integration_test.go:688: leased at 7m0s scheduled 15000 within 14996 failures 0 p95 14.007614ms p99 18.54956ms lag 12.30763ms drain 2.818624ms
+    integration_test.go:688: active max at 7m30s duration 24.418088ms
+    integration_test.go:688: leased at 7m30s scheduled 15000 within 14996 failures 0 p95 13.757053ms p99 17.589445ms lag 7.269619ms drain 5.090949ms
+    integration_test.go:688: active max at 8m0s duration 21.791033ms
+    integration_test.go:688: leased at 8m0s scheduled 15000 within 14996 failures 0 p95 13.9511ms p99 17.644368ms lag 16.09088ms drain 9.18125ms
+    integration_test.go:688: active max at 8m30s duration 70.60924ms
+    integration_test.go:688: leased at 8m30s scheduled 15000 within 14996 failures 0 p95 16.278354ms p99 20.997641ms lag 94.270194ms drain 7.883702ms
+    integration_test.go:688: active max at 9m0s duration 25.742202ms
+    integration_test.go:688: leased at 9m0s scheduled 15000 within 14996 failures 0 p95 13.995025ms p99 18.719457ms lag 11.890452ms drain 3.638356ms
+    integration_test.go:688: active max at 9m30s duration 24.802634ms
+    integration_test.go:688: leased at 9m30s scheduled 15000 within 14996 failures 0 p95 13.822157ms p99 18.842424ms lag 13.67339ms drain 5.514539ms
+    integration_test.go:688: active max at 10m0s duration 52.165135ms
+    integration_test.go:688: leased at 10m0s scheduled 15000 within 14996 failures 0 p95 15.682423ms p99 20.263586ms lag 25.717157ms drain 4.856018ms
+    integration_test.go:688: active max at 10m30s duration 49.851189ms
+    integration_test.go:688: leased at 10m30s scheduled 30000 within 29992 failures 0 p95 26.197068ms p99 33.062963ms lag 54.82813ms drain 25.216933ms
+    integration_test.go:688: active max at 11m0s duration 27.086056ms
+    integration_test.go:688: leased at 11m0s scheduled 15000 within 14996 failures 0 p95 14.475607ms p99 18.908083ms lag 13.695105ms drain 5.120473ms
+    integration_test.go:688: active max at 11m30s duration 28.887876ms
+    integration_test.go:688: leased at 11m30s scheduled 15000 within 14996 failures 0 p95 14.191924ms p99 19.444768ms lag 14.438865ms drain 2.087255ms
+    integration_test.go:688: active max at 12m0s duration 25.642255ms
+    integration_test.go:688: leased at 12m0s scheduled 15000 within 14996 failures 0 p95 14.033336ms p99 18.478912ms lag 12.089185ms drain 3.738617ms
+    integration_test.go:688: active max at 12m30s duration 35.870749ms
+    integration_test.go:688: leased at 12m30s scheduled 15000 within 14996 failures 0 p95 14.412045ms p99 18.20659ms lag 22.109269ms drain 3.776647ms
+    integration_test.go:688: active max at 13m0s duration 26.373765ms
+    integration_test.go:688: leased at 13m0s scheduled 15000 within 14996 failures 0 p95 14.49533ms p99 19.120386ms lag 15.729645ms drain 5.975243ms
+    integration_test.go:688: active max at 13m30s duration 87.517186ms
+    integration_test.go:688: leased at 13m30s scheduled 15000 within 14996 failures 0 p95 16.671288ms p99 24.265277ms lag 69.266523ms drain 5.048372ms
+    integration_test.go:688: active max at 14m0s duration 38.308805ms
+    integration_test.go:688: leased at 14m0s scheduled 15000 within 14996 failures 0 p95 13.950364ms p99 17.521782ms lag 17.397979ms drain 3.088065ms
+    integration_test.go:688: active max at 14m30s duration 24.212127ms
+    integration_test.go:688: leased at 14m30s scheduled 15000 within 14997 failures 0 p95 12.606448ms p99 15.376442ms lag 12.684608ms drain 2.13785ms
+    integration_test.go:688: active max at 15m0s duration 70.659027ms
+    integration_test.go:688: leased at 15m0s scheduled 15000 within 14996 failures 0 p95 13.491431ms p99 17.158721ms lag 62.974044ms drain 3.889394ms
+    integration_test.go:688: active max at 15m30s duration 58.48151ms
+    integration_test.go:688: leased at 15m30s scheduled 30000 within 29993 failures 0 p95 22.424988ms p99 27.200653ms lag 25.26073ms drain 19.120511ms
+    integration_test.go:688: active max at 16m0s duration 23.951903ms
+    integration_test.go:688: leased at 16m0s scheduled 15000 within 14996 failures 0 p95 12.952875ms p99 15.226793ms lag 10.844066ms drain 2.816428ms
+    integration_test.go:688: active max at 16m30s duration 23.494231ms
+    integration_test.go:688: leased at 16m30s scheduled 15000 within 14996 failures 0 p95 13.081953ms p99 16.422273ms lag 8.124309ms drain 3.055606ms
+    integration_test.go:688: active max at 17m0s duration 25.626844ms
+    integration_test.go:688: leased at 17m0s scheduled 15000 within 14996 failures 0 p95 12.877832ms p99 15.819121ms lag 15.368744ms drain 3.817839ms
+    integration_test.go:688: active max at 17m30s duration 19.430313ms
+    integration_test.go:688: leased at 17m30s scheduled 15000 within 14998 failures 0 p95 12.680871ms p99 14.780517ms lag 11.49633ms drain 2.135126ms
+    integration_test.go:688: active max at 18m0s duration 26.341644ms
+    integration_test.go:688: leased at 18m0s scheduled 15000 within 14996 failures 0 p95 12.918892ms p99 14.983488ms lag 11.814675ms drain 2.195768ms
+    integration_test.go:688: active max at 18m30s duration 23.411235ms
+    integration_test.go:688: leased at 18m30s scheduled 15000 within 14996 failures 0 p95 12.507135ms p99 14.675449ms lag 9.827645ms drain 2.648039ms
+    integration_test.go:688: active max at 19m0s duration 24.497288ms
+    integration_test.go:688: leased at 19m0s scheduled 15000 within 14998 failures 0 p95 12.819328ms p99 14.910113ms lag 12.892445ms drain 1.607521ms
+    integration_test.go:688: active max at 19m30s duration 39.494998ms
+    integration_test.go:688: leased at 19m30s scheduled 15000 within 14996 failures 0 p95 13.496269ms p99 16.101786ms lag 16.870723ms drain 3.842008ms
+    integration_test.go:688: active max at 20m0s duration 23.889526ms
+    integration_test.go:688: leased at 20m0s scheduled 15000 within 14996 failures 0 p95 12.97605ms p99 16.510303ms lag 13.221628ms drain 3.17917ms
+    integration_test.go:688: active max at 20m30s duration 122.030702ms
+    integration_test.go:688: leased at 20m30s scheduled 30000 within 29991 failures 0 p95 23.121296ms p99 30.101619ms lag 69.147841ms drain 19.752073ms
+    integration_test.go:688: active max at 21m0s duration 95.100697ms
+    integration_test.go:688: leased at 21m0s scheduled 15000 within 14996 failures 0 p95 15.234618ms p99 19.626182ms lag 99.431452ms drain 5.278115ms
+    integration_test.go:688: active max at 21m30s duration 521.215188ms
+    integration_test.go:688: leased at 21m30s scheduled 15000 within 14996 failures 0 p95 37.41863ms p99 269.616074ms lag 464.435154ms drain 5.143939ms
+    integration_test.go:688: active max at 22m0s duration 36.798306ms
+    integration_test.go:688: leased at 22m0s scheduled 15000 within 14996 failures 0 p95 13.964001ms p99 19.514834ms lag 22.628452ms drain 4.680676ms
+    integration_test.go:688: active max at 22m30s duration 26.626853ms
+    integration_test.go:688: leased at 22m30s scheduled 15000 within 14996 failures 0 p95 13.910898ms p99 18.638952ms lag 14.661602ms drain 5.495595ms
+    integration_test.go:688: active max at 23m0s duration 31.190657ms
+    integration_test.go:688: leased at 23m0s scheduled 15000 within 14996 failures 0 p95 14.83869ms p99 18.711539ms lag 14.727289ms drain 6.279035ms
+    integration_test.go:688: active max at 23m30s duration 29.294472ms
+    integration_test.go:688: leased at 23m30s scheduled 15000 within 14996 failures 0 p95 13.943631ms p99 18.686373ms lag 14.611538ms drain 9.381017ms
+    integration_test.go:688: active max at 24m0s duration 31.223328ms
+    integration_test.go:688: leased at 24m0s scheduled 15000 within 14996 failures 0 p95 13.928879ms p99 18.237412ms lag 19.932835ms drain 5.716045ms
+    integration_test.go:688: active max at 24m30s duration 27.611078ms
+    integration_test.go:688: leased at 24m30s scheduled 15000 within 14998 failures 0 p95 13.121254ms p99 17.628342ms lag 15.510608ms drain 2.77054ms
+    integration_test.go:688: active max at 25m0s duration 25.655971ms
+    integration_test.go:688: leased at 25m0s scheduled 15000 within 14997 failures 0 p95 13.537499ms p99 15.92665ms lag 20.405664ms drain 3.796832ms
+    integration_test.go:688: active max at 25m30s duration 39.193256ms
+    integration_test.go:688: leased at 25m30s scheduled 30000 within 29993 failures 0 p95 22.899479ms p99 28.062779ms lag 31.69269ms drain 16.279761ms
+    integration_test.go:688: active max at 26m0s duration 101.948821ms
+    integration_test.go:688: leased at 26m0s scheduled 15000 within 14996 failures 0 p95 15.05137ms p99 29.67543ms lag 51.076861ms drain 3.05459ms
+    integration_test.go:688: active max at 26m30s duration 36.127466ms
+    integration_test.go:688: leased at 26m30s scheduled 15000 within 14997 failures 0 p95 13.410001ms p99 16.12657ms lag 13.550026ms drain 4.305547ms
+    integration_test.go:688: active max at 27m0s duration 594.016681ms
+    integration_test.go:688: leased at 27m0s scheduled 15000 within 14997 failures 0 p95 47.208337ms p99 443.177423ms lag 601.112321ms drain 2.246673ms
+    integration_test.go:688: active max at 27m30s duration 67.272535ms
+    integration_test.go:688: leased at 27m30s scheduled 15000 within 14996 failures 0 p95 14.74293ms p99 22.482935ms lag 35.307584ms drain 2.41133ms
+    integration_test.go:688: active max at 28m0s duration 25.545048ms
+    integration_test.go:688: leased at 28m0s scheduled 15000 within 14998 failures 0 p95 13.583035ms p99 16.240074ms lag 24.108104ms drain 1.926189ms
+    integration_test.go:688: active max at 28m30s duration 24.779206ms
+    integration_test.go:688: leased at 28m30s scheduled 15000 within 14998 failures 0 p95 13.422438ms p99 16.231819ms lag 11.948711ms drain 2.478142ms
+    integration_test.go:688: active max at 29m0s duration 208.936773ms
+    integration_test.go:688: leased at 29m0s scheduled 15000 within 14996 failures 0 p95 14.305287ms p99 18.571902ms lag 172.261131ms drain 3.505351ms
+    integration_test.go:688: active max at 29m30s duration 24.301117ms
+    integration_test.go:688: leased at 29m30s scheduled 15000 within 14996 failures 0 p95 13.479385ms p99 16.2489ms lag 4.87892ms drain 12.347735ms
+    integration_test.go:688: leased routes [heartbeat checkpoint discovery inspect history replay upload publication status] scheduled [360000 105000 52500 105000 52500 105000 105000 52500 52500] verified [360000 105000 52500 105000 52500 105000 105000 52500 52500] errors map[]
+    integration_test.go:688: hot checkpoints 52500 uploads 52500 publications 26250
+    integration_test.go:688: verified 990000 leased arrivals across 8 processes, 2000 owners and 200 projects, aggregate agent peak RSS bytes 467955712
+    integration_test.go:688: database at 0s samples 299 peak transactions 5 locked 0 tick lag 1.3637ms query max 1.696771ms
+    integration_test.go:688: database at 30s samples 299 peak transactions 30 locked 2 tick lag 100.34548ms query max 65.586287ms
+    integration_test.go:688: database at 1m0s samples 300 peak transactions 9 locked 1 tick lag 1.455093ms query max 2.001229ms
+    integration_test.go:688: database at 1m30s samples 300 peak transactions 20 locked 0 tick lag 1.73732ms query max 2.655141ms
+    integration_test.go:688: database at 2m0s samples 300 peak transactions 21 locked 0 tick lag 1.178423ms query max 6.32129ms
+    integration_test.go:688: database at 2m30s samples 300 peak transactions 6 locked 1 tick lag 1.162615ms query max 576.462µs
+    integration_test.go:688: database at 3m0s samples 300 peak transactions 15 locked 0 tick lag 1.196446ms query max 1.808481ms
+    integration_test.go:688: database at 3m30s samples 300 peak transactions 10 locked 0 tick lag 1.326126ms query max 2.555822ms
+    integration_test.go:688: database at 4m0s samples 300 peak transactions 5 locked 0 tick lag 3.248545ms query max 918.554µs
+    integration_test.go:688: database at 4m30s samples 300 peak transactions 6 locked 0 tick lag 1.259013ms query max 1.300434ms
+    integration_test.go:688: database at 5m0s samples 300 peak transactions 6 locked 0 tick lag 1.197719ms query max 2.62757ms
+    integration_test.go:688: database at 5m30s samples 300 peak transactions 12 locked 1 tick lag 1.789949ms query max 3.05395ms
+    integration_test.go:688: database at 6m0s samples 300 peak transactions 15 locked 0 tick lag 2.240827ms query max 1.659143ms
+    integration_test.go:688: database at 6m30s samples 300 peak transactions 6 locked 1 tick lag 1.189418ms query max 649.588µs
+    integration_test.go:688: database at 7m0s samples 300 peak transactions 5 locked 0 tick lag 1.192797ms query max 2.192189ms
+    integration_test.go:688: database at 7m30s samples 300 peak transactions 5 locked 0 tick lag 1.21456ms query max 1.484016ms
+    integration_test.go:688: database at 8m0s samples 300 peak transactions 7 locked 0 tick lag 1.204991ms query max 1.033136ms
+    integration_test.go:688: database at 8m30s samples 300 peak transactions 17 locked 0 tick lag 1.438215ms query max 6.341945ms
+    integration_test.go:688: database at 9m0s samples 300 peak transactions 5 locked 1 tick lag 3.251726ms query max 1.779941ms
+    integration_test.go:688: database at 9m30s samples 300 peak transactions 6 locked 0 tick lag 3.175605ms query max 2.232322ms
+    integration_test.go:688: database at 10m0s samples 300 peak transactions 9 locked 0 tick lag 2.174206ms query max 1.838983ms
+    integration_test.go:688: database at 10m30s samples 300 peak transactions 13 locked 1 tick lag 1.634365ms query max 2.599196ms
+    integration_test.go:688: database at 11m0s samples 300 peak transactions 6 locked 1 tick lag 1.277893ms query max 1.094679ms
+    integration_test.go:688: database at 11m30s samples 300 peak transactions 5 locked 0 tick lag 1.309581ms query max 994.095µs
+    integration_test.go:688: database at 12m0s samples 300 peak transactions 6 locked 0 tick lag 1.33561ms query max 2.502779ms
+    integration_test.go:688: database at 12m30s samples 300 peak transactions 5 locked 0 tick lag 1.247056ms query max 1.845271ms
+    integration_test.go:688: database at 13m0s samples 300 peak transactions 6 locked 0 tick lag 1.405882ms query max 895.26µs
+    integration_test.go:688: database at 13m30s samples 300 peak transactions 13 locked 1 tick lag 1.314117ms query max 1.863271ms
+    integration_test.go:688: database at 14m0s samples 300 peak transactions 7 locked 0 tick lag 1.625471ms query max 878.305µs
+    integration_test.go:688: database at 14m30s samples 300 peak transactions 5 locked 0 tick lag 1.312096ms query max 794.426µs
+    integration_test.go:688: database at 15m0s samples 300 peak transactions 11 locked 0 tick lag 12.587156ms query max 4.962099ms
+    integration_test.go:688: database at 15m30s samples 300 peak transactions 10 locked 1 tick lag 3.558546ms query max 2.142649ms
+    integration_test.go:688: database at 16m0s samples 300 peak transactions 4 locked 0 tick lag 1.21929ms query max 747.259µs
+    integration_test.go:688: database at 16m30s samples 300 peak transactions 5 locked 0 tick lag 1.587151ms query max 806.01µs
+    integration_test.go:688: database at 17m0s samples 300 peak transactions 6 locked 0 tick lag 1.237238ms query max 1.60906ms
+    integration_test.go:688: database at 17m30s samples 300 peak transactions 4 locked 0 tick lag 1.245033ms query max 501.464µs
+    integration_test.go:688: database at 18m0s samples 300 peak transactions 5 locked 0 tick lag 1.315951ms query max 503.214µs
+    integration_test.go:688: database at 18m30s samples 300 peak transactions 4 locked 0 tick lag 1.300254ms query max 375.463µs
+    integration_test.go:688: database at 19m0s samples 300 peak transactions 4 locked 0 tick lag 1.508048ms query max 523.714µs
+    integration_test.go:688: database at 19m30s samples 300 peak transactions 5 locked 0 tick lag 1.29443ms query max 810.467µs
+    integration_test.go:688: database at 20m0s samples 300 peak transactions 6 locked 1 tick lag 1.202803ms query max 1.297265ms
+    integration_test.go:688: database at 20m30s samples 300 peak transactions 22 locked 1 tick lag 1.597819ms query max 2.257443ms
+    integration_test.go:688: database at 21m0s samples 300 peak transactions 23 locked 0 tick lag 1.700893ms query max 4.321384ms
+    integration_test.go:688: database at 21m30s samples 297 peak transactions 30 locked 2 tick lag 215.688121ms query max 314.274222ms
+    integration_test.go:688: database at 22m0s samples 300 peak transactions 8 locked 1 tick lag 1.418332ms query max 1.337682ms
+    integration_test.go:688: database at 22m30s samples 300 peak transactions 5 locked 0 tick lag 1.336564ms query max 769.134µs
+    integration_test.go:688: database at 23m0s samples 300 peak transactions 5 locked 0 tick lag 1.401344ms query max 676.924µs
+    integration_test.go:688: database at 23m30s samples 300 peak transactions 6 locked 0 tick lag 1.177425ms query max 1.244473ms
+    integration_test.go:688: database at 24m0s samples 300 peak transactions 5 locked 0 tick lag 1.242297ms query max 1.910356ms
+    integration_test.go:688: database at 24m30s samples 300 peak transactions 6 locked 1 tick lag 1.238121ms query max 554.548µs
+    integration_test.go:688: database at 25m0s samples 300 peak transactions 7 locked 0 tick lag 1.217047ms query max 590.757µs
+    integration_test.go:688: database at 25m30s samples 300 peak transactions 13 locked 1 tick lag 1.658058ms query max 1.494101ms
+    integration_test.go:688: database at 26m0s samples 300 peak transactions 19 locked 1 tick lag 1.563064ms query max 4.764514ms
+    integration_test.go:688: database at 26m30s samples 300 peak transactions 6 locked 0 tick lag 1.224112ms query max 891.803µs
+    integration_test.go:688: database at 27m0s samples 299 peak transactions 30 locked 2 tick lag 176.880757ms query max 227.59963ms
+    integration_test.go:688: database at 27m30s samples 300 peak transactions 14 locked 0 tick lag 1.349678ms query max 2.331611ms
+    integration_test.go:688: database at 28m0s samples 300 peak transactions 5 locked 0 tick lag 1.181886ms query max 527.131µs
+    integration_test.go:688: database at 28m30s samples 300 peak transactions 4 locked 1 tick lag 1.403996ms query max 1.203431ms
+    integration_test.go:688: database at 29m0s samples 300 peak transactions 29 locked 1 tick lag 29.738646ms query max 8.00026ms
+    integration_test.go:688: database at 29m30s samples 300 peak transactions 5 locked 0 tick lag 1.266176ms query max 545.965µs
+    integration_test.go:699: replacement API verified leased checkpoint receipt
+    integration_test.go:141: Linux control kernel high-water RSS bytes: 163270656
+    integration_test.go:599: Linux API process 3 kernel high-water RSS bytes: 162435072
+    integration_test.go:599: Linux API process 2 kernel high-water RSS bytes: 128458752
+    integration_test.go:599: Linux API process 1 kernel high-water RSS bytes: 126021632
+    integration_test.go:503: conservative sum of all API process high-water RSS bytes (including restart): 416915456
+--- PASS: TestPostgresLeasedSustainedAPI (1815.50s)
+PASS

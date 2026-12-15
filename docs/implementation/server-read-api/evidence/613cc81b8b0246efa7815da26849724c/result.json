@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "scope": "Linux ARM64 independent leased-sustained agent HTTP workload. No worker service or full CV-T17 claim.",
+  "owned_data_cap_bytes": 5368709120,
+  "returncode": 0,
+  "measured_seconds": 1816.3655465000193,
+  "final_owned_data_bytes": 4646030501,
+  "database_cgroup_peak_bytes": 771751936,
+  "database_memory_events": {
+    "low": 0,
+    "high": 0,
+    "max": 2940,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "native_process_resources": {
+    "api_kernel_high_water_bytes": {
+      "3": 162435072,
+      "2": 128458752,
+      "1": 126021632
+    },
+    "control_kernel_high_water_bytes": 163270656,
+    "conservative_api_peak_sum_bytes": 416915456
+  }
+}

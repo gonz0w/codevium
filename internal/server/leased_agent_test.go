@@ -295,28 +295,9 @@ func TestLeasedAgentProcess(t *testing.T) {
 	}
 	origin := time.Now()
 	start := origin.Add(time.Duration(startUnix - origin.UnixNano()))
-	records := make([][]agentObservation, loadIdentities)
-	// Share each process's slice of the two 16-connection pools across
-	// destinations. Charge waiting to the original scheduled arrival.
-	pool := make(chan struct{}, 2*16/agentProcesses)
-	for i, a := range agents {
-		group.Go(func() {
-
-			out := make([]agentObservation, len(plans[i]))
-			for j, item := range plans[i] {
-				at := start.Add(leasedOffset(item.index))
-				time.Sleep(time.Until(at))
-				pool <- struct{}{}
-				lag := time.Since(at)
-				code := a.call(item)
-				<-pool
-				out[j] = agentObservation{item.index, code, time.Since(at), lag}
-			}
-			records[i] = out
-		})
-	}
-	group.Wait()
-	report := agentReport{PID: os.Getpid(), Observations: slices.Concat(records...)}
+	// Keep the same four active slots per process across both destinations.
+	observations := dispatchLeased(start, plans, 2*16/agentProcesses, func(id int, c scheduledCall) int { return agents[id].call(c) })
+	report := agentReport{PID: os.Getpid(), Observations: observations}
 	var usage syscall.Rusage
 	if syscall.Getrusage(syscall.RUSAGE_SELF, &usage) != nil {
 		t.Fatal("agent RSS")
