@@ -1,0 +1,18 @@
+{
+  "passed": false,
+  "scope": "Trusted Go builds and synthetic observed delivery with leased agents in the Linux test API. Partial CV-T17 only.",
+  "owned_data_cap_bytes": 25769803776,
+  "returncode": 1,
+  "measured_seconds": 12.556474792014342,
+  "final_owned_data_bytes": 290906951,
+  "database_cgroup_peak_bytes": 638296064,
+  "database_memory_events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "error": "actual server contract failed or exceeded its frozen budget"
+}

@@ -11,8 +11,10 @@ and the [worker, restore and HTTP results](docs/implementation/production-server
 The [bounded-client HTTP subset](docs/implementation/production-server.md#bounded-client-dispatch-and-sustained-reruns)
 passed. The [leased-agent rerun](docs/implementation/production-server.md#leased-dispatch-recovery)
 verified all 990,000 responses and passed all 60 windows after a dispatch
-queue fix. Next qualify concurrent worker service, governance, delivery,
-contention and independent restore before claiming capacity under
+queue fix. The [combined local run](docs/implementation/production-server.md#concurrent-execution-and-governed-delivery)
+added 1,800 real builds, signed acceptance, synthetic delivery and contention.
+Next qualify production dispatch, resource isolation and independent recovery
+before claiming capacity under
 [ADR 0016](docs/adr/0016-production-server-priority.md).
 
 [N02 #60](https://github.com/gonz0w/codevium/issues/60) stays open under

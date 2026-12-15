@@ -21,7 +21,7 @@ import (
 func TestPostgresLeasedPreflightAPI(t *testing.T) { runPostgresContract(t, leasedPreflight) }
 func TestPostgresLeasedSustainedAPI(t *testing.T) { runPostgresContract(t, leasedSustained) }
 
-func runLeasedWindow(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.Certificate, key *ecdsa.PrivateKey, inc, first, second string, total int) tls.Certificate {
+func runLeasedWindow(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.Certificate, key *ecdsa.PrivateKey, inc, first, second string, total int, combined bool) tls.Certificate {
 	t.Helper()
 	self, err := os.Executable()
 	if err != nil {
@@ -65,7 +65,11 @@ func runLeasedWindow(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.C
 
 		children[i] = child{cmd, gob.NewEncoder(in), gob.NewDecoder(out)}
 	}
-	configs := seedLeased(t, ctx, db, ca, key, inc, first, second, total)
+	var lane *workerLane
+	if combined {
+		lane = &workerLane{}
+	}
+	configs := seedLeased(t, ctx, db, ca, key, inc, first, second, total, lane)
 	for i, c := range children {
 		if err = c.send.Encode(configs[i]); err != nil {
 			t.Fatal(err)
@@ -78,6 +82,9 @@ func runLeasedWindow(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.C
 		}
 	}
 	start := time.Now().Add(time.Second)
+	if combined {
+		group.Go(func() { lane.sustain(t, ctx, start, int(leasedOffset(total)/time.Second)) })
+	}
 	reports := make([]agentReport, agentProcesses)
 	for i, c := range children {
 		if err = c.send.Encode(start.UnixNano()); err != nil {
@@ -112,7 +119,6 @@ func runLeasedWindow(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.C
 	if t.Failed() {
 		t.FailNow()
 	}
-	checkLeasedSQL(t, ctx, db, total)
 	pids := make([]int, agentProcesses)
 	for i, c := range children {
 		pids[i] = c.cmd.Process.Pid
@@ -124,6 +130,30 @@ func runLeasedWindow(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.C
 			t.Error("missing database sample", i)
 		}
 	}
+	// Keep the traffic report even if a subsequent census fails. Bound the
+	// scan of the entire run on the private observer only. Never change the
+	// statement timeout of a client, sampler, or pooled server connection.
+	auditStart := time.Now()
+	auditCtx, stopAudit := context.WithTimeout(ctx, 75*time.Second)
+	defer stopAudit()
+	tx, err := db.BeginTx(auditCtx, pgx.TxOptions{AccessMode: pgx.ReadOnly, IsoLevel: pgx.RepeatableRead})
+	if err != nil {
+		t.Fatal("start audit", err)
+	}
+	defer rollback(tx)
+	if combined {
+		if _, err = tx.Exec(auditCtx, "SET LOCAL statement_timeout='60s'"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	checkLeasedSQL(t, auditCtx, tx, total)
+	if combined {
+		lane.audit(t, auditCtx, tx, int(leasedOffset(total)/time.Second))
+	}
+	if err = tx.Commit(auditCtx); err != nil {
+		t.Fatal("end audit", err)
+	}
+	t.Logf("post-window read-only audit elapsed %s", time.Since(auditStart))
 	cred := configs[0].Clients[0]
 	pair, err := tls.X509KeyPair(cred.Cert, cred.Key)
 	if err != nil {

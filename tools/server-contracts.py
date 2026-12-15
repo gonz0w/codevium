@@ -152,7 +152,7 @@ def disk_sample(process, sequence):
 
 
 @contextmanager
-def disk_reader(lab, name, streaming, seconds):
+def disk_reader(lab, name, streaming, seconds, ssh=('podman', 'machine', 'ssh', '--')):
     if not streaming:
         def once(_):
             size = int(lab.remote(['podman', 'exec', name, 'du', '-sb', '/var/lib/postgresql'], timeout=10).stdout.split()[0])
@@ -162,7 +162,7 @@ def disk_reader(lab, name, streaming, seconds):
         return
 
     command = ['timeout', str(seconds + 15), 'bash', '-euo', 'pipefail', '-c', DISK_COMMAND, 'disk-reader', name]
-    with subprocess.Popen(['podman', 'machine', 'ssh', '--', shlex.join(command)],
+    with subprocess.Popen([*ssh, shlex.join(command)],
                           bufsize=0, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as process:
         try:
             yield lambda sequence: disk_sample(process, sequence)
@@ -218,8 +218,10 @@ def finish_contract(directory, lab, first_workflow, result, measured, observer, 
 
 def contract_test(first_workflow, production_server, worker=False, resilience=False, window=None):
     if window is not None:
-        if first_workflow or production_server or worker or resilience or window not in ('preflight', 'sustained', 'leased-preflight', 'leased-sustained'):
+        if first_workflow or production_server or worker or resilience or window not in ('preflight', 'sustained', 'leased-preflight', 'leased-sustained', 'governed-preflight', 'governed-sustained'):
             raise ValueError('HTTP window requires an independent lab')
+        if window.startswith('governed-'):
+            return 'TestPostgresGovernedPreflightAPI' if window == 'governed-preflight' else 'TestPostgresGovernedSustainedAPI'
         if window.startswith('leased-'):
             return 'TestPostgresLeasedPreflightAPI' if window == 'leased-preflight' else 'TestPostgresLeasedSustainedAPI'
         return 'TestPostgresLoadPreflightAPI' if window == 'preflight' else 'TestPostgresSustainedAPI'
@@ -257,6 +259,16 @@ def require_test_pass(stdout, test):
     passes = re.findall(r'^--- PASS: (\w+) \(', stdout, re.MULTILINE)
     if passes != [test]:
         raise ValueError('missing unique pass for ' + test)
+    if test in ('TestPostgresGovernedPreflightAPI', 'TestPostgresGovernedSustainedAPI'):
+        seconds = 1800 if 'Sustained' in test else 90
+        if stdout.count(f'verified {seconds} governed deliveries across 4 controllers and 16 slots') != 1:
+            raise ValueError('missing governed load proof')
+        for marker in ('16 distinct same-base publications, 120 overlapping pairs rejected, 48 durable receipts',
+                       'wrong value failed check3, linked repair accepted, 16 concurrent promotions yielded one winner and 15 stale responses',
+                       'four simultaneous hot-project builds and one quiet-project build verified'):
+            if stdout.count(marker) != 1:
+                raise ValueError('missing governed contention proof')
+        test = test.replace('Governed', 'Leased')
     if test in ('TestPostgresLeasedPreflightAPI', 'TestPostgresLeasedSustainedAPI'):
         total = 990000 if test == 'TestPostgresLeasedSustainedAPI' else 60000
         counts = ([360000, 105000, 52500, 105000, 52500, 105000, 105000, 52500, 52500] if total == 990000
@@ -308,21 +320,28 @@ def require_test_pass(stdout, test):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--first-workflow', action='store_true', help='explicit first-workflow case (staged by default); local exact image only, retain owned data after stop; separate native admission required')
-    parser.add_argument('--go-archive', type=Path, help='pinned Linux ARM64 Go archive for the first-workflow build')
+    parser.add_argument('--go-archive', type=Path, help='pinned Linux ARM64 Go archive for first-workflow or governed builds')
     parser.add_argument('--production-server', action='store_true',
                         help='exercise the first-workflow case via codevium-server --config')
     parser.add_argument('--worker-artifact', type=Path,
                         help='test PostgreSQL worker custody and restart with the measured service as data only')
     parser.add_argument('--resilience', action='store_true',
                         help='bounded worker contention, local restore and HTTP load on a disposable lab')
-    parser.add_argument('--http-window', choices=('preflight', 'sustained', 'leased-preflight', 'leased-sustained'),
-                        help='explicit 90 or 1800 s content or independently sharded leased-agent workload')
+    parser.add_argument('--http-window', choices=('preflight', 'sustained', 'leased-preflight', 'leased-sustained', 'governed-preflight', 'governed-sustained'),
+                        help='90 or 1800 s content, leased-agent or combined governed workload')
+    parser.add_argument('--load-machine', help='dedicated local codevium-b02-load[-number] VM for governed windows')
     args = parser.parse_args()
-    sustained = args.http_window in ('sustained', 'leased-sustained')
-    leased = args.http_window in ('leased-preflight', 'leased-sustained')
+    governed = args.http_window in ('governed-preflight', 'governed-sustained')
+    if args.load_machine is not None and (not governed or not re.fullmatch(r'codevium-b02-load(?:-[0-9]+)?', args.load_machine)):
+        parser.error('expected a dedicated governed load machine')
+    machine = args.load_machine or 'codevium-b02-load'
+    sustained = args.http_window in ('sustained', 'leased-sustained', 'governed-sustained')
+    leased = args.http_window in ('leased-preflight', 'leased-sustained', 'governed-preflight', 'governed-sustained')
     test_seconds = 1950 if sustained else (210 if leased else 120)
     data_cap = (5 << 30) if leased else (256 << 20)
     worker = args.worker_artifact is not None
+    if governed:
+        test_seconds, data_cap = (2100 if sustained else 360), 24 << 30
     retained = args.first_workflow or worker
     try:
         test = contract_test(args.first_workflow, args.production_server, worker, args.resilience, args.http_window)
@@ -330,9 +349,9 @@ def main():
             artifact = worker_input(args.worker_artifact)
     except (ValueError, OSError) as error:
         parser.error(str(error))
-    if args.first_workflow != (args.go_archive is not None):
-        parser.error('--first-workflow requires --go-archive, used only for that test')
-    if args.first_workflow:
+    if (args.first_workflow or governed) != (args.go_archive is not None):
+        parser.error('--go-archive required exclusively for first-workflow and governed windows')
+    if args.first_workflow or governed:
         # Read once so the bytes checked here are the bytes later sent to the guest.
         with args.go_archive.open('rb') as archive:
             archive_bytes = archive.read((128 << 20) + 1)
@@ -349,12 +368,20 @@ def main():
             if bootstrap.count(old) != 1:
                 raise ValueError('unexpected disposable lab resources')
             bootstrap = bootstrap.replace(old, new)
+    if governed:
+        bootstrap = bootstrap.replace('--memory=736m', '--memory=7680m').replace('shared_buffers=96MB', 'shared_buffers=512MB')
+        if bootstrap.count("'machine','ssh','--'") != 1:
+            raise ValueError('unexpected lab SSH boundary')
+        bootstrap = bootstrap.replace("'machine','ssh','--'", f"'machine','ssh','{machine}','--'")
+        bootstrap = first_workflow_bootstrap(bootstrap)
     if sustained:
         # Only the explicit 30-minute HTTP window needs a longer container
         # safety timer. Existing contract modes keep all original limits.
         if bootstrap.count("'--timeout=900'") != 1:
             raise ValueError('unexpected disposable lab timer')
         bootstrap = bootstrap.replace("'--timeout=900'", "'--timeout=2100'")
+    if governed and sustained:
+        bootstrap = bootstrap.replace('--timeout=2100', '--timeout=2300')
     if retained:
         bootstrap = first_workflow_bootstrap(bootstrap)
     (directory / 'bootstrap.py').write_text(bootstrap)
@@ -383,7 +410,7 @@ def main():
         paths.extend(p for p in (ROOT / package).rglob('*') if p.is_file())
     # Retain the original driver, bootstrap and supplemental fixture inputs.
     paths.extend(read_api_source_paths(ROOT))
-    if args.first_workflow:
+    if args.first_workflow or governed:
         paths.append(ROOT / 'tools/go-artifacts.json')
         paths.extend((ROOT / 'cmd/codevium-admin').rglob('*.go'))
         record(directory / 'guest-toolchain.json', {'linux_arm64_archive_sha256': expected})
@@ -407,6 +434,8 @@ def main():
     if leased:
         result.update(scope=f'Linux ARM64 independent {args.http_window} agent HTTP workload. No worker service or full CV-T17 claim.',
                       owned_data_cap_bytes=data_cap)
+    if governed:
+        result.update(postgres_peak_limit_bytes=8 << 30, scope='Trusted Go builds and synthetic observed delivery with leased agents in the Linux test API. Partial CV-T17 only.')
     if args.resilience:
         result['scope'] = 'Linux ARM64 worker claims, same-host restore denial and HTTP subset. No execution, off-host DR or CV-T17.'
     if worker:
@@ -439,23 +468,25 @@ def main():
             if args.production_server:
                 for name in ('go.mod', 'main.go'):
                     archive.add(directory / 'source/examples/first-go-service' / name, arcname=name)
-        transfer = subprocess.run(['podman', 'machine', 'ssh', '--', shlex.join(['tar', '-xf', '-', '-C', owner['directory']])], input=bundle.getvalue(), capture_output=True, timeout=30)
+        ssh = ['podman', 'machine', 'ssh', *([machine] if governed else []), '--']
+        transfer = subprocess.run([*ssh, shlex.join(['tar', '-xf', '-', '-C', owner['directory']])], input=bundle.getvalue(), capture_output=True, timeout=30)
         if transfer.returncode:
             raise RuntimeError('owned binary transfer failed')
         guest = owner['directory']
         lab.remote(['chmod', '700', *[guest + '/' + name for name in binaries]])
         test_environment = []
-        if args.first_workflow:
-            subprocess.run(['podman', 'machine', 'ssh', '--', shlex.join(['tar', '-xzf', '-', '-C', guest])],
+        if args.first_workflow or governed:
+            subprocess.run([*ssh, shlex.join(['tar', '-xzf', '-', '-C', guest])],
                            input=archive_bytes, stdout=subprocess.DEVNULL, check=True, timeout=90)
-            test_environment = ['CODEVIUM_TEST_ADMIN_BINARY=' + guest + '/codevium-admin',
-                                'CODEVIUM_TEST_GO_BINARY=' + guest + '/go/bin/go']
+            test_environment = ['CODEVIUM_TEST_GO_BINARY=' + guest + '/go/bin/go']
+            if args.first_workflow:
+                test_environment.append('CODEVIUM_TEST_ADMIN_BINARY=' + guest + '/codevium-admin')
         lab.remote(['mkdir', '-m', '700', owner['directory'] + '/tmp'])
         measured = time.monotonic()
 
         def observe():
             try:
-                with disk_reader(lab, owner['name'], bool(args.http_window), test_seconds) as read:
+                with disk_reader(lab, owner['name'], bool(args.http_window), test_seconds, ssh) as read:
                     while not stop.wait(2):
                         size, free = read(len(samples) + 1)
                         samples.append({'elapsed_seconds': time.monotonic() - measured, 'owned_data_bytes': size, 'vm_free_bytes': free})
@@ -488,7 +519,7 @@ def main():
         memory_events = lab.remote(['podman', 'exec', owner['name'], 'cat', '/sys/fs/cgroup/memory.events']).stdout
         memory_peak = int(lab.remote(['podman', 'exec', owner['name'], 'cat', '/sys/fs/cgroup/memory.peak']).stdout)
         events = {line.split()[0]: int(line.split()[1]) for line in memory_events.splitlines()}
-        if final_data > data_cap or events.get('oom_kill', 0) != 0 or memory_peak > 768 << 20:
+        if final_data > data_cap or events.get('oom_kill', 0) != 0 or memory_peak > ((8 << 30) if governed else (768 << 20)):
             breaches.append('final data or database memory budget exceeded')
         result.update(returncode=ran.returncode, measured_seconds=time.monotonic() - measured,
                       final_owned_data_bytes=final_data, database_cgroup_peak_bytes=memory_peak,
