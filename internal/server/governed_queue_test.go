@@ -104,7 +104,8 @@ func claimBuild(ctx context.Context, w *Server, leaf *x509.Certificate, n int, i
 	return n, 3, errNoWorkerTurn
 }
 
-func claimedSource(ctx context.Context, tx pgx.Tx, s session, n int, b buildInput) ([]byte, error) {
+func claimedSource(ctx context.Context, tx pgx.Tx, s session, req laneRequest, b buildInput) ([]byte, error) {
+	n := req.N
 	p, obj := loadProject(n), b.composed.ObjectiveID
 	o, e := readWorkflowObjective(ctx, tx, s, p, obj, workerExecuteAction)
 	if e != nil {
@@ -115,7 +116,7 @@ func claimedSource(ctx context.Context, tx pgx.Tx, s session, n int, b buildInpu
 		return nil, e
 	}
 	candidate := b.candidate(n)
-	if task.Owner == nil || *task.Owner != s.actor || task.OwnerEpoch != 1 || task.Version != 2 || task.State != "owned" || task.lease == nil || !sameRevision(task.SourceRevision, &candidate.revisionID) {
+	if task.Owner == nil || *task.Owner != s.actor || task.OwnerEpoch != req.epoch() || task.Version != req.epoch()+1 || task.State != "owned" || task.lease == nil || !sameRevision(task.SourceRevision, &candidate.revisionID) {
 		return nil, errStaleLoad
 	}
 	_, r, e := revisionRecord(ctx, tx, p, obj, candidate.revisionID)

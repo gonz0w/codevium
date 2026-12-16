@@ -24,6 +24,8 @@ var loadTool = sync.OnceValues(func() (validation.Tool, error) { return validati
 var errStaleLoad = errors.New("spent or stale load job")
 
 type laneRequest struct {
+	Runner      int   `json:"runner,omitempty"`
+	Epoch       int64 `json:"epoch,omitempty"`
 	N           int
 	Incarnation string
 	Proof       validation.Envelope
@@ -36,12 +38,12 @@ type laneReply struct {
 	Evidence, Revision, Operation string
 }
 
-func laneManifest(n int, b buildInput, public []byte) (validation.Manifest, error) {
+func laneManifest(r laneRequest, b buildInput, public []byte) (validation.Manifest, error) {
 	tool, e := loadTool()
 	if e != nil {
 		return validation.Manifest{}, e
 	}
-	return validation.NewGoHTTPManifest(tool, turnID(60004), b.composed.ObjectiveID, public, []string{turnID(60000 + n%4)}, expectedChecks(n))
+	return validation.NewGoHTTPManifest(tool, turnID(60004), b.composed.ObjectiveID, public, []string{r.runner()}, expectedChecks(r.N))
 }
 
 // Test binary only. The leased routes and content transfers use ServeHTTP.
@@ -55,7 +57,7 @@ func governedLoadHandler(api *Server) http.HandlerFunc {
 		}
 		var req laneRequest
 		body, err := io.ReadAll(io.LimitReader(r.Body, 16385))
-		if r.Method != "POST" || r.TLS == nil || err != nil || len(body) > 16384 || source.DecodeCanonical(body, &req) != nil || req.N < 0 || req.N >= capacityJob+32 {
+		if r.Method != "POST" || r.TLS == nil || err != nil || len(body) > 16384 || source.DecodeCanonical(body, &req) != nil || req.N < 0 || !req.validDispatch(r.URL.Path) {
 			w.WriteHeader(400)
 			return
 		}
@@ -87,8 +89,8 @@ func governedLoadHandler(api *Server) http.HandlerFunc {
 		var reply laneReply
 		var download []byte
 		switch {
-		case r.URL.Path == "/load/build" && state.class == "runner" && state.actor == turnID(60000+req.N%4):
-			download, err = claimedSource(ctx, tx, state, req.N, b)
+		case r.URL.Path == "/load/build" && state.class == "runner" && state.actor == req.runner():
+			download, err = claimedSource(ctx, tx, state, req, b)
 		case r.URL.Path == "/load/enqueue" && state.class == "controller" && state.actor == turnID(60005):
 			if err = req.stage(ctx, tx, state, b); err == nil {
 				var command wire.Command
@@ -112,6 +114,11 @@ func governedLoadHandler(api *Server) http.HandlerFunc {
 			err = req.observe(ctx, tx, state, b)
 		default:
 			w.WriteHeader(403)
+			return
+		}
+		var denied *wire.Fault
+		if r.URL.Path == "/load/enqueue" && errors.As(err, &denied) && denied.Status == 429 && denied.Category == "queue-full" {
+			http.Error(w, denied.Category, http.StatusTooManyRequests)
 			return
 		}
 		if errors.Is(err, errStaleLoad) {
@@ -196,8 +203,8 @@ func (r laneRequest) promote(ctx context.Context, tx pgx.Tx, s session, b buildI
 	cid := fixtureID("composition", fixtureJSON(b.composed))
 	err = tx.QueryRow(ctx, `SELECT k.evidence_key,c.body FROM codevium.tasks t JOIN codevium.compositions c USING(project_id,objective_id)
  JOIN codevium.project_keys k USING(project_id)
- WHERE t.project_id=$1 AND t.id=$2 AND t.owner=$3 AND t.state='owned' AND t.version=2 AND t.owner_epoch=1 AND t.attempts=1 AND t.kind='build' AND NOT t.cancelled
- AND t.lease_until>clock_timestamp() AND t.source_revision=$6 AND c.id=$4 AND k.principal_id=$5 FOR UPDATE OF t`, p, task, turnID(60000+r.N%4), cid, s.actor, b.candidate(r.N).revisionID).Scan(&public, &stored)
+ WHERE t.project_id=$1 AND t.id=$2 AND t.owner=$3 AND t.state='owned' AND t.version=$7 AND t.owner_epoch=$8 AND t.attempts=$8 AND t.kind='build' AND NOT t.cancelled
+ AND t.lease_until>clock_timestamp() AND t.source_revision=$6 AND c.id=$4 AND k.principal_id=$5 FOR UPDATE OF t`, p, task, r.runner(), cid, s.actor, b.candidate(r.N).revisionID, r.epoch()+1, r.epoch()).Scan(&public, &stored)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return out, errStaleLoad
 	}
@@ -207,7 +214,7 @@ func (r laneRequest) promote(ctx context.Context, tx pgx.Tx, s session, b buildI
 	if !bytes.Equal(stored, fixtureJSON(b.composed)) {
 		return out, errors.New("composition mismatch")
 	}
-	m, err := laneManifest(r.N, b, public)
+	m, err := laneManifest(r, b, public)
 	if err != nil {
 		return out, err
 	}
@@ -269,7 +276,7 @@ func (r laneRequest) promote(ctx context.Context, tx pgx.Tx, s session, b buildI
 	if _, err = tx.Exec(ctx, "UPDATE codevium.project_queue SET active=active-1 WHERE project_id=$1", p); err != nil {
 		return out, err
 	}
-	tag, err := tx.Exec(ctx, "UPDATE codevium.tasks SET state='complete',version=3 WHERE project_id=$1 AND id=$2 AND version=2 AND owner_epoch=1 AND NOT cancelled AND LEAST(lease_until,to_timestamp($3))>clock_timestamp()", p, task, proof.Expires)
+	tag, err := tx.Exec(ctx, "UPDATE codevium.tasks SET state='complete',version=version+1 WHERE project_id=$1 AND id=$2 AND version=$4 AND owner_epoch=$5 AND NOT cancelled AND LEAST(lease_until,to_timestamp($3))>clock_timestamp()", p, task, proof.Expires, r.epoch()+1, r.epoch())
 	if err == nil && tag.RowsAffected() != 1 {
 		err = errStaleLoad
 	}

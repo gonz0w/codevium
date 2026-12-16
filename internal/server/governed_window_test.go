@@ -24,6 +24,9 @@ import (
 )
 
 type workerLane struct {
+	saturation bool
+	runners    [4]laneConfig
+	stop       [4]func()
 	database   DatabaseConfig
 	nonce      string
 	submitter  *http.Client
@@ -115,6 +118,9 @@ func (l *workerLane) setup(t *testing.T, ctx context.Context, db *pgx.Conn, ca *
 			break
 		}
 		config.Database, config.Nonce = l.database, l.nonce
+		if l.saturation {
+			l.runners[i] = config
+		}
 		child := &l.controller[i]
 		child.slots = make(chan struct{}, 4)
 		for n := i; n < len(l.results); n += 4 {
@@ -134,7 +140,8 @@ func (l *workerLane) setup(t *testing.T, ctx context.Context, db *pgx.Conn, ca *
 		if e = cmd.Start(); e != nil {
 			t.Fatal(e)
 		}
-		t.Cleanup(func() { _ = input.Close(); _ = cmd.Wait() })
+		l.stop[i] = sync.OnceFunc(func() { _ = input.Close(); _ = cmd.Wait() })
+		t.Cleanup(l.stop[i])
 		child.send = gob.NewEncoder(input)
 		dec := gob.NewDecoder(output)
 		if e = child.send.Encode(config); e != nil {
@@ -233,6 +240,13 @@ func (l *workerLane) run(parent context.Context, n int, at time.Time, prior stri
 	if r.Failure != "" {
 		return
 	}
+	return l.finish(ctx, req, r)
+}
+
+// The saturation lane supplies the actual scheduler winner and epoch.
+func (l *workerLane) finish(ctx context.Context, req laneRequest, r governedRecord) governedRecord {
+	n := req.N
+	fail := func(err any) governedRecord { r.Failure = fmt.Sprint(err); return r }
 	addr := l.config.Endpoints[1-n%2]
 	data, transfer, e := laneCall(l.verifier, addr, "/v1/projects/"+loadProject(n)+"/content/"+r.Blob, nil, artifactSize)
 	transfer.Route = "download"
@@ -260,7 +274,7 @@ func (l *workerLane) run(parent context.Context, n int, at time.Time, prior stri
 		return fail("source mismatch")
 	}
 	r.Base, r.Tree, r.Members = b.base.ID, b.composed.TreeID, b.composed.Members
-	m, e := laneManifest(n, b, l.signing.Public().(ed25519.PublicKey))
+	m, e := laneManifest(req, b, l.signing.Public().(ed25519.PublicKey))
 	if e != nil {
 		return fail(e)
 	}
@@ -270,6 +284,15 @@ func (l *workerLane) run(parent context.Context, n int, at time.Time, prior stri
 	req.Proof, e = validation.Sign(pred, l.signing)
 	if e != nil {
 		return fail(e)
+	}
+	if req.Epoch == 2 {
+		stale := req
+		stale.Epoch = 1
+		_, tr, _ := laneCall(l.verifier, addr, "/load/promote", fixtureJSON(stale), 4096)
+		r.Transfers = append(r.Transfers, tr)
+		if tr.Code != 409 {
+			return fail("stale epoch result accepted")
+		}
 	}
 	// Race the same version and signed composition on both independent APIs.
 	count := 1
@@ -307,7 +330,7 @@ func (l *workerLane) run(parent context.Context, n int, at time.Time, prior stri
 		return fail("promotion mismatch")
 	}
 	if n == wrongJob {
-		return
+		return r
 	}
 	if !source.ValidID(r.Revision, 64) || !source.ValidID(r.Operation, 32) {
 		return fail("missing promotion")
@@ -317,13 +340,13 @@ func (l *workerLane) run(parent context.Context, n int, at time.Time, prior stri
 	if e != nil || len(failed) != 0 {
 		return fail(fmt.Sprintf("delivery: %v %v", e, failed))
 	}
-	observe := laneRequest{N: n, Incarnation: req.Incarnation, Receipt: r.Operation}
+	observe := laneRequest{N: n, Runner: req.Runner, Epoch: req.Epoch, Incarnation: req.Incarnation, Receipt: r.Operation}
 	_, transfer, e = laneCall(l.verifier, addr, "/load/observe", fixtureJSON(observe), 4096)
 	r.Transfers = append(r.Transfers, transfer)
 	if e != nil {
 		return fail(e)
 	}
-	return
+	return r
 }
 
 func (l *workerLane) log(t *testing.T, r governedRecord) {

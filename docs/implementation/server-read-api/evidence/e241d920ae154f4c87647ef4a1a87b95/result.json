@@ -1,0 +1,20 @@
+{
+  "passed": false,
+  "scope": "400-job saturation and worker/API recovery, trusted Go and synthetic delivery. No independent restore or native custody.",
+  "owned_data_cap_bytes": 25769803776,
+  "postgres_peak_limit_bytes": 8589934592,
+  "retired_workflow_cgroup": "/user.slice/user-501.slice/user@501.service/app.slice/codevium-b02-def911ba12192c02-workflow.service",
+  "returncode": 1,
+  "measured_seconds": 52.18160741700558,
+  "final_owned_data_bytes": 722035527,
+  "database_cgroup_peak_bytes": 1615609856,
+  "database_memory_events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "error": "actual server contract failed or exceeded its frozen budget"
+}

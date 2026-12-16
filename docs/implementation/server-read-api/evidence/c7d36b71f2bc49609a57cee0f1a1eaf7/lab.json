@@ -1,0 +1,17 @@
+{
+  "image": "docker.io/library/postgres@sha256:89f747171c4b0af0eacf5984550060be79786dbe286eb60cfa691d79d1e8b23f",
+  "image_inspect": "d7a8005067f55a2f8ea369e767545fd467b1943a4f0f1a48b7dc44f06c366109",
+  "version": "postgres (PostgreSQL) 18.6",
+  "configured_memory_bytes": 8053063680,
+  "configured_nano_cpus": 4000000000,
+  "actual_settings": [
+    "fsync=on",
+    "full_page_writes=on",
+    "max_connections=64",
+    "shared_buffers=65536",
+    "synchronous_commit=on"
+  ],
+  "vm_free_before_bytes": 81180422144,
+  "compressed_layer_bytes": 0,
+  "setup_elapsed_seconds": 2.4684374579810537
+}

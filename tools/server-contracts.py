@@ -96,16 +96,48 @@ def stop_first_workflow(lab, owner):
     return {'container_id': identifier, 'container_stopped': True, 'container_volume_private_directory_image_retained': True, 'private_credentials_retained_0600': True, 'disposal': 'not performed; separately authorized inspection/disposal required'}
 
 
-def run_first_workflow(lab, owner, argv):
+# The complete guest test and all API, controller, compiler and service
+# descendants share this group. PostgreSQL has its own cgroup.
+SATURATION_GROUP = r"""
+set -eu
+umask 022
+cat /proc/self/cgroup > workflow.cgroup
+group=/sys/fs/cgroup$(cut -d: -f3 workflow.cgroup)
+rc=0
+"$@" || rc=$?
+printf 'queue cgroup peak %s cpu_us %s oom_kill %s read_bytes %s write_bytes %s\n' \
+ "$(cat "$group/memory.peak")" "$(awk '$1=="usage_usec"{print $2}' "$group/cpu.stat")" \
+ "$(awk '$1=="oom_kill"{print $2}' "$group/memory.events")" \
+ "$(awk -F '[ =]' '{for(i=1;i<NF;i++) if ($i=="rbytes") b+=$(i+1)} END{printf "%.0f",b}' "$group/io.stat")" \
+ "$(awk -F '[ =]' '{for(i=1;i<NF;i++) if ($i=="wbytes") b+=$(i+1)} END{printf "%.0f",b}' "$group/io.stat")"
+exit "$rc"
+"""
+
+
+def saturation_resources(stdout):
+    rows = re.findall(r'^queue cgroup peak (\d+) cpu_us (\d+) oom_kill (\d+) read_bytes (\d+) write_bytes (\d+)$',
+                      stdout, re.MULTILINE)
+    if len(rows) != 1:
+        raise ValueError('missing queue resource census')
+    peak, cpu, oom, read, write = map(int, rows[0])
+    if not 0 < peak <= 16 << 30 or cpu <= 0 or oom:
+        raise ValueError('queue cgroup budget')
+    return dict(peak_bytes=peak, cpu_us=cpu, oom_kill=oom, read_bytes=read, write_bytes=write)
+
+
+def run_first_workflow(lab, owner, argv, *, saturation=False):
     """Contain all verifier/compiler process groups in one transient user service."""
     unit = owner['name'] + '-workflow.service'
     marker = owner['directory'] + '/workflow.cgroup'
+    runtime = 640 if saturation else 125
+    limits = ['--property=MemoryMax=16G', '--property=CPUQuota=1600%'] if saturation else []
+    wrapper = SATURATION_GROUP if saturation else 'umask 022; cat /proc/self/cgroup > workflow.cgroup && exec "$@"'
     command = ['systemd-run', '--user', '--wait', '--collect', '--pipe',
                '--service-type=exec', '--unit=' + unit, '--working-directory=' + owner['directory'],
-               '--property=KillMode=control-group', '--property=RuntimeMaxSec=125s',
+               '--property=KillMode=control-group', f'--property=RuntimeMaxSec={runtime}s', *limits,
                '--property=TimeoutStopSec=5s', 'sh', '-c',
-               'umask 022; cat /proc/self/cgroup > workflow.cgroup && exec "$@"', 'workflow', *argv]
-    ran = lab.remote(command, timeout=145, check=False)
+               wrapper, 'workflow', *argv]
+    ran = lab.remote(command, timeout=runtime + 20, check=False)
     membership = lab.remote(['cat', marker]).stdout.strip()
     if not membership.startswith('0::/') or '\n' in membership:
         raise RuntimeError('missing unified workflow cgroup identity; retain lab')
@@ -218,8 +250,10 @@ def finish_contract(directory, lab, first_workflow, result, measured, observer, 
 
 def contract_test(first_workflow, production_server, worker=False, resilience=False, window=None):
     if window is not None:
-        if first_workflow or production_server or worker or resilience or window not in ('preflight', 'sustained', 'leased-preflight', 'leased-sustained', 'governed-preflight', 'governed-sustained'):
+        if first_workflow or production_server or worker or resilience or window not in ('preflight', 'sustained', 'leased-preflight', 'leased-sustained', 'governed-preflight', 'governed-sustained', 'governed-saturation'):
             raise ValueError('HTTP window requires an independent lab')
+        if window == 'governed-saturation':
+            return 'TestPostgresSaturationAPI'
         if window.startswith('governed-'):
             return 'TestPostgresGovernedPreflightAPI' if window == 'governed-preflight' else 'TestPostgresGovernedSustainedAPI'
         if window.startswith('leased-'):
@@ -254,11 +288,61 @@ def worker_input(path):
     return data
 
 
+def check_queue_records(stdout):
+    """Recompute the service bound in committed ticket order, independently of Go."""
+    records = [json.loads(line.split('saturation record ', 1)[1]) for line in stdout.splitlines()
+               if 'saturation record ' in line]
+    if len(records) != 400 or {r['N'] for r in records} != set(range(3000, 3400)):
+        raise ValueError('missing or duplicate saturated job')
+    previous, gap, ticket = {}, 0, 0
+    owners = {}
+    recovered = []
+    for position, row in enumerate(records, 1):
+        n = row['N']
+        project = 1 if n < 3100 else n - 3098 if n < 3299 else 2 + (n - 3299) % 9
+        if (row['Project'] != project or row['Task'] != format(80000+n, '032x')
+                or row['Ticket'] <= ticket or row['PID'] <= 0 or row['Epoch'] not in (1, 2)
+                or not 0 < row['Wall'] <= 10_000_000_000 or not 0 < row['CPU'] <= 12_000_000_000
+                or not 0 <= row['Wait'] <= 400_000_000_000):
+            raise ValueError('bad dispatch identity or timing')
+        ticket = row['Ticket']
+        gap = max(gap, position - previous.get(project, 0))
+        previous[project] = position
+        if owners.setdefault(row['Runner'], row['PID']) != row['PID']:
+            raise ValueError('controller identity changed after replacement')
+        if row['Epoch'] == 2:
+            recovered.append(row)
+    if (len(previous) != 200 or gap > 200 or len(recovered) != 1 or len(set(owners.values())) != 4
+            or set(owners) != {format(60000+i, '032x') for i in range(4)}):
+        raise ValueError('missing fair turns or replacement')
+    for field in ('Source', 'Revision', 'Evidence', 'Artifact', 'Operation'):
+        values = {row[field] for row in records}
+        size = 32 if field == 'Operation' else 64
+        if len(values) != 400 or not all(re.fullmatch('[0-9a-f]{%d}' % size, value) for value in values):
+            raise ValueError('invalid or duplicate binding: ' + field)
+    job = recovered[0]
+    match = re.findall(r'worker (\d+) lost after durable claim (\d+), replacement (\d+) denied before expiry', stdout)
+    if (len(match) != 1 or int(match[0][0]) in owners.values()
+            or tuple(map(int, match[0][1:])) != (job['N'], job['PID'])
+            or job['Runner'] != format(60000, '032x') or stdout.count(f'max opportunity gap {gap},') != 1):
+        raise ValueError('missing original and replacement identities')
+
+
 def require_test_pass(stdout, test, *, scheduled=True):
     # A skipped or unmatched -test.run also exits zero.
     passes = re.findall(r'^--- PASS: (\w+) \(', stdout, re.MULTILINE)
     if passes != [test]:
         raise ValueError('missing unique pass for ' + test)
+    if test == 'TestPostgresSaturationAPI':
+        saturation_resources(stdout)
+        for marker in ('overflow 3400 rejected HTTP 429 queue-full zero effects',
+                       'overflow 3401 rejected HTTP 429 queue-full zero effects',
+                       'saturated 400 jobs across 200 projects, busiest 100, occupied slots 400',
+                       'denied before expiry', 'stale promotion rejected', 'API recovered original receipt',
+                       'saturation verified 400 signed and observed deliveries, 401 claims, 400 free slots, 200 balanced projects'):
+            if stdout.count(marker) != 1:
+                raise ValueError('missing saturation proof: ' + marker)
+        check_queue_records(stdout)
     if test in ('TestPostgresGovernedPreflightAPI', 'TestPostgresGovernedSustainedAPI'):
         seconds = 1800 if 'Sustained' in test else 90
         if stdout.count(f'verified {seconds} governed deliveries across 4 controllers and 16 slots') != 1:
@@ -329,21 +413,24 @@ def main():
                         help='test PostgreSQL worker custody and restart with the measured service as data only')
     parser.add_argument('--resilience', action='store_true',
                         help='bounded worker contention, local restore and HTTP load on a disposable lab')
-    parser.add_argument('--http-window', choices=('preflight', 'sustained', 'leased-preflight', 'leased-sustained', 'governed-preflight', 'governed-sustained'),
-                        help='90 or 1800 s content, leased-agent or combined governed workload')
+    parser.add_argument('--http-window', choices=('preflight', 'sustained', 'leased-preflight', 'leased-sustained', 'governed-preflight', 'governed-sustained', 'governed-saturation'),
+                        help='content, leased agents, governed delivery or queue saturation and recovery')
     parser.add_argument('--load-machine', help='dedicated local codevium-b02-load[-number] VM for governed windows')
     args = parser.parse_args()
-    governed = args.http_window in ('governed-preflight', 'governed-sustained')
+    governed = args.http_window in ('governed-preflight', 'governed-sustained', 'governed-saturation')
     if args.load_machine is not None and (not governed or not re.fullmatch(r'codevium-b02-load(?:-[0-9]+)?', args.load_machine)):
         parser.error('expected a dedicated governed load machine')
     machine = args.load_machine or 'codevium-b02-load'
     sustained = args.http_window in ('sustained', 'leased-sustained', 'governed-sustained')
-    leased = args.http_window in ('leased-preflight', 'leased-sustained', 'governed-preflight', 'governed-sustained')
+    leased = args.http_window in ('leased-preflight', 'leased-sustained', 'governed-preflight', 'governed-sustained', 'governed-saturation')
     test_seconds = 1950 if sustained else (210 if leased else 120)
     data_cap = (5 << 30) if leased else (256 << 20)
     worker = args.worker_artifact is not None
     if governed:
         test_seconds, data_cap = (2100 if sustained else 360), 24 << 30
+    saturation = args.http_window == 'governed-saturation'
+    if saturation:
+        test_seconds = 620
     retained = args.first_workflow or worker
     try:
         test = contract_test(args.first_workflow, args.production_server, worker, args.resilience, args.http_window)
@@ -438,6 +525,8 @@ def main():
                       owned_data_cap_bytes=data_cap)
     if governed:
         result.update(postgres_peak_limit_bytes=8 << 30, scope='Trusted Go builds and synthetic observed delivery with leased agents in the Linux test API. Partial CV-T17 only.')
+    if saturation:
+        result['scope'] = '400-job saturation and worker/API recovery, trusted Go and synthetic delivery. No independent restore or native custody.'
     if args.resilience:
         result['scope'] = 'Linux ARM64 worker claims, same-host restore denial and HTTP subset. No execution, off-host DR or CV-T17.'
     if worker:
@@ -509,8 +598,8 @@ def main():
             'CODEVIUM_TEST_SERVER_LAB=owned-linux-arm64',
             'CODEVIUM_TEST_SERVER_BINARY=./codevium-server', *test_environment,
             'timeout', '--signal=TERM', '--kill-after=5s', f'{test_seconds}s', './server-tests', '-test.v', '-test.count=1', f'-test.run=^{test}$']
-        if retained:
-            ran, group = run_first_workflow(lab, owner, argv)
+        if retained or saturation:
+            ran, group = run_first_workflow(lab, owner, argv, saturation=saturation)
             result['retired_workflow_cgroup'] = group
         else:
             command = 'cd ' + shlex.quote(guest) + ' && exec ' + shlex.join(argv)
@@ -527,6 +616,8 @@ def main():
                       final_owned_data_bytes=final_data, database_cgroup_peak_bytes=memory_peak,
                       database_memory_events=events)
         if ran.returncode == 0:
+            if saturation:
+                result['queue_cgroup'] = saturation_resources(ran.stdout)
             require_test_pass(ran.stdout, test)
             result['native_process_resources'] = resource_evidence(ran.stdout, args.first_workflow)
         if ran.returncode or breaches or result['measured_seconds'] > test_seconds + 60:

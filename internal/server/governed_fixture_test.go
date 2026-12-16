@@ -27,6 +27,9 @@ func TestPostgresGovernedPreflightAPI(t *testing.T) { runPostgresContract(t, gov
 func TestPostgresGovernedSustainedAPI(t *testing.T) { runPostgresContract(t, governedSustained) }
 
 func loadProject(n int) string {
+	if n >= queueFirst && n <= globalOverflow {
+		return turnID(queueProject(n))
+	}
 	if n >= hotJob && n < hotJob+4 {
 		return turnID(1)
 	}

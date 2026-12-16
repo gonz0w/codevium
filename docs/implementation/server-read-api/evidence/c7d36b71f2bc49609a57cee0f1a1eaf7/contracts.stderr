@@ -1,0 +1,6 @@
+Running as unit: codevium-b02-e6b15e5d50579c8e-workflow.service
+          Finished with result: exit-code
+Main processes terminated with: code=exited, status=1/FAILURE
+               Service runtime: 51.108s
+             CPU time consumed: 34.696s
+                   Memory peak: 973.5M (swap: 0B)

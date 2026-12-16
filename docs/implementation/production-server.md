@@ -883,8 +883,87 @@ OOM kills. Summed API high-water RSS including replacement was 574,541,824
 bytes. The controllers reported 308,690,944 bytes excluding compiler and
 service children. The agent processes reported 488,267,776 bytes.
 
-[B02 #51](https://github.com/gonz0w/codevium/issues/51) stays open for
-selection fairness under saturation, native custody, aggregate execution
-resources, recovery under load and independent restore. This trusted
-fixture uses synthetic delivery. It cannot qualify a provider, native
-FreeBSD or the complete CV-T17 gate.
+## Worker fairness and recovery during drain
+
+On December 16, 2026, two fresh local PostgreSQL labs passed the
+[same saturation procedure](governed-load.md#saturated-worker-queue-december-16)
+on tree `591a06fa04c1146bf81623c2807aef56199eb05c` over `f045196f`.
+The 400 jobs in each run reached signed acceptance and synthetic observed
+delivery. The first 200 successful selections covered all 200 projects.
+Both the 101st submission to one project and the 401st globally returned
+HTTP 429 with no task, objective or request receipt. All 400 slots returned,
+and every project finished with zero active and ready tasks.
+
+| Measurement | [First run](server-read-api/evidence/809c99657c264d428ea154a0b1459c36/contracts.stdout) | [Repeat](server-read-api/evidence/2c98b96cddcb44d291f923769e8464f8/contracts.stdout) | Bound |
+| --- | ---: | ---: | ---: |
+| Capacity over 32 jobs | 2.511/s | 2.513/s | ≥1.25/s |
+| Largest gap in successful turns | 200 | 200 | ≤200 |
+| Maximum enqueue to first claim | 86.305 s | 86.386 s | ≤400 s |
+| First submission to final observation | 91.532 s | 91.561 s | ≤400 s |
+| Maximum job wall time | 1.088 s | 1.361 s | ≤10 s |
+| Maximum build and service CPU | 302.353 ms | 293.464 ms | ≤12 s |
+| Peak control HTTP requests/s | 32 | 32 | ≤64 |
+| Worker loss to recovered delivery | 31.358 s | 31.409 s | ≤60 s |
+| API loss to receipt readback | 33.23 ms | 40.03 ms | ≤30 s |
+
+The four runner identities completed 113/91/104/92 and 103/100/104/93
+jobs respectively. The largest batch had 16 results. Both runs recorded
+1,272 empty selections during contention, with only the busiest project
+left for the last 88 turns. Empty turns are excluded from the opportunity
+count and included in elapsed time. Each run made 2,404 HTTP calls including
+overflow, receipt retrieval and stale promotion. Request bodies totaled
+1,679,056,149 and 1,679,056,479 bytes. Each received 2,097,881,381 bytes.
+
+The first worker was killed after it received a durable claim, before
+compilation. PostgreSQL denied early replacement, then allowed epoch 2
+after lease expiry. A signed result submitted with epoch 1 received HTTP
+409. The recovered job completed after 218 other deliveries. Each census
+found exactly 401 claim receipts including the replacement. With 383 jobs
+ready and 17 active, one API was killed. Its replacement returned the
+original enqueue receipt byte for byte while builds used the survivor.
+
+| Resource | [First run](server-read-api/evidence/809c99657c264d428ea154a0b1459c36/result.json) | [Repeat](server-read-api/evidence/2c98b96cddcb44d291f923769e8464f8/result.json) |
+| --- | ---: | ---: |
+| Execution group peak bytes | 1,231,970,304 | 1,241,825,280 |
+| Execution group CPU seconds | 172.763 | 174.123 |
+| Group I/O bytes read / written | 151,552 / 134,431,232 | 151,552 / 134,544,896 |
+| Controller RSS peaks summed including victim | 684,277,760 | 688,701,440 |
+| API RSS peaks summed including restart | 361,041,920 | 346,537,984 |
+| Coordinator RSS peak bytes | 266,768,384 | 264,847,360 |
+| PostgreSQL peak bytes | 2,928,545,792 | 2,967,146,496 |
+| Final database bytes | 1,915,041,819 | 1,929,930,606 |
+
+No group recorded an OOM kill. Execution totals include the APIs, controllers,
+compilers, service children and coordinator. RSS sums are conservative and
+overlap the execution group. PostgreSQL was measured separately.
+
+Four failed attempts led to test harness fixes. The [first](server-read-api/evidence/e241d920ae154f4c87647ef4a1a87b95/contracts.stdout)
+exposed a shared request ID across concurrent slots. Each slot now has
+its own claim ID. Replayed or uncertain claims still stop dispatch.
+The [second](server-read-api/evidence/c7d36b71f2bc49609a57cee0f1a1eaf7/contracts.stdout)
+hit the surviving API's content limit. Bounded artifact transfers preserve
+the existing 32 MiB reservation limit. The [third](server-read-api/evidence/19a43474e07a4dffb2d340a2a3bb32b7/contracts.stdout)
+omitted runner and epoch on observation. The [fourth](server-read-api/evidence/c81ec92e9a964d2194d976ecae4755d2/contracts.stdout)
+hit Linux `ETXTBSY`. Serializing executable staging through process start
+keeps overlapping forks from inheriting writable descriptors.
+
+On those same inputs, the [first mixed preflight](server-read-api/evidence/a6f338d711f34c5ab7734b95b3f06402/contracts.stdout)
+failed on job 49. The upload reported a TLS bad record MAC after 5.000 s
+without an HTTP response. Its commit outcome and the cause remain unknown.
+The harness left this attempt failed. The [first rerun](server-read-api/evidence/e35e640d44af41a0849ae25b7e82df6d/contracts.stdout)
+and [second rerun](server-read-api/evidence/2426e2dc773d462f97fd801595b8d199/contracts.stdout)
+each verified 60,000 agent responses, 2,000 live leases and 90 deliveries
+with unchanged TLS and deadlines. The [resilience test](server-read-api/evidence/35e92c7286b64baba4b163ec1ab7e0ec/contracts.stdout)
+also passed 350 claims across 200 projects, lock skipping, same-host
+restore denial and 60,000 responses. [Publication and restart](server-read-api/evidence/35e625baf58c44179447839fd0ab362c/contracts.stdout)
+passed. These 11 attempts consumed 944.99 of 2,400 measured seconds,
+leaving 1,455.01 seconds.
+
+These are finite backlog results from a shared Linux VM. The saturation
+test ran separately from the 2,000-agent window. It cannot establish
+16 simultaneous builds or fairness during continuous replenishment.
+[B02 #51](https://github.com/gonz0w/codevium/issues/51) remains open for
+additional loss boundaries including running compiler custody, uncertain
+claims, interruption of live client traffic, database loss under load,
+independent restore and the complete production workload. Native FreeBSD
+and real provider execution remain separate gates.
