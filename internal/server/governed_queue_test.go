@@ -116,7 +116,7 @@ func claimedSource(ctx context.Context, tx pgx.Tx, s session, n int, b buildInpu
 	}
 	candidate := b.candidate(n)
 	if task.Owner == nil || *task.Owner != s.actor || task.OwnerEpoch != 1 || task.Version != 2 || task.State != "owned" || task.lease == nil || !sameRevision(task.SourceRevision, &candidate.revisionID) {
-		return nil, staleLoad
+		return nil, errStaleLoad
 	}
 	_, r, e := revisionRecord(ctx, tx, p, obj, candidate.revisionID)
 	if e != nil {
@@ -133,7 +133,7 @@ func claimedSource(ctx context.Context, tx pgx.Tx, s session, n int, b buildInpu
 	var raw bytes.Buffer
 	for _, file := range tree {
 		if file.Blob == nil || !revisionPathAllowed(task.Checkpoint.Grant.Paths, file.Path) {
-			return nil, staleLoad
+			return nil, errStaleLoad
 		}
 		raw.Write(blobs[*file.Blob])
 	}

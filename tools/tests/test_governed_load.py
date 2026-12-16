@@ -17,7 +17,9 @@ class GovernedLoad(unittest.TestCase):
         for run, seconds, scheduled in [
                 ('3b0de3a2c10242bb9b211ca684635f62', 90, False),
                 ('880e911ca3e54f1bb7d095e37d016d86', 1800, False),
-                ('be221e8fa3314b80990869c0b0cce3c6', 90, True)]:
+                ('be221e8fa3314b80990869c0b0cce3c6', 90, True),
+                ('b1e0ddf055db4d1aa66b84bbeca52d7a', 1800, True),
+                ('678195556d094315b761e3d1604cd43e', 90, True)]:
             with self.subTest(run=run):
                 directory = ARCHIVE / run
                 report = json.loads((directory / 'result.json').read_bytes())

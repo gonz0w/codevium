@@ -21,7 +21,7 @@ import (
 )
 
 var loadTool = sync.OnceValues(func() (validation.Tool, error) { return validation.PinTool(os.Getenv("CODEVIUM_TEST_GO_BINARY")) })
-var staleLoad = errors.New("spent or stale load job")
+var errStaleLoad = errors.New("spent or stale load job")
 
 type laneRequest struct {
 	N           int
@@ -75,7 +75,7 @@ func governedLoadHandler(api *Server) http.HandlerFunc {
 		defer cancel()
 		tx, state, err := api.authenticate(ctx, r.TLS.PeerCertificates, project, action)
 		if err != nil {
-			http.Error(w, "authentication", 403)
+			http.Error(w, "authentication", http.StatusForbidden)
 			return
 		}
 		defer rollback(tx)
@@ -102,7 +102,7 @@ func governedLoadHandler(api *Server) http.HandlerFunc {
 						return
 					}
 					if replay {
-						err = staleLoad
+						err = errStaleLoad
 					}
 				}
 			}
@@ -114,7 +114,7 @@ func governedLoadHandler(api *Server) http.HandlerFunc {
 			w.WriteHeader(403)
 			return
 		}
-		if errors.Is(err, staleLoad) {
+		if errors.Is(err, errStaleLoad) {
 			w.WriteHeader(409)
 			return
 		}
@@ -143,7 +143,7 @@ func (r laneRequest) stage(ctx context.Context, tx pgx.Tx, s session, b buildInp
 			return e
 		}
 		if tag.RowsAffected() != 1 {
-			return staleLoad
+			return errStaleLoad
 		}
 		if e = governingEvent(ctx, tx, p, "load-repair:"+obj, []string{r.Prior, fixtureID("composition", fixtureJSON(b.composed))}); e != nil {
 			return e
@@ -199,7 +199,7 @@ func (r laneRequest) promote(ctx context.Context, tx pgx.Tx, s session, b buildI
  WHERE t.project_id=$1 AND t.id=$2 AND t.owner=$3 AND t.state='owned' AND t.version=2 AND t.owner_epoch=1 AND t.attempts=1 AND t.kind='build' AND NOT t.cancelled
  AND t.lease_until>clock_timestamp() AND t.source_revision=$6 AND c.id=$4 AND k.principal_id=$5 FOR UPDATE OF t`, p, task, turnID(60000+r.N%4), cid, s.actor, b.candidate(r.N).revisionID).Scan(&public, &stored)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return out, staleLoad
+		return out, errStaleLoad
 	}
 	if err != nil {
 		return out, err
@@ -271,7 +271,7 @@ func (r laneRequest) promote(ctx context.Context, tx pgx.Tx, s session, b buildI
 	}
 	tag, err := tx.Exec(ctx, "UPDATE codevium.tasks SET state='complete',version=3 WHERE project_id=$1 AND id=$2 AND version=2 AND owner_epoch=1 AND NOT cancelled AND LEAST(lease_until,to_timestamp($3))>clock_timestamp()", p, task, proof.Expires)
 	if err == nil && tag.RowsAffected() != 1 {
-		err = staleLoad
+		err = errStaleLoad
 	}
 	return out, err
 }
@@ -281,7 +281,7 @@ func (r laneRequest) observe(ctx context.Context, tx pgx.Tx, s session, b buildI
 	tag, e := tx.Exec(ctx, `UPDATE codevium.operations SET receipt=$1,state='reconciled'
  WHERE project_id=$2 AND logical_id=$3 AND id=$4 AND state='dispatched' AND dispatch_incarnation=$5 AND dispatch_epoch=1`, receipt, loadProject(r.N), b.composed.ObjectiveID, r.Receipt, s.incarnation)
 	if e == nil && tag.RowsAffected() != 1 {
-		return staleLoad
+		return errStaleLoad
 	}
 	return e
 }

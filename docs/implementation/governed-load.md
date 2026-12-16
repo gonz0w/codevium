@@ -28,12 +28,12 @@ cleanup. The 1,800-second run uses the original [leased schedule](leased-agents.
 with all six bursts. Each run starts a new database and deletes its own
 container, volume and private directory. Preserve failures alongside passes.
 
-## Scheduled worker preflight, December 15
+## Scheduled worker tests, December 15
 
 The current harness uses the production enqueue transaction and
 [worker scheduler](../../internal/server/worker_turn.go). The first
 [30-minute campaign](#original-workload) used preassigned jobs.
-Its results remain separate. For the new run use the commands above with
+Its results remain separate. For scheduled tests use the commands above with
 `--load-machine codevium-b02-load-105` and the same machine sizing.
 
 The test controller submits each composed revision through a private mTLS
@@ -68,14 +68,25 @@ enqueue/claim pairs and 128 accepted and observed results. Every claim
 took one attempt. All 400 slots returned, and all 200 projects retained
 their ten active agent leases. A replacement API retrieved a checkpoint
 receipt. [Publication and restart](server-read-api/evidence/0773e7a2dc234bbb974414fd2ca1253d/contracts.stdout)
-passed on the same source. The four attempts used 312.52 of 2,400 measured
-seconds, leaving 2,087.48 seconds.
+passed on the same source. The four attempts used 312.52 measured seconds.
+
+The [scheduled 30-minute run](server-read-api/evidence/b1e0ddf055db4d1aa66b84bbeca52d7a/contracts.stdout)
+on signed commit `83d3f404` passed the same schedule as the original run.
+[Window and queue results](production-server.md#scheduled-enqueue-and-claim)
+include the separate capacity and contention phases. The product check then
+flagged two test-only style errors. The only changes to execution inputs
+renamed `staleLoad` to `errStaleLoad` and used `http.StatusForbidden` for
+403. A [new preflight](server-read-api/evidence/678195556d094315b761e3d1604cd43e/contracts.stdout)
+and [publication and restart test](server-read-api/evidence/8ed600765b1a43feb6ba2d6d3393525e/contracts.stdout)
+passed on those final inputs. The 30-minute measurement remains tied to
+the preceding test source. All seven attempts consumed 2,298.48 of the
+2,400 measured seconds, leaving 101.52 seconds.
 
 The hot and quiet tasks shared a choice of offers. Completion alone cannot
 establish selection order or sustained fairness. The claim runs through the
 worker role. Fixture staging, execution, completion and synthetic observation
-still use the trusted lab harness. The 30-minute run with scheduling,
-production worker custody and recovery under load remain open.
+still use the trusted lab harness. Production worker custody, queue draining
+under saturation and recovery under load remain open.
 
 ## Original workload
 
