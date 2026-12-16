@@ -3,7 +3,9 @@
 This is the agent HTTP portion of [B02](https://github.com/gonz0w/codevium/issues/51)
 and [CV-T17](../milestones/B-production-server/workload.md).
 [Results and remaining work](production-server.md#leased-dispatch-recovery)
-include failures. The worker, execution and restore budgets remain separate gates.
+include failures. The [combined local test](governed-load.md) adds real Go
+builds and synthetic delivery. Production scheduling and independent restore
+remain separate gates.
 
 ## Optional command forms
 

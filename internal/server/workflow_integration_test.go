@@ -82,7 +82,12 @@ func TestPostgresFirstWorkflowAPIChild(t *testing.T) {
 	if err != nil {
 		t.Fatal("invalid private child key pair")
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 105*time.Second)
+	lifetime := 105 * time.Second
+	combined := os.Getenv("CODEVIUM_GOVERNED_WINDOW") == "owned" && os.Getenv("CODEVIUM_TEST_SERVER_LAB") == "owned-linux-arm64"
+	if combined {
+		lifetime = 2140 * time.Second
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), lifetime)
 	defer cancel()
 	api, err := Open(ctx, database, cfg.ActivationNonce)
 	if err != nil {
@@ -95,6 +100,9 @@ func TestPostgresFirstWorkflowAPIChild(t *testing.T) {
 	}
 	defer listener.Close()
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { api.serveHTTP(w, r, api.workflow) })
+	if combined {
+		handler = governedLoadHandler(api)
+	}
 	server := &http.Server{Handler: handler, TLSConfig: api.TLSConfig(pair), ReadTimeout: 5 * time.Second, ReadHeaderTimeout: 5 * time.Second, WriteTimeout: 5 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
 	go func() { <-ctx.Done(); _ = server.Close() }()
 	fmt.Fprintln(os.Stdout, "Codevium API listening on", listener.Addr().String())

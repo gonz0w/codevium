@@ -797,3 +797,94 @@ This passes the [agent HTTP workload](leased-agents.md) on this local lab.
 [B02](https://github.com/gonz0w/codevium/issues/51) remains open for
 concurrent real worker service, governance, delivery, contention and
 independent recovery. The full CV-T17 gate remains unqualified.
+
+### Concurrent execution and governed delivery
+
+On December 14, 2026 the [30-minute local workload](server-read-api/evidence/880e911ca3e54f1bb7d095e37d016d86/contracts.stdout)
+passed all 60 windows. Eight client processes held 2,000 leases across 200
+projects and verified 990,000 scheduled HTTP responses. Four separate worker
+controllers each completed 450 builds, with four slots available per controller.
+The workload used two API processes and the same PostgreSQL 18.6 database.
+[Source and scope](governed-load.md) describe which paths are test-only.
+
+| Window | Count | Worst p95 | Worst p99 | Smallest count completed within window | Longest drain |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 500 agent requests/s | 54 | 25.57 ms | 424.83 ms | 14,991 of 15,000 | 33.78 ms |
+| 1,000 agent requests/s | 6 | 33.42 ms | 70.03 ms | 29,987 of 30,000 | 29.39 ms |
+
+The separate capacity phase finished 32 real builds through delivery in
+12.756 s (2.509/s against the 1.25/s minimum). During the window, 1,800
+distinct Go executables passed independent HTTP checks, signed promotion
+and fresh-process synthetic delivery. The longest job took 1.432 s from
+scheduled arrival. The maximum recorded Go build plus service CPU was
+0.491 s. Worker HTTP p95 was 121.32 ms and p99 was 218.96 ms. There were
+9,000 worker requests with a peak of nine in a one-second bucket.
+No jobs needed a lease renewal or a retry.
+
+| Worker transfer | Calls | Payload bytes |
+| --- | ---: | ---: |
+| Source download | 1,800 | 1,887,436,800 |
+| Artifact upload | 1,800 | 7,549,747,200 |
+| Artifact download | 1,800 | 7,549,747,200 |
+| Promotion and observation | 3,600 | Included in totals below |
+
+Worker requests sent 7,555,323,870 body bytes and received 9,438,971,400,
+including control messages and responses. Headers, loopback service checks
+and controller pipes are separate from these API counts.
+
+The final census took 15.895 s. It verified 2,000 live leases, 624,500
+agent receipts, 72,500 initial and agent revisions, and balanced counters
+in all 200 projects. Including the separately timed 32 capacity jobs, five
+hot/quiet jobs and one repair, SQL recorded 1,838 acceptances with observed
+delivery. The extra failed oracle produced evidence without acceptance.
+The replacement API read back the original checkpoint receipt.
+
+[Resources](server-read-api/evidence/880e911ca3e54f1bb7d095e37d016d86/result.json)
+show 11,372,055,718 owned database bytes and 8,055,808,000 bytes of peak
+database memory with no OOM kills. Summed API high-water RSS including
+replacement was 500,613,120 bytes. The worker controllers reported 308,150,272
+bytes summed, excluding compiler and service children. The agent processes
+reported 488,615,936 bytes and the coordinating test 143,323,136 bytes.
+
+### Scheduled enqueue and claim
+
+The [December 15 follow-up](governed-load.md#scheduled-worker-tests-december-15)
+replaced direct assignment with production enqueue and claim. After a
+90-second preflight, the [30-minute run](server-read-api/evidence/b1e0ddf055db4d1aa66b84bbeca52d7a/contracts.stdout)
+verified 990,000 agent requests and 1,800 scheduled deliveries on signed
+commit `83d3f404`. All 2,000 leases remained live across 200 projects.
+PostgreSQL held 624,500 agent receipts and 72,500 revisions in the agent
+objectives including history. A replacement API read a checkpoint receipt.
+
+| Agent rate | Windows | Worst p95 | Worst p99 | Fewest completed in the window | Longest drain |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 500/s | 54 | 17.96 ms | 30.22 ms | 14,995 of 15,000 | 11.05 ms |
+| 1,000/s | 6 | 53.17 ms | 281.16 ms | 29,986 of 30,000 | 41.25 ms |
+
+The 10,800 worker HTTP calls peaked at eight/s and carried 7,555,637,760
+request bytes and 9,440,461,800 response bytes. They included one enqueue,
+a 1 MiB source download, a 4 MiB upload and download, promotion and
+observation per job. Scheduler claims use PostgreSQL separately. Worker
+HTTP p95 was 71.93 ms and p99 was 101.86 ms. Maximum delay before source
+download was 335.81 ms including queue admission and selection. The slowest
+job finished in 1.263 s. Capacity reached 2.513 deliveries/s over 32 jobs.
+
+Including the 32 capacity jobs, five contention jobs and failure/repair
+pair, all 1,839 jobs had one claim attempt and matching durable receipts.
+One intentionally wrong build failed. The repair yielded one acceptance
+and 15 stale responses. All 1,838 successful builds had recorded observations.
+All 400 queue slots were free, and each project retained ten active agents.
+The separate 16-owner phase detected all 120 overlapping pairs.
+
+The [resource report](server-read-api/evidence/b1e0ddf055db4d1aa66b84bbeca52d7a/result.json)
+shows 11,394,215,078 database bytes and peak PostgreSQL memory of
+8,054,034,432 bytes. The cgroup reported 1,757 memory limit events and no
+OOM kills. Summed API high-water RSS including replacement was 574,541,824
+bytes. The controllers reported 308,690,944 bytes excluding compiler and
+service children. The agent processes reported 488,267,776 bytes.
+
+[B02 #51](https://github.com/gonz0w/codevium/issues/51) stays open for
+selection fairness under saturation, native custody, aggregate execution
+resources, recovery under load and independent restore. This trusted
+fixture uses synthetic delivery. It cannot qualify a provider, native
+FreeBSD or the complete CV-T17 gate.

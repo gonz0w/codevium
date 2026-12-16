@@ -98,6 +98,8 @@ const (
 	sustainedLoad
 	leasedPreflight
 	leasedSustained
+	governedPreflight
+	governedSustained
 )
 
 func TestPostgresMultiProcessPublicationRecoveryAPI(t *testing.T) {
@@ -113,7 +115,8 @@ func TestPostgresProjectAdminAPI(t *testing.T) {
 	runPostgresContract(t, projectAdministration)
 }
 func runPostgresContract(t *testing.T, scenario postgresScenario) {
-	leased := scenario == leasedPreflight || scenario == leasedSustained
+	combined := scenario == governedPreflight || scenario == governedSustained
+	leased := combined || scenario == leasedPreflight || scenario == leasedSustained
 	httpLoad := scenario == loadPreflight || scenario == sustainedLoad || leased
 	firstWorkflow := scenario != publicationRecovery && scenario != resilienceRecovery && !httpLoad
 	projectAdmin := scenario == projectAdministration
@@ -154,6 +157,13 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 	if scenario == sustainedLoad || scenario == leasedSustained {
 		budget = 1950 * time.Second
 		lifetime = 35 * time.Minute
+	}
+	if combined {
+		budget = 360 * time.Second
+		lifetime = 40 * time.Minute
+		if scenario == governedSustained {
+			budget = 2100 * time.Second
+		}
 	}
 	deadline, cancel := context.WithTimeout(context.Background(), budget)
 	// Later child cleanup must verify and retire owned APIs before cancellation.
@@ -533,13 +543,17 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 		cmd := exec.CommandContext(deadline, binary, "--config", file)
 		if localPilot {
 			cmd = exec.CommandContext(deadline, binary, "--local-poc", "--config", file)
-		} else if scenario == pilotRecovery {
+		} else if scenario == pilotRecovery || combined {
 			self, err := os.Executable()
 			if err != nil {
 				t.Fatal("test binary unavailable")
 			}
 			cmd = exec.CommandContext(deadline, self, "-test.run=^TestPostgresFirstWorkflowAPIChild$", "-test.v=false", "-test.timeout=110s")
 			cmd.Env = append(os.Environ(), "CODEVIUM_TEST_FIRST_WORKFLOW_CONFIG="+file)
+			if combined {
+				cmd.Args[len(cmd.Args)-1] = "-test.timeout=2150s"
+				cmd.Env = append(cmd.Env, "CODEVIUM_GOVERNED_WINDOW=owned")
+			}
 		}
 		stdout, err := cmd.StdoutPipe()
 		if err != nil {
@@ -682,10 +696,10 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 	}
 	if leased {
 		count := arrivalCount
-		if scenario == leasedSustained {
+		if scenario == leasedSustained || scenario == governedSustained {
 			count = sustainedArrivals
 		}
-		pair := runLeasedWindow(t, deadline, admin, ca, caKey, incarnation, first, second, count)
+		pair := runLeasedWindow(t, deadline, admin, ca, caKey, incarnation, first, second, count, combined, database, nonce)
 		if err := killContractAPI(process); err != nil {
 			t.Fatal(err)
 		}

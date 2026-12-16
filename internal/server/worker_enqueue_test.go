@@ -43,7 +43,7 @@ func enqueueInput() (publicationFixture, wire.Command, workerEnqueuePayload, sou
 }
 func enqueueSQL(f publicationFixture, c wire.Command, tree source.Tree, code []byte) []revisionSQL {
 	steps := []revisionSQL{wfExec("INSERT INTO codevium.requests"), wfClock(f.now), {kind: "row", fragment: "FOR UPDATE OF o", values: []any{int64(1), "running", f.now.Add(40 * time.Second), f.policyID, (*string)(nil)}}, {kind: "row", fragment: "FROM codevium.policies", values: []any{f.policy}}, workerRevisionSQL(f), {kind: "row", fragment: "FROM codevium.trees", values: []any{f.manifest}}}
-	steps = append(steps, blobSQL(*tree[0].Blob, code)...)
+	steps = append(steps, workerBlobSQL(*tree[0].Blob, code)...)
 	return append(steps, wfExec("INSERT INTO codevium.tasks"), revisionSQL{kind: "row", fragment: "FROM codevium.project_usage", values: []any{1}}, wfExec("INSERT INTO codevium.blobs"), revisionSQL{kind: "row", fragment: "FROM codevium.blobs", values: []any{true}}, wfExec("UPDATE codevium.tasks"), revisionSQL{kind: "row", fragment: "SELECT ready", values: []any{0}}, revisionSQL{kind: "row", fragment: "SELECT slot", values: []any{17}}, wfExec("UPDATE codevium.queue_slots"), wfExec("UPDATE codevium.project_queue"), wfExec("UPDATE codevium.project_usage"), wfClock(f.now), revisionSQL{kind: "row", fragment: "UPDATE codevium.objectives", values: []any{int64(2)}}, wfReceipt())
 }
 func TestWorkerEnqueueAtomicTaskQueueVersionAndReceipt(t *testing.T) {

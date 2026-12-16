@@ -2,7 +2,7 @@
   "schema": "codevium.server-read-evidence/v1",
   "date": "2026-11-29",
   "source_archive_base": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
-  "primary_run": "735ebdf53e8f48fcaa59fee8a7f0177b",
+  "primary_run": "8ed600765b1a43feb6ba2d6d3393525e",
   "runs": [
     {
       "run": "223ed25ed11f410fa7c94b3514cc6977",
@@ -1480,6 +1480,520 @@
         },
         "control_kernel_high_water_bytes": 186777600,
         "conservative_api_peak_sum_bytes": 394596352
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "15dc8c9fcb8c4f1f93a9523aa9f9d644",
+      "result": {
+        "passed": false,
+        "scope": "Trusted Go builds and synthetic observed delivery with leased agents in the Linux test API. Partial CV-T17 only.",
+        "owned_data_cap_bytes": 25769803776,
+        "returncode": 1,
+        "measured_seconds": 12.556474792014342,
+        "final_owned_data_bytes": 290906951,
+        "database_cgroup_peak_bytes": 638296064,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "error": "actual server contract failed or exceeded its frozen budget"
+      },
+      "resources": {},
+      "resource_evidence_accepted": false
+    },
+    {
+      "run": "743a40d650f946c8a4dea6839226a440",
+      "result": {
+        "passed": false,
+        "scope": "Trusted Go builds and synthetic observed delivery with leased agents in the Linux test API. Partial CV-T17 only.",
+        "owned_data_cap_bytes": 25769803776,
+        "postgres_peak_limit_bytes": 8589934592,
+        "returncode": 1,
+        "measured_seconds": 17.310789291979745,
+        "final_owned_data_bytes": 292176711,
+        "database_cgroup_peak_bytes": 698777600,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "error": "actual server contract failed or exceeded its frozen budget"
+      },
+      "resources": {},
+      "resource_evidence_accepted": false
+    },
+    {
+      "run": "8c1f4461745a4a94a83f9ed27972ee95",
+      "result": {
+        "passed": false,
+        "scope": "Trusted Go builds and synthetic observed delivery with leased agents in the Linux test API. Partial CV-T17 only.",
+        "owned_data_cap_bytes": 25769803776,
+        "postgres_peak_limit_bytes": 8589934592,
+        "returncode": 0,
+        "measured_seconds": 123.77983166603372,
+        "final_owned_data_bytes": 1063205011,
+        "database_cgroup_peak_bytes": 2093846528,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 82964480,
+            "2": 167260160,
+            "1": 166596608
+          },
+          "control_kernel_high_water_bytes": 82964480,
+          "conservative_api_peak_sum_bytes": 416821248
+        },
+        "error": "server contract source changed during execution"
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 82964480,
+          "2": 167260160,
+          "1": 166596608
+        },
+        "control_kernel_high_water_bytes": 82964480,
+        "conservative_api_peak_sum_bytes": 416821248
+      },
+      "resource_evidence_accepted": false
+    },
+    {
+      "run": "80c7bbbbbb084b59a8b99e45668c5ffb",
+      "result": {
+        "passed": true,
+        "scope": "Trusted Go builds and synthetic observed delivery with leased agents in the Linux test API. Partial CV-T17 only.",
+        "owned_data_cap_bytes": 25769803776,
+        "postgres_peak_limit_bytes": 8589934592,
+        "returncode": 0,
+        "measured_seconds": 124.11151729203993,
+        "final_owned_data_bytes": 1064999047,
+        "database_cgroup_peak_bytes": 2160394240,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 89505792,
+            "2": 165171200,
+            "1": 162054144
+          },
+          "control_kernel_high_water_bytes": 89505792,
+          "conservative_api_peak_sum_bytes": 416731136
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 89505792,
+          "2": 165171200,
+          "1": 162054144
+        },
+        "control_kernel_high_water_bytes": 89505792,
+        "conservative_api_peak_sum_bytes": 416731136
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "4714d75e4b634b7cb2d6ed5e81d01ddf",
+      "result": {
+        "passed": false,
+        "scope": "Trusted Go builds and synthetic observed delivery with leased agents in the Linux test API. Partial CV-T17 only.",
+        "owned_data_cap_bytes": 25769803776,
+        "postgres_peak_limit_bytes": 8589934592,
+        "returncode": 1,
+        "measured_seconds": 1839.1135517499642,
+        "final_owned_data_bytes": 11374644390,
+        "database_cgroup_peak_bytes": 8054005760,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 1020,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "error": "actual server contract failed or exceeded its frozen budget"
+      },
+      "resources": {},
+      "resource_evidence_accepted": false
+    },
+    {
+      "run": "3b0de3a2c10242bb9b211ca684635f62",
+      "result": {
+        "passed": true,
+        "scope": "Trusted Go builds and synthetic observed delivery with leased agents in the Linux test API. Partial CV-T17 only.",
+        "owned_data_cap_bytes": 25769803776,
+        "postgres_peak_limit_bytes": 8589934592,
+        "returncode": 0,
+        "measured_seconds": 122.91348979098257,
+        "final_owned_data_bytes": 1061484691,
+        "database_cgroup_peak_bytes": 2079072256,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 86147072,
+            "2": 164360192,
+            "1": 161468416
+          },
+          "control_kernel_high_water_bytes": 86147072,
+          "conservative_api_peak_sum_bytes": 411975680
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 86147072,
+          "2": 164360192,
+          "1": 161468416
+        },
+        "control_kernel_high_water_bytes": 86147072,
+        "conservative_api_peak_sum_bytes": 411975680
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "880e911ca3e54f1bb7d095e37d016d86",
+      "result": {
+        "passed": true,
+        "scope": "Trusted Go builds and synthetic observed delivery with leased agents in the Linux test API. Partial CV-T17 only.",
+        "owned_data_cap_bytes": 25769803776,
+        "postgres_peak_limit_bytes": 8589934592,
+        "returncode": 0,
+        "measured_seconds": 1848.9194310420426,
+        "final_owned_data_bytes": 11372055718,
+        "database_cgroup_peak_bytes": 8055808000,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 1156,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 143323136,
+            "2": 179089408,
+            "1": 178200576
+          },
+          "control_kernel_high_water_bytes": 143323136,
+          "conservative_api_peak_sum_bytes": 500613120
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 143323136,
+          "2": 179089408,
+          "1": 178200576
+        },
+        "control_kernel_high_water_bytes": 143323136,
+        "conservative_api_peak_sum_bytes": 500613120
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "da00c246a30d454b9b156f92585f09b7",
+      "result": {
+        "passed": true,
+        "scope": "actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17",
+        "returncode": 0,
+        "measured_seconds": 14.35465670801932,
+        "final_owned_data_bytes": 135742278,
+        "database_cgroup_peak_bytes": 359952384,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 225861632,
+            "2": 149581824,
+            "1": 19595264
+          },
+          "control_kernel_high_water_bytes": 185712640,
+          "conservative_api_peak_sum_bytes": 395038720
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 225861632,
+          "2": 149581824,
+          "1": 19595264
+        },
+        "control_kernel_high_water_bytes": 185712640,
+        "conservative_api_peak_sum_bytes": 395038720
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "255446d3fbf54c3fb86f151a0bd0474b",
+      "result": {
+        "passed": false,
+        "scope": "Trusted Go builds and synthetic observed delivery with leased agents in the Linux test API. Partial CV-T17 only.",
+        "owned_data_cap_bytes": 25769803776,
+        "postgres_peak_limit_bytes": 8589934592,
+        "returncode": 1,
+        "measured_seconds": 39.94919899996603,
+        "final_owned_data_bytes": 430629703,
+        "database_cgroup_peak_bytes": 1033961472,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "error": "actual server contract failed or exceeded its frozen budget"
+      },
+      "resources": {},
+      "resource_evidence_accepted": false
+    },
+    {
+      "run": "7064df0d5ca2490eb99892c0a7e09d6a",
+      "result": {
+        "passed": false,
+        "scope": "Trusted Go builds and synthetic observed delivery with leased agents in the Linux test API. Partial CV-T17 only.",
+        "owned_data_cap_bytes": 25769803776,
+        "postgres_peak_limit_bytes": 8589934592,
+        "returncode": 1,
+        "measured_seconds": 133.48729200003436,
+        "final_owned_data_bytes": 1070139377,
+        "database_cgroup_peak_bytes": 2094358528,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "error": "actual server contract failed or exceeded its frozen budget"
+      },
+      "resources": {},
+      "resource_evidence_accepted": false
+    },
+    {
+      "run": "be221e8fa3314b80990869c0b0cce3c6",
+      "result": {
+        "passed": true,
+        "scope": "Trusted Go builds and synthetic observed delivery with leased agents in the Linux test API. Partial CV-T17 only.",
+        "owned_data_cap_bytes": 25769803776,
+        "postgres_peak_limit_bytes": 8589934592,
+        "returncode": 0,
+        "measured_seconds": 124.64461479202146,
+        "final_owned_data_bytes": 1066670251,
+        "database_cgroup_peak_bytes": 2171199488,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 84897792,
+            "2": 160964608,
+            "1": 165687296
+          },
+          "control_kernel_high_water_bytes": 84897792,
+          "conservative_api_peak_sum_bytes": 411549696
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 84897792,
+          "2": 160964608,
+          "1": 165687296
+        },
+        "control_kernel_high_water_bytes": 84897792,
+        "conservative_api_peak_sum_bytes": 411549696
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "0773e7a2dc234bbb974414fd2ca1253d",
+      "result": {
+        "passed": true,
+        "scope": "actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17",
+        "returncode": 0,
+        "measured_seconds": 14.443416625028476,
+        "final_owned_data_bytes": 135742278,
+        "database_cgroup_peak_bytes": 350887936,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 225726464,
+            "2": 150364160,
+            "1": 19808256
+          },
+          "control_kernel_high_water_bytes": 186109952,
+          "conservative_api_peak_sum_bytes": 395898880
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 225726464,
+          "2": 150364160,
+          "1": 19808256
+        },
+        "control_kernel_high_water_bytes": 186109952,
+        "conservative_api_peak_sum_bytes": 395898880
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "b1e0ddf055db4d1aa66b84bbeca52d7a",
+      "result": {
+        "passed": true,
+        "scope": "Trusted Go builds and synthetic observed delivery with leased agents in the Linux test API. Partial CV-T17 only.",
+        "owned_data_cap_bytes": 25769803776,
+        "postgres_peak_limit_bytes": 8589934592,
+        "returncode": 0,
+        "measured_seconds": 1848.423215333023,
+        "final_owned_data_bytes": 11394215078,
+        "database_cgroup_peak_bytes": 8054034432,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 1757,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 216567808,
+            "2": 178049024,
+            "1": 179924992
+          },
+          "control_kernel_high_water_bytes": 216567808,
+          "conservative_api_peak_sum_bytes": 574541824
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 216567808,
+          "2": 178049024,
+          "1": 179924992
+        },
+        "control_kernel_high_water_bytes": 216567808,
+        "conservative_api_peak_sum_bytes": 574541824
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "678195556d094315b761e3d1604cd43e",
+      "result": {
+        "passed": true,
+        "scope": "Trusted Go builds and synthetic observed delivery with leased agents in the Linux test API. Partial CV-T17 only.",
+        "owned_data_cap_bytes": 25769803776,
+        "postgres_peak_limit_bytes": 8589934592,
+        "returncode": 0,
+        "measured_seconds": 123.02510858397,
+        "final_owned_data_bytes": 1060526191,
+        "database_cgroup_peak_bytes": 2134843392,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 84717568,
+            "2": 164524032,
+            "1": 167227392
+          },
+          "control_kernel_high_water_bytes": 84717568,
+          "conservative_api_peak_sum_bytes": 416468992
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 84717568,
+          "2": 164524032,
+          "1": 167227392
+        },
+        "control_kernel_high_water_bytes": 84717568,
+        "conservative_api_peak_sum_bytes": 416468992
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "8ed600765b1a43feb6ba2d6d3393525e",
+      "result": {
+        "passed": true,
+        "scope": "actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17",
+        "returncode": 0,
+        "measured_seconds": 14.507103334006388,
+        "final_owned_data_bytes": 135742278,
+        "database_cgroup_peak_bytes": 349593600,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 225865728,
+            "2": 150392832,
+            "1": 19689472
+          },
+          "control_kernel_high_water_bytes": 185929728,
+          "conservative_api_peak_sum_bytes": 395948032
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 225865728,
+          "2": 150392832,
+          "1": 19689472
+        },
+        "control_kernel_high_water_bytes": 185929728,
+        "conservative_api_peak_sum_bytes": 395948032
       },
       "resource_evidence_accepted": true
     }

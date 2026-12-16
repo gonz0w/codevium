@@ -7,6 +7,16 @@ useDefault = true
 description = "Git internals and isolated development tools"
 paths = ['(^|/)\.git/', '(^|/)\.tools/', '(^|/)__pycache__/']
 # Public SHA-256 of the new regression source in exact recorded input maps.
-# Match this reviewed checksum line only; credentials and other digests still scan.
+# Match only the reviewed checksum lines; credentials and other digests still scan.
 regexTarget = "line"
-regexes = ['''^\s*"internal/store/credential_derivation_test\.go": "813aaeef775300b0ebd33d7b6aa604ca116409a3fd0285431193799d8c2c678c",?\s*$''']
+regexes = [
+    '''^\s*"internal/store/credential_derivation_test\.go": "813aaeef775300b0ebd33d7b6aa604ca116409a3fd0285431193799d8c2c678c",?\s*$''',
+    # Exact SHA-256 lines for the initial and corrected test-only load handler.
+    '''^\s*"internal/server/governed_lane_api_test\.go": "21d01fa25924350485b01a4a2091612aa4ca76a2103dfd33b1619dfc91324a09",?\s*$''',
+    '''^\s*"internal/server/governed_lane_api_test\.go": "551b4699f6f9a78eef4649da544e595bd6af2f1d90be4e37bdb1239b36c5a542",?\s*$''',
+    # Scheduled preflight input maps, before and after single tree persistence.
+    '''^\s*"internal/server/governed_lane_api_test\.go": "65ba3936c324da4b82e6941f91027a9d857c46be5f21f323f546b7e36edbc636",?\s*$''',
+    '''^\s*"internal/server/governed_lane_api_test\.go": "368d39928180bef4e4be1022750fdeb42951949f581c24aa02929d8184fffe50",?\s*$''',
+    # Same handler after Staticcheck naming and HTTP status fixes.
+    '''^\s*"internal/server/governed_lane_api_test\.go": "b8595bef5f43f03e445713c7a4f8b4d1bc81358e5f62611da544982d0e1ff6a3",?\s*$''',
+]

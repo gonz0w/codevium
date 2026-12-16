@@ -477,6 +477,13 @@ func createGoverningRepair(ctx context.Context, tx pgx.Tx, project, objective, p
 }
 
 func acceptGoverningSource(ctx context.Context, tx pgx.Tx, project, objective string, job governingJob, composed source.Composition, evidence string) (string, error) {
+	// The product pilot requests no infrastructure and always seals a zero-effect plan.
+	return sealGoverningSource(ctx, tx, project, objective, job, composed, evidence, []string{})
+}
+
+// Each resource requires one operation in this transaction. PostgreSQL verifies
+// the batch count, accepted revision and evidence together at commit.
+func sealGoverningSource(ctx context.Context, tx pgx.Tx, project, objective string, job governingJob, composed source.Composition, evidence string, resources []string) (string, error) {
 	treeBody, tree, err := storedRevisionTree(ctx, tx, project, composed.TreeID)
 	if err != nil {
 		return "", err
@@ -500,13 +507,11 @@ func acceptGoverningSource(ctx context.Context, tx pgx.Tx, project, objective st
 	if err = insertPreparedRevision(ctx, tx, project, objective, preparedRevisionPublication{changeID: change, intent: "governing acceptance", treeID: composed.TreeID, revisionID: id, treeBody: treeBody, revisionBody: b, tree: tree, revision: r}); err != nil {
 		return "", err
 	}
-	// This fixture scope has no requested infrastructure. Seal a zero-effect
-	// plan/batch with the acceptance, never dispatch an external effect here.
 	plan, _ := source.Canonical(struct {
 		Evidence  string   `json:"evidence"`
 		Objective string   `json:"objective"`
 		Resources []string `json:"resources"`
-	}{evidence, objective, []string{}})
+	}{evidence, objective, resources})
 	planID := source.ID("plan", plan)
 	batch := source.ID("intent-batch", []byte(evidence))[:32]
 	acceptance := source.ID("acceptance", []byte(evidence))[:32]
@@ -515,7 +520,7 @@ func acceptGoverningSource(ctx context.Context, tx pgx.Tx, project, objective st
 		args []any
 	}{
 		{`INSERT INTO codevium.plans(project_id,id,objective_id,body,policy_epoch) VALUES($1,$2,$3,$4,$5)`, []any{project, planID, objective, plan, job.PolicyEpoch}},
-		{`INSERT INTO codevium.intent_batches(project_id,id,plan_id,accepted_revision,operation_count) VALUES($1,$2,$3,$4,0)`, []any{project, batch, planID, id}},
+		{`INSERT INTO codevium.intent_batches(project_id,id,plan_id,accepted_revision,operation_count) VALUES($1,$2,$3,$4,$5)`, []any{project, batch, planID, id, len(resources)}},
 		{`INSERT INTO codevium.acceptances(project_id,id,objective_id,revision_id,evidence_id,batch_id) VALUES($1,$2,$3,$4,$5,$6)`, []any{project, acceptance, objective, id, evidence, batch}},
 		{`UPDATE codevium.objectives SET accepted_id=$3,state='complete',version=version+1 WHERE project_id=$1 AND id=$2`, []any{project, objective, acceptance}},
 	} {

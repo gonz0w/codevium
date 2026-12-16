@@ -15,7 +15,7 @@ import (
 
 // Setup is outside throughput. Use a dedicated fixture connection, never a
 // client credential, to provision the same initial repository in each tenant.
-func seedLeased(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.Certificate, key *ecdsa.PrivateKey, inc, first, second string, total int) [agentProcesses]agentConfig {
+func seedLeased(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.Certificate, key *ecdsa.PrivateKey, inc, first, second string, total int, lane *workerLane) [agentProcesses]agentConfig {
 	t.Helper()
 	sql := func(q string, args ...any) {
 		t.Helper()
@@ -26,6 +26,10 @@ func seedLeased(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.Certif
 	var configs [agentProcesses]agentConfig
 	h := initialHistory()
 	grant := charter{Actions: []string{"checkpoint", "content:write", "heartbeat", "inspect", "project:discover", "publish-revision"}, Budget: 100000, Deadline: time.Now().Unix() + 2200, Paths: []string{"."}}
+	agentActions := grant.Actions
+	if lane != nil {
+		grant.Actions = []string{"checkpoint", "claim", "content:read", "content:write", "heartbeat", "inspect", "project:discover", "publish-evidence", "publish-revision", workerEnqueueAction, workerExecuteAction}
+	}
 	policy := fixtureJSON(grant)
 	policyID := fixtureID("policy", policy)
 	cp := fixtureJSON(revisionCheckpoint{Context: []byte("{}"), Grant: grant, Reads: []source.Read{}, Role: "agent", Schema: "codevium.checkpoint/v1"})
@@ -70,10 +74,14 @@ func seedLeased(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.Certif
 		cfg := &configs[i%agentProcesses]
 		cfg.Clients = append(cfg.Clients, leaseCredential{i, pem, private})
 		batch.Queue("INSERT INTO codevium.principals(id,class,cert_sha256,certificate,credential_epoch,revoked,not_after) VALUES($1,'agent',$2,$3,1,false,$4)", actor, security.Fingerprint(cert.Raw), cert.Raw, cert.NotAfter)
-		batch.Queue("INSERT INTO codevium.memberships(project_id,principal_id,epoch,revoked,actions) VALUES($1,$2,1,false,$3)", turnID(1+i/10), actor, grant.Actions)
+		batch.Queue("INSERT INTO codevium.memberships(project_id,principal_id,epoch,revoked,actions) VALUES($1,$2,1,false,$3)", turnID(1+i/10), actor, agentActions)
 	}
 	if err := db.SendBatch(ctx, batch).Close(); err != nil {
 		t.Fatal("seed principals", err)
+	}
+	if lane != nil {
+		lane.setup(t, ctx, db, ca, key, configs[0])
+		lane.contend(t, ctx, db, ca, key, cpID)
 	}
 	// Pre-owned tasks do not consume ready slots or count as measured claims.
 	sql(`INSERT INTO codevium.tasks(project_id,id,objective_id,kind,state,owner,owner_epoch,version,lease_until,source_revision,checkpoint_id,attempts)
@@ -82,27 +90,33 @@ func seedLeased(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.Certif
 	return configs
 }
 
-func checkLeasedSQL(t *testing.T, ctx context.Context, db *pgx.Conn, total int) {
+// Offline totals are read only, after all scheduled arrivals and the database
+// sampler have drained. The live APIs keep their own five-second deadlines.
+func checkLeasedSQL(t *testing.T, ctx context.Context, db pgx.Tx, total int) {
 	t.Helper()
 	var live, version, repos, charges int
 	err := db.QueryRow(ctx, `SELECT count(*),sum(t.version),count(distinct t.project_id),
   count(distinct u.project_id) FILTER (WHERE u.used_bytes>0 AND u.reserved_bytes=0 AND u.used_bytes<=u.limit_bytes)
  FROM codevium.tasks t JOIN fleet f ON t.project_id=f.project
  JOIN codevium.project_usage u ON u.project_id=f.project
- WHERE t.state='owned' AND t.owner_epoch=1 AND t.lease_until>clock_timestamp() AND t.attempts=1 AND NOT cancelled`).Scan(&live, &version, &repos, &charges)
+ WHERE t.kind='agent' AND t.state='owned' AND t.owner_epoch=1 AND t.lease_until>clock_timestamp() AND t.attempts=1 AND NOT cancelled`).Scan(&live, &version, &repos, &charges)
 	if err != nil {
-		t.Fatal(err)
+		t.Fatal("live lease audit", err)
 	}
+	t.Logf("lease census live %d versions %d", live, version)
 	var counts [4]int
 	var revisions, owners, receipts int
-	err = db.QueryRow(ctx, `SELECT count(*),count(DISTINCT principal_id),count(*) FILTER(WHERE action='heartbeat'),count(*) FILTER(WHERE action='checkpoint'),
- count(*) FILTER(WHERE action='content:write'),count(*) FILTER(WHERE action='publish-revision') FROM codevium.requests
- WHERE status=200 AND response IS NOT NULL`).Scan(&receipts, &owners, &counts[0], &counts[1], &counts[2], &counts[3])
+	err = db.QueryRow(ctx, `SELECT sum(receipts),count(*),sum(heartbeat),sum(checkpoint),sum(upload),sum(publish)
+ FROM (SELECT principal_id,count(*) receipts,count(*) FILTER(WHERE action='heartbeat') heartbeat,
+ count(*) FILTER(WHERE action='checkpoint') checkpoint,count(*) FILTER(WHERE action='content:write') upload,
+ count(*) FILTER(WHERE action='publish-revision') publish FROM codevium.requests
+ WHERE status=200 AND response IS NOT NULL AND principal_id BETWEEN $1 AND $2 GROUP BY principal_id) per_owner`, turnID(10000), turnID(10000+loadIdentities-1)).Scan(&receipts, &owners, &counts[0], &counts[1], &counts[2], &counts[3])
 	if err != nil {
-		t.Fatal(err)
+		t.Fatal("receipt audit", err)
 	}
-	if err = db.QueryRow(ctx, "SELECT count(*) FROM codevium.revisions").Scan(&revisions); err != nil {
-		t.Fatal(err)
+	t.Logf("receipt census %d owners %d", receipts, owners)
+	if err = db.QueryRow(ctx, "SELECT count(*) FROM codevium.revisions r JOIN codevium.changes c ON c.project_id=r.project_id AND c.id=r.change_id JOIN fleet f ON f.project=r.project_id AND f.objective=c.objective_id").Scan(&revisions); err != nil {
+		t.Fatal("revision audit", err)
 	}
 	seconds := int(leasedOffset(total) / time.Second)
 	proposals := (total - 200*seconds) / 12

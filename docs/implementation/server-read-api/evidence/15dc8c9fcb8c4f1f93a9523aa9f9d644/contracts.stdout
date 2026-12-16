@@ -1,0 +1,11 @@
+=== RUN   TestPostgresGovernedPreflightAPI
+    integration_test.go:702: go build exit status 1 go: warning: ignoring go.mod in system temp root /var/tmp/codevium-b02-00cd00586bfa354a/tmp/build-2500880132
+        go: go.mod file not found in current directory or any parent directory; see 'go help modules'
+
+    integration_test.go:144: Linux control kernel high-water RSS bytes: 80093184
+    integration_test.go:613: Linux API process 2 kernel high-water RSS bytes: 19750912
+    integration_test.go:613: Linux API process 1 kernel high-water RSS bytes: 19750912
+    integration_test.go:513: conservative sum of all API process high-water RSS bytes (including restart): 39501824
+    integration_test.go:515: API resource evidence incomplete
+--- FAIL: TestPostgresGovernedPreflightAPI (11.81s)
+FAIL
