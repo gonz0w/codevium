@@ -30,6 +30,8 @@ type laneConfig struct {
 	Root, Cert, Key    []byte
 	Endpoints          [2]string
 	Incarnation, Cache string
+	Database           DatabaseConfig
+	Nonce              string
 }
 
 type laneTransfer struct {
@@ -41,6 +43,8 @@ type laneTransfer struct {
 
 type laneBuild struct {
 	N, PID               int
+	ClaimAttempts        int
+	ClaimTime            time.Duration
 	Peak                 int64
 	Source, Blob, Digest string
 	CPU                  time.Duration
@@ -208,8 +212,8 @@ func (r *laneBuild) execute(c *http.Client, cfg laneConfig, req laneRequest) err
 	return nil
 }
 
-// A child receives its own runner identity only. No database URL, verifier
-// private key, host environment or caller-supplied executable is forwarded.
+// The trusted controller receives its runner identity and bounded worker
+// login over stdin. The compiler and service get neither credential.
 func TestGovernedControllerProcess(t *testing.T) {
 	if os.Getenv("CODEVIUM_LOAD_CONTROLLER") != "owned" {
 		t.Skip("owned load controller only")
@@ -224,6 +228,23 @@ func TestGovernedControllerProcess(t *testing.T) {
 		t.Fatal(e)
 	}
 	defer c.CloseIdleConnections()
+	pair, e := tls.X509KeyPair(cfg.Cert, cfg.Key)
+	if e != nil {
+		t.Fatal("invalid runner credential")
+	}
+	leaf, e := x509.ParseCertificate(pair.Certificate[0])
+	if e != nil {
+		t.Fatal("invalid runner certificate")
+	}
+	if cfg.Database.Host != "127.0.0.1" || cfg.Database.User != "codevium_worker_login" || cfg.Database.Database != "codevium" {
+		t.Fatal("unexpected worker target")
+	}
+	scheduler, e := OpenWorker(t.Context(), cfg.Database, cfg.Nonce)
+	if e != nil {
+		t.Fatal("worker connection")
+	}
+	defer scheduler.Close()
+	cfg.Database = DatabaseConfig{}
 	if _, e = loadTool(); e != nil {
 		t.Fatal(e)
 	}
@@ -243,7 +264,15 @@ func TestGovernedControllerProcess(t *testing.T) {
 		group.Go(func() {
 			defer func() { <-slots }()
 			result := laneBuild{N: req.N, PID: os.Getpid()}
-			if e := result.execute(c, cfg, req); e != nil {
+			start := time.Now()
+			selected, attempts, claimErr := claimBuild(t.Context(), scheduler, leaf, req.N, cfg.Incarnation)
+			result.ClaimAttempts = attempts
+			result.ClaimTime = time.Since(start)
+			result.N = selected
+			req.N = selected
+			if claimErr != nil {
+				result.Failure = fmt.Sprintf("scheduler: %v", claimErr)
+			} else if e := result.execute(c, cfg, req); e != nil {
 				result.Failure = e.Error()
 			}
 			var usage syscall.Rusage

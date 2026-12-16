@@ -21,7 +21,7 @@ import (
 func TestPostgresLeasedPreflightAPI(t *testing.T) { runPostgresContract(t, leasedPreflight) }
 func TestPostgresLeasedSustainedAPI(t *testing.T) { runPostgresContract(t, leasedSustained) }
 
-func runLeasedWindow(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.Certificate, key *ecdsa.PrivateKey, inc, first, second string, total int, combined bool) tls.Certificate {
+func runLeasedWindow(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.Certificate, key *ecdsa.PrivateKey, inc, first, second string, total int, combined bool, api DatabaseConfig, nonce string) tls.Certificate {
 	t.Helper()
 	self, err := os.Executable()
 	if err != nil {
@@ -68,6 +68,9 @@ func runLeasedWindow(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.C
 	var lane *workerLane
 	if combined {
 		lane = &workerLane{}
+		if err := lane.provision(ctx, db, api, nonce); err != nil {
+			t.Fatal(err)
+		}
 	}
 	configs := seedLeased(t, ctx, db, ca, key, inc, first, second, total, lane)
 	for i, c := range children {

@@ -851,3 +851,12 @@ remaining qualification includes driving the production scheduler and worker
 custody path under load, measuring aggregate execution resources on the target
 topology, independent restore and recovery under faults. This local test
 does not qualify providers, native FreeBSD or the complete CV-T17 gate.
+
+### Scheduled enqueue and claim preflight
+
+On December 15 the [90-second follow-up](governed-load.md#scheduled-worker-preflight-december-15)
+exercised production queue admission and worker selection with 60,000
+leased-agent requests and 90 deliveries. All 129 jobs across the measured
+and separate phases had durable enqueue and claim receipts. The earlier
+30-minute result covers preassigned jobs only. Sustained scheduling,
+fairness, custody and recovery under load remain open on #51.

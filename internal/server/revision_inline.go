@@ -38,6 +38,19 @@ const inlineTreeBytes = 1 << 20
 // Bound logical bytes (including duplicate paths' content) before transferring
 // any body. Join the second read to the exact sizes and rehash every file.
 func verifyInlineTree(ctx context.Context, tx pgx.Tx, project string, tree source.Tree, blobs map[string][]byte) error {
+	if err := readTreeBlobs(ctx, tx, project, tree, blobs, inlineTreeBytes); err != nil {
+		return err
+	}
+	if deploymentSourceBounds(ctx).Validate(tree, blobs) != nil {
+		return fault(400, "invalid-envelope")
+	}
+	return nil
+}
+
+// readTreeBlobs fetches distinct files in two project-scoped reads. Callers
+// supply an empty map or verified parent blobs from this same transaction.
+// Apply their own tree and module validation only after both reads succeed.
+func readTreeBlobs(ctx context.Context, tx pgx.Tx, project string, tree source.Tree, blobs map[string][]byte, maximum int) error {
 	wanted := make(map[string]bool, len(tree))
 	var missing []string
 	ids := make([]string, 0, len(tree))
@@ -85,7 +98,7 @@ func verifyInlineTree(ctx context.Context, tx pgx.Tx, project string, tree sourc
 		if !ok {
 			return fault(403, "scope-rejected")
 		}
-		if n < 0 || int(n) > inlineTreeBytes-total {
+		if n < 0 || int(n) > maximum-total {
 			return fault(413, "content-limit")
 		}
 		total += int(n)
@@ -109,7 +122,7 @@ func verifyInlineTree(ctx context.Context, tx pgx.Tx, project string, tree sourc
 				rows.Close()
 				return err
 			}
-			if source.ID("blob", data) != id {
+			if n, ok := sizes[id]; !ok || int(n) != len(data) || source.ID("blob", data) != id {
 				rows.Close()
 				return fault(503, "recovering")
 			}
@@ -121,9 +134,6 @@ func verifyInlineTree(ctx context.Context, tx pgx.Tx, project string, tree sourc
 	}
 	if len(blobs) != len(wanted) {
 		return fault(503, "recovering")
-	}
-	if deploymentSourceBounds(ctx).Validate(tree, blobs) != nil {
-		return fault(400, "invalid-envelope")
 	}
 	return nil
 }

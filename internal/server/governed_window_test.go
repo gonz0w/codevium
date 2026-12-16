@@ -24,6 +24,10 @@ import (
 )
 
 type workerLane struct {
+	database   DatabaseConfig
+	nonce      string
+	submitter  *http.Client
+	hotReady   [2]chan struct{}
 	config     agentConfig
 	signing    ed25519.PrivateKey
 	verifier   *http.Client
@@ -64,19 +68,28 @@ func (l *workerLane) setup(t *testing.T, ctx context.Context, db *pgx.Conn, ca *
 	if _, _, e := compileFixture(ctx, warm, warm.download(), cache); e != nil {
 		t.Fatal(e)
 	}
-	for i := range 5 {
+	for i := range l.hotReady {
+		l.hotReady[i] = make(chan struct{})
+	}
+	for i := range 6 {
 		actor := turnID(60000 + i)
 		_, cert, pem, priv := labLeaf(t, ca, key, actor, "", 40*time.Minute)
-		config := laneConfig{ca.Raw, pem, priv, cfg.Endpoints, cfg.Incarnation, cache}
-		class, actions := "runner", []string{"content:read", "content:write"}
+		config := laneConfig{Root: ca.Raw, Cert: pem, Key: priv, Endpoints: cfg.Endpoints, Incarnation: cfg.Incarnation, Cache: cache}
+		class, actions := "runner", []string{"claim", "content:read", "content:write", workerExecuteAction}
+		var controllerCharter []byte
+		if i == 5 {
+			class = "controller"
+			actions = []string{workerEnqueueAction}
+			controllerCharter = cfg.Grant
+		}
 		var pub []byte
 		if i == 4 {
 			class = "verifier"
 			actions = []string{"content:read", "publish-evidence"}
 			pub = public
 		}
-		if _, e = db.Exec(ctx, `INSERT INTO codevium.principals(id,class,cert_sha256,certificate,credential_epoch,revoked,not_after,evidence_key)
- VALUES($1,$2,$3,$4,1,false,$5,$6)`, actor, class, security.Fingerprint(cert.Raw), cert.Raw, cert.NotAfter, pub); e != nil {
+		if _, e = db.Exec(ctx, `INSERT INTO codevium.principals(id,class,cert_sha256,certificate,credential_epoch,revoked,not_after,evidence_key,controller_charter)
+ VALUES($1,$2,$3,$4,1,false,$5,$6,$7)`, actor, class, security.Fingerprint(cert.Raw), cert.Raw, cert.NotAfter, pub, controllerCharter); e != nil {
 			t.Fatal(e)
 		}
 		if _, e = db.Exec(ctx, "INSERT INTO codevium.memberships(project_id,principal_id,epoch,revoked,actions) SELECT project,$1,1,false,$2 FROM fleet", actor, actions); e != nil {
@@ -91,8 +104,17 @@ func (l *workerLane) setup(t *testing.T, ctx context.Context, db *pgx.Conn, ca *
 				t.Fatal(e)
 			}
 			t.Cleanup(l.verifier.CloseIdleConnections)
+			continue
+		}
+		if i == 5 {
+			l.submitter, e = config.client()
+			if e != nil {
+				t.Fatal(e)
+			}
+			t.Cleanup(l.submitter.CloseIdleConnections)
 			break
 		}
+		config.Database, config.Nonce = l.database, l.nonce
 		child := &l.controller[i]
 		child.slots = make(chan struct{}, 4)
 		for n := i; n < len(l.results); n += 4 {
@@ -177,11 +199,34 @@ func (l *workerLane) run(parent context.Context, n int, at time.Time, prior stri
 	}
 	r.Lag = time.Since(at)
 	req := laneRequest{N: n, Incarnation: l.config.Incarnation, Prior: prior}
+	receipt, submission, e := laneCall(l.submitter, l.config.Endpoints[n%2], "/load/enqueue", fixtureJSON(req), 65536)
+	r.Transfers = append(r.Transfers, submission)
+	if e != nil {
+		return fail(e)
+	}
+	if !validWorkflowReceipt(workerEnqueueAction, receipt, 200, turnID(1500000+n)) {
+		return fail("invalid enqueue receipt")
+	}
+	// The two slots of the same controller get both offers, hot first.
+	// Let the database decide the order only once both are durable.
+	if n == hotJob || n == hotJob+4 {
+		index := (n - hotJob) / 4
+		close(l.hotReady[index])
+		select {
+		case <-l.hotReady[1-index]:
+		case <-ctx.Done():
+			return fail(ctx.Err())
+		}
+	}
 	if e := c.send.Encode(req); e != nil {
 		return fail(e)
 	}
 	select {
 	case r.laneBuild = <-l.results[n]:
+		r.Transfers = append([]laneTransfer{submission}, r.Transfers...)
+		if len(r.Transfers) > 1 {
+			r.Lag = time.Unix(0, r.Transfers[1].At).Sub(at)
+		}
 	case <-ctx.Done():
 		return fail(ctx.Err())
 	}
@@ -283,7 +328,7 @@ func (l *workerLane) run(parent context.Context, n int, at time.Time, prior stri
 
 func (l *workerLane) log(t *testing.T, r governedRecord) {
 	t.Logf("governed record %s", fixtureJSON(r))
-	if r.Failure != "" || r.Wall > 10*time.Second || r.Lag > time.Second || r.CPU <= 0 || r.CPU > 12*time.Second {
+	if r.Failure != "" || r.ClaimAttempts < 1 || r.ClaimAttempts > 3 || r.ClaimTime <= 0 || r.Lag < 0 || r.Wall > 10*time.Second || r.Lag > time.Second || r.CPU <= 0 || r.CPU > 12*time.Second {
 		t.Error("job failed or outside budget", r.N, r.Failure, r.Wall, r.CPU, r.Lag)
 	}
 }
@@ -313,7 +358,7 @@ func (l *workerLane) window(t *testing.T, ctx context.Context, first, count int,
 		peaks[r.N%4] = max(peaks[r.N%4], r.Peak)
 		wall = append(wall, r.Wall)
 		cpu = append(cpu, r.CPU)
-		if len(r.Transfers) != 5 || r.Transfers[0].Received != 1<<20 || r.Transfers[1].Sent != artifactSize || r.Transfers[2].Received != artifactSize {
+		if len(r.Transfers) != 6 || r.Transfers[0].Route != "/load/enqueue" || r.Transfers[1].Received != 1<<20 || r.Transfers[2].Sent != artifactSize || r.Transfers[3].Received != artifactSize {
 			t.Error("invalid traffic", r.N)
 		}
 		for _, s := range r.Transfers {
@@ -367,6 +412,10 @@ func (l *workerLane) audit(t *testing.T, ctx context.Context, db pgx.Tx, count i
 		t.Fatal(err)
 	}
 	want := count + 38
+	if err := auditDispatch(ctx, db, count, l.config.Incarnation); err != nil {
+		t.Fatal("worker queue census", err)
+	}
+	t.Logf("verified %d durable enqueue and claim pairs, 400 free slots, balanced project tickets", want+1)
 	t.Log("SQL accepted observed artifacts projects evidence uploads closed balanced", accepted, observed, artifacts, projects, proofs, uploads, closed, queues)
 	if accepted != want || observed != want || artifacts != want || projects < min(200, count) || proofs != want+1 || uploads != proofs || closed != proofs || queues != 200 {
 		t.Error("durable delivery mismatch")

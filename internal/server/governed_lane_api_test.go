@@ -16,6 +16,7 @@ import (
 
 	"github.com/gonz0w/codevium/internal/source"
 	"github.com/gonz0w/codevium/internal/validation"
+	"github.com/gonz0w/codevium/internal/wire"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -44,7 +45,7 @@ func laneManifest(n int, b buildInput, public []byte) (validation.Manifest, erro
 }
 
 // Test binary only. The leased routes and content transfers use ServeHTTP.
-// The fixture adds three bounded operations on those same two pools. No
+// The fixture adds four bounded operations on those same two pools. No
 // request can specify source, commands, a tool, a destination or an oracle.
 func governedLoadHandler(api *Server) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -54,7 +55,7 @@ func governedLoadHandler(api *Server) http.HandlerFunc {
 		}
 		var req laneRequest
 		body, err := io.ReadAll(io.LimitReader(r.Body, 16385))
-		if r.Method != "POST" || r.TLS == nil || err != nil || len(body) > 16384 || source.DecodeCanonical(body, &req) != nil || req.N < 0 || req.N > capacityJob+32 {
+		if r.Method != "POST" || r.TLS == nil || err != nil || len(body) > 16384 || source.DecodeCanonical(body, &req) != nil || req.N < 0 || req.N >= capacityJob+32 {
 			w.WriteHeader(400)
 			return
 		}
@@ -66,7 +67,9 @@ func governedLoadHandler(api *Server) http.HandlerFunc {
 		defer api.release(project)
 		action := "publish-evidence"
 		if r.URL.Path == "/load/build" {
-			action = "content:read"
+			action = workerExecuteAction
+		} else if r.URL.Path == "/load/enqueue" {
+			action = workerEnqueueAction
 		}
 		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 		defer cancel()
@@ -82,9 +85,27 @@ func governedLoadHandler(api *Server) http.HandlerFunc {
 		}
 		b := buildFixture(req.N)
 		var reply laneReply
+		var download []byte
 		switch {
 		case r.URL.Path == "/load/build" && state.class == "runner" && state.actor == turnID(60000+req.N%4):
-			err = req.claim(ctx, tx, state, b)
+			download, err = claimedSource(ctx, tx, state, req.N, b)
+		case r.URL.Path == "/load/enqueue" && state.class == "controller" && state.actor == turnID(60005):
+			if err = req.stage(ctx, tx, state, b); err == nil {
+				var command wire.Command
+				command, err = enqueueCommand(req, state)
+				if err == nil {
+					var receipt []byte
+					var replay bool
+					receipt, _, replay, err = api.workflowTransaction(ctx, tx, state, project, command)
+					if err == nil && !replay {
+						_, _ = w.Write(receipt)
+						return
+					}
+					if replay {
+						err = staleLoad
+					}
+				}
+			}
 		case r.URL.Path == "/load/promote" && state.class == "verifier":
 			reply, err = req.promote(ctx, tx, state, b)
 		case r.URL.Path == "/load/observe" && state.class == "verifier":
@@ -105,14 +126,14 @@ func governedLoadHandler(api *Server) http.HandlerFunc {
 			return
 		}
 		if r.URL.Path == "/load/build" {
-			_, _ = w.Write(b.download())
+			_, _ = w.Write(download)
 			return
 		}
 		_, _ = w.Write(fixtureJSON(reply))
 	}
 }
 
-func (r laneRequest) claim(ctx context.Context, tx pgx.Tx, s session, b buildInput) error {
+func (r laneRequest) stage(ctx context.Context, tx pgx.Tx, s session, b buildInput) error {
 	p, obj := loadProject(r.N), b.composed.ObjectiveID
 	policy := fixtureID("policy", fixtureJSON(s.grant))
 	if r.N == fixedJob {
@@ -155,31 +176,17 @@ func (r laneRequest) claim(ctx context.Context, tx pgx.Tx, s session, b buildInp
 			return e
 		}
 	}
-	if e := verifyRevisionTree(ctx, tx, p, b.tree); e != nil {
-		return e
-	}
-	delta, e := persistGoverningTree(ctx, tx, p, b.composed.TreeID, b.tree, fixtureJSON(b.tree))
-	if e != nil {
+	// Store and charge the composed tree once with its revision. The
+	// subsequent enqueueWorker validates all source bytes before commit.
+	if e := insertPreparedRevision(ctx, tx, p, obj, b.candidate(r.N)); e != nil {
 		return e
 	}
 	raw := fixtureJSON(b.composed)
 	cid := fixtureID("composition", raw)
-	if _, e = tx.Exec(ctx, "INSERT INTO codevium.compositions VALUES($1,$2,$3,$4,$5,$6)", p, cid, obj, b.base.ID, b.composed.TreeID, raw); e != nil {
+	if _, e := tx.Exec(ctx, "INSERT INTO codevium.compositions VALUES($1,$2,$3,$4,$5,$6)", p, cid, obj, b.base.ID, b.composed.TreeID, raw); e != nil {
 		return e
 	}
-	if e = chargeWorkflowBytes(ctx, tx, p, charge+delta+int64(len(raw))); e != nil {
-		return e
-	}
-	tag, e := tx.Exec(ctx, "UPDATE codevium.project_queue SET active=active+1 WHERE project_id=$1 AND active<active_limit", p)
-	if e != nil {
-		return e
-	}
-	if tag.RowsAffected() != 1 {
-		return errors.New("execution queue full")
-	}
-	_, e = tx.Exec(ctx, `INSERT INTO codevium.tasks(project_id,id,objective_id,kind,state,owner,owner_epoch,version,lease_until,source_revision,attempts)
- VALUES($1,$2,$3,'build','owned',$4,1,1,clock_timestamp()+interval '30 seconds',$5,1)`, p, turnID(80000+r.N), obj, s.actor, b.base.ID)
-	return e
+	return chargeWorkflowBytes(ctx, tx, p, charge+int64(len(raw)))
 }
 
 func (r laneRequest) promote(ctx context.Context, tx pgx.Tx, s session, b buildInput) (out laneReply, err error) {
@@ -189,8 +196,8 @@ func (r laneRequest) promote(ctx context.Context, tx pgx.Tx, s session, b buildI
 	cid := fixtureID("composition", fixtureJSON(b.composed))
 	err = tx.QueryRow(ctx, `SELECT k.evidence_key,c.body FROM codevium.tasks t JOIN codevium.compositions c USING(project_id,objective_id)
  JOIN codevium.project_keys k USING(project_id)
- WHERE t.project_id=$1 AND t.id=$2 AND t.owner=$3 AND t.state='owned' AND t.version=1 AND t.owner_epoch=1 AND NOT t.cancelled
- AND t.lease_until>clock_timestamp() AND c.base_revision=t.source_revision AND c.id=$4 AND k.principal_id=$5 FOR UPDATE OF t`, p, task, turnID(60000+r.N%4), cid, s.actor).Scan(&public, &stored)
+ WHERE t.project_id=$1 AND t.id=$2 AND t.owner=$3 AND t.state='owned' AND t.version=2 AND t.owner_epoch=1 AND t.attempts=1 AND t.kind='build' AND NOT t.cancelled
+ AND t.lease_until>clock_timestamp() AND t.source_revision=$6 AND c.id=$4 AND k.principal_id=$5 FOR UPDATE OF t`, p, task, turnID(60000+r.N%4), cid, s.actor, b.candidate(r.N).revisionID).Scan(&public, &stored)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return out, staleLoad
 	}
@@ -262,7 +269,7 @@ func (r laneRequest) promote(ctx context.Context, tx pgx.Tx, s session, b buildI
 	if _, err = tx.Exec(ctx, "UPDATE codevium.project_queue SET active=active-1 WHERE project_id=$1", p); err != nil {
 		return out, err
 	}
-	tag, err := tx.Exec(ctx, "UPDATE codevium.tasks SET state='complete',version=2 WHERE project_id=$1 AND id=$2 AND LEAST(lease_until,to_timestamp($3))>clock_timestamp()", p, task, proof.Expires)
+	tag, err := tx.Exec(ctx, "UPDATE codevium.tasks SET state='complete',version=3 WHERE project_id=$1 AND id=$2 AND version=2 AND owner_epoch=1 AND NOT cancelled AND LEAST(lease_until,to_timestamp($3))>clock_timestamp()", p, task, proof.Expires)
 	if err == nil && tag.RowsAffected() != 1 {
 		err = staleLoad
 	}

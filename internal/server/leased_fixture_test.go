@@ -28,7 +28,7 @@ func seedLeased(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.Certif
 	grant := charter{Actions: []string{"checkpoint", "content:write", "heartbeat", "inspect", "project:discover", "publish-revision"}, Budget: 100000, Deadline: time.Now().Unix() + 2200, Paths: []string{"."}}
 	agentActions := grant.Actions
 	if lane != nil {
-		grant.Actions = []string{"checkpoint", "content:read", "content:write", "heartbeat", "inspect", "project:discover", "publish-evidence", "publish-revision"}
+		grant.Actions = []string{"checkpoint", "claim", "content:read", "content:write", "heartbeat", "inspect", "project:discover", "publish-evidence", "publish-revision", workerEnqueueAction, workerExecuteAction}
 	}
 	policy := fixtureJSON(grant)
 	policyID := fixtureID("policy", policy)

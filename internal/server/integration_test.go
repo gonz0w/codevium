@@ -699,7 +699,7 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 		if scenario == leasedSustained || scenario == governedSustained {
 			count = sustainedArrivals
 		}
-		pair := runLeasedWindow(t, deadline, admin, ca, caKey, incarnation, first, second, count, combined)
+		pair := runLeasedWindow(t, deadline, admin, ca, caKey, incarnation, first, second, count, combined, database, nonce)
 		if err := killContractAPI(process); err != nil {
 			t.Fatal(err)
 		}

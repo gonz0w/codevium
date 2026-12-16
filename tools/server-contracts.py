@@ -254,7 +254,7 @@ def worker_input(path):
     return data
 
 
-def require_test_pass(stdout, test):
+def require_test_pass(stdout, test, *, scheduled=True):
     # A skipped or unmatched -test.run also exits zero.
     passes = re.findall(r'^--- PASS: (\w+) \(', stdout, re.MULTILINE)
     if passes != [test]:
@@ -268,6 +268,8 @@ def require_test_pass(stdout, test):
                        'four simultaneous hot-project builds and one quiet-project build verified'):
             if stdout.count(marker) != 1:
                 raise ValueError('missing governed contention proof')
+        if scheduled and stdout.count(f'verified {seconds+39} durable enqueue and claim pairs, 400 free slots, balanced project tickets') != 1:
+            raise ValueError('missing worker queue census')
         test = test.replace('Governed', 'Leased')
     if test in ('TestPostgresLeasedPreflightAPI', 'TestPostgresLeasedSustainedAPI'):
         total = 990000 if test == 'TestPostgresLeasedSustainedAPI' else 60000

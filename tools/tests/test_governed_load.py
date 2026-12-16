@@ -14,7 +14,10 @@ ARCHIVE = ROOT / 'docs/implementation/server-read-api/evidence'
 
 class GovernedLoad(unittest.TestCase):
     def test_governed_records(self):
-        for run, seconds in [('3b0de3a2c10242bb9b211ca684635f62', 90), ('880e911ca3e54f1bb7d095e37d016d86', 1800)]:
+        for run, seconds, scheduled in [
+                ('3b0de3a2c10242bb9b211ca684635f62', 90, False),
+                ('880e911ca3e54f1bb7d095e37d016d86', 1800, False),
+                ('be221e8fa3314b80990869c0b0cce3c6', 90, True)]:
             with self.subTest(run=run):
                 directory = ARCHIVE / run
                 report = json.loads((directory / 'result.json').read_bytes())
@@ -22,17 +25,24 @@ class GovernedLoad(unittest.TestCase):
                 self.assertEqual(report['database_memory_events']['oom_kill'], 0)
                 self.assertLessEqual(report['database_cgroup_peak_bytes'], 8 << 30)
                 self.assertLessEqual(report['final_owned_data_bytes'], 24 << 30)
-                self.check_output((directory / 'contracts.stdout').read_text(), seconds)
+                self.check_output((directory / 'contracts.stdout').read_text(), seconds, scheduled)
 
-    def check_output(self, output, seconds):
+    def check_output(self, output, seconds, scheduled):
         window = 'governed-sustained' if seconds == 1800 else 'governed-preflight'
         case = CONTRACTS['contract_test'](False, False, window=window)
         verify = CONTRACTS['require_test_pass']
-        verify(output, case)
+        if not scheduled:
+            # The first campaign seeded owned jobs. It cannot qualify the scheduler.
+            with self.assertRaisesRegex(ValueError, 'worker queue census'):
+                verify(output, case)
+        else:
+            with self.assertRaisesRegex(ValueError, 'worker queue census'):
+                verify(output.replace('400 free slots', '399 free slots'), case)
+        verify(output, case, scheduled=scheduled)
         for marker in (f'verified {seconds} governed deliveries', '120 overlapping pairs', '15 stale responses',
                        'one quiet-project build', 'leased checkpoint receipt'):
             with self.assertRaises(ValueError):
-                verify(output.replace(marker, 'missing'), case)
+                verify(output.replace(marker, 'missing'), case, scheduled=scheduled)
         controllers = re.findall(r'controller (\d+) pid (\d+) slots 4$', output, re.MULTILINE)
         self.assertEqual([int(i) for i, _ in controllers], list(range(4)))
         self.assertEqual(len({pid for _, pid in controllers}), 4)
@@ -64,6 +74,15 @@ class GovernedLoad(unittest.TestCase):
             self.assertEqual(len(record['Revision']), 0 if n == 2000 else 64)
             self.assertEqual(len(record['Operation']), 0 if n == 2000 else 32)
             transfers = record['Transfers']
+            if scheduled:
+                self.assertIn(record['ClaimAttempts'], (1, 2, 3))
+                self.assertGreater(record['ClaimTime'], 0)
+                self.assertEqual(transfers[0]['Route'], '/load/enqueue')
+                self.assertEqual(transfers[0]['Code'], 200)
+                elapsed = transfers[1]['At'] - transfers[0]['At']
+                self.assertGreaterEqual(elapsed, transfers[0]['Elapsed'] + record['ClaimTime'])
+                self.assertLessEqual(elapsed, record['Lag'])
+                transfers = transfers[1:]
             self.assertEqual([x['Route'] for x in transfers],
                              ['/load/build', 'upload', 'download'] + ['/load/promote'] * (16 if n == 2001 else 1)
                              + ([] if n == 2000 else ['/load/observe']))

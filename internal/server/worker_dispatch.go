@@ -16,26 +16,12 @@ func loadWorkerSource(ctx context.Context, tx pgx.Tx, project string, tree sourc
 		return nil, fault(413, "limit-exceeded")
 	}
 	blobs := map[string][]byte{}
-	var total int64
+	if err := readTreeBlobs(ctx, tx, project, tree, blobs, int(maximum)); err != nil {
+		return nil, err
+	}
 	module := false
 	for _, entry := range tree {
-		if entry.Blob == nil {
-			continue
-		}
-		body, exists := blobs[*entry.Blob]
-		if !exists {
-			var err error
-			body, err = revisionBlob(ctx, tx, project, *entry.Blob, min(source.ServerMaxFileBytes, int(maximum-total)))
-			if err != nil {
-				return nil, err
-			}
-			blobs[*entry.Blob] = body
-		}
-		total += int64(len(body))
-		if total > maximum {
-			return nil, fault(413, "limit-exceeded")
-		}
-		if entry.Path == "go.mod" && entry.Kind == "file" && len(body) > 0 {
+		if entry.Path == "go.mod" && entry.Kind == "file" && entry.Blob != nil && len(blobs[*entry.Blob]) > 0 {
 			module = true
 		}
 	}

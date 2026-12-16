@@ -32,7 +32,7 @@ func dispatchSQL(f publicationFixture, task workflowTask, tree source.Tree, body
 	steps = append(steps, revisionSQL{kind: "row", fragment: "FROM codevium.tasks t", values: []any{"build", "owned", f.state.actor, task.OwnerEpoch, *task.lease, false, f.revisionID, cpID, f.policyID}})
 	steps = append(steps, blobSQL(cpID, cp)...)
 	steps = append(steps, workerRevisionSQL(f), revisionSQL{kind: "row", fragment: "FROM codevium.trees", values: []any{f.manifest}})
-	steps = append(steps, blobSQL(*tree[0].Blob, body)...)
+	steps = append(steps, workerBlobSQL(*tree[0].Blob, body)...)
 	return append(steps, wfClock(f.now))
 }
 func TestWorkerDispatchPreparesExactCurrentClaimSource(t *testing.T) {
@@ -153,13 +153,14 @@ func TestWorkerSourceRejectsMissingModuleCorruptionAndLogicalOversize(t *testing
 		t.Run(failure, func(t *testing.T) {
 			f, _, _, tree, body := enqueueInput()
 			maximum := int64(len(body))
-			steps := blobSQL(*tree[0].Blob, body)
+			steps := workerBlobSQL(*tree[0].Blob, body)
 			switch failure {
 			case "module":
 				tree[0].Path = "other.go"
 			case "hash":
-				steps[1].values = []any{[]byte(strings.Repeat("x", len(body)))}
+				steps[1].rows[0][1] = []byte(strings.Repeat("x", len(body)))
 			case "duplicate-size":
+				steps = steps[:1]
 				tree = append(tree, source.Entry{Path: "main.go", Kind: "file", Mode: 420, Blob: tree[0].Blob})
 			}
 			tx := f.tx(t, steps)
@@ -167,6 +168,61 @@ func TestWorkerSourceRejectsMissingModuleCorruptionAndLogicalOversize(t *testing
 			tx.done()
 			if err == nil || blobs != nil {
 				t.Fatal("invalid bounded source accepted")
+			}
+		})
+	}
+}
+
+func workerBlobSQL(id string, body []byte) []revisionSQL {
+	return []revisionSQL{
+		{kind: "rows", fragment: "WHERE project_id=$1 AND id=ANY", rows: [][]any{{id, int32(len(body))}}},
+		{kind: "rows", fragment: "b.project_id=$1 AND b.id=expected.id AND b.byte_length=expected.n AND octet_length(b.body)=expected.n", rows: [][]any{{id, body}}},
+	}
+}
+
+func TestWorkerSourceBatchesDistinctFilesWithinCallerLimit(t *testing.T) {
+	f, _, _, tree, mod := enqueueInput()
+	code := []byte("package main\n")
+	id := source.ID("blob", code)
+	for _, path := range []string{"main.go", "second.go"} {
+		tree = append(tree, source.Entry{Path: path, Kind: "file", Mode: 420, Blob: &id})
+	}
+	for _, tc := range []string{"exact", "too large", "missing size", "missing body", "length changed", "wrong digest"} {
+		t.Run(tc, func(t *testing.T) {
+			limit := int64(len(mod) + 2*len(code))
+			steps := workerBlobSQL(*tree[0].Blob, mod)
+			steps[0].rows = append(steps[0].rows, []any{id, int32(len(code))})
+			steps[1].rows = append([][]any{{id, code}}, steps[1].rows...)
+			for i := range steps {
+				steps[i].check = func(args []any) {
+					if ids := args[1].([]string); len(ids) != 2 || ids[0] == ids[1] {
+						t.Fatal("expected two unique ids", ids)
+					}
+				}
+			}
+			switch tc {
+			case "too large":
+				limit--
+				steps = steps[:1]
+			case "missing size":
+				steps[0].rows = steps[0].rows[:1]
+				steps = steps[:1]
+			case "missing body":
+				steps[1].rows = steps[1].rows[1:]
+			case "length changed":
+				steps[0].rows[1][1] = int32(len(code) - 1)
+			case "wrong digest":
+				steps[1].rows[0][1] = []byte("package test\n")
+			}
+			tx := f.tx(t, steps)
+			blobs, err := loadWorkerSource(context.Background(), tx, f.project, tree, limit)
+			tx.done()
+			if tc == "exact" {
+				if err != nil || len(blobs) != 2 || string(blobs[id]) != string(code) {
+					t.Fatal("incomplete worker source", err)
+				}
+			} else if err == nil || blobs != nil {
+				t.Fatal("unexpected partial source")
 			}
 		})
 	}

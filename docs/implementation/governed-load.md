@@ -28,16 +28,65 @@ cleanup. The 1,800-second run uses the original [leased schedule](leased-agents.
 with all six bursts. Each run starts a new database and deletes its own
 container, volume and private directory. Preserve failures alongside passes.
 
-## What ran
+## Scheduled worker preflight, December 15
+
+The current harness uses the production enqueue transaction and
+[worker scheduler](../../internal/server/worker_turn.go). The first
+[30-minute campaign](#original-workload) used preassigned jobs.
+Its results remain separate. For the new run use the commands above with
+`--load-machine codevium-b02-load-105` and the same machine sizing.
+
+The test controller submits each composed revision through a private mTLS
+handler. It stores the proposed tree once, then calls `worker:enqueue` in
+the same transaction. Each trusted controller uses a runner identity and a
+short-lived, worker-only database login passed over a private pipe. Neither
+credential reaches the compiler or service. After the scheduler selects a
+task, the handler checks its lease, epoch, version, project and exact revision
+before reading the bytes. The controller compares them with the expected
+composition. Only an explicit no-turn result permits another selection,
+up to three attempts. The launch delay includes submission and selection.
+
+In the [first attempt](server-read-api/evidence/255446d3fbf54c3fb86f151a0bd0474b/contracts.stdout),
+one hot-project start took 1.150 s against the 1 s limit. Removing duplicate
+tree processing brought that phase under budget. During the
+[next burst](server-read-api/evidence/7064df0d5ca2490eb99892c0a7e09d6a/contracts.stdout)
+job 34 waited 1.169 s, including 1.063 s in submission. The
+[worker source reader](../../internal/server/worker_dispatch.go) now shares
+the publication path's two project-scoped queries for sizes and bodies.
+It charges duplicate file references against the caller's limit before
+fetching bodies, rechecks lengths and hashes, and retains the worker's
+module and tree checks.
+
+The [passing preflight](server-read-api/evidence/be221e8fa3314b80990869c0b0cce3c6/contracts.stdout)
+verified 60,000 agent requests and 90 governed deliveries in 90 seconds.
+The 540 worker HTTP calls peaked at six/s. Their p95 was 113.41 ms and
+p99 was 147.30 ms. Maximum arrival-to-build delay was 245.88 ms in the
+window and 351.07 ms during hot contention. The longest job took 894.56 ms.
+The separate 32-job capacity phase delivered 2.507/s. Including capacity,
+contention, the intentional failure and repair, the database held 129
+enqueue/claim pairs and 128 accepted and observed results. Every claim
+took one attempt. All 400 slots returned, and all 200 projects retained
+their ten active agent leases. A replacement API retrieved a checkpoint
+receipt. [Publication and restart](server-read-api/evidence/0773e7a2dc234bbb974414fd2ca1253d/contracts.stdout)
+passed on the same source. The four attempts used 312.52 of 2,400 measured
+seconds, leaving 2,087.48 seconds.
+
+The hot and quiet tasks shared a choice of offers. Completion alone cannot
+establish selection order or sustained fairness. The claim runs through the
+worker role. Fixture staging, execution, completion and synthetic observation
+still use the trusted lab harness. The 30-minute run with scheduling,
+production worker custody and recovery under load remain open.
+
+## Original workload
 
 * Four [controller processes](../../internal/server/governed_controller_test.go)
   receive distinct mTLS identities over private pipes. The verifier keeps its
   own key. Both use the same two test API processes, admission, PostgreSQL
-  pools and storage as the eight independent agent processes. No controller
-  receives database credentials. The production content endpoints carry the
+  pools and storage as the eight independent agent processes. In this original run,
+  controllers received no database credentials. The production content endpoints carry the
   artifact transfers.
 * The [test-only handler](../../internal/server/governed_lane_api_test.go)
-  creates a leased build directly and serves a canonical 128-file fixture
+  created a leased build directly and served a canonical 128-file fixture
   as 1 MiB of concatenated bodies. Eight same-base changes each replace one
   value. The controller checks every byte against the trusted fixture before
   materialization. It builds with the pinned Go 1.27.5 compiler, offline,
