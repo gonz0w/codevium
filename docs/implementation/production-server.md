@@ -959,6 +959,14 @@ restore denial and 60,000 responses. [Publication and restart](server-read-api/e
 passed. These 11 attempts consumed 944.99 of 2,400 measured seconds,
 leaving 1,455.01 seconds.
 
+The [local product report](work-results.json) for signed source `63adde57`
+records 2,204 passing cases in 21 race-tested packages. Its 317 input
+digests match the [30 normal](native-scenarios.json) and
+[six interrupted](interrupted-scenarios.json) schedules. All 36 passed
+with no owned processes left after cleanup. These Mac checks exercise
+the fixed local fixture. The two [historical sampling failures](../milestones/M2-local-kernel/qualification-blockers.json)
+and the governing throughput target still prevent full M2 qualification.
+
 These are finite backlog results from a shared Linux VM. The saturation
 test ran separately from the 2,000-agent window. It cannot establish
 16 simultaneous builds or fairness during continuous replenishment.
