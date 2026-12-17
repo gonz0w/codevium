@@ -184,7 +184,7 @@ def disk_sample(process, sequence):
 
 
 @contextmanager
-def disk_reader(lab, name, streaming, seconds, ssh=('podman', 'machine', 'ssh', '--')):
+def disk_reader(lab, name, streaming, seconds, ssh=('podman', 'machine', 'ssh', '--'), *, recovery=False):
     if not streaming:
         def once(_):
             size = int(lab.remote(['podman', 'exec', name, 'du', '-sb', '/var/lib/postgresql'], timeout=10).stdout.split()[0])
@@ -193,7 +193,15 @@ def disk_reader(lab, name, streaming, seconds, ssh=('podman', 'machine', 'ssh', 
         yield once
         return
 
-    command = ['timeout', str(seconds + 15), 'bash', '-euo', 'pipefail', '-c', DISK_COMMAND, 'disk-reader', name]
+    script = DISK_COMMAND
+    if recovery:
+        # Keep sampling the same named volume while its container is down.
+        if not re.fullmatch(r'codevium-b02-[0-9a-f]{16}', name) or not lab.owned(name + '-data', name[-16:], 'volume'):
+            raise ValueError('unconfirmed database volume')
+        script = ('volume=$(podman volume inspect --format "{{.Mountpoint}}" "$1-data")\n'
+                  'test -n "$volume"\n' + script.replace('podman exec "$1" du -sb /var/lib/postgresql',
+                                                         'podman unshare du -sb -- "$volume"'))
+    command = ['timeout', str(seconds + 15), 'bash', '-euo', 'pipefail', '-c', script, 'disk-reader', name]
     with subprocess.Popen([*ssh, shlex.join(command)],
                           bufsize=0, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as process:
         try:
@@ -250,8 +258,10 @@ def finish_contract(directory, lab, first_workflow, result, measured, observer, 
 
 def contract_test(first_workflow, production_server, worker=False, resilience=False, window=None):
     if window is not None:
-        if first_workflow or production_server or worker or resilience or window not in ('preflight', 'sustained', 'leased-preflight', 'leased-sustained', 'governed-preflight', 'governed-sustained', 'governed-saturation'):
+        if first_workflow or production_server or worker or resilience or window not in ('preflight', 'sustained', 'leased-preflight', 'leased-sustained', 'governed-preflight', 'governed-sustained', 'governed-saturation', 'governed-recovery'):
             raise ValueError('HTTP window requires an independent lab')
+        if window == 'governed-recovery':
+            return 'TestPostgresLoadRecoveryAPI'
         if window == 'governed-saturation':
             return 'TestPostgresSaturationAPI'
         if window.startswith('governed-'):
@@ -328,12 +338,40 @@ def check_queue_records(stdout):
         raise ValueError('missing original and replacement identities')
 
 
+def recovery_records(stdout):
+    """Cross-check the fault observations against the independent queue census."""
+    lost = re.findall(r'worker (\d+) lost after durable claim', stdout)
+    compiler = re.findall(r'compiler loss controller (\d+) compiler (\d+) reaped (\d+) descendants group absent', stdout)
+    if len(compiler) != 1 or lost != [compiler[0][0]]:
+        raise ValueError('missing compiler loss')
+    controller, pid, reaped = map(int, compiler[0])
+    if pid <= 1 or pid == controller or reaped < 2:
+        raise ValueError('invalid process retirement')
+    if stdout.count('deadline probe HTTP 0 reused=true written=true response=false elapsed ') != 1 or \
+            stdout.count('peer receipt committed bytes 4194304 error ') != 1 or stdout.count('local error: tls: bad record MAC') != 1:
+        raise ValueError('missing lost upload receipt')
+    reads = re.findall(r'recovery receipt stream exact ([1-9]\d*) unavailable ([1-9]\d*) total (\d+)', stdout)
+    if len(reads) != 1 or sum(map(int, reads[0][:2])) != int(reads[0][2]):
+        raise ValueError('incomplete database outage reads')
+    rows = re.findall(r'PostgreSQL SIGKILL active (\d+) ready (\d+) committed (\d+) digest ([a-f0-9]{64}) '
+                      r'pre-crash peak (\d+) oom_kill 0, interrupted PUT 503 both APIs 503, '
+                      r'rollback verified same-key committed RTO ms (\d+)', stdout)
+    if len(rows) != 1:
+        raise ValueError('missing database loss')
+    active, ready, count, digest, peak, ms = rows[0]
+    if (int(active) < 2 or int(ready) < 1 or int(active) + int(ready) > 368 or int(count) < 400
+            or not 0 < int(peak) <= 8 << 30 or not 0 < int(ms) <= 120000):
+        raise ValueError('database recovery outside budget')
+    return dict(active=int(active), ready=int(ready), committed=int(count), digest=digest,
+                prior_peak_bytes=int(peak), recovery_ms=int(ms), reaped=reaped)
+
+
 def require_test_pass(stdout, test, *, scheduled=True):
     # A skipped or unmatched -test.run also exits zero.
     passes = re.findall(r'^--- PASS: (\w+) \(', stdout, re.MULTILINE)
     if passes != [test]:
         raise ValueError('missing unique pass for ' + test)
-    if test == 'TestPostgresSaturationAPI':
+    if test in ('TestPostgresSaturationAPI', 'TestPostgresLoadRecoveryAPI'):
         saturation_resources(stdout)
         for marker in ('overflow 3400 rejected HTTP 429 queue-full zero effects',
                        'overflow 3401 rejected HTTP 429 queue-full zero effects',
@@ -343,6 +381,8 @@ def require_test_pass(stdout, test, *, scheduled=True):
             if stdout.count(marker) != 1:
                 raise ValueError('missing saturation proof: ' + marker)
         check_queue_records(stdout)
+        if test == 'TestPostgresLoadRecoveryAPI':
+            recovery_records(stdout)
     if test in ('TestPostgresGovernedPreflightAPI', 'TestPostgresGovernedSustainedAPI'):
         seconds = 1800 if 'Sustained' in test else 90
         if stdout.count(f'verified {seconds} governed deliveries across 4 controllers and 16 slots') != 1:
@@ -413,22 +453,23 @@ def main():
                         help='test PostgreSQL worker custody and restart with the measured service as data only')
     parser.add_argument('--resilience', action='store_true',
                         help='bounded worker contention, local restore and HTTP load on a disposable lab')
-    parser.add_argument('--http-window', choices=('preflight', 'sustained', 'leased-preflight', 'leased-sustained', 'governed-preflight', 'governed-sustained', 'governed-saturation'),
+    parser.add_argument('--http-window', choices=('preflight', 'sustained', 'leased-preflight', 'leased-sustained', 'governed-preflight', 'governed-sustained', 'governed-saturation', 'governed-recovery'),
                         help='content, leased agents, governed delivery or queue saturation and recovery')
     parser.add_argument('--load-machine', help='dedicated local codevium-b02-load[-number] VM for governed windows')
     args = parser.parse_args()
-    governed = args.http_window in ('governed-preflight', 'governed-sustained', 'governed-saturation')
+    governed = args.http_window in ('governed-preflight', 'governed-sustained', 'governed-saturation', 'governed-recovery')
     if args.load_machine is not None and (not governed or not re.fullmatch(r'codevium-b02-load(?:-[0-9]+)?', args.load_machine)):
         parser.error('expected a dedicated governed load machine')
     machine = args.load_machine or 'codevium-b02-load'
     sustained = args.http_window in ('sustained', 'leased-sustained', 'governed-sustained')
-    leased = args.http_window in ('leased-preflight', 'leased-sustained', 'governed-preflight', 'governed-sustained', 'governed-saturation')
+    leased = args.http_window in ('leased-preflight', 'leased-sustained', 'governed-preflight', 'governed-sustained', 'governed-saturation', 'governed-recovery')
     test_seconds = 1950 if sustained else (210 if leased else 120)
     data_cap = (5 << 30) if leased else (256 << 20)
     worker = args.worker_artifact is not None
     if governed:
         test_seconds, data_cap = (2100 if sustained else 360), 24 << 30
-    saturation = args.http_window == 'governed-saturation'
+    recovery = args.http_window == 'governed-recovery'
+    saturation = recovery or args.http_window == 'governed-saturation'
     if saturation:
         test_seconds = 620
     retained = args.first_workflow or worker
@@ -527,6 +568,8 @@ def main():
         result.update(postgres_peak_limit_bytes=8 << 30, scope='Trusted Go builds and synthetic observed delivery with leased agents in the Linux test API. Partial CV-T17 only.')
     if saturation:
         result['scope'] = '400-job saturation and worker/API recovery, trusted Go and synthetic delivery. No independent restore or native custody.'
+    if recovery:
+        result['scope'] = '400-job backlog with a lost TLS reply, compiler interruption and PostgreSQL SIGKILL. Owned local volume, synthetic delivery only.'
     if args.resilience:
         result['scope'] = 'Linux ARM64 worker claims, same-host restore denial and HTTP subset. No execution, off-host DR or CV-T17.'
     if worker:
@@ -577,7 +620,7 @@ def main():
 
         def observe():
             try:
-                with disk_reader(lab, owner['name'], bool(args.http_window), test_seconds, ssh) as read:
+                with disk_reader(lab, owner['name'], bool(args.http_window), test_seconds, ssh, recovery=recovery) as read:
                     while not stop.wait(2):
                         size, free = read(len(samples) + 1)
                         samples.append({'elapsed_seconds': time.monotonic() - measured, 'owned_data_bytes': size, 'vm_free_bytes': free})
@@ -618,6 +661,9 @@ def main():
         if ran.returncode == 0:
             if saturation:
                 result['queue_cgroup'] = saturation_resources(ran.stdout)
+            if recovery:
+                result['recovery'] = recovery_records(ran.stdout)
+                result['database_cgroup_peak_bytes'] = max(memory_peak, result['recovery']['prior_peak_bytes'])
             require_test_pass(ran.stdout, test)
             result['native_process_resources'] = resource_evidence(ran.stdout, args.first_workflow)
         if ran.returncode or breaches or result['measured_seconds'] > test_seconds + 60:

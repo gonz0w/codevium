@@ -210,3 +210,50 @@ five simultaneous jobs in the hot phase. This does not demonstrate 16
 simultaneous executions, aggregate execution memory, scheduler fairness,
 queue draining, recovery under load, or independent hardware capacity.
 The synthetic target is a local process. No provider was deployed.
+
+## Recovery while draining the queue
+
+For B02 #51, run `python3 tools/server-contracts.py --http-window governed-recovery --load-machine codevium-b02-load-N --go-archive PATH`
+in the same dedicated Linux ARM64 lab used for saturation. Substitute the
+owned machine number and pinned Go archive. This destructive test requires
+a disposable PostgreSQL fixture. It checks the container ID, ownership
+label, running state and named mount before killing the database.
+The trusted test coordinator controls the lab. The test uses no remote host.
+
+* **BS-T08, ambiguous upload.** The [deadline probe](../../internal/server/recovery_upload_test.go)
+  sends a single 4 MiB PUT on a reused mTLS connection. Only this request
+  delays the buffered reply, after the real handler returns. The client
+  must report a complete write, no first response byte, no HTTP status and
+  the observed TLS error in 5–7 seconds. Resolve the original key through
+  the peer on a fresh authenticated connection. Match the receipt, request,
+  incarnation, content ID, length and every byte. Never retry on that signal.
+  Other worker upload errors now record this diagnostic and fail the run.
+* **BS-T04, compiler loss.** After the durable claim and 1 MiB download,
+  [observe the compiler](../../internal/server/recovery_compiler_linux_test.go)
+  by executable identity under the controller's Go driver. Freeze its private
+  process group, verify the stopped compiler, then kill the controller.
+  The Linux test coordinator adopts and retires the descendants. Verify
+  the compiler's exit signal, reap at least two children and check that
+  the group is absent. Require denial before lease expiry, exactly one
+  replacement at epoch 2 and rejection of the old epoch's signed result.
+* **BS-T08, PostgreSQL loss.** After 32 deliveries, hold a project quota
+  row and confirm that a real PUT is waiting on that lock. Keep a separate
+  10 Hz receipt reader alternating between both APIs across the
+  [crash and restart](../../internal/server/recovery_database_test.go).
+  Require exit 137, connection loss, HTTP 503 for the interrupted request
+  and both offline lookups. Every stream result must be either the exact
+  original receipt or a 503, with both represented. Restart the same
+  container on the same volume and confirm a later postmaster start.
+  Compare the count and SHA-256 of ordered successful request rows and
+  both queue totals. Recheck the original receipt through both APIs.
+  Before resubmitting once with the same key, bytes and expiry, verify the
+  previous transaction ended, the receipt and blob are absent in PostgreSQL,
+  and the API reports unknown. Require a fresh commit and exact peer
+  readback within 120 seconds of the kill. Rebuild only the observer's
+  temporary project list.
+* **BS-T09, partial.** Keep the existing saturation budgets and all 400
+  signed deliveries. Sample volume usage through the outage and check both
+  PostgreSQL memory peaks and OOM counters. The [archive tests](../../tools/tests/test_saturation.py)
+  check the [recorded results](production-server.md#compiler-and-database-loss-during-drain)
+  and reject altered recovery evidence. The mixed leased-agent window is
+  a separate regression. The workload does not test independent restore.

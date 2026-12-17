@@ -68,11 +68,12 @@ func (r laneRequest) epoch() int64 {
 func slotClaimID(n, slot int) string { return turnID(1400000 + n + slot*10000) }
 
 type batchCommand struct {
-	Slot    int
-	Runner  int
-	Pause   bool
-	Recover int
-	Early   bool
+	Slot      int
+	Runner    int
+	Pause     bool
+	Interrupt bool
+	Recover   int
+	Early     bool
 }
 type batchEvent struct {
 	Slot    int
@@ -162,7 +163,11 @@ func runBatchController(t *testing.T, dec *gob.Decoder, enc *gob.Encoder, c *htt
 			case err != nil:
 				result.Build.Failure = err.Error()
 			case !job.Pause && !job.Early:
-				if e := result.Build.execute(c, cfg, req, uploads); e != nil {
+				var ack func() error
+				if job.Interrupt {
+					ack = func() error { return enc.Encode(result) }
+				}
+				if e := result.Build.execute(c, cfg, req, uploads, ack); e != nil {
 					result.Build.Failure = e.Error()
 				}
 			}
@@ -191,6 +196,7 @@ func startBatchWorker(t *testing.T, ctx context.Context, cfg laneConfig, cmds []
 	}
 	cmd := exec.CommandContext(ctx, self, "-test.run=^TestGovernedControllerProcess$", "-test.timeout=580s")
 	cmd.Dir = t.TempDir()
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	cmd.Env = []string{"CODEVIUM_LOAD_CONTROLLER=owned", "GOMAXPROCS=4", "GOMEMLIMIT=148MiB", "TMPDIR=" + cmd.Dir, "CODEVIUM_TEST_GO_BINARY=" + os.Getenv("CODEVIUM_TEST_GO_BINARY")}
 	in, err := cmd.StdinPipe()
 	if err != nil {
@@ -206,7 +212,7 @@ func startBatchWorker(t *testing.T, ctx context.Context, cfg laneConfig, cmds []
 	w := &batchWorker{cmd: cmd, in: in, send: gob.NewEncoder(in), out: make(chan batchEvent, 4)}
 	t.Cleanup(func() {
 		if cmd.ProcessState == nil {
-			_ = cmd.Process.Kill()
+			_ = syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
 			_ = cmd.Wait()
 		}
 	})

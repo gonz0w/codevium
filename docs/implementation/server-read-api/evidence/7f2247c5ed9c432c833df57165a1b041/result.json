@@ -1,0 +1,9 @@
+{
+  "passed": false,
+  "scope": "400-job backlog with a lost TLS reply, compiler interruption and PostgreSQL SIGKILL. Owned local volume, synthetic delivery only.",
+  "owned_data_cap_bytes": 25769803776,
+  "postgres_peak_limit_bytes": 8589934592,
+  "retired_workflow_cgroup": "/user.slice/user-501.slice/user@501.service/app.slice/codevium-b02-31da927d0afe5f32-workflow.service",
+  "error": "VM command failed: Error: can only create exec sessions on running containers: container state improper\n",
+  "measured_seconds": 145.00072125002043
+}
