@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "scope": "400-job saturation and worker/API recovery, trusted Go and synthetic delivery. No independent restore or native custody.",
+  "owned_data_cap_bytes": 25769803776,
+  "postgres_peak_limit_bytes": 8589934592,
+  "retired_workflow_cgroup": "/user.slice/user-501.slice/user@501.service/app.slice/codevium-b02-3fad35c59e4dcb5f-workflow.service",
+  "returncode": 0,
+  "measured_seconds": 121.73403945897007,
+  "final_owned_data_bytes": 1915041819,
+  "database_cgroup_peak_bytes": 2928545792,
+  "database_memory_events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "queue_cgroup": {
+    "peak_bytes": 1231970304,
+    "cpu_us": 172763233,
+    "oom_kill": 0,
+    "read_bytes": 151552,
+    "write_bytes": 134431232
+  },
+  "native_process_resources": {
+    "api_kernel_high_water_bytes": {
+      "3": 138690560,
+      "2": 137183232,
+      "1": 85168128
+    },
+    "control_kernel_high_water_bytes": 266768384,
+    "conservative_api_peak_sum_bytes": 361041920
+  }
+}

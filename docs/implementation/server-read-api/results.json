@@ -2,7 +2,7 @@
   "schema": "codevium.server-read-evidence/v1",
   "date": "2026-11-29",
   "source_archive_base": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
-  "primary_run": "8ed600765b1a43feb6ba2d6d3393525e",
+  "primary_run": "35e625baf58c44179447839fd0ab362c",
   "runs": [
     {
       "run": "223ed25ed11f410fa7c94b3514cc6977",
@@ -1994,6 +1994,382 @@
         },
         "control_kernel_high_water_bytes": 185929728,
         "conservative_api_peak_sum_bytes": 395948032
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "e241d920ae154f4c87647ef4a1a87b95",
+      "result": {
+        "passed": false,
+        "scope": "400-job saturation and worker/API recovery, trusted Go and synthetic delivery. No independent restore or native custody.",
+        "owned_data_cap_bytes": 25769803776,
+        "postgres_peak_limit_bytes": 8589934592,
+        "retired_workflow_cgroup": "/user.slice/user-501.slice/user@501.service/app.slice/codevium-b02-def911ba12192c02-workflow.service",
+        "returncode": 1,
+        "measured_seconds": 52.18160741700558,
+        "final_owned_data_bytes": 722035527,
+        "database_cgroup_peak_bytes": 1615609856,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "error": "actual server contract failed or exceeded its frozen budget"
+      },
+      "resources": {},
+      "resource_evidence_accepted": false
+    },
+    {
+      "run": "c7d36b71f2bc49609a57cee0f1a1eaf7",
+      "result": {
+        "passed": false,
+        "scope": "400-job saturation and worker/API recovery, trusted Go and synthetic delivery. No independent restore or native custody.",
+        "owned_data_cap_bytes": 25769803776,
+        "postgres_peak_limit_bytes": 8589934592,
+        "retired_workflow_cgroup": "/user.slice/user-501.slice/user@501.service/app.slice/codevium-b02-e6b15e5d50579c8e-workflow.service",
+        "returncode": 1,
+        "measured_seconds": 52.232214500021655,
+        "final_owned_data_bytes": 731202375,
+        "database_cgroup_peak_bytes": 1628917760,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "error": "actual server contract failed or exceeded its frozen budget"
+      },
+      "resources": {},
+      "resource_evidence_accepted": false
+    },
+    {
+      "run": "19a43474e07a4dffb2d340a2a3bb32b7",
+      "result": {
+        "passed": false,
+        "scope": "400-job saturation and worker/API recovery, trusted Go and synthetic delivery. No independent restore or native custody.",
+        "owned_data_cap_bytes": 25769803776,
+        "postgres_peak_limit_bytes": 8589934592,
+        "retired_workflow_cgroup": "/user.slice/user-501.slice/user@501.service/app.slice/codevium-b02-f79aea13f1c42606-workflow.service",
+        "returncode": 1,
+        "measured_seconds": 51.309319749998394,
+        "final_owned_data_bytes": 753804103,
+        "database_cgroup_peak_bytes": 1624260608,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "error": "actual server contract failed or exceeded its frozen budget"
+      },
+      "resources": {},
+      "resource_evidence_accepted": false
+    },
+    {
+      "run": "c81ec92e9a964d2194d976ecae4755d2",
+      "result": {
+        "passed": false,
+        "scope": "400-job saturation and worker/API recovery, trusted Go and synthetic delivery. No independent restore or native custody.",
+        "owned_data_cap_bytes": 25769803776,
+        "postgres_peak_limit_bytes": 8589934592,
+        "retired_workflow_cgroup": "/user.slice/user-501.slice/user@501.service/app.slice/codevium-b02-9363c7e98a624f0c-workflow.service",
+        "returncode": 1,
+        "measured_seconds": 58.83222874999046,
+        "final_owned_data_bytes": 898425671,
+        "database_cgroup_peak_bytes": 1843019776,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "error": "actual server contract failed or exceeded its frozen budget"
+      },
+      "resources": {},
+      "resource_evidence_accepted": false
+    },
+    {
+      "run": "809c99657c264d428ea154a0b1459c36",
+      "result": {
+        "passed": true,
+        "scope": "400-job saturation and worker/API recovery, trusted Go and synthetic delivery. No independent restore or native custody.",
+        "owned_data_cap_bytes": 25769803776,
+        "postgres_peak_limit_bytes": 8589934592,
+        "retired_workflow_cgroup": "/user.slice/user-501.slice/user@501.service/app.slice/codevium-b02-3fad35c59e4dcb5f-workflow.service",
+        "returncode": 0,
+        "measured_seconds": 121.73403945897007,
+        "final_owned_data_bytes": 1915041819,
+        "database_cgroup_peak_bytes": 2928545792,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "queue_cgroup": {
+          "peak_bytes": 1231970304,
+          "cpu_us": 172763233,
+          "oom_kill": 0,
+          "read_bytes": 151552,
+          "write_bytes": 134431232
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 138690560,
+            "2": 137183232,
+            "1": 85168128
+          },
+          "control_kernel_high_water_bytes": 266768384,
+          "conservative_api_peak_sum_bytes": 361041920
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 138690560,
+          "2": 137183232,
+          "1": 85168128
+        },
+        "control_kernel_high_water_bytes": 266768384,
+        "conservative_api_peak_sum_bytes": 361041920
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "2c98b96cddcb44d291f923769e8464f8",
+      "result": {
+        "passed": true,
+        "scope": "400-job saturation and worker/API recovery, trusted Go and synthetic delivery. No independent restore or native custody.",
+        "owned_data_cap_bytes": 25769803776,
+        "postgres_peak_limit_bytes": 8589934592,
+        "retired_workflow_cgroup": "/user.slice/user-501.slice/user@501.service/app.slice/codevium-b02-2a0f0188fac32b8b-workflow.service",
+        "returncode": 0,
+        "measured_seconds": 121.9247921250062,
+        "final_owned_data_bytes": 1929930606,
+        "database_cgroup_peak_bytes": 2967146496,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "queue_cgroup": {
+          "peak_bytes": 1241825280,
+          "cpu_us": 174123110,
+          "oom_kill": 0,
+          "read_bytes": 151552,
+          "write_bytes": 134544896
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 137740288,
+            "2": 122019840,
+            "1": 86777856
+          },
+          "control_kernel_high_water_bytes": 264847360,
+          "conservative_api_peak_sum_bytes": 346537984
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 137740288,
+          "2": 122019840,
+          "1": 86777856
+        },
+        "control_kernel_high_water_bytes": 264847360,
+        "conservative_api_peak_sum_bytes": 346537984
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "a6f338d711f34c5ab7734b95b3f06402",
+      "result": {
+        "passed": false,
+        "scope": "Trusted Go builds and synthetic observed delivery with leased agents in the Linux test API. Partial CV-T17 only.",
+        "owned_data_cap_bytes": 25769803776,
+        "postgres_peak_limit_bytes": 8589934592,
+        "returncode": 1,
+        "measured_seconds": 122.95271379098995,
+        "final_owned_data_bytes": 1063016571,
+        "database_cgroup_peak_bytes": 2170384384,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "error": "actual server contract failed or exceeded its frozen budget"
+      },
+      "resources": {},
+      "resource_evidence_accepted": false
+    },
+    {
+      "run": "e35e640d44af41a0849ae25b7e82df6d",
+      "result": {
+        "passed": true,
+        "scope": "Trusted Go builds and synthetic observed delivery with leased agents in the Linux test API. Partial CV-T17 only.",
+        "owned_data_cap_bytes": 25769803776,
+        "postgres_peak_limit_bytes": 8589934592,
+        "returncode": 0,
+        "measured_seconds": 123.30871479201596,
+        "final_owned_data_bytes": 1064941679,
+        "database_cgroup_peak_bytes": 2140045312,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 89878528,
+            "2": 161767424,
+            "1": 160518144
+          },
+          "control_kernel_high_water_bytes": 89878528,
+          "conservative_api_peak_sum_bytes": 412164096
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 89878528,
+          "2": 161767424,
+          "1": 160518144
+        },
+        "control_kernel_high_water_bytes": 89878528,
+        "conservative_api_peak_sum_bytes": 412164096
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "35e92c7286b64baba4b163ec1ab7e0ec",
+      "result": {
+        "passed": true,
+        "scope": "Linux ARM64 worker claims, same-host restore denial and HTTP subset. No execution, off-host DR or CV-T17.",
+        "returncode": 0,
+        "measured_seconds": 98.20407274999889,
+        "final_owned_data_bytes": 117309146,
+        "database_cgroup_peak_bytes": 296706048,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 25817088,
+            "2": 19390464,
+            "1": 19390464
+          },
+          "control_kernel_high_water_bytes": 25817088,
+          "conservative_api_peak_sum_bytes": 64598016
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 25817088,
+          "2": 19390464,
+          "1": 19390464
+        },
+        "control_kernel_high_water_bytes": 25817088,
+        "conservative_api_peak_sum_bytes": 64598016
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "35e625baf58c44179447839fd0ab362c",
+      "result": {
+        "passed": true,
+        "scope": "actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17",
+        "returncode": 0,
+        "measured_seconds": 18.41971983399708,
+        "final_owned_data_bytes": 135742278,
+        "database_cgroup_peak_bytes": 360001536,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 225927168,
+            "2": 150106112,
+            "1": 19509248
+          },
+          "control_kernel_high_water_bytes": 187273216,
+          "conservative_api_peak_sum_bytes": 395542528
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 225927168,
+          "2": 150106112,
+          "1": 19509248
+        },
+        "control_kernel_high_water_bytes": 187273216,
+        "conservative_api_peak_sum_bytes": 395542528
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "2426e2dc773d462f97fd801595b8d199",
+      "result": {
+        "passed": true,
+        "scope": "Trusted Go builds and synthetic observed delivery with leased agents in the Linux test API. Partial CV-T17 only.",
+        "owned_data_cap_bytes": 25769803776,
+        "postgres_peak_limit_bytes": 8589934592,
+        "returncode": 0,
+        "measured_seconds": 123.88834700000007,
+        "final_owned_data_bytes": 1063860359,
+        "database_cgroup_peak_bytes": 2177191936,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 89632768,
+            "2": 165560320,
+            "1": 164974592
+          },
+          "control_kernel_high_water_bytes": 89632768,
+          "conservative_api_peak_sum_bytes": 420167680
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 89632768,
+          "2": 165560320,
+          "1": 164974592
+        },
+        "control_kernel_high_water_bytes": 89632768,
+        "conservative_api_peak_sum_bytes": 420167680
       },
       "resource_evidence_accepted": true
     }

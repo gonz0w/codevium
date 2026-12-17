@@ -85,8 +85,64 @@ the preceding test source. All seven attempts consumed 2,298.48 of the
 The hot and quiet tasks shared a choice of offers. Completion alone cannot
 establish selection order or sustained fairness. The claim runs through the
 worker role. Fixture staging, execution, completion and synthetic observation
-still use the trusted lab harness. Production worker custody, queue draining
-under saturation and recovery under load remain open.
+still use the trusted lab harness. The separate workload below measures
+finite queue draining and selected process failures. Production custody
+remains open.
+
+## Saturated worker queue, December 16
+
+Use the same isolated guest and pinned archive as above. The
+[recorded runs](production-server.md#worker-fairness-and-recovery-during-drain)
+used the local machine `codevium-b02-load-106`.
+
+```sh
+python3 tools/server-contracts.py --http-window governed-saturation \
+  --load-machine codevium-b02-load-106 --go-archive "$GO_ARCHIVE"
+```
+
+This separate fault test prepares the same 200 projects and credentials
+without the sustained agent traffic or live agent leases. Run the capacity,
+negative/repair and hot/quiet controls, then fill all 400 slots. One project
+has 100 jobs, nine have 12 or 13 each, and 190 have one each. Check the
+101st job on the busiest project before filling the global queue. Check
+global overflow on a project below its own limit.
+
+Four controller processes offer all candidates to the scheduler through
+the worker role. Each has four slots with distinct claim request IDs.
+Start up to 16 selections per batch and allow 140 ms per delivery for
+pacing. Each process permits one 4 MiB upload at a time to the surviving
+API. Up to four verification and observation sequences overlap. Empty
+selections can occur when controllers race for a single eligible project.
+Count successful first claims in ticket order using a test-only trigger in
+the claiming transaction. Ignore rolled-back sequence gaps, empty turns,
+completion order and the directed reclaim. Measure from the start of each
+enqueue to its first claim and from the first submission through the last
+observed delivery.
+
+Kill the first claimant after the durable reply and before compilation.
+Require a new process, early denial, database-clock expiry, a second epoch,
+denial of a signed promotion with the old epoch and one accepted result.
+Restart one API during the drain and read its original receipt from the
+replacement. The surviving endpoint handles active build traffic.
+Compare the database with the individual job records, then independently
+recompute ticket gaps, identities, bindings and resource limits in Python.
+The transient Linux service groups the coordinator, APIs, controllers,
+compilers and test services. Its accounting includes setup and controls.
+PostgreSQL runs in a separate measured container.
+
+### BS-T04, BS-T08 and BS-T09 worker queue regression
+
+The [saturation procedure](#saturated-worker-queue-december-16)
+exercises a finite 400-job queue using real claims and trusted Go builds.
+Assert two clean overflow rejections, first and subsequent dispatch gaps
+of at most 200, queue wait and total drain within 400 seconds, API receipt
+recovery within 30 seconds and worker replacement within 60 seconds.
+Require exactly 400 original claims plus one expired-lease replacement,
+400 signed acceptances with reconciled observations and no occupied slots.
+Replay the census independently and reject altered epochs, duplicate
+bindings, missing recovery evidence and resource violations. Retain the
+[measured scope](production-server.md#worker-fairness-and-recovery-during-drain)
+separately from the sustained workload and the other fault boundaries.
 
 ## Original workload
 

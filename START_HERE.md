@@ -13,7 +13,10 @@ passed. The [leased-agent rerun](docs/implementation/production-server.md#leased
 verified all 990,000 responses and passed all 60 windows after a dispatch
 queue fix. The [combined local run](docs/implementation/production-server.md#concurrent-execution-and-governed-delivery)
 added 1,800 real builds, signed acceptance, synthetic delivery and contention.
-Next qualify production dispatch, resource isolation and independent recovery
+Two [saturation runs](docs/implementation/production-server.md#worker-fairness-and-recovery-during-drain)
+each drained 400 jobs across 200 projects in under 92 seconds, including a
+worker loss and API restart. Investigate the isolated preflight TLS failure
+and extend recovery to in-flight work, database loss and independent restore
 before claiming capacity under
 [ADR 0016](docs/adr/0016-production-server-priority.md).
 

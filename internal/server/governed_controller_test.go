@@ -27,6 +27,7 @@ import (
 )
 
 type laneConfig struct {
+	Batch              bool
 	Root, Cert, Key    []byte
 	Endpoints          [2]string
 	Incarnation, Cache string
@@ -181,7 +182,7 @@ func compileFixture(ctx context.Context, b buildInput, raw []byte, cache string)
 	return data, cmd.ProcessState.UserTime() + cmd.ProcessState.SystemTime(), e
 }
 
-func (r *laneBuild) execute(c *http.Client, cfg laneConfig, req laneRequest) error {
+func (r *laneBuild) execute(c *http.Client, cfg laneConfig, req laneRequest, uploads chan struct{}) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	n := req.N
@@ -203,6 +204,14 @@ func (r *laneBuild) execute(c *http.Client, cfg laneConfig, req laneRequest) err
 		return e
 	}
 	r.Blob = fixtureID("blob", data)
+	if uploads != nil {
+		select {
+		case uploads <- struct{}{}:
+			defer func() { <-uploads }()
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
 	start := time.Now()
 	result := sendUpload(c, addr, loadProject(n), r.Blob, turnID(90000+n), cfg.Incarnation, start.Unix()+20, data)
 	r.Transfers = append(r.Transfers, laneTransfer{"upload", start.UnixNano(), time.Since(start), len(data), len(result.body), result.status})
@@ -251,6 +260,10 @@ func TestGovernedControllerProcess(t *testing.T) {
 	if e = enc.Encode(os.Getpid()); e != nil {
 		t.Fatal(e)
 	}
+	if cfg.Batch {
+		runBatchController(t, dec, enc, c, cfg, scheduler, leaf)
+		return
+	}
 	slots := make(chan struct{}, 4)
 	var group sync.WaitGroup
 	for {
@@ -272,7 +285,7 @@ func TestGovernedControllerProcess(t *testing.T) {
 			req.N = selected
 			if claimErr != nil {
 				result.Failure = fmt.Sprintf("scheduler: %v", claimErr)
-			} else if e := result.execute(c, cfg, req); e != nil {
+			} else if e := result.execute(c, cfg, req, nil); e != nil {
 				result.Failure = e.Error()
 			}
 			var usage syscall.Rusage
@@ -289,24 +302,39 @@ func TestGovernedControllerProcess(t *testing.T) {
 
 // Verifier and synthetic delivery each start a fresh instance from the same
 // checked artifact. A transport failure never counts as an oracle mismatch.
-func observeService(ctx context.Context, exe []byte, n int) (failed []string, cpu time.Duration, err error) {
-	dir, e := os.MkdirTemp("", "observe-")
-	if e != nil {
-		return nil, 0, e
-	}
-	defer os.RemoveAll(dir)
+// A concurrent fork can briefly inherit another service's writable file
+// descriptor until exec, causing ETXTBSY even after the parent closes it.
+// Serialize only staging through Start. The HTTP observations can overlap.
+var serviceStart sync.Mutex
+
+func startFixtureService(ctx context.Context, dir string, exe []byte) (*exec.Cmd, io.ReadCloser, error) {
+	serviceStart.Lock()
+	defer serviceStart.Unlock()
 	path := filepath.Join(dir, "service")
-	if e = os.WriteFile(path, exe, 0700); e != nil {
-		return nil, 0, e
+	if e := os.WriteFile(path, exe, 0700); e != nil {
+		return nil, nil, e
 	}
 	cmd := exec.CommandContext(ctx, path)
 	cmd.Dir = dir
 	cmd.Env = []string{"GOMAXPROCS=1"}
 	pipe, e := cmd.StdoutPipe()
 	if e != nil {
-		return nil, 0, e
+		return nil, nil, e
 	}
 	if e = cmd.Start(); e != nil {
+		return nil, nil, e
+	}
+	return cmd, pipe, nil
+}
+
+func observeService(ctx context.Context, exe []byte, n int) (failed []string, cpu time.Duration, err error) {
+	dir, e := os.MkdirTemp("", "observe-")
+	if e != nil {
+		return nil, 0, e
+	}
+	defer os.RemoveAll(dir)
+	cmd, pipe, e := startFixtureService(ctx, dir, exe)
+	if e != nil {
 		return nil, 0, e
 	}
 	defer func() {

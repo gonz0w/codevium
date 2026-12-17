@@ -19,4 +19,6 @@ regexes = [
     '''^\s*"internal/server/governed_lane_api_test\.go": "368d39928180bef4e4be1022750fdeb42951949f581c24aa02929d8184fffe50",?\s*$''',
     # Same handler after Staticcheck naming and HTTP status fixes.
     '''^\s*"internal/server/governed_lane_api_test\.go": "b8595bef5f43f03e445713c7a4f8b4d1bc81358e5f62611da544982d0e1ff6a3",?\s*$''',
+    # Exact saturation handler digest in the public run manifests.
+    '''^\s*"internal/server/governed_lane_api_test\.go": "9799b2ce4f4759af04b8031064f3893d511274247c682bb7fd2d3e7dc482800e",?\s*$''',
 ]

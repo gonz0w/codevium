@@ -100,6 +100,7 @@ const (
 	leasedSustained
 	governedPreflight
 	governedSustained
+	workerSaturation
 )
 
 func TestPostgresMultiProcessPublicationRecoveryAPI(t *testing.T) {
@@ -115,7 +116,7 @@ func TestPostgresProjectAdminAPI(t *testing.T) {
 	runPostgresContract(t, projectAdministration)
 }
 func runPostgresContract(t *testing.T, scenario postgresScenario) {
-	combined := scenario == governedPreflight || scenario == governedSustained
+	combined := scenario == workerSaturation || scenario == governedPreflight || scenario == governedSustained
 	leased := combined || scenario == leasedPreflight || scenario == leasedSustained
 	httpLoad := scenario == loadPreflight || scenario == sustainedLoad || leased
 	firstWorkflow := scenario != publicationRecovery && scenario != resilienceRecovery && !httpLoad
@@ -160,6 +161,9 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 	}
 	if combined {
 		budget = 360 * time.Second
+		if scenario == workerSaturation {
+			budget = 600 * time.Second
+		}
 		lifetime = 40 * time.Minute
 		if scenario == governedSustained {
 			budget = 2100 * time.Second
@@ -693,6 +697,10 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 			t.Fatal("authority incarnation changed")
 		}
 		return body
+	}
+	if scenario == workerSaturation {
+		runSaturation(t, deadline, admin, ca, caKey, incarnation, first, second, database, nonce, process, startAPI)
+		return
 	}
 	if leased {
 		count := arrivalCount

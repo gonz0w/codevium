@@ -80,7 +80,13 @@ func seedLeased(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.Certif
 		t.Fatal("seed principals", err)
 	}
 	if lane != nil {
+		if lane.saturation {
+			sql("UPDATE codevium.project_queue SET active=0 WHERE project_id IN (SELECT project FROM fleet)")
+		}
 		lane.setup(t, ctx, db, ca, key, configs[0])
+		if lane.saturation {
+			return configs
+		}
 		lane.contend(t, ctx, db, ca, key, cpID)
 	}
 	// Pre-owned tasks do not consume ready slots or count as measured claims.

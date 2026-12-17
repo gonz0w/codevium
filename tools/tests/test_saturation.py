@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: BSD-3-Clause
+"""Exercise the independent saturation audit against the preserved run."""
+import json
+from pathlib import Path
+import re
+import runpy
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+DRIVER = runpy.run_path(str(ROOT / 'tools/server-contracts.py'))
+ARCHIVE = ROOT / 'docs/implementation/server-read-api/evidence'
+
+
+class Saturation(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.directory = ARCHIVE / '809c99657c264d428ea154a0b1459c36'
+        cls.output = (cls.directory / 'contracts.stdout').read_text()
+        cls.case = DRIVER['contract_test'](False, False, window='governed-saturation')
+
+    def test_recorded_saturation(self):
+        for run in (self.directory.name, '2c98b96cddcb44d291f923769e8464f8'):
+            with self.subTest(run=run):
+                self.check_run(ARCHIVE / run)
+
+    def check_run(self, directory):
+        output = (directory / 'contracts.stdout').read_text()
+        report = json.loads((directory / 'result.json').read_text())
+        self.assertTrue(report['passed'])
+        capacity = re.findall(r'capacity 32 completions in ([0-9.]+)s rate', output)
+        self.assertEqual(len(capacity), 1)
+        self.assertGreaterEqual(32 / float(capacity[0]), 1.25)
+        self.assertEqual(output.count('saturation HTTP 2404 calls,'), 1)
+        self.assertEqual(len(re.findall(r'worker pid \d+ killed false RSS [1-9]\d* bytes', output)), 4)
+        self.assertEqual(len(re.findall(r'worker pid \d+ killed true RSS [1-9]\d* bytes', output)), 1)
+        workers = list(map(int, re.findall(r'worker pid \d+ killed \w+ RSS (\d+) bytes', output)))
+        self.assertLessEqual(sum(workers), 1 << 30)
+        self.assertIn(f'worker RSS sum {sum(workers)}', output)
+        self.assertEqual(report['native_process_resources'], DRIVER['resource_evidence'](output))
+        self.assertEqual(self.case, 'TestPostgresSaturationAPI')
+        DRIVER['require_test_pass'](output, self.case)
+        self.assertEqual(report['queue_cgroup'], DRIVER['saturation_resources'](output))
+        self.assertEqual(report['database_memory_events']['oom_kill'], 0)
+        self.assertLessEqual(report['database_cgroup_peak_bytes'], 8 << 30)
+        self.assertLessEqual(report['final_owned_data_bytes'], 24 << 30)
+
+    def test_missing_or_altered_evidence(self):
+        verify = DRIVER['require_test_pass']
+        for pattern, replacement in [
+                ('overflow 3400', 'overflow 3401'), ('stale promotion rejected', 'missing'),
+                ('401 claims', '402 claims'), ('API recovered original receipt', 'missing'),
+                ('saturation record ', 'missing '), ('"Epoch":2', '"Epoch":1'),
+                (r'"Ticket":\d+', '"Ticket":0'), (r'"Wait":\d+', '"Wait":400000000001'),
+                (r'"PID":\d+(?=,"Ticket")', '"PID":0'), ('max opportunity gap 200,', 'max opportunity gap 199,'),
+                ('oom_kill 0', 'oom_kill 1'), (r'cpu_us \d+', 'cpu_us 0'),
+                (r'queue cgroup peak \d+', 'queue cgroup peak 17179869185')]:
+            with self.subTest(pattern=pattern):
+                changed = re.sub(pattern, replacement, self.output, count=1)
+                self.assertNotEqual(changed, self.output)
+                with self.assertRaises(ValueError):
+                    verify(changed, self.case)
+
+    def test_duplicate_bindings(self):
+        lines = self.output.splitlines()
+        indices = [i for i, line in enumerate(lines) if 'saturation record ' in line]
+        a, b = indices[:2]
+        left, right = (json.loads(lines[i].split('saturation record ', 1)[1]) for i in (a, b))
+        for field in ('Ticket', 'N', 'Task', 'Artifact', 'Evidence', 'Revision', 'Operation', 'Source'):
+            with self.subTest(field=field):
+                lines[b] = 'saturation record ' + json.dumps({**right, field: left[field]})
+                with self.assertRaises(ValueError):
+                    DRIVER['check_queue_records']('\n'.join(lines))
