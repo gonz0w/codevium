@@ -60,6 +60,41 @@ class Saturation(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     verify(changed, self.case)
 
+    def test_compiler_and_database_loss(self):
+        case = DRIVER['contract_test'](False, False, window='governed-recovery')
+        self.assertEqual(case, 'TestPostgresLoadRecoveryAPI')
+        for run in ('77bba248a6184288b598fac1f038be3d', 'f6b333d6b9a44c6b956fd2be50e2f680'):
+            directory = ARCHIVE / run
+            output = (directory / 'contracts.stdout').read_text()
+            result = json.loads((directory / 'result.json').read_text())
+            with self.subTest(run=run):
+                self.assertTrue(result['passed'])
+                DRIVER['require_test_pass'](output, case)
+                self.assertEqual(result['recovery'], DRIVER['recovery_records'](output))
+                self.assertEqual(result['queue_cgroup'], DRIVER['saturation_resources'](output))
+                self.assertEqual(result['native_process_resources'], DRIVER['resource_evidence'](output))
+                self.assertLessEqual(result['recovery']['prior_peak_bytes'], result['database_cgroup_peak_bytes'])
+                self.assertEqual(result['database_memory_events']['oom_kill'], 0)
+                self.assertLessEqual(result['database_cgroup_peak_bytes'], 8 << 30)
+                self.assertLessEqual(result['final_owned_data_bytes'], 24 << 30)
+
+        for pattern, replacement in [
+                (r'controller \d+ compiler', 'controller 0 compiler'), (r'compiler \d+ reaped', 'compiler 0 reaped'),
+                (r'reaped \d+ descendants', 'reaped 1 descendants'), ('group absent', 'group present'),
+                ('tls: bad record MAC', 'EOF'), ('response=false', 'response=true'),
+                ('peer receipt committed bytes 4194304', 'peer receipt unknown'),
+                (r'receipt stream exact \d+', 'receipt stream exact 0'), (r'unavailable \d+ total \d+', 'unavailable 1 total 1'),
+                (r'SIGKILL active \d+', 'SIGKILL active 1'), (r'ready \d+ committed', 'ready 0 committed'),
+                (r'committed \d+ digest', 'committed 399 digest'), (r'digest [a-f0-9]{64} pre-crash', 'digest ? pre-crash'),
+                ('interrupted PUT 503', 'interrupted PUT 200'), ('rollback verified', 'unknown'),
+                (r'pre-crash peak \d+', 'pre-crash peak 8589934593'), (r'RTO ms \d+', 'RTO ms 120001'),
+                (r'cpu_us \d+', 'cpu_us 0'), ('stale promotion rejected', 'stale promotion accepted')]:
+            with self.subTest(pattern=pattern):
+                changed = re.sub(pattern, replacement, output, count=1)
+                self.assertNotEqual(changed, output)
+                with self.assertRaises(ValueError):
+                    DRIVER['require_test_pass'](changed, case)
+
     def test_duplicate_bindings(self):
         lines = self.output.splitlines()
         indices = [i for i, line in enumerate(lines) if 'saturation record ' in line]

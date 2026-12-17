@@ -2,7 +2,7 @@
   "schema": "codevium.server-read-evidence/v1",
   "date": "2026-11-29",
   "source_archive_base": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
-  "primary_run": "35e625baf58c44179447839fd0ab362c",
+  "primary_run": "67c2882e721045369b4986ade84271b7",
   "runs": [
     {
       "run": "223ed25ed11f410fa7c94b3514cc6977",
@@ -2370,6 +2370,215 @@
         },
         "control_kernel_high_water_bytes": 89632768,
         "conservative_api_peak_sum_bytes": 420167680
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "7f2247c5ed9c432c833df57165a1b041",
+      "result": {
+        "passed": false,
+        "scope": "400-job backlog with a lost TLS reply, compiler interruption and PostgreSQL SIGKILL. Owned local volume, synthetic delivery only.",
+        "owned_data_cap_bytes": 25769803776,
+        "postgres_peak_limit_bytes": 8589934592,
+        "retired_workflow_cgroup": "/user.slice/user-501.slice/user@501.service/app.slice/codevium-b02-31da927d0afe5f32-workflow.service",
+        "error": "VM command failed: Error: can only create exec sessions on running containers: container state improper\n",
+        "measured_seconds": 145.00072125002043
+      },
+      "resources": {},
+      "resource_evidence_accepted": false
+    },
+    {
+      "run": "77bba248a6184288b598fac1f038be3d",
+      "result": {
+        "passed": true,
+        "scope": "400-job backlog with a lost TLS reply, compiler interruption and PostgreSQL SIGKILL. Owned local volume, synthetic delivery only.",
+        "owned_data_cap_bytes": 25769803776,
+        "postgres_peak_limit_bytes": 8589934592,
+        "retired_workflow_cgroup": "/user.slice/user-501.slice/user@501.service/app.slice/codevium-b02-15130610c3e7cd3a-workflow.service",
+        "returncode": 0,
+        "measured_seconds": 151.74220529198647,
+        "final_owned_data_bytes": 1913070443,
+        "database_cgroup_peak_bytes": 2139348992,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        },
+        "queue_cgroup": {
+          "peak_bytes": 1273282560,
+          "cpu_us": 217128811,
+          "oom_kill": 0,
+          "read_bytes": 151552,
+          "write_bytes": 140650496
+        },
+        "recovery": {
+          "active": 17,
+          "ready": 351,
+          "committed": 615,
+          "digest": "30e4090b4804a34cb84986adbba9e22c5d0617bf6963e177d3b388d6674b6e56",
+          "prior_peak_bytes": 1721847808,
+          "recovery_ms": 649,
+          "reaped": 2
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 139526144,
+            "2": 120688640,
+            "1": 86065152
+          },
+          "control_kernel_high_water_bytes": 267845632,
+          "conservative_api_peak_sum_bytes": 346279936
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 139526144,
+          "2": 120688640,
+          "1": 86065152
+        },
+        "control_kernel_high_water_bytes": 267845632,
+        "conservative_api_peak_sum_bytes": 346279936
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "f6b333d6b9a44c6b956fd2be50e2f680",
+      "result": {
+        "passed": true,
+        "scope": "400-job backlog with a lost TLS reply, compiler interruption and PostgreSQL SIGKILL. Owned local volume, synthetic delivery only.",
+        "owned_data_cap_bytes": 25769803776,
+        "postgres_peak_limit_bytes": 8589934592,
+        "retired_workflow_cgroup": "/user.slice/user-501.slice/user@501.service/app.slice/codevium-b02-069f4de30fa8a6ee-workflow.service",
+        "returncode": 0,
+        "measured_seconds": 153.97329412493855,
+        "final_owned_data_bytes": 1913250667,
+        "database_cgroup_peak_bytes": 2005975040,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        },
+        "queue_cgroup": {
+          "peak_bytes": 1204203520,
+          "cpu_us": 248559358,
+          "oom_kill": 0,
+          "read_bytes": 163840,
+          "write_bytes": 140831232
+        },
+        "recovery": {
+          "active": 17,
+          "ready": 351,
+          "committed": 615,
+          "digest": "eb39d3e91aef7ae1b6b841eee92a13d57ba74d94233a5e0dc0c5fab0673ab613",
+          "prior_peak_bytes": 1740447744,
+          "recovery_ms": 693,
+          "reaped": 2
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 138551296,
+            "2": 124796928,
+            "1": 87175168
+          },
+          "control_kernel_high_water_bytes": 271450112,
+          "conservative_api_peak_sum_bytes": 350523392
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 138551296,
+          "2": 124796928,
+          "1": 87175168
+        },
+        "control_kernel_high_water_bytes": 271450112,
+        "conservative_api_peak_sum_bytes": 350523392
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "12cff49c65e646a9bb4c7a64f5d8848e",
+      "result": {
+        "passed": true,
+        "scope": "Trusted Go builds and synthetic observed delivery with leased agents in the Linux test API. Partial CV-T17 only.",
+        "owned_data_cap_bytes": 25769803776,
+        "postgres_peak_limit_bytes": 8589934592,
+        "returncode": 0,
+        "measured_seconds": 127.23514758294914,
+        "final_owned_data_bytes": 1063893163,
+        "database_cgroup_peak_bytes": 2083057664,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 96272384,
+            "2": 162066432,
+            "1": 163536896
+          },
+          "control_kernel_high_water_bytes": 96272384,
+          "conservative_api_peak_sum_bytes": 421875712
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 96272384,
+          "2": 162066432,
+          "1": 163536896
+        },
+        "control_kernel_high_water_bytes": 96272384,
+        "conservative_api_peak_sum_bytes": 421875712
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "67c2882e721045369b4986ade84271b7",
+      "result": {
+        "passed": true,
+        "scope": "actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17",
+        "returncode": 0,
+        "measured_seconds": 15.895276832976379,
+        "final_owned_data_bytes": 135742278,
+        "database_cgroup_peak_bytes": 353800192,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 225472512,
+            "2": 149643264,
+            "1": 19308544
+          },
+          "control_kernel_high_water_bytes": 185831424,
+          "conservative_api_peak_sum_bytes": 394424320
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 225472512,
+          "2": 149643264,
+          "1": 19308544
+        },
+        "control_kernel_high_water_bytes": 185831424,
+        "conservative_api_peak_sum_bytes": 394424320
       },
       "resource_evidence_accepted": true
     }
