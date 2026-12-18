@@ -81,6 +81,28 @@ open a PR per issue. Batch related designs, implementation and evidence around
 working capabilities. Keep future epics at outcome level until their evidence
 supports a detailed design.
 
+## Research for autonomous development
+
+Use the [research questions](../research/questions.md#autonomous-development)
+when preparing each design or qualification plan. The milestone identifies
+where a result can help. Only the prerequisites in the
+[canonical backlog](../backlog/backlog.json) block a study. A study can
+recommend keeping the existing approach. None changes an admitted release gate.
+
+| Roadmap decision | Research input | Evidence to compare |
+|---|---|---|
+| G01 objective and decision history | A01, A02, A06 | Can a successor trace a requirement to its authority, reproduce a design choice and discard outdated advice? |
+| B02 coordination and O01 multi-host work | A03, A07 | At equal budgets, do notices or adaptive allocation reduce the cost of accepted compositions without sacrificing fairness? |
+| G02 release evidence, I01 plans and D01 delivery | A09 | Can an independent check reject a ready service that violates its behavioral contract? |
+| O01 unattended repair | A04, A08 | Does a repaired release stay healthy during overlapping faults, including after worker replacement? |
+| S01 comparative proof | A02, A05, A10 | Does a design or process improvement still help on later changes and unseen failures after charging for maintenance? |
+
+Use the [session service](proving-scenario.md) to connect the studies. An
+expiry rule can guide a cache design, expose a conflicting edit, catch a broken
+deployment and become a regression case for future repairs. Keep independent
+checks at each step. Reuse the scenario without making all ten studies a
+single prerequisite chain.
+
 ## Bootstrap exit scenario
 
 Starting from an independently stored recovery bundle, create or restore a native

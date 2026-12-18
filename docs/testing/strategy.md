@@ -64,6 +64,22 @@ platform, toolchain, dependency versions, environment/trust scope, policy, seed,
 commands, outputs, cleanup, and artifact digests. Native/platform/provider claims
 require native/platform/provider execution. Mocks and cross-builds are labeled.
 
+## Research comparisons
+
+The [autonomous development studies](../research/questions.md#autonomous-development)
+use the cases below as controls. Their results do not count as passed
+qualification cases. Freeze the baseline, expected outcomes, failure schedule,
+resource limits and comparison criteria before each run. Include blocked and
+inconclusive trials. Distinguish fixture behavior from actual agent performance.
+
+| Studies | Existing controls | Additional observation |
+|---|---|---|
+| A01, A02, A06 | CV-T03, CV-T07, CV-T14 | Omitted or invented constraints, reproducible decisions and invalid knowledge reuse after replacement. |
+| A03, A07 | CV-T02, CV-T03, CV-T16 | Cost per valid composition, false notices and starvation at matched concurrency or resource limits. Keep CV-T17 unchanged. |
+| A09 | CV-T08, CV-T12, CV-T15 | False healthy verdicts when readiness, deployed behavior and plan conformance disagree. |
+| A04, A08 | CV-T04 through CV-T07, CV-T09 | Time from fault to sustained recovery, secondary failures and outstanding cleanup per incident. |
+| A05, A10 | CV-T08, CV-T16 and [S01 comparative proof](../product/forge-replacement.md#comparative-proof) | Later change cost, recurrence and false blocks on held-out cases under the same independent checks. |
+
 ## Factory direction traceability
 
 [ADR 0004](../adr/0004-agent-first-software-factory.md) adds CV-013 through CV-016.
