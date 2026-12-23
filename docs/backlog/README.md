@@ -43,8 +43,11 @@ selected. [F01 #58](https://github.com/gonz0w/codevium/issues/58) owns the
 
 The owner selected [this milestone](https://github.com/gonz0w/codevium/milestone/9)
 ahead of further production-scale campaigns. Build on B03 and the existing
-PostgreSQL server. Keep the target OS, architecture, private network and worker
-topology explicit. The current Mac installer is evidence for its own profile only.
+PostgreSQL server. Target **FreeBSD amd64** for the server. Pin the release and
+package versions under [ADR 0018](../adr/0018-bsd-lab-platform-profiles.md).
+Use an unprivileged rc.d service and test automatic startup after reboot.
+Select the worker separately. Serving projects does not require running
+builds on the same host. The current Mac installer is evidence for its own profile only.
 No cloud account or remote provisioning is required to start development.
 
 | Pull order | Outcome | Ready after |

@@ -4,8 +4,8 @@
 
 Start with [L01 #112](https://github.com/gonz0w/codevium/issues/112) in the
 [single-server alpha](docs/backlog/README.md#single-server-alpha).
-Build on the installed Go workflow. First pin the target server and worker
-profiles and admit the bounded design. Keep Git authoritative during the trial.
+Build on the installed Go workflow. First pin the FreeBSD amd64 server release and
+the separate worker profile and admit the bounded design. Keep Git authoritative during the trial.
 Use [focused checks while coding](docs/testing/strategy.md#alpha-test-cadence)
 and run the integrated rehearsal on the assembled milestone candidate.
 

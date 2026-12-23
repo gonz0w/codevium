@@ -35,7 +35,7 @@
     },
     {
       "title": "Single-server alpha",
-      "description": "Run a private Codevium service on one owner-operated server. Import a copy of a Go project, work with two agents, inspect and export the result, restore it and rehearse rollback before moving any source of truth."
+      "description": "Run a private Codevium service on one owner-operated FreeBSD amd64 server. Import a copy of a Go project, work with two agents, inspect and export the result, restore it and rehearse rollback before moving any source of truth."
     }
   ],
   "issues": [
@@ -1247,7 +1247,7 @@
     },
     {
       "id": "L01",
-      "title": "feat(server): install and restart a private Codevium service on one server",
+      "title": "feat(server): install and restart a private Codevium service on FreeBSD amd64",
       "milestone": "Single-server alpha",
       "labels": [
         "implementation",
@@ -1259,14 +1259,14 @@
         "B01",
         "B03"
       ],
-      "objective": "Start here. Turn the foreground local pilot into an installable, supervised service for one owner-operated server. Keep clients and execution workers separable.",
+      "objective": "Start here. Turn the foreground local pilot into an installable, supervised service for one owner-operated FreeBSD amd64 server. Keep clients and execution workers separable.",
       "deliverables": [
-        "Record a compact alpha PRD, EDD and TDD with admission before runtime edits. Choose one actual host OS and architecture, worker placement, access path, limits and recovery procedure. Document unsupported configurations.",
-        "Extend the existing installer and CLI with repeatable initialization, service start, status, logs and safe stop. Use durable PostgreSQL and content storage, private access by default and distinct least-privilege identities."
+        "Record a compact alpha PRD, EDD and TDD with admission before runtime edits. Pin the FreeBSD amd64 release, patch level, PostgreSQL and toolchain per ADR 0018. Specify worker placement, access path, limits and recovery procedure. Document unsupported configurations.",
+        "Extend the existing installer and CLI with repeatable initialization, an rc.d service, rc.conf enablement, status, logs and safe stop under a dedicated unprivileged account. Use durable PostgreSQL and content storage, private access by default and distinct least-privilege identities."
       ],
       "acceptance": [
-        "On the selected disposable profile, install without a developer checkout. A second invocation preserves data and identities. Refuse incompatible or unsafe configuration without overwriting state.",
-        "An authenticated client on a separate machine can reach the private service. A wrong identity is denied. Verify the same project, revision and receipt after service restart. Keep real host activation separate from local development."
+        "On the selected disposable FreeBSD amd64 profile, install without a developer checkout. A second invocation preserves data and identities. Refuse incompatible or unsafe configuration without overwriting state.",
+        "An authenticated client on a separate machine can reach the private service. A wrong identity is denied. Verify the same project, revision and receipt after service restart and a guest reboot with automatic startup. Keep real host activation separate from local development."
       ],
       "timebox": "One bounded alpha increment. Run focused regressions while editing and batch related changes for required CI. Record exact inputs, results and open failures. Reserve the integrated server rehearsal for L06."
     },
@@ -1364,7 +1364,7 @@
     },
     {
       "id": "L06",
-      "title": "test(alpha): rehearse one-server operation, project recovery and rollback",
+      "title": "test(alpha): rehearse FreeBSD amd64 operation, project recovery and rollback",
       "milestone": "Single-server alpha",
       "labels": [
         "implementation",
@@ -1375,14 +1375,14 @@
         "L04",
         "L05"
       ],
-      "objective": "Make a go or hold decision for private pilot use on one identified server. Preserve the original project and external backup throughout.",
+      "objective": "Make a go or hold decision for private pilot use on one identified FreeBSD amd64 server. Preserve the original project and external backup throughout.",
       "deliverables": [
         "Freeze one signed candidate, host and worker profiles, an approved disposable project copy, resource limits, data-loss and recovery time budgets. Record installation and rollback commands before starting.",
         "Run the integrated milestone scenario on the selected server with permission. Keep an independently protected backup outside its failure domain. Document gaps against #35, #51 and #36."
       ],
       "acceptance": [
         "From a clean install, use two projects and two real agent clients. Import, edit, conflict, repair, build, verify signed acceptance and inspect the console. Restart and compare exact receipts and exported content.",
-        "Restore to clean storage with current authority and fencing. Verify revoked access stays denied, rehearse upgrade and rollback, measure recovery and check cleanup. Fail or hold on any mismatch or missing evidence.",
+        "Reboot the FreeBSD host, verify automatic startup and original receipts, then restore to clean storage with current authority and fencing. Verify revoked access stays denied, rehearse upgrade and rollback, measure recovery and check cleanup. Fail or hold on any mismatch or missing evidence.",
         "Publish the runbook and evidence with residual risks. No automatic cutover, retirement of GitHub, bulk migration or production-scale claim. Require a separate per-project move decision."
       ],
       "timebox": "One bounded alpha increment. Run focused regressions while editing and batch related changes for required CI. Record exact inputs, results and open failures. Reserve the integrated server rehearsal for L06."

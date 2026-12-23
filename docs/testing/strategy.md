@@ -18,10 +18,11 @@ cadence to get feedback quickly while keeping the release evidence meaningful.
 | At L06 | Run the full private pilot on a frozen build. Record versions, host and worker profiles, timings, budgets, hashes, failures, restoration and cleanup. Repeat invalidated evidence after fixes. |
 | At production qualification | Run BS-T01 through BS-T10 and CV-T17 under the [production TDD](../milestones/B-production-server/TDD.md). Keep sustained load, full fault matrices and independent recovery campaigns here unless a changed contract requires earlier evidence. |
 
-For L06, install cleanly, create two projects, verify access separation and
+For L06, install cleanly on FreeBSD amd64, create two projects, verify access separation and
 import a disposable Go snapshot. Drive two independent agents from the same
 base through conflict, repair, isolated validation and signed acceptance.
-Compare the CLI, console and exported bytes. Restart, restore a protected
+Compare the CLI, console and exported bytes. Restart the service, reboot the host, verify automatic startup and
+restore a protected
 backup to clean storage, check current revocation and fencing, then rehearse
 upgrade and rollback. Compare the original and recovered revision IDs and
 receipts. Keep Git available and record a hold if any step lacks evidence.
