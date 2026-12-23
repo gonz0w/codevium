@@ -2,12 +2,14 @@
 # SPDX-License-Identifier: BSD-3-Clause
 # Non-destructive repeat-install and service checks. Run as root in the guest.
 set -eu
-test "$#" = 1 && test -f "$1/install.sh" || exit 1
+test "$#" -ge 1 && test -f "$1/install.sh" || exit 1
 cd "$1"
+shift
+test "$#" -eq 0 || { test "$#" -eq 1 && test "$1" = --projects; } || exit 1
 test -f /usr/local/etc/codevium.sha256
 before=$(sha256 -q /usr/local/etc/codevium.sha256)
 pid=$(cat /var/run/codevium.pid)
-sh install.sh
+sh install.sh "$@"
 test "$before" = "$(sha256 -q /usr/local/etc/codevium.sha256)"
 test "$pid" = "$(cat /var/run/codevium.pid)"
 service codevium status

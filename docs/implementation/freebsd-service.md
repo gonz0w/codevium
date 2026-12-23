@@ -112,8 +112,10 @@ of its resources before retry. The [PostgreSQL contract](server-read-api/evidenc
 passed on Linux ARM64 in 16.43 seconds. Both VMs stopped and the FreeBSD
 guest synced its disks and exited zero.
 
-[Remaining B02 work](https://github.com/gonz0w/codevium/issues/31)
-includes broader identity lifecycle and recovery qualification. This
+[Remaining G01 work](https://github.com/gonz0w/codevium/issues/31)
+includes versioned project documents, bounded search, dependency assignment
+and evidence-linked decisions. Broader recovery qualification remains with
+[B02](https://github.com/gonz0w/codevium/issues/51). This
 alpha trusts the bootstrap host and operator and requires a maintenance
 window for authority changes. Existing single-project deployments lack
 an issuer backup. Migration, multi-step import recovery and the integrated

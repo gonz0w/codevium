@@ -86,7 +86,8 @@ on its own platform. No worker or provider runs as part of this installation.
 ## Multiple private projects
 
 For a **fresh** installation use `sh install.sh --projects` for both installation
-and repeat verification. Reserve loopback 9444 too. The original single-project
+and repeat verification. For the separate service probe, run
+`sh check.sh /root/codevium-bundle --projects`. Reserve loopback 9444 too. The original single-project
 installation has no retained issuer and cannot be upgraded in place. The new
 profile starts with controller, agent A and verifier on `local`. Agent B has
 no access. New projects are controller-only until granted. The ceiling is
