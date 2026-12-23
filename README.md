@@ -30,6 +30,9 @@ Run Codevium privately on one FreeBSD amd64 server, try a copy of an existing Go
 and verify that its work can be recovered and exported before switching over.
 Start with [service installation](https://github.com/gonz0w/codevium/issues/112).
 
+[Build and install the FreeBSD amd64 alpha](packaging/freebsd/README.md) ·
+[Local VM evidence](docs/implementation/freebsd-service.md)
+
 **Production baseline:** [B01 is admitted](docs/milestones/B-production-server/admission.md)
 under ADR 0017. [B02's server capability](docs/implementation/production-server.md)
 provides current mTLS project discovery, verified binary content publication/reads
