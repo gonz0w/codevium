@@ -24,6 +24,7 @@ the order for pulling work. A parent stays open until all its gates pass.
 
 | Order | Outcome | Entry and exit |
 |---|---|---|
+| Now · Private pilot | [Single-server alpha](#single-server-alpha) | Begin with [L01 #112](https://github.com/gonz0w/codevium/issues/112). End with a verified restore and a decision on one pilot project. |
 | 1 · Production server | [B02 #51](https://github.com/gonz0w/codevium/issues/51) | [B03 #59](https://github.com/gonz0w/codevium/issues/59) merged in [#83](https://github.com/gonz0w/codevium/pull/83) with [recovery evidence](../implementation/production-server.md). [B02 sustained HTTP subset passed](../implementation/production-server.md#bounded-client-dispatch-and-sustained-reruns). [Leased agents passed all 60 windows](../implementation/production-server.md#leased-dispatch-recovery). [Concurrent builds and observed delivery passed locally](../implementation/production-server.md#concurrent-execution-and-governed-delivery). Qualify production scheduling, resource isolation and independent recovery. |
 | 2 · M3 | [N02 #60](https://github.com/gonz0w/codevium/issues/60) in [N01 #20](https://github.com/gonz0w/codevium/issues/20), then [G02 #32](https://github.com/gonz0w/codevium/issues/32) | N02 awaits native FreeBSD qualification. Verify the [first-service budget](../implementation/worker-recovery.md) on the native worker before activation. G02 needs P01 and N01. |
 | 3 · M4 | [I01 #34](https://github.com/gonz0w/codevium/issues/34) then [D01 #21](https://github.com/gonz0w/codevium/issues/21) | I01 needs P01, B02 and R11. D01 needs I01, G02, N01 and R11. |
@@ -37,6 +38,48 @@ agents, repair, signed acceptance and restart. The release gate remains the
 BS-T01..10 and CV-T17. Decompose later epics against admitted designs when
 selected. [F01 #58](https://github.com/gonz0w/codevium/issues/58) owns the
 [contributor workflow](../engineering/agent-tasks.md).
+
+## Single-server alpha
+
+The owner selected [this milestone](https://github.com/gonz0w/codevium/milestone/9)
+ahead of further production-scale campaigns. Build on B03 and the existing
+PostgreSQL server. Keep the target OS, architecture, private network and worker
+topology explicit. The current Mac installer is evidence for its own profile only.
+No cloud account or remote provisioning is required to start development.
+
+| Pull order | Outcome | Ready after |
+|---|---|---|
+| [L01 #112](https://github.com/gonz0w/codevium/issues/112) | Install, supervise and restart a private server. Verify workstation access. | P01, B01, B03 (closed) |
+| [L02 #113](https://github.com/gonz0w/codevium/issues/113) | Manage projects, grants and tasks from the CLI. | L01 |
+| [L03 #114](https://github.com/gonz0w/codevium/issues/114) | Preview a pinned Git snapshot, import a copy and verify export. | L02 |
+| [L04 #115](https://github.com/gonz0w/codevium/issues/115) | Complete conflicting edits with two agents, isolated builds and signed acceptance. | L03 |
+| [L05 #116](https://github.com/gonz0w/codevium/issues/116) | Inspect projects, agents, diffs and receipts in an API-backed console. | L02 |
+| [L06 #117](https://github.com/gonz0w/codevium/issues/117) | Rehearse installation through restore, upgrade and rollback on the selected server. | L04 and L05 |
+
+Use one integration batch for related ready slices and the
+[alpha test cadence](../testing/strategy.md#alpha-test-cadence). The console can
+proceed after L02 even if import is blocked. Keep the original Git repository
+authoritative. Compare the source inventory, exercise a change and export the
+accepted tree to a fresh directory. A snapshot retains commit provenance only.
+Full history, issue and review migration remain with G03. Stop on an unexplained
+difference or failed restore. Decide on each project separately after L06.
+
+The pilot supplies evidence to B02, G01, G03, O02 and S01. It closes none of
+their broader obligations. ADR 0016 still governs the production release.
+
+## Autonomous development research
+
+Select these studies alongside the [roadmap decisions](../product/forge-replacement.md#research-for-autonomous-development)
+they inform. The [paper index](../research/questions.md#autonomous-development)
+links all ten issues. Milestones indicate intended use. Research adds no
+production activation or release prerequisite.
+
+| Work | How results feed later studies |
+|---|---|
+| Design and maintenance (M6) | A01 supplies a contract for A02 design comparisons. A05 extends those designs over repeated changes. A06 independently studies handoff of prior decisions. |
+| Coordination (M5) | A03 supplies parallel conflict cases for A07 allocation trials under B01 limits. |
+| Delivery and operations (M4–M5) | A09 supplies the independent behavior check for A04 repairs. A08 runs those repairs under overlapping faults. |
+| Factory comparison (M6) | A10 uses A05 and A08 failures with A06 evidence links to evaluate an improvement on held-out work. |
 
 ## Product direction coverage
 
