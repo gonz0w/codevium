@@ -46,3 +46,22 @@ Never regenerate keys over existing state. Keep workers separate.
 
 Record failures and cleanup. Cross-builds alone cannot pass. No load, HA,
 untrusted execution, off-host restore or production cutover claim follows.
+
+## L02 · Private project operations
+
+Admitted 2026-12-23 by the assigned agent for [#113](https://github.com/gonz0w/codevium/issues/113)
+after the L01 guest run. Reuse B02 project management and B03 workflow authority.
+
+* PRD. A workstation owner creates and inspects private projects, grants and
+  revokes agent access and observes work after reconnect without SQL access.
+* EDD. Offer a fresh opt-in profile. Root supplies the initial issuer seed to
+  the trusted one-time installer. Retain it outside runtime state. Keep Admin
+  separate on loopback with its own login. Derive bounded commands from a
+  verified predecessor, compare the pending plan before signing, publish via
+  the existing operator boundary and replay exact bytes. Keep agent credentials
+  separate and address work by project and objective.
+* TDD. On the L01 guest profile use distinct content at identical paths,
+  check positive and negative discovery and reads, then revoke and retry.
+  Replay a retained creation and compare task identity, baseline, owner,
+  lease, checkpoint and result across separate client processes. Reject a
+  wrong signer and changed plan. Defer the integrated rehearsal to L06.

@@ -317,13 +317,16 @@ func inspectRevision(id string) map[string]any {
 
 func runLocalWorkflow(ctx context.Context, args []string, out, diagnostic io.Writer) error {
 	if len(args) == 0 {
-		return errors.New("use codevium-client local onboard|claim|propose|recover-proposal|validate|checkout|release|verify-acceptance")
+		return errors.New("use codevium-client local onboard|status|task-status|claim|propose|recover-proposal|validate|checkout|release|verify-acceptance")
 	}
 	mode := args[0]
 	f := flag.NewFlagSet("local "+mode, flag.ContinueOnError)
 	f.SetOutput(diagnostic)
 	state := f.String("state", "", "absolute installed local state directory")
 	work := f.String("work", "", "private work file (new for onboard)")
+	project := f.String("project", "", "explicit project ID for workstation operations")
+	profile := f.String("config", "", "workstation mTLS profile in a private role directory")
+	incarnation := f.String("incarnation", "", "pinned workstation service incarnation")
 	var action func(context.Context, localSession) (any, error)
 	role := "controller"
 	switch mode {
@@ -333,6 +336,52 @@ func runLocalWorkflow(ctx context.Context, args []string, out, diagnostic io.Wri
 		b := f.String("paths-b", ".", "comma-separated allowed paths for agent B")
 		action = func(ctx context.Context, s localSession) (any, error) {
 			return onboard(ctx, s, *dir, *a, *b, *work)
+		}
+	case "task-status":
+		agent := f.String("agent", "", "task slot agent-a or agent-b")
+		caller := f.String("as", "controller", "installed client role")
+		receipt := f.String("receipt", "", "optional publication request for this agent")
+		if err := f.Parse(args[1:]); err != nil {
+			return err
+		}
+		if (*agent != "agent-a" && *agent != "agent-b") || !slices.Contains([]string{"controller", "agent-a", "agent-b", "verifier"}, *caller) {
+			return errors.New("invalid task or client role")
+		}
+		role = *caller
+		action = func(ctx context.Context, s localSession) (any, error) {
+			w, err := loadWork(*work, s.project)
+			if err != nil {
+				return nil, err
+			}
+			id := w.TaskA
+			if *agent == "agent-b" {
+				id = w.TaskB
+			}
+			r, err := s.send(ctx, "inspect", w.Objective, nil, nil, 0, 0, map[string]any{"kind": "task", "id": id, "offset": 0})
+			if err != nil {
+				return nil, err
+			}
+			var task struct {
+				Task      string `json:"task_id"`
+				Baseline  string `json:"source_revision"`
+				Objective string `json:"objective_id"`
+				Version   int64  `json:"version"`
+			}
+			if r.Incarnation != s.incarnation || r.Category != "ok" || json.Unmarshal(r.Data, &task) != nil || task.Task != id || task.Baseline != w.Baseline || task.Objective != w.Objective || task.Version < 1 || task.Version != r.Versions.Task {
+				return nil, errors.New("task observation is unverified")
+			}
+			var result *recoveredProposal
+			if *receipt != "" {
+				if !source.ValidID(*receipt, 32) || role != *agent {
+					return nil, errors.New("select original publishing agent and request")
+				}
+				proof, err := recoverLocalProposal(ctx, s, w, role, "", *receipt)
+				if err != nil {
+					return nil, err
+				}
+				result = &proof
+			}
+			return map[string]any{"project": s.project, "baseline": w.Baseline, "task": json.RawMessage(r.Data), "publication": result}, nil
 		}
 	case "status":
 		action = func(ctx context.Context, s localSession) (any, error) {
@@ -443,19 +492,42 @@ func runLocalWorkflow(ctx context.Context, args []string, out, diagnostic io.Wri
 			return s.client.FetchLocalRevision(ctx, s.project, body, *dir)
 		}
 	default:
-		return errors.New("use codevium-client local onboard|claim|propose|recover-proposal|validate|checkout|release|verify-acceptance")
+		return errors.New("use codevium-client local onboard|status|task-status|claim|propose|recover-proposal|validate|checkout|release|verify-acceptance")
 	}
 	if !f.Parsed() {
 		if err := f.Parse(args[1:]); err != nil {
 			return err
 		}
 	}
-	if *work == "" || *state == "" || f.NArg() != 0 {
-		return errors.New("--state and --work are required")
+	if *work == "" || f.NArg() != 0 {
+		return errors.New("work file required")
 	}
-	session, err := openLocal(*state, role)
-	if err != nil {
-		return err
+	if *project != "" && (!source.ValidID(*project, 32) || !slices.Contains([]string{"onboard", "status", "task-status", "claim", "propose", "recover-proposal", "checkout"}, mode)) {
+		return errors.New("invalid or unsupported project selection")
+	}
+	var session localSession
+	if *profile != "" {
+		dir := filepath.Dir(*profile)
+		if *state != "" || *project == "" || !source.ValidID(*incarnation, 64) || !filepath.IsAbs(*profile) || filepath.Clean(*profile) != *profile || security.Private(dir, true) != nil {
+			return errors.New("workstation requires private absolute --config, --project and --incarnation without --state")
+		}
+		client, err := serverclient.Open(*profile)
+		if err != nil {
+			return err
+		}
+		session = localSession{client, dir, *project, *incarnation}
+	} else {
+		if *state == "" || *incarnation != "" {
+			return errors.New("local --state or workstation --config required")
+		}
+		var err error
+		session, err = openLocal(*state, role)
+		if err != nil {
+			return err
+		}
+		if *project != "" {
+			session.project = *project
+		}
 	}
 	defer session.client.Close()
 	result, err := action(ctx, session)

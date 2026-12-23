@@ -12,6 +12,7 @@ import (
 	"syscall"
 
 	"github.com/gonz0w/codevium/internal/serverclient"
+	"github.com/gonz0w/codevium/internal/source"
 )
 
 func run(ctx context.Context, args []string, out, diagnostic io.Writer) error {
@@ -28,10 +29,10 @@ func run(ctx context.Context, args []string, out, diagnostic io.Writer) error {
 		return prepare(args[1:], out, diagnostic)
 	}
 	if len(args) == 0 {
-		return errors.New("use codevium-client prepare-revision|prepare-workflow|prepare-profile, or projects|receipt|blob|upload|workflow|fetch-revision|worker-result|worker-artifact --config PRIVATE_FILE")
+		return errors.New("use codevium-client prepare-revision|prepare-workflow|prepare-profile, or projects|project|receipt|blob|upload|workflow|fetch-revision|worker-result|worker-artifact --config PRIVATE_FILE")
 	}
 	mode := args[0]
-	if mode != "projects" && mode != "receipt" && mode != "blob" && mode != "upload" && mode != "workflow" && mode != "fetch-revision" && mode != "worker-result" && mode != "worker-artifact" {
+	if mode != "project" && mode != "projects" && mode != "receipt" && mode != "blob" && mode != "upload" && mode != "workflow" && mode != "fetch-revision" && mode != "worker-result" && mode != "worker-artifact" {
 		return errors.New("unsupported client command")
 	}
 	f := flag.NewFlagSet(mode, flag.ContinueOnError)
@@ -44,6 +45,8 @@ func run(ctx context.Context, args []string, out, diagnostic io.Writer) error {
 	var expires *int64
 	var job, digest, profile *string
 	switch mode {
+	case "project":
+		project = f.String("project", "", "project ID")
 	case "projects":
 		limit = f.Int("limit", 16, "page size 1..32")
 		after = f.String("after", "", "last project ID")
@@ -81,6 +84,9 @@ func run(ctx context.Context, args []string, out, diagnostic io.Writer) error {
 	if *path == "" || f.NArg() != 0 {
 		return errors.New("private --config required; positional arguments unsupported")
 	}
+	if mode == "project" && !source.ValidID(*project, 32) {
+		return errors.New("project ID required")
+	}
 	if mode == "fetch-revision" && *destination == "" {
 		return errors.New("explicit fresh --out directory required")
 	}
@@ -106,6 +112,23 @@ func run(ctx context.Context, args []string, out, diagnostic io.Writer) error {
 	}
 	defer client.Close()
 	switch mode {
+	case "project":
+		after := ""
+		for {
+			page, inc, err := client.Projects(ctx, 32, after)
+			if err != nil {
+				return err
+			}
+			for _, p := range page.Projects {
+				if p.ID == *project {
+					return json.NewEncoder(out).Encode(map[string]any{"current_incarnation": inc, "project": p})
+				}
+			}
+			if page.NextCursor == nil || *page.NextCursor <= after {
+				return errors.New("project unavailable")
+			}
+			after = *page.NextCursor
+		}
 	case "projects":
 		page, inc, err := client.Projects(ctx, *limit, *after)
 		if err != nil {

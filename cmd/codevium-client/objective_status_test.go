@@ -27,7 +27,7 @@ import (
 )
 
 func TestLocalStatusUsesReadOnlyScopedInspection(t *testing.T) {
-	for _, scenario := range []string{"ready", "running", "complete", "foreign", "version", "task-version", "incarnation", "missing", "unknown", "omitted-null"} {
+	for _, scenario := range []string{"ready", "running", "complete", "foreign", "version", "task-version", "incarnation", "missing", "unknown", "omitted-null", "remote-task", "remote-foreign", "remote-baseline", "remote-version"} {
 		t.Run(scenario, func(t *testing.T) {
 			state, err := filepath.EvalSymlinks(t.TempDir())
 			if err != nil {
@@ -58,6 +58,11 @@ func TestLocalStatusUsesReadOnlyScopedInspection(t *testing.T) {
 			work := localWork{Schema: "codevium.local-work/v1", Project: project, Objective: strings.Repeat("d", 32), Baseline: strings.Repeat("e", 64), Tree: strings.Repeat("f", 64), TaskA: strings.Repeat("1", 32), TaskB: strings.Repeat("2", 32)}
 			save("work.json", canonical(work))
 
+			remote := strings.HasPrefix(scenario, "remote-")
+			kind, id := "objective", work.Objective
+			if remote {
+				kind, id = "task", work.TaskA
+			}
 			calls := 0
 			server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				calls++
@@ -75,7 +80,7 @@ func TestLocalStatusUsesReadOnlyScopedInspection(t *testing.T) {
 					Kind   string `json:"kind"`
 					Offset int    `json:"offset"`
 				}
-				if source.DecodeCanonical(c.Payload, &p) != nil || c.Action != "inspect" || p.ID != work.Objective || p.Kind != "objective" ||
+				if source.DecodeCanonical(c.Payload, &p) != nil || c.Action != "inspect" || p.ID != id || p.Kind != kind ||
 					c.ObjectiveID == nil || *c.ObjectiveID != work.Objective || c.TaskID != nil || c.BaseRevision != nil || c.ExpectedVersion != 0 || c.WorkerEpoch != 0 {
 					t.Error("incorrect inspection")
 				}
@@ -111,6 +116,20 @@ func TestLocalStatusUsesReadOnlyScopedInspection(t *testing.T) {
 				if scenario == "omitted-null" {
 					reply.Data = []byte(fmt.Sprintf(`{"objective":%q,"state":"ready","version":1}`, work.Objective))
 				}
+				if remote {
+					task, baseline := work.TaskA, work.Baseline
+					if scenario == "remote-foreign" {
+						task = work.TaskB
+					}
+					if scenario == "remote-baseline" {
+						baseline = strings.Repeat("0", 64)
+					}
+					reply.Versions.Task = 2
+					if scenario == "remote-version" {
+						reply.Versions.Task++
+					}
+					reply.Data = canonical(map[string]any{"task_id": task, "objective_id": work.Objective, "source_revision": baseline, "version": 2, "state": "owned"})
+				}
 				body := canonical(reply)
 				w.Header().Set("Content-Type", "application/json")
 				w.Header().Set("Codevium-Incarnation", incarnation)
@@ -125,8 +144,12 @@ func TestLocalStatusUsesReadOnlyScopedInspection(t *testing.T) {
 			save("controller.json", canonical(serverclient.Configuration{Schema: "codevium.client-config/v1", Endpoint: server.URL, ClientCertificate: filepath.Join(state, "agent.crt"), ClientKey: filepath.Join(state, "agent.key"), RootCA: roots}))
 			save("installation.json", canonical(installation{Project: project, Incarnation: incarnation, Profiles: map[string]string{"controller": filepath.Join(state, "controller.json")}, Server: server.URL}))
 			var out bytes.Buffer
-			err = run(context.Background(), []string{"local", "status", "--state", state, "--work", filepath.Join(state, "work.json")}, &out, io.Discard)
-			success := scenario == "ready" || scenario == "running" || scenario == "complete"
+			args := []string{"local", "status", "--state", state, "--work", filepath.Join(state, "work.json")}
+			if remote {
+				args = []string{"local", "task-status", "--config", filepath.Join(state, "controller.json"), "--project", project, "--incarnation", incarnation, "--agent", "agent-a", "--work", filepath.Join(state, "work.json")}
+			}
+			err = run(context.Background(), args, &out, io.Discard)
+			success := scenario == "remote-task" || scenario == "ready" || scenario == "running" || scenario == "complete"
 			if (err == nil) != success || !success && out.Len() != 0 {
 				t.Fatal("unverified status result", out.String(), err)
 			}

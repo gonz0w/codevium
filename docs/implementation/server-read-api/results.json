@@ -1,8 +1,8 @@
 {
   "schema": "codevium.server-read-evidence/v1",
-  "date": "2026-11-29",
+  "date": "2026-12-23",
   "source_archive_base": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
-  "primary_run": "35e625baf58c44179447839fd0ab362c",
+  "primary_run": "3825d0f6434849a5b9b51b8db6440623",
   "runs": [
     {
       "run": "223ed25ed11f410fa7c94b3514cc6977",
@@ -2372,6 +2372,56 @@
         "conservative_api_peak_sum_bytes": 420167680
       },
       "resource_evidence_accepted": true
+    },
+    {
+      "run": "b5c7518076da41f5abe7cfab38f8bcb4",
+      "result": {
+        "passed": false,
+        "scope": "actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17",
+        "error": "owned PostgreSQL setup failed",
+        "cleanup_error": "RuntimeError",
+        "ownership": "UNKNOWN; retain all evidence; no automatic retry or disposal"
+      },
+      "resource_evidence_accepted": false,
+      "resource_review": "Podman VM stopped before the first disk check. No test started. After restart container and volume existence both returned 1 and the private directory was absent."
+    },
+    {
+      "run": "3825d0f6434849a5b9b51b8db6440623",
+      "result": {
+        "passed": true,
+        "scope": "actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17",
+        "returncode": 0,
+        "measured_seconds": 16.43385066697374,
+        "final_owned_data_bytes": 135742278,
+        "database_cgroup_peak_bytes": 352854016,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 225468416,
+            "2": 150302720,
+            "1": 19464192
+          },
+          "control_kernel_high_water_bytes": 185720832,
+          "conservative_api_peak_sum_bytes": 395235328
+        }
+      },
+      "resource_evidence_accepted": true,
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 225468416,
+          "2": 150302720,
+          "1": 19464192
+        },
+        "control_kernel_high_water_bytes": 185720832,
+        "conservative_api_peak_sum_bytes": 395235328
+      }
     }
   ],
   "complete_BS_tests_passed": [],

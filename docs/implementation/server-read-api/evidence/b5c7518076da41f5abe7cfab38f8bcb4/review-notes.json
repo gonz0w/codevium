@@ -1,0 +1,4 @@
+{
+  "failure": "RuntimeError: VM command failed: Error: vm \"podman-machine-default\" is not running",
+  "resolution": "Podman VM stopped before the first disk check. No test started. After restart container and volume existence both returned 1 and the private directory was absent."
+}
