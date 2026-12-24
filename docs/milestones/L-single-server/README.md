@@ -123,3 +123,19 @@ on L02 project discovery and the L04 workstation branch, following the
 * TDD. Compare CLI and browser values on the FreeBSD guest. Test anonymous,
   revoked, foreign, blank, failed, blocked, repaired, stale and disconnected
   views. Exercise escaping, keyboard access and fallback without scripting.
+
+## L06 · Integrated rehearsal
+
+Admitted 2026-12-24 for [#117](https://github.com/gonz0w/codevium/issues/117)
+on the signed L05 candidate. This is a qualification exercise.
+
+* PRD. Decide whether the owner can pilot one private project while keeping
+  Git authoritative and preserving all committed work and access decisions.
+* EDD. Freeze the signed inputs and [operator plan](../../implementation/freebsd-rehearsal.md).
+  Keep service, owner, clients and isolated workers separate. Stop writes
+  for a cold backup. Keep the latest signed epoch and backup hash outside
+  the guest. Fence the old guest before starting a clean recovery target.
+* TDD. Compare two authorized projects, denial after revocation, exact
+  receipts, signed members, export inventories and bytes across service
+  restart, reboot, recovery, downgrade and re-upgrade. Hold on missing
+  evidence, time overruns, stale authority or ambiguous ownership.
