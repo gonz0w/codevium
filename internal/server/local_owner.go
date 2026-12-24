@@ -29,7 +29,8 @@ func ProjectRequest(previous, issuer []byte, action, target, name, role string, 
 		if name == "" || target != "" || role != "" {
 			return nil, deny
 		}
-		project, err := source.NewID()
+		var project string
+		project, err = source.NewID()
 		if err != nil {
 			return nil, err
 		}
