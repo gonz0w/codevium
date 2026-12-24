@@ -27,7 +27,7 @@ import (
 )
 
 func TestLocalStatusUsesReadOnlyScopedInspection(t *testing.T) {
-	for _, scenario := range []string{"ready", "running", "complete", "foreign", "version", "task-version", "incarnation", "missing", "unknown", "omitted-null", "remote-task", "remote-foreign", "remote-baseline", "remote-version"} {
+	for _, scenario := range []string{"ready", "running", "validating", "complete", "foreign", "version", "task-version", "incarnation", "missing", "unknown", "omitted-null", "remote-task", "remote-foreign", "remote-baseline", "remote-version"} {
 		t.Run(scenario, func(t *testing.T) {
 			state, err := filepath.EvalSymlinks(t.TempDir())
 			if err != nil {
@@ -85,8 +85,8 @@ func TestLocalStatusUsesReadOnlyScopedInspection(t *testing.T) {
 					t.Error("incorrect inspection")
 				}
 				status := wire.ObjectiveStatus{Objective: work.Objective, State: "ready", Version: 1}
-				if scenario == "running" {
-					status.State = "running"
+				if scenario == "running" || scenario == "validating" {
+					status.State = scenario
 					status.Version = 2
 				}
 				if scenario == "complete" {
@@ -149,7 +149,7 @@ func TestLocalStatusUsesReadOnlyScopedInspection(t *testing.T) {
 				args = []string{"local", "task-status", "--config", filepath.Join(state, "controller.json"), "--project", project, "--incarnation", incarnation, "--agent", "agent-a", "--work", filepath.Join(state, "work.json")}
 			}
 			err = run(context.Background(), args, &out, io.Discard)
-			success := scenario == "remote-task" || scenario == "ready" || scenario == "running" || scenario == "complete"
+			success := scenario == "remote-task" || scenario == "ready" || scenario == "running" || scenario == "validating" || scenario == "complete"
 			if (err == nil) != success || !success && out.Len() != 0 {
 				t.Fatal("unverified status result", out.String(), err)
 			}

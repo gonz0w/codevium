@@ -84,6 +84,8 @@ closed. Do not discard the journal to retry an uncertain effect. Inspect
 receipts before recovery. An expired uncommitted operation can require
 operator reconciliation. This is a single-controller trial.
 
+For two-agent editing and recovery see [the workstation procedure](freebsd-agents.md).
+
 ## Export an accepted revision
 
 After signed acceptance, use the original verifier profile. Keep its

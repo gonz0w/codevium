@@ -317,7 +317,7 @@ func inspectRevision(id string) map[string]any {
 
 func runLocalWorkflow(ctx context.Context, args []string, out, diagnostic io.Writer) error {
 	if len(args) == 0 {
-		return errors.New("use codevium-client local git-import|git-export|onboard|status|task-status|claim|propose|recover-proposal|validate|checkout|release|verify-acceptance")
+		return errors.New("use codevium-client local git-import|git-export|onboard|status|task-status|claim|checkpoint|propose|recover-proposal|validate|checkout|release|verify-acceptance")
 	}
 	mode := args[0]
 	f := flag.NewFlagSet("local "+mode, flag.ContinueOnError)
@@ -344,6 +344,7 @@ func runLocalWorkflow(ctx context.Context, args []string, out, diagnostic io.Wri
 		}
 	case "task-status":
 		agent := f.String("agent", "", "task slot agent-a or agent-b")
+		repair := f.String("repair", "", "repair task ID returned by validation")
 		caller := f.String("as", "controller", "installed client role")
 		receipt := f.String("receipt", "", "optional publication request for this agent")
 		if err := f.Parse(args[1:]); err != nil {
@@ -351,6 +352,9 @@ func runLocalWorkflow(ctx context.Context, args []string, out, diagnostic io.Wri
 		}
 		if (*agent != "agent-a" && *agent != "agent-b") || !slices.Contains([]string{"controller", "agent-a", "agent-b", "verifier"}, *caller) {
 			return errors.New("invalid task or client role")
+		}
+		if err := validateRepairFlag(f, *repair); err != nil {
+			return err
 		}
 		role = *caller
 		action = func(ctx context.Context, s localSession) (any, error) {
@@ -362,17 +366,23 @@ func runLocalWorkflow(ctx context.Context, args []string, out, diagnostic io.Wri
 			if *agent == "agent-b" {
 				id = w.TaskB
 			}
+			if *repair != "" {
+				id = *repair
+			}
 			r, err := s.send(ctx, "inspect", w.Objective, nil, nil, 0, 0, map[string]any{"kind": "task", "id": id, "offset": 0})
 			if err != nil {
 				return nil, err
 			}
 			var task struct {
-				Task      string `json:"task_id"`
-				Baseline  string `json:"source_revision"`
-				Objective string `json:"objective_id"`
-				Version   int64  `json:"version"`
+				Task       string `json:"task_id"`
+				Baseline   string `json:"source_revision"`
+				Objective  string `json:"objective_id"`
+				Version    int64  `json:"version"`
+				Checkpoint struct {
+					Role string `json:"role"`
+				} `json:"checkpoint"`
 			}
-			if r.Incarnation != s.incarnation || r.Category != "ok" || json.Unmarshal(r.Data, &task) != nil || task.Task != id || task.Baseline != w.Baseline || task.Objective != w.Objective || task.Version < 1 || task.Version != r.Versions.Task {
+			if r.Incarnation != s.incarnation || r.Category != "ok" || json.Unmarshal(r.Data, &task) != nil || task.Task != id || task.Baseline != w.Baseline || task.Objective != w.Objective || task.Version < 1 || task.Version != r.Versions.Task || (*repair != "" && task.Checkpoint.Role != "repair") {
 				return nil, errors.New("task observation is unverified")
 			}
 			var result *recoveredProposal
@@ -380,7 +390,7 @@ func runLocalWorkflow(ctx context.Context, args []string, out, diagnostic io.Wri
 				if !source.ValidID(*receipt, 32) || role != *agent {
 					return nil, errors.New("select original publishing agent and request")
 				}
-				proof, err := recoverLocalProposal(ctx, s, w, role, "", *receipt)
+				proof, err := recoverLocalProposal(ctx, s, w, role, *repair, *receipt)
 				if err != nil {
 					return nil, err
 				}
@@ -396,7 +406,15 @@ func runLocalWorkflow(ctx context.Context, args []string, out, diagnostic io.Wri
 			}
 			return inspectLocalObjective(ctx, s, w)
 		}
-	case "claim":
+	case "claim", "checkpoint":
+		var expired bool
+		var receipt, progress string
+		if mode == "claim" {
+			f.BoolVar(&expired, "expired", false, "reclaim your expired assignment after inspecting its current fence")
+		} else {
+			f.StringVar(&receipt, "resume-claim", "", "latest claim or checkpoint request ID")
+			f.StringVar(&progress, "progress", "", "non-secret progress summary (1-512 bytes)")
+		}
 		agent := f.String("agent", "", "agent-a or agent-b")
 		repair := f.String("repair", "", "repair task ID returned by validation")
 		if err := f.Parse(args[1:]); err != nil {
@@ -414,7 +432,10 @@ func runLocalWorkflow(ctx context.Context, args []string, out, diagnostic io.Wri
 			if err != nil {
 				return nil, err
 			}
-			return claimLocalTask(ctx, s, w, role, *repair)
+			if mode == "checkpoint" {
+				return checkpointLocalTask(ctx, s, w, role, *repair, receipt, progress)
+			}
+			return claimLocalTask(ctx, s, w, role, *repair, expired)
 		}
 	case "propose":
 		agent := f.String("agent", "", "agent-a or agent-b")
@@ -423,7 +444,7 @@ func runLocalWorkflow(ctx context.Context, args []string, out, diagnostic io.Wri
 		reads := f.String("reads", "", "comma-separated source dependency paths")
 		intent := f.String("intent", "Publish agent change", "change intent")
 		repair := f.String("repair", "", "repair task ID returned by validation")
-		resumeClaim := f.String("resume-claim", "", "successful claim request ID for interruption before publication; resolve any sent publication by its original request receipt")
+		resumeClaim := f.String("resume-claim", "", "latest claim or checkpoint request ID for interruption before publication; resolve any sent publication by its original request receipt")
 		action = func(ctx context.Context, s localSession) (any, error) {
 			w, err := loadWork(*work, s.project)
 			if err != nil {
@@ -506,7 +527,7 @@ func runLocalWorkflow(ctx context.Context, args []string, out, diagnostic io.Wri
 			return s.client.FetchLocalRevision(ctx, s.project, body, *dir)
 		}
 	default:
-		return errors.New("use codevium-client local git-import|git-export|onboard|status|task-status|claim|propose|recover-proposal|validate|checkout|release|verify-acceptance")
+		return errors.New("use codevium-client local git-import|git-export|onboard|status|task-status|claim|checkpoint|propose|recover-proposal|validate|checkout|release|verify-acceptance")
 	}
 	if !f.Parsed() {
 		if err := f.Parse(args[1:]); err != nil {
@@ -516,7 +537,7 @@ func runLocalWorkflow(ctx context.Context, args []string, out, diagnostic io.Wri
 	if *work == "" || f.NArg() != 0 {
 		return errors.New("work file required")
 	}
-	if *project != "" && (!source.ValidID(*project, 32) || !slices.Contains([]string{"git-import", "git-export", "onboard", "status", "task-status", "claim", "propose", "recover-proposal", "checkout"}, mode)) {
+	if *project != "" && (!source.ValidID(*project, 32) || !slices.Contains([]string{"git-import", "git-export", "onboard", "status", "task-status", "claim", "checkpoint", "propose", "recover-proposal", "checkout"}, mode)) {
 		return errors.New("invalid or unsupported project selection")
 	}
 	var session localSession

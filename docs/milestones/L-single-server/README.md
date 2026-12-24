@@ -86,3 +86,21 @@ Scope is one snapshot under existing B02 project authority and source bounds.
   secrets, replay, changed selection, nonempty destinations, receipt mismatch
   and continuing work in Git. Use the disposable L01 guest, a focused
   validation only and no provider or L06 run. Track history under G03.
+
+## L04 · Two agents and recovery
+
+Admitted 2026-12-23 by the assigned agent for [#115](https://github.com/gonz0w/codevium/issues/115)
+on the L03 snapshot candidate and existing B02 task and validation contracts.
+
+* PRD. Two workstation agents can checkpoint and resume work from one
+  imported baseline. The operator can identify a conflict, validate a repair
+  and recover the signed result after reconnect.
+* EDD. Keep each agent's credentials and saved commands separate. Match
+  the committed claim or checkpoint against live task ownership. Explicit
+  reclaim uses the observed expired fence and leaves the atomic decision
+  to PostgreSQL. Retain the exact request or composition on interruption.
+  Run the Linux ARM64 build and HTTP oracle outside the FreeBSD service.
+* TDD. Exercise changed and expired ownership, wrong receipts, unavailable
+  worker inputs, disjoint edits, conflicting writes, an independently
+  checked repair and verification after service restart on the L01 guest.
+  Track native execution separately under #60.
