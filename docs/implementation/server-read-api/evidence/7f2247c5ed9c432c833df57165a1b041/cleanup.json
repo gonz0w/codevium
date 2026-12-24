@@ -1,0 +1,5 @@
+{
+  "container_absent": true,
+  "volume_absent": true,
+  "image_retained": "docker.io/library/postgres@sha256:89f747171c4b0af0eacf5984550060be79786dbe286eb60cfa691d79d1e8b23f"
+}

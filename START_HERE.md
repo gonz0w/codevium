@@ -27,8 +27,10 @@ queue fix. The [combined local run](docs/implementation/production-server.md#con
 added 1,800 real builds, signed acceptance, synthetic delivery and contention.
 Two [saturation runs](docs/implementation/production-server.md#worker-fairness-and-recovery-during-drain)
 each drained 400 jobs across 200 projects in under 92 seconds, including a
-worker loss and API restart. Investigate the isolated preflight TLS failure
-and extend recovery to in-flight work, database loss and independent restore
+worker loss and API restart. Two [fault runs](docs/implementation/production-server.md#compiler-and-database-loss-during-drain)
+also exercised live compiler interruption and PostgreSQL loss. A delayed
+reply reproduced the TLS symptom. The original outcome remains unknown.
+Continue with uncertain claims, client loss and independent restore
 before claiming capacity under
 [ADR 0016](docs/adr/0016-production-server-priority.md).
 

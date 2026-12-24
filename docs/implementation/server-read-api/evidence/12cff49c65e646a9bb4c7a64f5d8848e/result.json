@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "scope": "Trusted Go builds and synthetic observed delivery with leased agents in the Linux test API. Partial CV-T17 only.",
+  "owned_data_cap_bytes": 25769803776,
+  "postgres_peak_limit_bytes": 8589934592,
+  "returncode": 0,
+  "measured_seconds": 127.23514758294914,
+  "final_owned_data_bytes": 1063893163,
+  "database_cgroup_peak_bytes": 2083057664,
+  "database_memory_events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0,
+    "sock_throttled": 0
+  },
+  "native_process_resources": {
+    "api_kernel_high_water_bytes": {
+      "3": 96272384,
+      "2": 162066432,
+      "1": 163536896
+    },
+    "control_kernel_high_water_bytes": 96272384,
+    "conservative_api_peak_sum_bytes": 421875712
+  }
+}

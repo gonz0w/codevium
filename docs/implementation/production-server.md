@@ -975,3 +975,77 @@ additional loss boundaries including running compiler custody, uncertain
 claims, interruption of live client traffic, database loss under load,
 independent restore and the complete production workload. Native FreeBSD
 and real provider execution remain separate gates.
+
+## Compiler and database loss during drain
+
+Two runs of the [recovery workload](governed-load.md#recovery-while-draining-the-queue)
+used the same Linux ARM64 guest profile, PostgreSQL 18.6, pinned Go 1.27.5
+and identical test inputs. Both completed 400 unique signed acceptances
+and synthetic observations across 200 projects, counted 401 claims, freed
+400 slots and rejected the stale promotion. The busiest project started
+with 100 jobs. Both overflow requests returned 429 without effects.
+
+| Observation | [First pass](server-read-api/evidence/77bba248a6184288b598fac1f038be3d/contracts.stdout) | [Repeat](server-read-api/evidence/f6b333d6b9a44c6b956fd2be50e2f680/contracts.stdout) |
+| --- | ---: | ---: |
+| Replacement completion after controller loss | 31.582 s | 31.995 s |
+| API restart to original receipt | 51.47 ms | 55.23 ms |
+| PostgreSQL kill to verified durable progress | 649 ms | 693 ms |
+| Receipt stream exact / HTTP 503 | 3 / 4 | 4 / 4 |
+| Drain from first enqueue | 112.063 s | 111.852 s |
+| Maximum opportunity gap | 200 | 200 |
+| Jobs by runner identity | 104/99/89/108 | 108/95/95/102 |
+| HTTP calls including probes | 2,427 | 2,428 |
+| Execution group CPU seconds | 217.129 | 248.559 |
+| Execution group peak bytes | 1,273,282,560 | 1,204,203,520 |
+| PostgreSQL peak bytes across both lifetimes | 2,139,348,992 | 2,005,975,040 |
+| Final database bytes | 1,913,070,443 | 1,913,250,667 |
+
+The test coordinator killed the controller with its compiler present,
+reaped the Go driver and compiler and found no remaining process group.
+The replacement was refused before expiry. It finished at epoch 2 after
+219 and 218 other deliveries. This demonstrates explicit test-coordinator
+cleanup on Linux. It does not establish autonomous worker custody.
+
+At database loss, 32 jobs had finished, 351 were ready and 17 were active
+in the database. Sixteen had uploaded artifacts awaiting verification
+and one was the interrupted claim. The server had a blocked 4 MiB PUT
+and ongoing receipt reads. The PUT and both offline API probes returned
+503. All 615 successful request rows matched their pre-crash digest in
+each run. The interrupted write left neither a receipt nor a blob. After
+confirming rollback the test issued it once more and read the committed
+receipt and bytes through the peer. Neither execution nor database
+cgroups recorded an OOM kill.
+
+### Diagnosing the missing TLS response
+
+Before filling each queue we delayed a single committed 4 MiB upload's
+reply beyond the unchanged five-second write timeout. After 5.105 and
+5.104 seconds the client reported `local error: tls: bad record MAC`
+on a reused connection, with the request written and no HTTP response
+byte. A fresh peer lookup found the committed receipt and all original
+bytes both times. We did not retry the upload.
+
+This reproduces a plausible explanation for the [earlier failure](server-read-api/evidence/a6f338d711f34c5ab7734b95b3f06402/contracts.stdout).
+In Go 1.27.5, `crypto/tls.Conn.writeRecordLocked` encrypts and advances
+the record sequence before the socket write. If that write times out,
+`closeNotify` can send an alert with a fresh deadline and a later
+sequence than the peer expects. This can look like failed authentication
+of the next record. The earlier run lacked server-side timing and a
+receipt readback. Its trigger and commit outcome remain unknown.
+
+The [first fault attempt](server-read-api/evidence/7f2247c5ed9c432c833df57165a1b041/result.json)
+remains failed. The Go test finished, but the database was down before
+the final resource sample. Starting its monitor in a separate transient
+scope kept it alive through measurement. Both passing runs include
+the final sample and verified cleanup. The [mixed preflight](server-read-api/evidence/12cff49c65e646a9bb4c7a64f5d8848e/result.json)
+verified 60,000 responses, 2,000 live leases and 90 deliveries in its
+separate 90-second scheduled window. [Publication and recovery](server-read-api/evidence/67c2882e721045369b4986ade84271b7/result.json)
+also passed. The five attempts used 593.85 measured seconds. Including
+the preceding 11 attempts brings the total to 1,538.83 of 2,400 seconds,
+leaving 861.17 seconds.
+
+[B02 #51](https://github.com/gonz0w/codevium/issues/51) remains open.
+These tests exercise finite queues, trusted builds, synthetic delivery
+and same-volume crash recovery. Uncertain claims, client process loss,
+independent protected restore with current authority and fencing, and
+the full sustained workload with failures remain unqualified.
