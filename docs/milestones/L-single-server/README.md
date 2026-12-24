@@ -104,3 +104,22 @@ on the L03 snapshot candidate and existing B02 task and validation contracts.
   worker inputs, disjoint edits, conflicting writes, an independently
   checked repair and verification after service restart on the L01 guest.
   Track native execution separately under #60.
+
+## L05 · Read-only workstation console
+
+Admitted 2026-12-24 by the assigned agent for [#116](https://github.com/gonz0w/codevium/issues/116)
+on L02 project discovery and the L04 workstation branch, following the
+[R12 console design](../../research/qualification/console.md).
+
+* PRD. An owner can review visible projects and a selected work file,
+  inspect assignment and validation progress, compare revision changes and
+  check a receipt. The CLI remains responsible for mutations.
+* EDD. Serve HTML from the workstation client on IPv4 loopback with a
+  separate browser password. Scope every request to one pinned incarnation
+  and one mTLS identity. Use public discovery, inspection and receipt
+  reads. Keep keys, raw checkpoint text and source bytes out of HTML.
+  Prefer ordinary links and optionally refresh details with locally pinned
+  HTMX. No public web service, database access or new project authority.
+* TDD. Compare CLI and browser values on the FreeBSD guest. Test anonymous,
+  revoked, foreign, blank, failed, blocked, repaired, stale and disconnected
+  views. Exercise escaping, keyboard access and fallback without scripting.

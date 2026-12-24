@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-24",
+  "sha256": {
+    "client": "4ea6178ff5f956b9f9d3f826dbb9e8035bc8b005dfb458ebfa85fd5cc82e180d",
+    "freebsd.tar.gz": "e540f9a99f30d1c5cb38bdc66ab759370145a4695bf44a70563a4021df57080f",
+    "htmx.min.js": "22283ef68cb7545914f0a88a1bdedc7256a703d1d580c1d255217d0a50d31313",
+    "vm-tool.json": "6634138327a00d7c178c4f5d400800b7175736a3f0b3d07ded63fc31377e8c19",
+    "vm-build.cpio.gz": "93ae1d55fc156360d0f54695c10ad1fb9cd0ac4d3f4b69aae1e38aa6b88515ae",
+    "vm-test.cpio.gz": "be44e0810d5a26dcd1bec1a6f6f2fd8f09d8c0b38e5d1027718c7707352ea6e6",
+    "vmlinuz-virt": "4ac63d06e6cf5820905ffa7741292cfbe90fb0cf1edba4c42e871f6daf699437"
+  },
+  "inventory": "e8b7076160227a0baaef5536a54cca9a4617f04954931b3d12ef30c00f3bd326",
+  "checks": [
+    {
+      "body": "updated\n",
+      "id": "health",
+      "method": "GET",
+      "path": "/healthz",
+      "status": 200
+    },
+    {
+      "body": "ready\n",
+      "id": "ready",
+      "method": "GET",
+      "path": "/ready",
+      "status": 200
+    }
+  ],
+  "overlap": {
+    "commit": "09188e7a657209ecd774aacbb449523124bde229",
+    "baseline": "a933ec81352130cc24bad3b641802c91af4c30caa594d844e27c42d8697401c5",
+    "objective": "6376f4d287576b4fb897c1df89b375fe",
+    "members": [
+      "2a4e1fb0c51bb3b829a7f93e98a55bc147c61cb1cb2d88ff9e19d7d0fae22f29",
+      "0fa95ef5de14027b1f1d4f00a3afa16ff78cc2d61016c0df14714e8c62637654"
+    ],
+    "conflict": {
+      "conflict": "overlapping-writes",
+      "repair": "a10507da9d783b2616c2be0368d04f36",
+      "receipt": "8b6a687c5406c53d2d8fd7964921c2a7",
+      "version": 2
+    },
+    "verified": {
+      "revision": "91eecbab939f146af556d61f8b47a896ccf76bb517afbaf0b11edc5c7b4e5684",
+      "receipt": "6778e5aedf094ab6208698b9cc416d89",
+      "evidence": "c8586cf14c9fdd711031da960e41664a38434ff28aca77d6cefb71fe3a2978c5",
+      "composition": "da4643ad75dc8602afaff1005283260ca9b50cd10a55e91374afd38851676d01",
+      "tree": "03e06dcbc73759c43ca1b38ed0ce8b75bf2980a10f69dd438792eb93113121c2",
+      "artifact": "e107f4c86dd11c358c8407f1ae3b4328a2a8fe1ae88186aa204f888d08246fbb",
+      "artifact_sha256": "3e9fd9badae45f371c64112dd8e192094ff866ef1a1a31a5509d75581b35d4ba",
+      "members": [
+        "c78a17b68308720343e865e27d6eb24fb2e0c5000649a18b053552e3be91f3d6"
+      ],
+      "required": [
+        "health",
+        "ready"
+      ],
+      "source_verified": true,
+      "members_verified": true
+    },
+    "receipt_sha256_before_and_after_restart": "72db2595c6f81417ac3fef4c464ac1d2449a7c868ca3948befcedca22b7ec4f5"
+  },
+  "disjoint": {
+    "commit": "1233ed0a5276c2c5a2335fe366b69624dfb13dc0",
+    "baseline": "507a31253472821f1c13f7610a2e73d16482b49624885cb0668b23a8f29c04ba",
+    "objective": "b06d12f0106c2905c1b2d4a72fe8bdd0",
+    "members": [
+      "54e7eb1403a59a6c052ccaa7e0a6495038ae2475ec624281ec20ac6cee2b998f",
+      "0dfa2566972a5595e70e015224449351929794dc183fc77167f828a83b351d6d"
+    ],
+    "failure": {
+      "composition": "3a318a3872d10043dbc8db722d0020de85cfe018e51e710d25d0577b161898fd",
+      "evidence": "c06f5fa85f12bb4a2414cdf1eec87bbfc35e741b7f1c2d7927eb7105bc7ce361",
+      "repair": "87bfb3e05c3cdc01510463a409fb2bba",
+      "receipt": "8d23b6c4a5690313c101916ef1b1ee85"
+    },
+    "status": {
+      "objective": "b06d12f0106c2905c1b2d4a72fe8bdd0",
+      "state": "running",
+      "version": 3,
+      "accepted_revision": null
+    }
+  }
+}

@@ -172,3 +172,5 @@ contract](server-read-api/evidence/5ce06bcefb25431289d59dacfd5a5dde/result.json)
 passed. The contract ran on Linux ARM64 in 14.28 seconds and confirmed
 lab cleanup. The developer Podman machine stopped. No physical host,
 provider, full qualification or L06 rehearsal was involved.
+
+See the [read-only workstation console](freebsd-console.md) for browser inspection.

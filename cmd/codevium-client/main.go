@@ -16,6 +16,9 @@ import (
 )
 
 func run(ctx context.Context, args []string, out, diagnostic io.Writer) error {
+	if len(args) > 0 && args[0] == "console" {
+		return runConsole(ctx, args[1:], out, diagnostic)
+	}
 	if len(args) > 0 && args[0] == "git-plan" {
 		return gitPlan(ctx, args[1:], out, diagnostic)
 	}
