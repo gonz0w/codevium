@@ -25,13 +25,18 @@ support is implemented yet.
 The local workflow includes independent VM validation, signed acceptance, and
 retrieval of the accepted revision after restart.
 
-**Production priority:** [B01 is admitted](docs/milestones/B-production-server/admission.md)
+**Next milestone** — [Single-server alpha](docs/backlog/README.md#single-server-alpha).
+Run Codevium privately on one FreeBSD amd64 server, try a copy of an existing Go project
+and verify that its work can be recovered and exported before switching over.
+Start with [service installation](https://github.com/gonz0w/codevium/issues/112).
+
+**Production baseline:** [B01 is admitted](docs/milestones/B-production-server/admission.md)
 under ADR 0017. [B02's server capability](docs/implementation/production-server.md)
 provides current mTLS project discovery, verified binary content publication/reads
 and durable receipt recovery through PostgreSQL. Start with the [release queue](docs/backlog/README.md#work-queue).
 The [first-work workflow](docs/milestones/B-production-server/first-workflow.md)
 passed [production-route recovery checks](https://github.com/gonz0w/codevium/issues/59#issuecomment-7677921978).
-Next, [N02](docs/implementation/worker-recovery.md) covers worker recovery
+[N02](docs/implementation/worker-recovery.md) covers worker recovery
 and artifact capacity. Native qualification, full server load and restore
 testing remain open.
 
@@ -66,7 +71,7 @@ An explicitly initialized [eight-builder governed profile](docs/implementation/g
 adds fifty fixed 64-KiB files and eight independent HTTP behaviors; executed
 workload evidence and its unmet numeric throughput target remain separate.
 
-**Current priority:** the first production release must support thousands of
+**Production release target:** the first production release must support thousands of
 active agents across hundreds of repositories. [ADR 0016](docs/adr/0016-production-server-priority.md)
 selects PostgreSQL for server metadata and redirects work to B01/B02 production
 design, implementation and qualification. Completing or further optimizing the

@@ -58,7 +58,8 @@ planning result; implementation and qualification issues remain separate gates.
 
 [ADR 0016](../adr/0016-production-server-priority.md) supersedes the ordering below:
 B01 production architecture/admission and B02 implementation/qualification are
-the immediate integration outcome. CV-024/CV-T17 make high-volume multi-project
+the production baseline. The [single-server alpha](../backlog/README.md#single-server-alpha)
+comes first for private use. CV-024/CV-T17 make high-volume multi-project
 operation a first-release requirement. N01/G01/G03/I01 no longer wait for K05;
 their canonical dependencies now consume B01/B02. Preserve K05's open gates and
 historical evidence. This change reprioritizes work without claiming a completed
@@ -80,6 +81,28 @@ These are dependency gates, not a requirement to serialize unrelated work or
 open a PR per issue. Batch related designs, implementation and evidence around
 working capabilities. Keep future epics at outcome level until their evidence
 supports a detailed design.
+
+## Research for autonomous development
+
+Use the [research questions](../research/questions.md#autonomous-development)
+when preparing each design or qualification plan. The milestone identifies
+where a result can help. Only the prerequisites in the
+[canonical backlog](../backlog/backlog.json) block a study. A study can
+recommend keeping the existing approach. None changes an admitted release gate.
+
+| Roadmap decision | Research input | Evidence to compare |
+|---|---|---|
+| G01 objective and decision history | A01, A02, A06 | Can a successor trace a requirement to its authority, reproduce a design choice and discard outdated advice? |
+| B02 coordination and O01 multi-host work | A03, A07 | At equal budgets, do notices or adaptive allocation reduce the cost of accepted compositions without sacrificing fairness? |
+| G02 release evidence, I01 plans and D01 delivery | A09 | Can an independent check reject a ready service that violates its behavioral contract? |
+| O01 unattended repair | A04, A08 | Does a repaired release stay healthy during overlapping faults, including after worker replacement? |
+| S01 comparative proof | A02, A05, A10 | Does a design or process improvement still help on later changes and unseen failures after charging for maintenance? |
+
+Use the [session service](proving-scenario.md) to connect the studies. An
+expiry rule can guide a cache design, expose a conflicting edit, catch a broken
+deployment and become a regression case for future repairs. Keep independent
+checks at each step. Reuse the scenario without making all ten studies a
+single prerequisite chain.
 
 ## Bootstrap exit scenario
 
