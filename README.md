@@ -31,7 +31,8 @@ and verify that its work can be recovered and exported before switching over.
 Start with [service installation](https://github.com/gonz0w/codevium/issues/112).
 
 [Build and install the FreeBSD amd64 alpha](packaging/freebsd/README.md) ·
-[Local VM evidence](docs/implementation/freebsd-service.md)
+[Local VM evidence](docs/implementation/freebsd-service.md) ·
+[Try a pinned Git snapshot](docs/implementation/git-snapshot.md)
 
 **Production baseline:** [B01 is admitted](docs/milestones/B-production-server/admission.md)
 under ADR 0017. [B02's server capability](docs/implementation/production-server.md)
@@ -117,8 +118,8 @@ bounded implementation; these existing experiments remain test-only fixtures.
 - Native infrastructure planning and reconciliation are product capabilities.
 - Machine interfaces serve agents first, independent of model vendor or location.
 - Keep the factory lean; qualify speed, resource cost and scale with measured workloads.
-- Git import/export is a compatibility research topic. Git is currently used to
-  develop Codevium, without defining its future source model.
+- The alpha supports a pinned Git snapshot and verified accepted source copy.
+  Full history migration and cutover remain open.
 
 The [native forge replacement roadmap](docs/product/forge-replacement.md) maps
 the complete source/work/CI/CD/infrastructure product to issues and an explicit

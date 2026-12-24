@@ -65,3 +65,24 @@ after the L01 guest run. Reuse B02 project management and B03 workflow authority
   Replay a retained creation and compare task identity, baseline, owner,
   lease, checkpoint and result across separate client processes. Reject a
   wrong signer and changed plan. Defer the integrated rehearsal to L06.
+
+## L03 · Reversible Git snapshot pilot
+
+Admitted 2026-12-23 by the assigned agent for [#114](https://github.com/gonz0w/codevium/issues/114)
+after [L02 workstation evidence](../../implementation/freebsd-service.md).
+Scope is one snapshot under existing B02 project authority and source bounds.
+
+* PRD. Preview one local pinned Go commit, import its bytes and modes once
+  for a scoped trial and export an accepted revision with a separate inventory.
+  Git remains authoritative. No hooks, remote access, history or cutover.
+* EDD. Use a trusted Git executable with an isolated repository view of the
+  local object store, no checkout, and the existing Gitleaks tool with default
+  rules on blob bytes. Reject unsupported entries, ambiguous paths and
+  credential indicators before upload. Bind commit and inventory to the
+  publication intent. Retain exact request identities and replay through the
+  public API. Reuse verified revision materialization and acceptance proof.
+* TDD. Independently compare paths, SHA-256, sizes and executable bits against
+  Git. Exercise omitted working changes, hook sentinels, unsupported entries,
+  secrets, replay, changed selection, nonempty destinations, receipt mismatch
+  and continuing work in Git. Use the disposable L01 guest, a focused
+  validation only and no provider or L06 run. Track history under G03.

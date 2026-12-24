@@ -317,7 +317,7 @@ func inspectRevision(id string) map[string]any {
 
 func runLocalWorkflow(ctx context.Context, args []string, out, diagnostic io.Writer) error {
 	if len(args) == 0 {
-		return errors.New("use codevium-client local onboard|status|task-status|claim|propose|recover-proposal|validate|checkout|release|verify-acceptance")
+		return errors.New("use codevium-client local git-import|git-export|onboard|status|task-status|claim|propose|recover-proposal|validate|checkout|release|verify-acceptance")
 	}
 	mode := args[0]
 	f := flag.NewFlagSet("local "+mode, flag.ContinueOnError)
@@ -330,6 +330,11 @@ func runLocalWorkflow(ctx context.Context, args []string, out, diagnostic io.Wri
 	var action func(context.Context, localSession) (any, error)
 	role := "controller"
 	switch mode {
+	case "git-import":
+		action = gitImportCommand(f, work)
+	case "git-export":
+		role = "verifier"
+		action = gitExportCommand(f, work)
 	case "onboard":
 		dir := f.String("source", "", "clean Go project directory")
 		a := f.String("paths-a", ".", "comma-separated allowed paths for agent A")
@@ -478,21 +483,30 @@ func runLocalWorkflow(ctx context.Context, args []string, out, diagnostic io.Wri
 		role = "verifier"
 		action = localAcceptanceCommand(f, work)
 	case "checkout":
-		id := f.String("revision", "", "accepted revision identity")
+		id := f.String("revision", "", "revision identity")
+		commit := f.String("import-commit", "", "Git snapshot commit for initial baseline only")
 		dir := f.String("out", "", "new absolute output directory")
 		action = func(ctx context.Context, s localSession) (any, error) {
 			w, err := loadWork(*work, s.project)
 			if err != nil {
 				return nil, err
 			}
-			_, body, err := s.command("inspect", w.Objective, nil, nil, 0, 0, inspectRevision(*id))
+			objective := w.Objective
+			if *commit != "" {
+				g := gitImport{key: s.incarnation + s.project + *commit}
+				if !source.ValidID(*commit, 40) || *id != w.Baseline || g.id("objective") != w.Objective {
+					return nil, errors.New("selected commit does not match imported baseline")
+				}
+				objective = g.id("seed")
+			}
+			_, body, err := s.command("inspect", objective, nil, nil, 0, 0, inspectRevision(*id))
 			if err != nil {
 				return nil, err
 			}
 			return s.client.FetchLocalRevision(ctx, s.project, body, *dir)
 		}
 	default:
-		return errors.New("use codevium-client local onboard|status|task-status|claim|propose|recover-proposal|validate|checkout|release|verify-acceptance")
+		return errors.New("use codevium-client local git-import|git-export|onboard|status|task-status|claim|propose|recover-proposal|validate|checkout|release|verify-acceptance")
 	}
 	if !f.Parsed() {
 		if err := f.Parse(args[1:]); err != nil {
@@ -502,7 +516,7 @@ func runLocalWorkflow(ctx context.Context, args []string, out, diagnostic io.Wri
 	if *work == "" || f.NArg() != 0 {
 		return errors.New("work file required")
 	}
-	if *project != "" && (!source.ValidID(*project, 32) || !slices.Contains([]string{"onboard", "status", "task-status", "claim", "propose", "recover-proposal", "checkout"}, mode)) {
+	if *project != "" && (!source.ValidID(*project, 32) || !slices.Contains([]string{"git-import", "git-export", "onboard", "status", "task-status", "claim", "propose", "recover-proposal", "checkout"}, mode)) {
 		return errors.New("invalid or unsupported project selection")
 	}
 	var session localSession

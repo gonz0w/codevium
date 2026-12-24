@@ -16,6 +16,9 @@ import (
 )
 
 func run(ctx context.Context, args []string, out, diagnostic io.Writer) error {
+	if len(args) > 0 && args[0] == "git-plan" {
+		return gitPlan(ctx, args[1:], out, diagnostic)
+	}
 	if len(args) > 0 && args[0] == "local" {
 		return runLocalWorkflow(ctx, args[1:], out, diagnostic)
 	}
@@ -29,7 +32,7 @@ func run(ctx context.Context, args []string, out, diagnostic io.Writer) error {
 		return prepare(args[1:], out, diagnostic)
 	}
 	if len(args) == 0 {
-		return errors.New("use codevium-client prepare-revision|prepare-workflow|prepare-profile, or projects|project|receipt|blob|upload|workflow|fetch-revision|worker-result|worker-artifact --config PRIVATE_FILE")
+		return errors.New("use codevium-client git-plan|prepare-revision|prepare-workflow|prepare-profile, or projects|project|receipt|blob|upload|workflow|fetch-revision|worker-result|worker-artifact --config PRIVATE_FILE")
 	}
 	mode := args[0]
 	if mode != "project" && mode != "projects" && mode != "receipt" && mode != "blob" && mode != "upload" && mode != "workflow" && mode != "fetch-revision" && mode != "worker-result" && mode != "worker-artifact" {
