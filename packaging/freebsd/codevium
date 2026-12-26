@@ -1,0 +1,36 @@
+#!/bin/sh
+# SPDX-License-Identifier: BSD-3-Clause
+# PROVIDE: codevium
+# REQUIRE: LOGIN
+# KEYWORD: shutdown
+
+. /etc/rc.subr
+
+name=codevium
+rcvar=codevium_enable
+load_rc_config "$name"
+: "${codevium_enable:=NO}"
+
+# Keep the supervisor PID and log out of the service account's writable tree.
+# TERM to daemon is forwarded to the server, which stops its own PostgreSQL.
+pidfile=/var/run/codevium.pid
+command=/usr/sbin/daemon
+command_args="-c -f -P $pidfile -u codevium -o /var/log/codevium.log -M 600 /usr/local/bin/codevium-server --local-state /var/db/codevium/state"
+required_files="/usr/local/etc/codevium.sha256 /usr/local/bin/codevium-server"
+start_postcmd=codevium_ready
+
+codevium_ready()
+{
+    # Wait for an authenticated response, not just a supervisor PID.
+    for attempt in $(jot 30); do
+        sleep 1
+        check_pidfile "$pidfile" "$command" >/dev/null || break
+        if /usr/bin/su -m codevium -c '/usr/local/bin/codevium-client projects --config /var/db/codevium/state/agent-a.json' >/dev/null 2>&1; then
+            return 0
+        fi
+    done
+    warn "startup unconfirmed, check service codevium status and /var/log/codevium.log"
+    return 1
+}
+
+run_rc_command "$1"

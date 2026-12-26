@@ -1,0 +1,288 @@
+{
+  "date": "2026-12-24",
+  "decision": "hold",
+  "candidate": "19945b0953dd3f559495095317d78b721af1d686",
+  "source_commit": "ede998620879290abca4b00f67a71880681c7319",
+  "import_inventory": "e8b7076160227a0baaef5536a54cca9a4617f04954931b3d12ef30c00f3bd326",
+  "inputs_sha256": {
+    "current.tar.gz": "4043a20bab98c1700218ebdb61f35571d499ab9fd00440e172b222c46625c76a",
+    "previous.tar.gz": "50e122d668a591846eddd35439feba92d5aeb9b3ec2df740448f26d720146054",
+    "bin/codevium-admin": "38feac6c7ac963c2252c7152e8d0495c9be4854dde27b599395bc7c7cdcff32c",
+    "bin/codevium-client": "879d33039521c2e10bb4e0df7eaabc6c3eb2603de76809d40e19f781f5a0ae5f",
+    "bin/codevium-owner": "d9dcc8e398cd1ee3ff88d6b285805a32bb2cfa0c086f2006dadce32992a20c9d",
+    "images/vm-build.cpio.gz": "fd93a99a65cf659fbc038395a22a860419068e61ebfc30e79613bec34ea39443",
+    "images/vm-test.cpio.gz": "c988978adf54a88bccd8106d6f5cb6b95564cd522ae835ca2688c4217d7dbd1c",
+    "images/vm-tool.json": "6634138327a00d7c178c4f5d400800b7175736a3f0b3d07ded63fc31377e8c19",
+    "older.tar.gz": "966612af00092b3dfa123311ba92f0fed47d425213f9ed1ab2ccfb00a61b09ae",
+    "current/codevium-server": "f68d8df195feec618de1d381259e2eb48bf86f94dc597e518d8fd1efae3a9119",
+    "older/codevium-server": "16cb1184e4463e95421faaef6a0085e57db1f7a40fe4bb0f46362b96ec594429",
+    "previous/codevium-server": "f68d8df195feec618de1d381259e2eb48bf86f94dc597e518d8fd1efae3a9119"
+  },
+  "guest_image_sha256": "e4ca4db889f8559c9b9dfcacc70405c038476f4b6d41649b152d3809a2ed9e1f",
+  "qemu_x86_64_sha256": "25afcb2986e4a0f2c567de17273f55de3c99792b78a07c99e923bb62024c088f",
+  "guest_seconds": {
+    "os": 155,
+    "primary": 295,
+    "restore": 132
+  },
+  "projects": [
+    {
+      "id": "a04c3adc626be7ea998c5f815b1804e3",
+      "name": "local",
+      "source_profile": "codevium.server-source/v1"
+    },
+    {
+      "id": "d25b5cdc7f22e8683bfa5e783a1effaf",
+      "name": "tools",
+      "source_profile": "codevium.server-source/v1"
+    }
+  ],
+  "authority_epochs": {
+    "2": "e033d5926b53b89d80bf92ab54325ab4016837c90edf9bf876b9869476113427",
+    "3": "5ef272378f236ff0ef3c21f557bad8bc48adb1eccb74edbb83b485ea411ad463",
+    "4": "02ecf67a65f883268d56339e9adbe11ab2ec5cf1ad1e89fe341ecf3109090bb8",
+    "5": "51b2a14a9882b9e169400472e4363b49185bc384030ac674628278805e3819cb"
+  },
+  "initial_boot": "{ sec = 1798119213, usec = 361102 } Thu Dec 24 13:33:33 2026",
+  "reboot": "{ sec = 1798119437, usec = 351807 } Thu Dec 24 13:37:17 2026",
+  "baseline": "78ea54047cfe0d904d82d59efd78c65f1a7b635a71b322c267a15ce6757d96cc",
+  "proposals": [
+    "619aa29baf92c9c7ae2c643d8a7636e08a245514d772f9c756fb48ec844b2279",
+    "ab9fc57528dd41ca9d8da09ff5394600daa45c2309aba99c1b8b028264fe190b"
+  ],
+  "conflict": {
+    "conflict": "overlapping-writes",
+    "repair": "acd4f49d6e7466313e1351ae869dcd89",
+    "receipt": "d87c932f2c64abda6071c0f04310f86c",
+    "version": 2
+  },
+  "checks": [
+    {
+      "body": "updated\n",
+      "id": "health",
+      "method": "GET",
+      "path": "/healthz",
+      "status": 200
+    },
+    {
+      "body": "ready\n",
+      "id": "ready",
+      "method": "GET",
+      "path": "/ready",
+      "status": 200
+    }
+  ],
+  "proof": {
+    "revision": "c1a97adcbba8e5e1cd00bedf1801afcc96dca02e31ae14197b9be9a302ff5365",
+    "receipt": "2ab3710c1536cbed8ad3d65e603590f5",
+    "evidence": "11cfed7bb746d048e6fcba64cdb360a72fb68d13694bd35a7651cc6023c18dd4",
+    "composition": "4cce79f93273e4a4d659c7613f89329817d3b4401dcb1ea25028f61fd1e81c09",
+    "tree": "03e06dcbc73759c43ca1b38ed0ce8b75bf2980a10f69dd438792eb93113121c2",
+    "artifact": "e107f4c86dd11c358c8407f1ae3b4328a2a8fe1ae88186aa204f888d08246fbb",
+    "artifact_sha256": "3e9fd9badae45f371c64112dd8e192094ff866ef1a1a31a5509d75581b35d4ba",
+    "members": [
+      "8c7773c9963b633cd364cfdb93beb8f9cd876032ea818a93fdc476af8a18fe45"
+    ],
+    "required": [
+      "health",
+      "ready"
+    ],
+    "source_verified": true,
+    "members_verified": true
+  },
+  "export_inventory": {
+    "files": [
+      {
+        "path": "docs/acceptance.md",
+        "mode": "100644",
+        "bytes": 289,
+        "sha256": "6722056d48983fcf66baae87fb7f4b9a829fc961d689153cf2c54fbc32d4b66f"
+      },
+      {
+        "path": "docs/brief.md",
+        "mode": "100644",
+        "bytes": 151,
+        "sha256": "6761b2287ae8539b966faf6817a5af3c9c172eddbd9fb82e4dee35c347316e0b"
+      },
+      {
+        "path": "docs/decision.md",
+        "mode": "100644",
+        "bytes": 168,
+        "sha256": "33095d2182216bcc132ff5ff99e859d2c887538e5f4782930112a4eb70c9cb53"
+      },
+      {
+        "path": "docs/research.md",
+        "mode": "100644",
+        "bytes": 169,
+        "sha256": "87c4b8b45aefa81bc7629fac6e07d54cc7fd3f2e0b5cd99685db2dfb66f84875"
+      },
+      {
+        "path": "go.mod",
+        "mode": "100644",
+        "bytes": 47,
+        "sha256": "3195081078112af37ba25ae376957c40161929b5e563eb6abc59cfc301774ec8"
+      },
+      {
+        "path": "main.go",
+        "mode": "100644",
+        "bytes": 786,
+        "sha256": "896a563b5b4b0a7c093238f5e8b4934c14f2e81fcba1a496aa636a8a0a1f3665"
+      }
+    ],
+    "file_count": 6,
+    "total_bytes": 1610,
+    "inventory_sha256": "4a09de3f55cb0cea8718796a49b608099766c0d4bf1994b7371ab76259d54111"
+  },
+  "receipt_ids": {
+    "import": "dac1edb66c6f533bd8bb0738b7eda20d",
+    "agent-a": "18bdd1dae64edaeaa06bcda843bc89b3",
+    "agent-b": "0092cdb9a0d49217667439946b635571",
+    "conflict": "d87c932f2c64abda6071c0f04310f86c",
+    "receipt": "2ab3710c1536cbed8ad3d65e603590f5"
+  },
+  "comparison_sha256": {
+    "projects": "6de6d8dc1958066c3fc96ef7f397a5aa4a1df697ee1f41a9831e0a21409f970d",
+    "second": "9529453d8bb9f27f1492caa8a010dc8f2a7baeb8838bdc27c10bb2f84cc04cd9",
+    "status": "e845d51a708bd86036037b4595c6380b1949f81f03e41b300a761c4824ce5f6a",
+    "proof": "5530d4a590c0ab7cdc0ac25145418043f31415d91fde3a377b1256fce814a238",
+    "export": "7782b2451a8715165582c439c7d30365878bc761d70f4794c1f7714711845525",
+    "import": "3967f85e1ad70b394566a51caefbbfb569233714cf7560704736c187071e10f3",
+    "agent-a": "efcee03625980a365891a3e61cf67f5f41dbee1c6ffaefb437b05df973847b2f",
+    "agent-b": "8cde710615e4c8cc0215a10ffbc05b8ca2be7302a25d2b501b54443f8f27fad9",
+    "conflict": "1b39a83eb981a6801429d5d1c5f515ba54f602acfee8e942d52f55d72c5ebb69",
+    "receipt": "ec8f61000e26c792f57b7e42d89077f8b71d233229c3d5a147475b4ecbcc7c6f"
+  },
+  "backup": {
+    "service.tgz": {
+      "bytes": 47267840,
+      "sha256": "65be8ad7952f741e7e40159d210b186814a303fca399c433f0016fa6d6dd86b5"
+    },
+    "source.bundle": {
+      "bytes": 1607,
+      "sha256": "792d122b33a5b386937d4e226a8602fc1ae62e42d5d5dcecba6f82612780d178"
+    }
+  },
+  "backup_seconds": 23,
+  "upload_unknown": "60dd518518bf9ad675baf65394c09318",
+  "stages": {
+    "initial": {
+      "discovery_seconds": 0,
+      "comparison_seconds": 3,
+      "identical": [
+        "projects",
+        "second",
+        "status",
+        "proof",
+        "export",
+        "import",
+        "agent-a",
+        "agent-b",
+        "conflict",
+        "receipt"
+      ],
+      "revoked_blob_http_status": 403
+    },
+    "restart": {
+      "discovery_seconds": 2,
+      "comparison_seconds": 5,
+      "identical": [
+        "projects",
+        "second",
+        "status",
+        "proof",
+        "export",
+        "import",
+        "agent-a",
+        "agent-b",
+        "conflict",
+        "receipt"
+      ],
+      "revoked_blob_http_status": 403
+    },
+    "reboot": {
+      "discovery_seconds": 33,
+      "comparison_seconds": 38,
+      "identical": [
+        "projects",
+        "second",
+        "status",
+        "proof",
+        "export",
+        "import",
+        "agent-a",
+        "agent-b",
+        "conflict",
+        "receipt"
+      ],
+      "revoked_blob_http_status": 403
+    },
+    "restore": {
+      "discovery_seconds": 47,
+      "comparison_seconds": 51,
+      "identical": [
+        "projects",
+        "second",
+        "status",
+        "proof",
+        "export",
+        "import",
+        "agent-a",
+        "agent-b",
+        "conflict",
+        "receipt"
+      ],
+      "revoked_blob_http_status": 403
+    },
+    "previous": {
+      "discovery_seconds": 9,
+      "comparison_seconds": 13,
+      "identical": [
+        "projects",
+        "second",
+        "status",
+        "proof",
+        "export",
+        "import",
+        "agent-a",
+        "agent-b",
+        "conflict",
+        "receipt"
+      ],
+      "revoked_blob_http_status": 403
+    },
+    "older": {
+      "discovery_seconds": 9,
+      "comparison_seconds": 14,
+      "identical": [
+        "projects",
+        "second",
+        "status",
+        "proof",
+        "export",
+        "import",
+        "agent-a",
+        "agent-b",
+        "conflict",
+        "receipt"
+      ],
+      "revoked_blob_http_status": 403
+    },
+    "current": {
+      "discovery_seconds": 9,
+      "comparison_seconds": 13,
+      "identical": [
+        "projects",
+        "second",
+        "status",
+        "proof",
+        "export",
+        "import",
+        "agent-a",
+        "agent-b",
+        "conflict",
+        "receipt"
+      ],
+      "revoked_blob_http_status": 403
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "passed": false,
+  "scope": "actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17",
+  "error": "owned PostgreSQL setup failed",
+  "cleanup_error": "RuntimeError",
+  "ownership": "UNKNOWN; retain all evidence; no automatic retry or disposal"
+}

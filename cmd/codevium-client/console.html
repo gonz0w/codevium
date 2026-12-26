@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project activity · Codevium</title>
+<link rel="stylesheet" href="/console.css">
+{{if .Enhanced}}<meta name="htmx-config" content='{"allowEval":false,"allowScriptTags":false,"includeIndicatorStyles":false,"historyCacheSize":0}'>
+<script src="/htmx.js" defer></script>{{end}}
+</head>
+<body>
+<a class="skip" href="#activity">Skip to activity</a>
+<header><nav aria-label="Main"><a href="/" class="brand">Codevium</a><span>Private workstation</span><b>Read only</b></nav></header>
+<main>
+<div class="title"><h1>Project activity</h1>
+<a id="refresh" href="?after={{.After}}&amp;project={{.Selected}}" {{if .Enhanced}}hx-get="?after={{.After}}&amp;project={{.Selected}}" hx-target="#snapshot" hx-select="#snapshot" hx-swap="outerHTML" hx-disabled-elt="this"{{end}}>Refresh</a></div>
+<div id="snapshot" hx-history="false">
+<p class="stamp" role="status">Snapshot · <time>{{.Observed}}</time> · Refresh for current status</p>
+{{if .Notice}}<p class="warning" id="activity" tabindex="-1">{{.Notice}}</p>{{else}}
+<div class="layout">
+<aside><h2>Projects</h2>
+{{range .Projects}}<a class="project" href="?after={{$.After}}&amp;project={{.ID}}" {{if eq .ID $.Selected}}aria-current="page"{{end}}><strong>{{.Name}}</strong><code>{{.ID}}</code></a>
+{{else}}<p>No visible projects.</p>{{end}}
+{{if .After}}<a href="/">First page</a>{{end}}
+{{if .Next}}<a href="?after={{.Next}}">Next page</a>{{end}}
+</aside>
+<section id="activity" tabindex="-1" aria-label="Selected work">
+{{with .Detail}}
+{{if .Notice}}<p class="warning">{{.Notice}}</p>{{end}}
+{{if .Objective}}
+<div class="heading"><h2>Objective</h2><strong class="badge">{{.State}} · v{{.Version}}</strong></div>
+<code>{{.Objective}}</code>
+<dl><dt>Baseline</dt><dd><code>{{.Baseline}}</code></dd>
+{{if .Revision}}<dt>Revision</dt><dd><code>{{.Revision}}</code></dd>{{end}}</dl>
+{{if .Tasks}}<h2>Agent activity</h2>
+{{range .Tasks}}<article><strong>{{.Checkpoint.Role}}</strong> · {{.State}} · version {{.Version}} · epoch {{.Epoch}}
+<code>Task {{.ID}}</code>{{if .Owner}}<code>Owner {{.Owner}}</code>{{end}}
+{{if .Hint}}<p class="warning">{{.Hint}}</p>{{end}}</article>{{end}}
+{{else if eq .State "validating"}}<p>Validation in progress. No revision accepted yet.</p>{{end}}
+{{if .Verdict}}<h2>Receipt</h2><strong>{{.Verdict}}</strong>
+{{if .Receipt}}<code>{{.Receipt}}</code>{{end}}
+{{if .Evidence}}<h3>Evidence</h3><code>{{.Evidence}}</code>{{end}}
+{{range .Failures}}<p class="warning">{{.}}</p>{{end}}
+{{if .Repair}}<h3>Repair task</h3><code>{{.Repair}}</code>{{end}}
+{{if .Next}}<a href="#next">Next CLI action</a><pre id="next" tabindex="0">{{.Next}}</pre>{{end}}
+{{end}}
+{{if .Members}}<h2>Included revisions</h2>{{range .Members}}<code>{{.}}</code>{{end}}{{end}}
+{{if .Changes}}<h2>File changes</h2>
+{{range .Changes}}<article>{{.Kind}} · <strong>{{.Path}}</strong>{{if .Before}}<code>Before {{.Before}}</code>{{end}}{{if .Blob}}<code>After {{.Blob}}</code>{{end}}</article>{{end}}{{end}}
+{{end}}
+{{else}}<h2>{{if .Selected}}No work selected{{else}}Choose a project{{end}}</h2>
+<p>{{if .Selected}}Start the console with this project and a saved work file to inspect its activity.{{else}}Select a visible project to review its work.{{end}}</p>{{end}}
+</section></div>{{end}}</div>
+</main></body></html>
