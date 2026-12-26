@@ -471,3 +471,20 @@ func TestLocalRevisionReadbackUsesLocalBounds(t *testing.T) {
 		t.Fatalf("large verified file failed local checkout readback: %v", err)
 	}
 }
+
+func TestScreenedRevisionRefusesBeforeOutput(t *testing.T) {
+	f := revisionFetchInputs(t)
+	out := privateFetchOutput(t)
+	reject := errors.New("content policy")
+	_, err := f.client().FetchScreenedRevision(context.Background(), f.project, f.body, out, func(tree source.Tree, blobs map[string][]byte) error {
+		id, err := source.ObjectID("tree", tree)
+		if err != nil || id != f.revision.TreeID || tree.ValidateServer(blobs) != nil {
+			t.Fatal("screened incomplete or unverified input")
+		}
+		return reject
+	})
+	if !errors.Is(err, reject) {
+		t.Fatal(err)
+	}
+	requireNoFetchOutput(t, out)
+}

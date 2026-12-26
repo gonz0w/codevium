@@ -1,0 +1,168 @@
+{
+  "scope": "L03 disposable FreeBSD amd64 snapshot pilot, 2026-12-23 MST",
+  "branch_base": "ca675a6dc760b07299970143cc9838957cb485d2",
+  "pilot_sha256": {
+    "freebsd.tar.gz": "d85c7c1e2f357a97fde5c4db8524d241e15b0ddf09dc6c958cdc1a20367e9fda",
+    "client": "a08960e22e7b512458b8c7db6688485fce2c8366be534c8bb834760dd0b6bae7",
+    "images/vm-build.cpio.gz": "94d14d25278e92b0f088a81deaa9151f8317535a4adcc6d776b880b72887c7bb",
+    "images/vm-test.cpio.gz": "82bdd9d8cb6df3c7bb5d3629bfa885cbcb5f50168c5acd9d3ba505587c018fed"
+  },
+  "plan": {
+    "schema": "codevium.git-snapshot/v1",
+    "commit": "d60f65bb1cb73aaff19c0e801919b88b1591f249",
+    "files": [
+      {
+        "path": "docs/acceptance.md",
+        "mode": "100644",
+        "bytes": 289,
+        "sha256": "6722056d48983fcf66baae87fb7f4b9a829fc961d689153cf2c54fbc32d4b66f"
+      },
+      {
+        "path": "docs/brief.md",
+        "mode": "100644",
+        "bytes": 151,
+        "sha256": "6761b2287ae8539b966faf6817a5af3c9c172eddbd9fb82e4dee35c347316e0b"
+      },
+      {
+        "path": "docs/decision.md",
+        "mode": "100644",
+        "bytes": 168,
+        "sha256": "33095d2182216bcc132ff5ff99e859d2c887538e5f4782930112a4eb70c9cb53"
+      },
+      {
+        "path": "docs/research.md",
+        "mode": "100644",
+        "bytes": 169,
+        "sha256": "87c4b8b45aefa81bc7629fac6e07d54cc7fd3f2e0b5cd99685db2dfb66f84875"
+      },
+      {
+        "path": "go.mod",
+        "mode": "100644",
+        "bytes": 47,
+        "sha256": "3195081078112af37ba25ae376957c40161929b5e563eb6abc59cfc301774ec8"
+      },
+      {
+        "path": "main.go",
+        "mode": "100644",
+        "bytes": 575,
+        "sha256": "05debf08d177f180f309e8070abd2d57d4672c294d709056a3b536971fa3a576"
+      },
+      {
+        "path": "scripts/check",
+        "mode": "100755",
+        "bytes": 17,
+        "sha256": "306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb"
+      }
+    ],
+    "file_count": 7,
+    "total_bytes": 1416,
+    "inventory_sha256": "deb25e8e000e7155c2c8a1b0468fad50fb622c712f468cca8f52c1f79598ebd4",
+    "excluded": [
+      ".git",
+      "history",
+      "refs",
+      "index",
+      "working-tree changes",
+      "untracked files"
+    ],
+    "blockers": []
+  },
+  "import": {
+    "commit": "d60f65bb1cb73aaff19c0e801919b88b1591f249",
+    "inventory_sha256": "deb25e8e000e7155c2c8a1b0468fad50fb622c712f468cca8f52c1f79598ebd4",
+    "publication_receipt": "382c8354bca1a68237f0fa5530eb51b5",
+    "work": {
+      "baseline": "5ebc7153e5ace5a964e46c2a1185f27258bdc266b01252058f1faca810484597",
+      "objective": "addba79c6870e0522e217cf50c1c3841",
+      "project": "54b6241a3d539aa30011021b164b1bcb",
+      "schema": "codevium.local-work/v1",
+      "task_a": "be4e9a53f40064b6bf7f3e53d509b95d",
+      "task_b": "5604d17957831bc0d03035579afd8956",
+      "tree": "dd88cc2a6070e7546e670efb3220f24efdc70bcb46c18e5dcb9b981db253fd25"
+    }
+  },
+  "acceptance": {
+    "revision": "b0058ffc3107961d758eeab36257af612ad95cfa432838df5d7ddac1239a362c",
+    "receipt": "024cfa1ae3f427d16fdfdfab3bcdc2fa",
+    "evidence": "18b75189c033339c905e133c7ca627ac00827d6c3c08acc42b49aac7ef79f4ca",
+    "composition": "7da0dd6d58eda3401a7f9e20ba067923c6ab43c2634a284f6850c9e0b5a894d3",
+    "tree": "d3ca325a3a409bf023959c33cb278cdc7f90905bdf8724bee8c44dc989b61921",
+    "artifact": "378646089905605860e5e1d7670ec45f5452ec2fdebda7ce12da18be7be1d3aa",
+    "artifact_sha256": "b7a734703aa8d7bfa8db4780c5454246526709272c2c40383881c810145de3d2",
+    "members": [
+      "5d7f6f9702a19736960e89150ec077a31c6b3e07409462c0662243363de474c9",
+      "d7c3e3fdede48bb33c070f865433295a17b9f4151c92c5c142b53bf5bbe01e58"
+    ],
+    "required": [
+      "health"
+    ],
+    "source_verified": true,
+    "members_verified": true
+  },
+  "export": {
+    "inventory": {
+      "files": [
+        {
+          "path": "docs/acceptance.md",
+          "mode": "100644",
+          "bytes": 289,
+          "sha256": "6722056d48983fcf66baae87fb7f4b9a829fc961d689153cf2c54fbc32d4b66f"
+        },
+        {
+          "path": "docs/brief.md",
+          "mode": "100644",
+          "bytes": 206,
+          "sha256": "8794d243fb2c54ca2fae6cb3ccac64c2196479055459d88b482e654b04c1a547"
+        },
+        {
+          "path": "docs/decision.md",
+          "mode": "100644",
+          "bytes": 168,
+          "sha256": "33095d2182216bcc132ff5ff99e859d2c887538e5f4782930112a4eb70c9cb53"
+        },
+        {
+          "path": "docs/research.md",
+          "mode": "100644",
+          "bytes": 169,
+          "sha256": "87c4b8b45aefa81bc7629fac6e07d54cc7fd3f2e0b5cd99685db2dfb66f84875"
+        },
+        {
+          "path": "go.mod",
+          "mode": "100644",
+          "bytes": 47,
+          "sha256": "3195081078112af37ba25ae376957c40161929b5e563eb6abc59cfc301774ec8"
+        },
+        {
+          "path": "main.go",
+          "mode": "100644",
+          "bytes": 683,
+          "sha256": "50f7ed6fed27eb365b24dc29b6b068459a2c295d3ac18f8a797ca8c2a521a569"
+        },
+        {
+          "path": "scripts/check",
+          "mode": "100755",
+          "bytes": 17,
+          "sha256": "306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb"
+        }
+      ],
+      "file_count": 7,
+      "total_bytes": 1579,
+      "inventory_sha256": "f3932b624439d5b8e11332098185919b8913928ae79085d6145cdfa2f7778d43"
+    },
+    "project": "54b6241a3d539aa30011021b164b1bcb",
+    "receipt": "024cfa1ae3f427d16fdfdfab3bcdc2fa",
+    "revision": "b0058ffc3107961d758eeab36257af612ad95cfa432838df5d7ddac1239a362c",
+    "schema": "codevium.git-export/v1",
+    "tree": "d3ca325a3a409bf023959c33cb278cdc7f90905bdf8724bee8c44dc989b61921"
+  },
+  "negative_fixture": [
+    ".env: metadata or credential path",
+    "link: unsupported mode 120000",
+    "pointer: Git LFS pointer",
+    "sample.txt: possible secret",
+    "space name: unsupported path",
+    "vendor/module: submodule",
+    "unsupported source tree: invalid or duplicate path: \"space name\""
+  ],
+  "git_continuation": "a62743af67c5f293596f694844dc14f0f1e71ee9"
+}

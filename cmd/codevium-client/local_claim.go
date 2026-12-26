@@ -19,7 +19,7 @@ type localClaim struct {
 	LeaseUntilUnix int64  `json:"lease_until_unix"`
 }
 
-func claimLocalTask(ctx context.Context, s localSession, work localWork, role, repair string) (localClaim, error) {
+func claimLocalTask(ctx context.Context, s localSession, work localWork, role, repair string, expired bool) (localClaim, error) {
 	task := work.TaskA
 	if role == "agent-b" {
 		task = work.TaskB
@@ -35,7 +35,10 @@ func claimLocalTask(ctx context.Context, s localSession, work localWork, role, r
 	if observed.Incarnation != s.incarnation {
 		return localClaim{}, errors.New("task observation belongs to another deployment")
 	}
-	if role == "repair" {
+	var epoch int64
+	if expired {
+		epoch, err = s.client.ExpiredClaimEpoch(observed, work.Objective, task, work.Baseline, role)
+	} else if role == "repair" {
 		err = serverclient.CheckReadyRepair(observed, work.Objective, task, work.Baseline)
 	} else {
 		err = serverclient.CheckReadyTask(observed, work.Objective, task, work.Baseline, role)
@@ -43,7 +46,7 @@ func claimLocalTask(ctx context.Context, s localSession, work localWork, role, r
 	if err != nil {
 		return localClaim{}, err
 	}
-	claimed, err := s.send(ctx, "claim", work.Objective, &task, &work.Baseline, 1, 0, struct{}{})
+	claimed, err := s.send(ctx, "claim", work.Objective, &task, &work.Baseline, observed.Versions.Task, epoch, struct{}{})
 	if err != nil {
 		return localClaim{}, err
 	}
@@ -54,13 +57,15 @@ func claimLocalTask(ctx context.Context, s localSession, work localWork, role, r
 			Role string `json:"role"`
 		} `json:"checkpoint"`
 	}
-	if role == "repair" {
+	if expired {
+		err = s.client.CheckClaimObservation(claimed, claimed, work.Objective, task, work.Baseline, role)
+	} else if role == "repair" {
 		err = s.client.CheckInitialRepairClaim(claimed, work.Objective, task, work.Baseline)
 	} else {
 		err = s.client.CheckInitialClaim(claimed, work.Objective, task, work.Baseline, role)
 	}
 	if claimed.Incarnation != s.incarnation || err != nil ||
-		json.Unmarshal(claimed.Data, &owned) != nil || owned.Epoch != 1 || claimed.Versions.Task != 2 || owned.Checkpoint.Role != role {
+		json.Unmarshal(claimed.Data, &owned) != nil || owned.Epoch != epoch+1 || claimed.Versions.Task != observed.Versions.Task+1 || owned.Checkpoint.Role != role {
 		return localClaim{}, fmt.Errorf("claim receipt %s requires inspection before use", claimed.RequestID)
 	}
 	return localClaim{Receipt: claimed.RequestID, Task: task, Baseline: work.Baseline,

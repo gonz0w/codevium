@@ -27,14 +27,23 @@ type RevisionFetchResult struct {
 // incarnation and deadline, verifies all source before allocation, and never
 // accepts, executes, overwrites or removes source. Partial output is retained.
 func (c *Client) FetchRevision(ctx context.Context, project string, body []byte, output string) (RevisionFetchResult, error) {
-	return c.fetchRevision(ctx, project, body, output, source.ServerBounds(false))
+	return c.fetchRevision(ctx, project, body, output, source.ServerBounds(false), nil)
 }
 
 func (c *Client) FetchLocalRevision(ctx context.Context, project string, body []byte, output string) (RevisionFetchResult, error) {
-	return c.fetchRevision(ctx, project, body, output, source.ServerBounds(true))
+	return c.fetchRevision(ctx, project, body, output, source.ServerBounds(true), nil)
 }
 
-func (c *Client) fetchRevision(ctx context.Context, project string, body []byte, output string, bounds source.Bounds) (RevisionFetchResult, error) {
+// FetchScreenedRevision applies the workstation export policy after content
+// verification and before creating the output. The policy must not mutate inputs.
+func (c *Client) FetchScreenedRevision(ctx context.Context, project string, body []byte, output string, screen func(source.Tree, map[string][]byte) error) (RevisionFetchResult, error) {
+	if screen == nil {
+		return RevisionFetchResult{}, errors.New("export policy required")
+	}
+	return c.fetchRevision(ctx, project, body, output, source.ServerBounds(true), screen)
+}
+
+func (c *Client) fetchRevision(ctx context.Context, project string, body []byte, output string, bounds source.Bounds, screen func(source.Tree, map[string][]byte) error) (RevisionFetchResult, error) {
 	var result RevisionFetchResult
 	expected, err := savedRevisionInspection(project, body)
 	if err != nil {
@@ -104,6 +113,14 @@ func (c *Client) fetchRevision(ctx context.Context, project string, body []byte,
 	}
 	if err := ctx.Err(); err != nil {
 		return result, err
+	}
+	if screen != nil {
+		if err := screen(data.Tree, blobs); err != nil {
+			return result, err
+		}
+		if err := ctx.Err(); err != nil {
+			return result, err
+		}
 	}
 	if err := destination.materialize(data.Tree, blobs, treeID, bounds); err != nil {
 		return result, err

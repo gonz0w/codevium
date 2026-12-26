@@ -248,6 +248,10 @@ func TestLocalClaimInspectsBeforeOneDurableClaim(t *testing.T) {
 			if err == nil || out.Len() != 0 || claims != 1 || inspections != expectedInspections {
 				t.Fatal("second claim attempted replacement", err, claims, inspections)
 			}
+			err = run(context.Background(), append(args, "--expired"), &out, io.Discard)
+			if err == nil || !strings.Contains(err.Error(), "still live") || out.Len() != 0 || claims != 1 || inspections != expectedInspections+1 {
+				t.Fatal("live task allowed explicit replacement", err, claims, inspections)
+			}
 			entries, e := os.ReadDir(filepath.Join(state, "requests"))
 			must(e)
 			if len(entries) != 1 || entries[0].Name() != request+".json" {
@@ -268,7 +272,7 @@ func TestLocalClaimRequiresAnOrdinaryAgentBeforeSessionAccess(t *testing.T) {
 }
 
 func TestRepairSelectionRejectsInvalidIDsBeforeSession(t *testing.T) {
-	for _, mode := range []string{"claim", "propose"} {
+	for _, mode := range []string{"claim", "checkpoint", "task-status", "propose"} {
 		for _, value := range []string{"", "../task", "short"} {
 			var out bytes.Buffer
 			err := run(context.Background(), []string{"local", mode, "--agent", "agent-a", "--repair=" + value}, &out, io.Discard)

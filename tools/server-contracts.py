@@ -37,7 +37,8 @@ READ_API_ROOTS = (
 
 
 def is_read_api_source(name):
-    return name.endswith(('.go', '.sql')) or name.startswith('examples/first-go-service/')
+    return (name.endswith(('.go', '.sql')) or name.startswith('examples/first-go-service/')
+            or name.startswith('cmd/codevium-client/') and name.endswith(('.html', '.css')))
 
 
 def read_api_source_paths(root):

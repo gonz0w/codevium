@@ -196,3 +196,34 @@ func TestResumeClaimChecksTheClientIdentityAndSelectedRole(t *testing.T) {
 		t.Fatal("another identity claimed repair")
 	}
 }
+
+func TestExpiredClaimRequiresOwnExpiredFence(t *testing.T) {
+	objective, task, base := strings.Repeat("a", 32), strings.Repeat("b", 32), strings.Repeat("c", 64)
+	client := Client{actor: strings.Repeat("d", 32)}
+	data := map[string]any{"objective_id": objective, "task_id": task, "source_revision": base, "owner": client.actor, "owner_epoch": 2, "attempts": 2, "state": "owned", "version": 5, "cancelled": false, "lease_until_unix": time.Now().Unix() - 1, "checkpoint": map[string]string{"role": "repair"}}
+	check := func() (int64, error) {
+		body, err := json.Marshal(data)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r := wire.Response{Schema: "codevium.responses/v1", Category: "ok", RequestID: strings.Repeat("e", 32), Incarnation: strings.Repeat("f", 64), Versions: wire.Versions{Objective: 2, Task: 5}, Data: body}
+		return client.ExpiredClaimEpoch(r, objective, task, base, "repair")
+	}
+	if epoch, err := check(); err != nil || epoch != 2 {
+		t.Fatal(epoch, err)
+	}
+	for key, value := range map[string]any{
+		"owner": strings.Repeat("1", 32), "cancelled": nil, "attempts": 1, "version": 6, "source_revision": nil, "lease_until_unix": time.Now().Unix() + 60, "checkpoint": map[string]string{"role": "agent-a"},
+	} {
+		old := data[key]
+		data[key] = value
+		if _, err := check(); err == nil {
+			t.Errorf("accepted changed %s", key)
+		}
+		data[key] = old
+	}
+	data["attempts"], data["owner_epoch"] = 3, 3
+	if _, err := check(); err == nil {
+		t.Fatal("allowed exhausted claim")
+	}
+}
