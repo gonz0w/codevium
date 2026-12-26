@@ -28,6 +28,26 @@ in project policy. If a route is missing or scope is ambiguous, expand the
 inspection. Stop the affected action if its applicable requirements or authority
 cannot be determined.
 
+### Pick up an interrupted task
+
+Suppose the last message about a fictional missing-file bug was
+“I found it.” Good news for yesterday’s agent. Today’s agent needs the
+revision, the failing check and the next action.
+
+```mermaid
+flowchart TD
+    A["Read the issue and discussion"] --> B["Compare the handoff with current source and policy"]
+    B --> C{"Still authorized and ready?"}
+    C -->|Yes| D["Resume the next agreed step"]
+    C -->|No or unclear| E["Resolve the gap before dependent work"]
+```
+
+Read the [continuation](#leave-a-usable-continuation), then
+[recheck the evidence](#prepare-relevant-context) and
+[confirm readiness](#select-ready-work). If the issue says the regression
+fails but the branch already contains a fix, check which revision the result
+describes before writing the fix again.
+
 ## Discover and decide
 
 Understand the user, problem, intended outcome, constraints, and current system.
@@ -125,13 +145,16 @@ independent framework work follows its own recorded priority and authority.
 
 ### Design and implement the change
 
-Find the component that owns the behavior, a similar implementation and its
-tests. Follow the project's conventions and configured tools. For a routine
-edit, establish expected behavior and work directly in the owning component.
-Reuse code when its contract fits. Keep names clear, control flow simple and
-mutable state close to its owner. Use types or checks to protect conditions
-that must always hold. Explain non-obvious constraints in comments. Leave
-unrelated cleanup and formatting for separate work.
+Find the behavior's owner, a similar case and its tests. If the existing
+behavior already meets acceptance, show the evidence and leave the code alone.
+Otherwise, make the smallest complete change there. Reuse a library or helper
+when its contract fits. Add an abstraction when a current caller or constraint
+needs it. A hypothetical second format can wait.
+
+Follow local conventions and configured tools. Keep names clear, control flow
+simple and mutable state close to its owner. Protect invariants with types or
+checks. Explain non-obvious constraints in comments. Keep necessary tests and
+error handling even if a shorter patch looks tidy. Defer unrelated cleanup.
 
 When a change crosses a boundary, trace one request to its visible result.
 Check affected callers, older inputs and compatibility promises. Consider what
@@ -142,11 +165,9 @@ service can bound each request and support shutdown. Resolve the main uncertaint
 with one working path before extending the design. Record the choice in the issue
 unless future changes need a lasting contract.
 
-Before adding a dependency or a second implementation of a decision, check
-who owns it and which callers may depend on that owner. For example, a
-fictional report service owns export eligibility. A new preview should ask
-the service for the decision. Check the dependency with an existing import
-rule or trace the call in review.
+Before adding a dependency, check its direction. If a fictional report service
+owns export eligibility, a new preview should ask it for the decision. Check
+the dependency with an existing import rule or trace the call in review.
 
 For a complex repair, use the issue's acceptance to name the change, the behavior
 to preserve and the check that distinguishes them. At the checkpoint, compare the
@@ -170,60 +191,48 @@ for the contracts at risk.
 
 ### Default development loop
 
-Use the project's standing check map and authority. Keep the batch outcome,
-included work, next development checkpoint, delivery gates and stopping boundary
-in its existing owning work item; a small batch needs only a few lines.
+In the [batch record](#select-ready-work), name the next checkpoint, delivery
+gates and stopping boundary. Follow the local [check map](extensions.md#select-checks-and-execution-separately)
+and [verification cadence](verification.md#keep-feedback-fast-and-sufficient).
 
-1. Implement a coherent behavior slice across related files or ready member
-   issues. An issue boundary alone does not require a new PR, full suite or review.
-   Preserve required test-first reproduction before changing behavior.
-2. At the slice's checkpoint, run the smallest checks that establish its changed
-   contracts. Repair current acceptance defects within delegated scope. Record
-   unrelated bugs and optimizations for milestone prioritization, then continue.
-3. When the selected batch is complete, run its required delivery gates and obtain
-   the separate final review. Continue ready member work without asking permission
-   for each routine step already covered by the recorded authority.
-4. Refresh checks and review for affected inputs or material findings. Once the
-   batch is accepted, integrate and reconcile issues and milestone exit criteria.
-   Do not add optional work to a finished delivery.
-
-Project rules can require earlier checkpoints or stronger gates. A risky or
-unknown impact can trigger checks immediately; this loop never postpones a
-required check or authorizes an unselected issue. Use the
-[verification cadence](verification.md#keep-feedback-fast-and-sufficient).
+1. Reproduce first where required. Develop one behavior across related files
+   or ready batch issues. Check sooner if policy, risk or uncertainty requires it.
+2. At the checkpoint, run focused checks for the changed contracts. Resolve
+   [findings](#coordinate-work-and-findings) and continue authorized work.
+3. On the assembled batch, run required gates and obtain separate final review.
+   Refresh affected evidence and review after changes or material findings.
+4. Integrate when accepted. Reconcile issues and milestone exit criteria.
+   Leave optional additions for later selection.
 
 ### Choose the work approach
 
-For a clear, bounded change with known acceptance, proceed directly to the
-affected source and checks. Investigate first when requirements, cause, impact
-or an important design choice are uncertain. Missing authority still stops
-dependent work. A failed attempt needs diagnosis before escalation or retry;
-more reasoning or another agent does not renew the attempt limit.
+Proceed directly on a clear, bounded change. Investigate uncertainty about
+requirements, cause, impact or design first. Diagnose failure before escalation
+or retry. Switching agents never renews an attempt limit.
 
-These are work approaches, not model settings or different quality bars. Follow
-the project's configured models, verification and separate-review requirements.
-Keep tightly coupled implementation with one agent. Add specialist help when its
-independent question or parallel scope justifies briefing, duplicated context
-and integration costs; do not add a planner or router to every small task.
+Keep coupled work with one agent. Split when an independent answer or time
+saved outweighs briefing, repeated context, shared resource contention and
+integration. Two edits that depend on an unsettled interface should wait for
+one agreed contract. After that, independent callers can proceed in parallel
+if authorized. Keep configured models, checks and separate review.
 
 ### Prepare relevant context
 
 Identify the outcome, exclusions, acceptance, relevant source and check commands.
-Use paths, symbols and scoped queries to find contracts. Read surrounding code
-when a snippet could hide an invariant. Add reference material when it answers a
-question or resolves a required obligation.
+Start with scoped text search. If names collide, a language server with a
+current index for the affected files can distinguish callers. Keep text search
+for configuration and dynamic uses, or if index coverage is uncertain.
+Read surrounding contracts. Add context when it resolves a question or duty.
 
-When investigation reveals a useful starting point, leave it in the existing
-issue with the reason it matters. A failing case, the code that owns the
-behavior and a caller can save the next worker a search. Distinguish observations
-from guesses. Check the lead against the current revision. If it points only to
-a symptom, follow the behavior to its owner and check the other callers.
+Leave useful leads in the issue. A failing case, its owner and a caller can
+save the next worker a search. Explain why each matters. Separate observations
+from guesses. Verify leads against current source and trace symptoms to the
+owner and affected callers.
 
-For a repeated step, reuse inspected sections only while the source, scope,
-selected rules, active exceptions, and assumptions still apply. On resumption or
-scope change, verify current revisions, work selection, policy, and evidence
-inputs. Reread affected sections and [recheck invalidated evidence](verification.md#reuse-evidence-after-a-change).
-When currency cannot be established, inspect the source again.
+On resumption or scope change, verify revisions, work selection, policy and
+evidence inputs. Reuse readings only while source, scope, rules, exceptions
+and assumptions still apply. Reread changed or uncertain sections and
+[recheck invalidated evidence](verification.md#reuse-evidence-after-a-change).
 
 A brief gives a fresh agent canonical paths, the current work record and
 discussion, relevant source identity, and action boundaries. The recipient reads
@@ -238,18 +247,17 @@ live task state in the map. Record unavailable execution as a limit.
 
 ### Coordinate work and findings
 
-One lead owns the integrated deliverable. Delegated work has an explicit boundary,
-inputs, expected output, and verification. Inspect shared edits before overwriting
-files. Separate working copies or nonoverlapping ownership can reduce collisions;
-the method does not require a particular worktree tool or agent topology.
+One lead owns integration. Agree on shared contracts and give each worker a
+question, inputs, edit boundary, expected result and focused checks. Inspect
+shared edits before overwriting files. Assign one owner to run and monitor
+each shared gate. Reuse the result within its scope. Keep independent checks
+and review where required.
 
-Batch independent reads when useful; keep dependent changes in order. Where the
-client supports it, expose relevant tools and process mechanical intermediate
-results before returning them to the agent. Return the facts needed for the
-decision, actual outcomes, useful diagnostics and a source or evidence reference.
-Keep full results available when review or recovery needs them. Make truncation,
-failed reads and missing detail visible; a shortened result is not proof that
-omitted checks passed. Do not add a model call merely to reformat structured data.
+Batch independent reads and order dependent changes. Where supported, expose
+relevant tools and filter results mechanically. Return decision facts, outcomes,
+diagnostics and a source reference. Keep full results for review or recovery
+when needed. Flag truncation, missing detail and failed reads. Never infer a
+pass from omitted output or spend a model call just to reformat data.
 
 Stop owned delegated work when cancelled or complete, and reconcile any
 pending effects. Preserve failures and distinguish assertion failures, timeouts,

@@ -28,12 +28,16 @@ No score is required. Keep all required checks and review.
 | Documentation | Check accuracy, links, examples, command results, navigation, and relevant rendering. |
 | Research | Define the question and decision criteria; preserve observations, failed candidates, and limits. Prototype code still needs appropriate behavior checks. |
 
-Tests derive expectations from the requirement, independent examples, or stable
-contracts. Assertions that duplicate the implementation can repeat its mistake.
-Use the cheapest layer that provides the needed evidence, and add integration or
-real-system checks where mocks cannot establish the contract. Repeat a case
-at another layer when that layer can reveal a distinct failure or a gate
-requires it. Keep all required delivery checks.
+What plausible mistake would pass the test? Choose an input that exposes it.
+Derive the observable result from a requirement, independent example or stable
+contract. A fictional importer accepts up to ten rows. Nine and eleven both
+miss a mistaken rejection of ten. Check that all ten arrive and that eleven
+leave the prior data intact. For a risky decision, try a deliberate fault in
+an isolated fixture if useful and permitted.
+
+Use the cheapest layer that supplies the evidence. Exercise a real boundary
+where mocks cannot establish the contract. Repeat a case at another layer
+when it can reveal a distinct failure or a gate requires it.
 
 For shared behavior, start at the changed decision and follow its result to each
 affected caller. Match each distinct consequence to a check in the project's
@@ -76,10 +80,12 @@ project's stricter test-first or earlier-check requirement still applies.
 | After a correction or changed input | Refresh affected checks and review; reuse unaffected evidence only within its valid scope and required CI policy. |
 | At milestone reconciliation | Assess delivered capability and outstanding findings; select later work instead of accumulating optional checks. |
 
-Use broader platform, security, recovery and release checks when the changed
-contracts or project policy require them. Unknown impact is a reason to investigate
-or broaden checks, not to assume no impact. A successful focused checkpoint alone
-does not establish integration or operational acceptance.
+Use the existing build system's incremental target when it tracks the changed
+inputs and their dependents. A shared schema edit can invalidate generated
+readers and their callers. If dependencies are uncertain, regenerate or rebuild
+the affected scope and broaden checks as needed. Distinguish a cache hit from
+a fresh execution. Compare cold and warm timings separately. Keep required
+clean builds, platform, security, recovery and release checks.
 
 Document a stable local check entry point. CI should call the same maintained
 commands where practical. Optional hooks are convenience checks; a bypassable hook
@@ -88,6 +94,25 @@ dependency provenance, and license checks are selected for the project's actual
 stack and risk. Avoid importing a large tool suite without a demonstrated need.
 
 ### Reuse evidence after a change
+
+Imagine a reviewer asks for a change to the file writer in Lantern, a
+fictional report tool. Yesterday’s passing test tells
+you what yesterday’s writer did. For each earlier result, ask whether it
+still applies. If unsure, investigate or refresh the check.
+
+```mermaid
+flowchart TD
+    A{"Still applies to this candidate?"} -->|Yes| B["Link the result and explain why"]
+    A -->|No| C["Refresh the affected check"]
+    A -->|Unsure| D["Investigate applicability"]
+    D -->|Confirmed applicable| B
+    D -->|Changed or unresolved| C
+    B --> E["Check current required gates"]
+    C --> E
+```
+
+A retained result can support a review even when the integration system
+requires a fresh run. The current gates still decide what must pass.
 
 1. Compare the current candidate with the one checked. For each result you plan to
    carry forward, use the check contract to confirm its relevant inputs,
@@ -118,11 +143,12 @@ check can be one run followed by inspection of any failure; it needs no separate
 plan or arbitrary universal time allowance. A larger campaign needs a finite
 budget appropriate to the project and its execution authority.
 
-Before repeating an optional search, read or test, ask what new result could
-change the next action. A corrected fixture can justify a rerun. A second search
-through the same files for the same name will not find a renamed operation.
-Follow a caller instead, or checkpoint the unanswered question if the limit is
-reached. Always perform required checks at their specified boundaries.
+Before repeating optional work, name the new information that could change
+the next action. If there is none, [reuse valid evidence](#reuse-evidence-after-a-change).
+A corrected fixture can justify a rerun. A pass on an unchanged retry leaves
+the intermittent failure unexplained. Preserve both results. Use the next
+scheduled run for follow-up only if policy and acceptance allow it. Always
+perform required checks at their specified boundaries.
 
 Use these outcomes:
 
@@ -131,7 +157,7 @@ Use these outcomes:
 | Acceptance evidence is sufficient, required checks pass and review is resolved | Finish the selected integration under its authority. Extra polish or unrelated hardening becomes proposed work. |
 | A check exposes a current acceptance defect | Repair within the selected scope and limit, then rerun affected checks. |
 | A new relevant risk or changed input invalidates the planned coverage | Explain the gap and amend the checks and effort under recorded authority. Preserve required gates. |
-| The limit is reached, a required executor is unavailable, or failure repeats without new information | Preserve the result, checkpoint and report the blocker or replan. Continue only independent authorized work. |
+| The limit is reached, a required executor is unavailable, or failure repeats without new information | Preserve progress and results. Name the unmet check, who can unblock it and what must change to resume. Continue only independent authorized work. |
 
 Budgets do not grant execution permission or waive failed/unavailable checks.
 Do not renew an attempt automatically, retry an uncertain external effect without
@@ -210,11 +236,16 @@ Repeat or vary execution order when needed to assess noise, cache effects, and
 sample limits. Record differences that prevent a fair comparison. A small sample
 can support a bounded trial; it does not establish a universal ranking.
 
-For successive issues, start each approach from the same source. Give each
-approach its own preceding result for the next issue. Identify which earlier
-expectations still apply and which the new issue deliberately changes. Check
-both at each step. Count repairs and blocked steps. If a prerequisite fails,
-record the gap instead of silently substituting a clean implementation.
+For successive issues, start from the same source. Carry each approach's own
+result into the next issue. Identify which promises change and check both
+new and preserved behavior at each step. Count repairs and blocked steps.
+If a prerequisite fails, record the gap. Substituting a clean implementation
+would hide the cost of the earlier design.
+
+To compare maintainability, give fresh maintainers the same follow-up issue
+and the usual project records for their version. Withhold private hints from
+the first author. Compare context needed, files touched and time to acceptance
+alongside correctness.
 
 Measure the whole task through acceptance, including the lead, delegates, context
 and available input/output/cache token usage, tool calls, retries, coordination,
