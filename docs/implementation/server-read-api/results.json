@@ -1,8 +1,8 @@
 {
   "schema": "codevium.server-read-evidence/v1",
-  "date": "2026-11-29",
+  "date": "2026-12-24",
   "source_archive_base": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
-  "primary_run": "35e625baf58c44179447839fd0ab362c",
+  "primary_run": "8a9553ccecd14b5fb6266f64bd3e2fbc",
   "runs": [
     {
       "run": "223ed25ed11f410fa7c94b3514cc6977",
@@ -2372,6 +2372,208 @@
         "conservative_api_peak_sum_bytes": 420167680
       },
       "resource_evidence_accepted": true
+    },
+    {
+      "run": "b5c7518076da41f5abe7cfab38f8bcb4",
+      "result": {
+        "passed": false,
+        "scope": "actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17",
+        "error": "owned PostgreSQL setup failed",
+        "cleanup_error": "RuntimeError",
+        "ownership": "UNKNOWN; retain all evidence; no automatic retry or disposal"
+      },
+      "resource_evidence_accepted": false,
+      "resource_review": "Podman VM stopped before the first disk check. No test started. After restart container and volume existence both returned 1 and the private directory was absent."
+    },
+    {
+      "run": "3825d0f6434849a5b9b51b8db6440623",
+      "result": {
+        "passed": true,
+        "scope": "actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17",
+        "returncode": 0,
+        "measured_seconds": 16.43385066697374,
+        "final_owned_data_bytes": 135742278,
+        "database_cgroup_peak_bytes": 352854016,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 225468416,
+            "2": 150302720,
+            "1": 19464192
+          },
+          "control_kernel_high_water_bytes": 185720832,
+          "conservative_api_peak_sum_bytes": 395235328
+        }
+      },
+      "resource_evidence_accepted": true,
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 225468416,
+          "2": 150302720,
+          "1": 19464192
+        },
+        "control_kernel_high_water_bytes": 185720832,
+        "conservative_api_peak_sum_bytes": 395235328
+      }
+    },
+    {
+      "run": "ef98c48ee0004c78b4081483059d06ac",
+      "result": {
+        "passed": true,
+        "scope": "actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17",
+        "returncode": 0,
+        "measured_seconds": 14.638594083022326,
+        "final_owned_data_bytes": 135742278,
+        "database_cgroup_peak_bytes": 359821312,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 225341440,
+            "2": 149905408,
+            "1": 19431424
+          },
+          "control_kernel_high_water_bytes": 186298368,
+          "conservative_api_peak_sum_bytes": 394678272
+        }
+      },
+      "resource_evidence_accepted": true,
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 225341440,
+          "2": 149905408,
+          "1": 19431424
+        },
+        "control_kernel_high_water_bytes": 186298368,
+        "conservative_api_peak_sum_bytes": 394678272
+      }
+    },
+    {
+      "run": "1fceb3dff2f74879ac590c49c4c2ed1a",
+      "result": {
+        "passed": true,
+        "scope": "actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17",
+        "returncode": 0,
+        "measured_seconds": 14.72028287500143,
+        "final_owned_data_bytes": 135742278,
+        "database_cgroup_peak_bytes": 344289280,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 226258944,
+            "2": 149774336,
+            "1": 19312640
+          },
+          "control_kernel_high_water_bytes": 186691584,
+          "conservative_api_peak_sum_bytes": 395345920
+        }
+      },
+      "resource_evidence_accepted": true,
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 226258944,
+          "2": 149774336,
+          "1": 19312640
+        },
+        "control_kernel_high_water_bytes": 186691584,
+        "conservative_api_peak_sum_bytes": 395345920
+      }
+    },
+    {
+      "run": "5ce06bcefb25431289d59dacfd5a5dde",
+      "result": {
+        "passed": true,
+        "scope": "actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17",
+        "returncode": 0,
+        "measured_seconds": 14.281651667086408,
+        "final_owned_data_bytes": 135742278,
+        "database_cgroup_peak_bytes": 349470720,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 225603584,
+            "2": 150056960,
+            "1": 19795968
+          },
+          "control_kernel_high_water_bytes": 187326464,
+          "conservative_api_peak_sum_bytes": 395456512
+        }
+      },
+      "resource_evidence_accepted": true,
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 225603584,
+          "2": 150056960,
+          "1": 19795968
+        },
+        "control_kernel_high_water_bytes": 187326464,
+        "conservative_api_peak_sum_bytes": 395456512
+      }
+    },
+    {
+      "run": "8a9553ccecd14b5fb6266f64bd3e2fbc",
+      "result": {
+        "passed": true,
+        "scope": "actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17",
+        "returncode": 0,
+        "measured_seconds": 16.438301375019364,
+        "final_owned_data_bytes": 135742278,
+        "database_cgroup_peak_bytes": 361754624,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 225533952,
+            "2": 149639168,
+            "1": 19595264
+          },
+          "control_kernel_high_water_bytes": 187129856,
+          "conservative_api_peak_sum_bytes": 394768384
+        }
+      },
+      "resource_evidence_accepted": true,
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 225533952,
+          "2": 149639168,
+          "1": 19595264
+        },
+        "control_kernel_high_water_bytes": 187129856,
+        "conservative_api_peak_sum_bytes": 394768384
+      }
     }
   ],
   "complete_BS_tests_passed": [],

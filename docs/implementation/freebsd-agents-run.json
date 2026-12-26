@@ -1,0 +1,183 @@
+{
+  "date": "2026-12-23",
+  "service": "FreeBSD 15.1-RELEASE amd64 QEMU TCG, PostgreSQL 18.7",
+  "worker": "Linux arm64, Go 1.27.5",
+  "inputs_sha256": {
+    "codevium-client": "575dbee1468111089daf0e2d8ee90f3ea1cd8c13689394648338d44fd35b1d52",
+    "newserver": "7ba3817459bdbc83116d0d4581f6957f39905e964625a75fac75b0ac5d5dd8ab",
+    "freebsd.tar.gz": "f83322597e96159240c87d5b9a04314cde46b23bd855b0ba13984b983df38970",
+    "vm-tool.json": "6634138327a00d7c178c4f5d400800b7175736a3f0b3d07ded63fc31377e8c19",
+    "vm-build.cpio.gz": "d7f42ab15489bb36e68d3e9ba2b65a06f956cb8a7b92ab502043114d3a5e3961",
+    "vm-test.cpio.gz": "09375afb3a8e68be86478b5d9f8d9bd00cda3392b60f4ced0dc8941508c07203",
+    "vmlinuz-virt": "4ac63d06e6cf5820905ffa7741292cfbe90fb0cf1edba4c42e871f6daf699437",
+    "qemu-system-aarch64": "45d74da57beb9be259ca3d6996e5c70d4ab14326ea59c3db3e80308859d91a3e"
+  },
+  "runs": {
+    "disjoint": {
+      "git_commit": "efa225619ddd1670f07441928aa92306c9d7cd20",
+      "inventory_sha256": "e8b7076160227a0baaef5536a54cca9a4617f04954931b3d12ef30c00f3bd326",
+      "baseline": "00c88639769494c9c3ef011ea0c484a0ac6547736b23b3adba3459bf3e1ec3fc",
+      "objective": "d76f489ff2b56c5920157ba25bef7c18",
+      "proposals": [
+        "c1624ea99b59f6de1dfad00cc33cad455bd92a4d0121c99a6ee04fb8f4c9805e",
+        "13abf8a693ff460d78bedc1199dbab5ff3f80a663de16da07d1c83215226a1cc"
+      ],
+      "checks": [
+        {
+          "body": "updated\n",
+          "id": "health",
+          "method": "GET",
+          "path": "/healthz",
+          "status": 200
+        }
+      ],
+      "verified": {
+        "revision": "46758788c683386023858d24e65d7dbc4cb9205f42fa62b36bc4f8f27e109ae8",
+        "receipt": "c0f5e59d8027c3c26703d8009eed20c0",
+        "evidence": "01c95b8a4c8e5c990dc4ed4b364b5a6b2f66f4d2029ea7d20e7ab31218ca2619",
+        "composition": "b9e0a4aa70181ea149919731d5d5c0511702595a7ad9bbe889f5f29cc158495f",
+        "tree": "450987307185c19492899437824901bdd9526a7fbf7b3f459bddebd0eed0c383",
+        "artifact": "c82e52f77539e362229baae8f8cbdeda33ca77db5307367ad2a573c04bae7fd8",
+        "artifact_sha256": "4b772202ccf7d24dae763c267f3318c992e2cbcece62ecb94cd7e92f23fb6fbc",
+        "members": [
+          "13abf8a693ff460d78bedc1199dbab5ff3f80a663de16da07d1c83215226a1cc",
+          "c1624ea99b59f6de1dfad00cc33cad455bd92a4d0121c99a6ee04fb8f4c9805e"
+        ],
+        "required": [
+          "health"
+        ],
+        "source_verified": true,
+        "members_verified": true
+      },
+      "receipt_sha256_before_and_after_restart": "8971dd8812d651011ae84ed23c8f8226569cdf81014575cf69262f353e978bee",
+      "proof_sha256_before_and_after_restart": "eedc2eb010f3bc62def0c746a168a4bdec5f186b67d7521f5157990596b2d868",
+      "checkpoint": "dc8d0800b22f4d29daf2319da944accc",
+      "reclaim": "93596dc55731b33ae45fd1fa4d88e0b9",
+      "unconfirmed_upload": "623913cff1be5b48b919ec0250304c87"
+    },
+    "conflict": {
+      "git_commit": "16c226c787f714b8bb8566c8e86c6640c538bcc5",
+      "inventory_sha256": "e8b7076160227a0baaef5536a54cca9a4617f04954931b3d12ef30c00f3bd326",
+      "baseline": "b3640ef234b628d6fc19f081287bb0a6068cff633c50d2044eff6b99588c39be",
+      "objective": "83dd0deedeb756a70a26630476373ef4",
+      "proposals": [
+        "739e0c4d72f291bb69c601c2e8f7d1d17cea79ceb9cd428868d003f86afa9afc",
+        "4f361e0bcb2a61f375c50c738d8375346b6bc8b5b27ad44f19533ba28c22de34"
+      ],
+      "checks": [
+        {
+          "body": "updated\n",
+          "id": "health",
+          "method": "GET",
+          "path": "/healthz",
+          "status": 200
+        },
+        {
+          "body": "ready\n",
+          "id": "ready",
+          "method": "GET",
+          "path": "/ready",
+          "status": 200
+        }
+      ],
+      "verified": {
+        "revision": "b0f3b0343bfd28b1650c85e088191dd9f027c0bbde4bf27fda86b336f690fdf5",
+        "receipt": "0588de78108533642ca5c9116ad75431",
+        "evidence": "542766ef44eca8abf5281b63c6cccf7fd8907ca2a98e60680ea558a4e7e21224",
+        "composition": "7ef2f7292f5b9245ec11f02a48d0ff6e91dcbd9d5322b7ffc3f6b5b9f1551e0b",
+        "tree": "03e06dcbc73759c43ca1b38ed0ce8b75bf2980a10f69dd438792eb93113121c2",
+        "artifact": "e107f4c86dd11c358c8407f1ae3b4328a2a8fe1ae88186aa204f888d08246fbb",
+        "artifact_sha256": "3e9fd9badae45f371c64112dd8e192094ff866ef1a1a31a5509d75581b35d4ba",
+        "members": [
+          "1997ab922b0dbd726d8eee6ce8c06aa8b892b8b2405aecbde0c83b2dae46e610"
+        ],
+        "required": [
+          "health",
+          "ready"
+        ],
+        "source_verified": true,
+        "members_verified": true
+      },
+      "receipt_sha256_before_and_after_restart": "b65e3c0060a8c7de0f8875c722fddbcd8e8efdd466b9fdccf08e122b0b08898c",
+      "proof_sha256_before_and_after_restart": "e8ca8f71e5154f8bd55d921ee709f92c46de1183a4ef39e5c79f0e96dc7cfd56",
+      "conflict": {
+        "conflict": "overlapping-writes",
+        "repair": "56eab0b223bd4839a440528a8397d2b3",
+        "receipt": "7b09ebf87c48468dd01ad29a4b79dafe",
+        "version": 2
+      },
+      "before_repair": {
+        "objective": "83dd0deedeb756a70a26630476373ef4",
+        "state": "running",
+        "version": 2,
+        "accepted_revision": null
+      },
+      "late_publication": "1073fe36d680802ba6d563d12f5d8822 409 stale-owner"
+    },
+    "failed_check": {
+      "git_commit": "5b3caebfbaa3a6ade4cfa9e2f5adcf000fae2b1e",
+      "inventory_sha256": "e8b7076160227a0baaef5536a54cca9a4617f04954931b3d12ef30c00f3bd326",
+      "baseline": "49ca4f3477dfa46997329c050f622d6788044f966b6c01683a1ced9bd713424a",
+      "objective": "c19c0b128b06e472f7db30b661fd11df",
+      "proposals": [
+        "8017dde3d094fd8143d350a5fe33485193a3e3f07f20b5e87d079e41e211addd",
+        "095e6dd35d6db4c1a2c3c1241f749338ca264b56b531897c07c7ebb4323cf001"
+      ],
+      "checks": [
+        {
+          "body": "updated\n",
+          "id": "health",
+          "method": "GET",
+          "path": "/healthz",
+          "status": 200
+        },
+        {
+          "body": "ready\n",
+          "id": "ready",
+          "method": "GET",
+          "path": "/ready",
+          "status": 200
+        }
+      ],
+      "verified": {
+        "revision": "71cab6b778a42ee60d07f545976035718d8bf3ff5f0ac3ee5b1292b72c2796b5",
+        "receipt": "0be12f7681b2ecf573f6a1674810648b",
+        "evidence": "846abb5ee0a199bb0220eb05a85526a14be20a397fd572e3a2e6fd7ce8f8ba99",
+        "composition": "01c8b21a08ad6324d868ae021573b3fb276ce6eac5a12546300b0f289506c3cd",
+        "tree": "ac465d02009dd7c34bd898429530dbfb666473381cb46743d07fac234c94ff39",
+        "artifact": "e107f4c86dd11c358c8407f1ae3b4328a2a8fe1ae88186aa204f888d08246fbb",
+        "artifact_sha256": "3e9fd9badae45f371c64112dd8e192094ff866ef1a1a31a5509d75581b35d4ba",
+        "members": [
+          "e441da991bdc3287ebe9e2399336ad685189afac124758c288f241c8b22d03a6"
+        ],
+        "required": [
+          "health",
+          "ready"
+        ],
+        "source_verified": true,
+        "members_verified": true
+      },
+      "receipt_sha256_before_and_after_restart": "342919e5633e5409b048acc8943ceb8258b552554361a9d6d9b77a85b521f8af",
+      "proof_sha256_before_and_after_restart": "e6fee35b919373282fee040667eda9a6efeaac156a5c91d66b64211ae23e52a1",
+      "during": {
+        "objective": "c19c0b128b06e472f7db30b661fd11df",
+        "state": "validating",
+        "version": 2,
+        "accepted_revision": null
+      },
+      "failure": {
+        "composition": "defa6b5c488b2e97480958d791786564e4f21201ab220e8bf7dea13e64afea19",
+        "evidence": "4cbc92622679fae1e579440134501955baadfca3b9aa17ec7bc87d8ddb438136",
+        "receipt": "95ccb9a83ba7fd2af2cb097fc94741e4",
+        "repair": "73ba72a1acf6a1da00e077e8659a0c3f",
+        "artifact": "c82e52f77539e362229baae8f8cbdeda33ca77db5307367ad2a573c04bae7fd8"
+      },
+      "after_failure": {
+        "objective": "c19c0b128b06e472f7db30b661fd11df",
+        "state": "running",
+        "version": 3,
+        "accepted_revision": null
+      }
+    }
+  }
+}

@@ -231,7 +231,7 @@ func localValidationCommand(f *flag.FlagSet, work *string) func(context.Context,
 		}
 		inputs, err := openVMInputs(*qemu, *kernel, *images)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("worker unavailable: check --qemu, --kernel and --images: %w", err)
 		}
 		if *packages != "" {
 			inputs.tool.Packages = append(inputs.tool.Packages, strings.Split(*packages, ",")...)
@@ -297,18 +297,18 @@ func localValidationCommand(f *flag.FlagSet, work *string) func(context.Context,
 		}
 		dir, err := os.MkdirTemp(controller.state, "validation-")
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("resume with --composition %s: %w", id, err)
 		}
 		artifact, failures, _, err := localvm.Run(ctx, inputs.images, manifest, view.Composition.TreeID, view.Tree, blobs, dir)
 		if err != nil {
 			return nil, fmt.Errorf("composition %s: %w", id, err)
 		}
 		if err := inputs.check(); err != nil {
-			return nil, err
+			return nil, fmt.Errorf("resume with --composition %s: %w", id, err)
 		}
 		artifactID, err := verifier.upload(ctx, artifact)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("composition %s: resolve the upload receipt before resuming with --composition: %w", id, err)
 		}
 		job := view.Job
 		p := validation.Expected(manifest, view.Composition, id, artifactID, validation.Raw(artifact), job.Policy,
@@ -317,15 +317,15 @@ func localValidationCommand(f *flag.FlagSet, work *string) func(context.Context,
 		p.Failures = append([]string{}, failures...)
 		env, err := validation.Sign(p, signer)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("resume with --composition %s: %w", id, err)
 		}
 		reply, err := verifier.send(ctx, "publish-evidence", w.Objective, nil, &w.Baseline, at, 0, env)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("composition %s: %w", id, err)
 		}
 		var result localAcceptance
 		if json.Unmarshal(reply.Data, &result) != nil || result.Composition != id || !source.ValidID(result.Evidence, 64) {
-			return nil, errors.New("invalid signed evidence receipt")
+			return nil, fmt.Errorf("composition %s: inspect signed evidence receipt %s", id, reply.RequestID)
 		}
 		result.Receipt, result.Artifact = reply.RequestID, artifactID
 		return result, nil

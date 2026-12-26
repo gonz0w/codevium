@@ -33,24 +33,25 @@ func CheckClaimObservation(prior, observed wire.Response, objective, task, basel
 	}
 	var first, current claimObservation
 	now := time.Now().Unix()
-	for i, response := range []wire.Response{prior, observed} {
-		value := &first
-		if i == 1 {
-			value = &current
-		}
-		if response.Schema != "codevium.responses/v1" || response.Category != "ok" || response.NextAction != nil || response.Reason != nil ||
-			!source.ValidID(response.RequestID, 32) || !source.ValidID(response.Incarnation, 64) || response.Versions.Objective < 1 || response.Versions.Task < 2 ||
-			json.Unmarshal(response.Data, value) != nil || value.Objective != objective || value.Task != task || value.Baseline == nil || *value.Baseline != baseline ||
-			value.Owner == nil || !source.ValidID(*value.Owner, 32) || value.Epoch < 1 || value.State != "owned" || value.Version != response.Versions.Task || value.Cancelled || value.Lease <= now ||
-			(value.Checkpoint.Role != "agent-a" && value.Checkpoint.Role != "agent-b" && value.Checkpoint.Role != "repair") {
-			return errors.New("claim is not a live owned task in the selected scope")
-		}
+	if !first.decodeOwned(prior, objective, task, baseline) || !current.decodeOwned(observed, objective, task, baseline) || first.Lease <= now || current.Lease <= now {
+		return errors.New("claim is not a live owned task in the selected scope")
 	}
 	if prior.Incarnation != observed.Incarnation || prior.Versions.Task != observed.Versions.Task || *first.Owner != *current.Owner || first.Epoch != current.Epoch ||
 		first.Lease != current.Lease || first.Checkpoint.Role != current.Checkpoint.Role {
 		return errors.New("claim observation changed")
 	}
 	return nil
+}
+
+func (value *claimObservation) decodeOwned(response wire.Response, objective, task, baseline string) bool {
+	if response.Schema != "codevium.responses/v1" || response.Category != "ok" || response.NextAction != nil || response.Reason != nil ||
+		!source.ValidID(response.RequestID, 32) || !source.ValidID(response.Incarnation, 64) || response.Versions.Objective < 1 || response.Versions.Task < 2 ||
+		json.Unmarshal(response.Data, value) != nil || value.Objective != objective || value.Task != task || value.Baseline == nil || *value.Baseline != baseline ||
+		value.Owner == nil || !source.ValidID(*value.Owner, 32) || value.Epoch < 1 || value.State != "owned" || value.Version != response.Versions.Task || value.Cancelled || value.Lease <= 0 ||
+		(value.Checkpoint.Role != "agent-a" && value.Checkpoint.Role != "agent-b" && value.Checkpoint.Role != "repair") {
+		return false
+	}
+	return true
 }
 
 // CheckReadyTask verifies an ordinary initial assignment before its first claim.
@@ -141,4 +142,27 @@ func (c *Client) CheckClaimObservation(prior, observed wire.Response, objective,
 		return errors.New("claim does not belong to the selected client and role")
 	}
 	return nil
+}
+
+// ExpiredClaimEpoch selects only a previously owned assignment of this
+// client. The claim transaction checks expiry, version and epoch again.
+func (c *Client) ExpiredClaimEpoch(r wire.Response, objective, task, baseline, role string) (int64, error) {
+	var owned claimObservation
+	var fields struct {
+		Attempts  int64 `json:"attempts"`
+		Cancelled *bool `json:"cancelled"`
+	}
+	if !source.ValidID(objective, 32) || !source.ValidID(task, 32) || !source.ValidID(baseline, 64) ||
+		!owned.decodeOwned(r, objective, task, baseline) ||
+		*owned.Owner != c.actor || owned.Checkpoint.Role != role || json.Unmarshal(r.Data, &fields) != nil ||
+		fields.Cancelled == nil || fields.Attempts != owned.Epoch {
+		return 0, errors.New("inspect task-status: expected your previously owned assignment")
+	}
+	if owned.Lease > time.Now().Unix() {
+		return 0, errors.New("claim still live: resume with the latest receipt")
+	}
+	if fields.Attempts >= 3 {
+		return 0, errors.New("claim attempts exhausted: request a new assignment")
+	}
+	return owned.Epoch, nil
 }

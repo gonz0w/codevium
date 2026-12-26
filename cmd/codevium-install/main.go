@@ -154,6 +154,7 @@ func runLocal(ctx context.Context, args []string, out io.Writer) error {
 	flags := flag.NewFlagSet("codevium-install local", flag.ContinueOnError)
 	state := flags.String("state", "", "new private deployment directory")
 	bin := flags.String("postgres-bin", "", "absolute directory containing PostgreSQL executables")
+	projects := flags.Bool("projects", false, "fresh owner profile on 9443 and 9444, read 32-byte issuer seed from stdin")
 	port := flags.Uint("port", 0, "loopback HTTPS port (0 chooses a free port)")
 	if err := flags.Parse(args); err != nil {
 		return err
@@ -163,7 +164,21 @@ func runLocal(ctx context.Context, args []string, out io.Writer) error {
 	}
 	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
 	defer cancel()
-	installed, err := server.InitializeLocal(ctx, *state, *bin, uint16(*port))
+	var installed server.LocalInstallation
+	var err error
+	if *projects {
+		if *port != 9443 {
+			return errors.New("projects requires --port 9443")
+		}
+		seed, e := io.ReadAll(io.LimitReader(os.Stdin, 33))
+		if e != nil || len(seed) != 32 {
+			return errors.New("expected 32-byte seed on stdin")
+		}
+		defer clear(seed)
+		installed, err = server.InitializeProjects(ctx, *state, *bin, seed)
+	} else {
+		installed, err = server.InitializeLocal(ctx, *state, *bin, uint16(*port))
+	}
 	if err != nil {
 		return err
 	}

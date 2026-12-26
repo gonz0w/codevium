@@ -70,7 +70,8 @@ func readWorkflowObjectiveLock(ctx context.Context, tx pgx.Tx, state session, pr
 	if !narrowedRevisionGrant(o.grant, state.grant) || !slices.Contains(o.grant.Actions, action) || !slices.Contains(state.actions, action) {
 		return o, fault(403, "scope-rejected")
 	}
-	if o.state != "ready" && o.state != "running" && !(action == "inspect" && !write && o.state == "complete" && o.accepted != nil) {
+	summary := action == "inspect" && !write && ((o.state == "complete" && o.accepted != nil) || (o.state == "validating" && o.accepted == nil))
+	if o.state != "ready" && o.state != "running" && !summary {
 		return o, fault(403, "scope-rejected")
 	}
 	return o, nil
@@ -285,6 +286,11 @@ func (s *Server) inspectWorkflow(ctx context.Context, tx pgx.Tx, state session, 
 		return nil, err
 	}
 	p, _ := workflowInspection(c)
+	// Validation freezes the selected work. Permit only the objective
+	// summary here. Composition reads use the verifier-specific route above.
+	if o.state == "validating" && p.Kind != "objective" {
+		return nil, fault(403, "scope-rejected")
+	}
 	if o.state == "complete" && p.Kind != "objective" && (p.Kind != "revision" || *p.ID != *o.accepted) {
 		return nil, fault(403, "scope-rejected")
 	}
