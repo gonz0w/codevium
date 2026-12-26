@@ -2,9 +2,12 @@
 """Regression: JSON-mode scanners can exit zero while emitting findings."""
 import importlib.util
 import json
+import os
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 SPEC = importlib.util.spec_from_file_location('production_research', Path(__file__).resolve().parents[1] / 'check-production-research.py')
 REVIEW = importlib.util.module_from_spec(SPEC)
@@ -50,3 +53,34 @@ class StructuredSecurityReview(unittest.TestCase):
                        [{'line': 99, 'old': '', 'new': 'unbounded'}]]:
             with self.assertRaises(ValueError):
                 REVIEW.apply_source_edits(original, broken)
+
+
+class ArchiveReads(unittest.TestCase):
+    def test_git_batch_preserves_binary_empty_and_absent_sources(self):
+        env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, env, clear=True):
+            root = Path(directory)
+
+            def git(*args):
+                return subprocess.check_output(['git', *args], cwd=root)
+
+            git('init', '-q', '--object-format=sha1')
+            (root / 'a b').write_bytes(b'x\n\x00\xff')
+            (root / 'empty').write_bytes(b'')
+            git('add', '.')
+            tree = git('write-tree').decode().strip()
+            keys = {(tree, 'a b'): False, (tree, 'empty'): False, (tree, 'new'): True}
+            actual = REVIEW.read_source_blobs(keys, root)
+            self.assertEqual(actual, {(tree, 'a b'): b'x\n\x00\xff', (tree, 'empty'): b'', (tree, 'new'): b''})
+            for path, absent in [('new', False), ('empty', True), ('a\nb', False)]:
+                with self.assertRaises(ValueError):
+                    REVIEW.read_source_blobs({(tree, path): absent}, root)
+
+    def test_batch_framing_fails_closed(self):
+        key = ('a' * 40, 'file')
+        header = b'b' * 40 + b' blob 3\n'
+        for output in (b'', header + b'xy\n', header + b'abc!', header + b'abc\nextra',
+                       header.replace(b'blob', b'tree') + b'abc\n'):
+            with patch.object(REVIEW.subprocess, 'check_output', return_value=output):
+                with self.assertRaises(ValueError):
+                    REVIEW.read_source_blobs({key: False}, REVIEW.ROOT)
