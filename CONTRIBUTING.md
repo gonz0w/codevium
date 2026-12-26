@@ -53,10 +53,11 @@ file and compare findings with a clean scan. Preserve worker isolation and
 the canonical product backlog.
 
 Review `tools/pins.json` for checker archives and `tools/requirements-ci.txt` for
-the development Python dependencies. No cross-checkout reuse is approved.
+the development Python dependencies. Preserve the existing [C01 cache admission](docs/engineering/ci-activation.md)
+and its exact tool checks. This guidance authorizes no additional reuse.
 Archive pins alone lack independent proof of the installed files. Reject
 a changed executable or supporting file even with an unchanged marker.
-Before reuse require a protected, independently verified tree or rebuild
+For new reuse require a protected, independently verified tree or rebuild
 privately from verified inputs. Keep writable state private. Defer shared
 storage until ownership, byte limits, expiry and cleanup are defined.
 For Go scans require the exact official snapshot retrieved or revalidated
