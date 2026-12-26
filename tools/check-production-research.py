@@ -4,6 +4,7 @@
 import argparse
 from datetime import datetime
 import hashlib
+import io
 import json
 import math
 import re
@@ -389,6 +390,44 @@ def apply_source_edits(original, edits):
     return ''.join(result).encode()
 
 
+def read_source_blobs(requests, root):
+    """Read one run's uncached base files. Never infer absence from a Git error."""
+    absent = {}
+    present = []
+    for (base, name), missing in requests.items():
+        if not name or any(c in name for c in '\0\n\r'):
+            raise ValueError('unsafe archive path')
+        if missing:
+            absent.setdefault(base, []).append(name)
+        else:
+            present.append((base, name))
+
+    blobs = {}
+    for base, names in absent.items():
+        if subprocess.check_output(['git', '--literal-pathspecs', 'ls-tree', '--name-only',
+                                    base, '--', *names], cwd=root):
+            raise ValueError('claimed new source exists at archive base')
+        blobs.update(((base, name), b'') for name in names)
+    if not present:
+        return blobs
+
+    queries = ''.join(f'{base}:{name}\n' for base, name in present).encode()
+    stream = io.BytesIO(subprocess.check_output(['git', 'cat-file', '--batch'],
+                                                input=queries, cwd=root))
+    for key in present:
+        header = re.fullmatch(rb'[0-9a-f]{40} blob ([0-9]+)\n', stream.readline())
+        if not header:
+            raise ValueError('missing or invalid archive blob')
+        size = int(header[1])
+        data = stream.read(size)
+        if len(data) != size or stream.read(1) != b'\n':
+            raise ValueError('malformed archive blob')
+        blobs[key] = data
+    if stream.read(1):
+        raise ValueError('unexpected archive output')
+    return blobs
+
+
 def check_read_api():
     root = ROOT / 'docs/implementation/server-read-api'
     verify_manifest(root)
@@ -398,6 +437,7 @@ def check_read_api():
     contracts = runpy.run_path(str(ROOT / 'tools/server-contracts.py'))
     resources = contracts['resource_evidence']
     blobs = {}
+    claims = {}
     for run in record['runs']:
         directory = root / 'evidence' / run['run']
         if json.loads((directory / 'result.json').read_text()) != run['result']:
@@ -406,18 +446,21 @@ def check_read_api():
         sources = json.loads((directory / 'sources.json').read_text())
         if set(inputs) != set(sources):
             raise ValueError('native read source inventory differs')
+        pending = {}
         for name, digest in inputs.items():
             source = sources[name]
             if source['path'] != name or source['sha256'] != digest or not re.fullmatch('[0-9a-f]{40}', source['base_commit']) or Path(name).is_absolute() or '..' in Path(name).parts:
                 raise ValueError('unsafe native source reference')
             key = (source['base_commit'], name)
+            missing = source.get('base_absent', False)
+            if type(missing) is not bool or claims.setdefault(key, missing) != missing:
+                raise ValueError('inconsistent archive absence claim')
             if key not in blobs:
-                if source.get('base_absent', False):
-                    if subprocess.check_output(['git', 'ls-tree', '--name-only', source['base_commit'], '--', name], cwd=ROOT):
-                        raise ValueError('claimed new source exists at archive base')
-                    blobs[key] = b''
-                else:
-                    blobs[key] = subprocess.check_output(['git', 'show', source['base_commit'] + ':' + name], cwd=ROOT)
+                pending[key] = missing
+        blobs.update(read_source_blobs(pending, ROOT))
+        for name, digest in inputs.items():
+            source = sources[name]
+            key = (source['base_commit'], name)
             if hashlib.sha256(apply_source_edits(blobs[key], source['edits'])).hexdigest() != digest:
                 raise ValueError('archived native source differs from executed input: ' + name)
         if run['resource_evidence_accepted']:
