@@ -7,6 +7,12 @@ no plugin runtime or configuration language.
 
 ## Decide where a difference belongs
 
+Consider a fictional Windows puzzle game.
+Its team needs to check that an interrupted save leaves a usable checkpoint.
+Should a command-line calculator inherit a Windows playtest? That detail
+belongs with the game. The broader question about preserving data on failure
+can help both teams.
+
 During adoption, identify the actual problem before replacing an existing
 practice. Compare its effect on correctness, clarity, delivery, and maintenance.
 A different tool, filename, or stronger check is not evidence of poor design.
@@ -151,6 +157,17 @@ procedure, permitted executor, expected result, evidence, review and stop/recove
 conditions. Identify local versus hosted checks and integration versus release or
 operation. A structural checker cannot establish policy meaning or actual authority.
 Use the [verification](verification.md) and [workflow](workflow.md) references.
+
+For mixed languages, link existing targets by component in that same map.
+These fictional entries illustrate the choice at the repository root.
+
+| Change | Local checkpoint | Required delivery |
+| --- | --- | --- |
+| Python parser | `make parser` checks formatting, lint, types and parser tests. | Linux CI runs `make verify`. |
+| C reader | `make reader` checks compiler warnings and reader tests. A current language server can help trace calls. | Native CI runs `make clean-check`. |
+
+A shared format change needs both rows. If navigation is unavailable, search
+the source. If a required tool is missing, report the blocked check.
 
 A delivery adapter maps these concepts to the chosen engine, build tools, forge
 and pipeline. Required checks must produce truthful outcomes for the selected

@@ -2,11 +2,11 @@
 
 Repository: https://github.com/gonz0w/agent-temper
 
-Revision: `d1386e39e68af5f192d9fe94371d391e45648ef2`
+Revision: `238c13edcbcc69809dd7de228c1ecc6a050dcf0c`
 
-Source tree: `6ae10f5d0be6e45a80eee18c51f71c6517613abc`
+Source tree: `ac7b1d7953a6b7286731f1b642f1be10ebe5b6ac`
 
-Source: https://github.com/gonz0w/agent-temper/tree/d1386e39e68af5f192d9fe94371d391e45648ef2
+Source: https://github.com/gonz0w/agent-temper/tree/238c13edcbcc69809dd7de228c1ecc6a050dcf0c
 
 The ten upstream files retain their original paths and exact bytes from this
 revision: `LICENSE`, `METHOD.md`, five `docs/reference/` files and three
