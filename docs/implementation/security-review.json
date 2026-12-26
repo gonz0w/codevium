@@ -1,8 +1,8 @@
 {
-  "reviewed_on": "2026-12-16",
+  "reviewed_on": "2026-12-26",
   "input_sha256": {
     ".go-version": "eb1d369c6cecb6ae3217b13669346d9dd0d76293741e613bd6cac689733fe4c0",
-    "Makefile": "f9cbec055a264b2d6bb879edfc096904003370fd3e38349817d88a3314e2dc63",
+    "Makefile": "1af22c211cb6f13acb4fa6f8e6af348feab32bef72de49cc6924c667dd6659a6",
     "cmd/codevium/authority.go": "08e9142f23457ca12f516e8686d634d86cd754a3e549a30bcc37cbc3331164eb",
     "cmd/codevium/main.go": "416197a00b17a1f0dd6e6ef178b4a3b3f72de5330133765954a36b1ab9c067a6",
     "cmd/codevium/main_test.go": "470ac01f2cdaa7695b0ce28b4891a6f470812746b954d27101b05021e0c92a60",
@@ -341,13 +341,13 @@
   "scans": [
     {
       "mode": "source",
-      "raw_sha256": "717dc360d554ea7037e41c4f957586317d232a6bcb050a8a3f554f3bd916d944",
+      "raw_sha256": "8a912f71930907225588c3d81436c9d07dbdde57d5a5fdfac599b01c3450d105",
       "config": {
         "protocol_version": "v1.0.0",
         "scanner_name": "govulncheck",
         "scanner_version": "v1.9.0",
         "db": "https://vuln.go.dev",
-        "db_last_modified": "2026-12-11T21:51:05Z",
+        "db_last_modified": "2026-12-16T21:59:06Z",
         "go_version": "go1.27.5",
         "scan_level": "symbol",
         "scan_mode": "source"
@@ -463,13 +463,13 @@
     },
     {
       "mode": "binary",
-      "raw_sha256": "56bbe5c83132417974e8d716e029cafb2e531f81a89ccaa8834db1e94f67271d",
+      "raw_sha256": "92a9602639e58e4344e56e6218b485452846fbcddff2c90f812b276f29e99375",
       "config": {
         "protocol_version": "v1.0.0",
         "scanner_name": "govulncheck",
         "scanner_version": "v1.9.0",
         "db": "https://vuln.go.dev",
-        "db_last_modified": "2026-12-11T21:51:05Z",
+        "db_last_modified": "2026-12-16T21:59:06Z",
         "scan_level": "symbol",
         "scan_mode": "binary"
       },
@@ -497,13 +497,13 @@
     },
     {
       "mode": "server-binary",
-      "raw_sha256": "2d108ecf2b2a19d655126006d7ca7c1238ea55922a498adcb8c9d2c264ab7bf7",
+      "raw_sha256": "6713ac55822c37d29d4549b12f9c427d16219b8c426599a8ac42c56b5a5e91ec",
       "config": {
         "protocol_version": "v1.0.0",
         "scanner_name": "govulncheck",
         "scanner_version": "v1.9.0",
         "db": "https://vuln.go.dev",
-        "db_last_modified": "2026-12-11T21:51:05Z",
+        "db_last_modified": "2026-12-16T21:59:06Z",
         "scan_level": "symbol",
         "scan_mode": "binary"
       },

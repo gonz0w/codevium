@@ -178,6 +178,13 @@ These examples illustrate composition; they do not prescribe a project stack:
 
 ## Feed useful findings back
 
+When a rule looks redundant, find the failure it addressed. Walk that case
+without the extra wording and check what still protects the outcome. A check
+that catches a missing file may miss incorrect contents. Keep any unique
+obligation and link the canonical rule in place of a duplicate. If coverage or
+authority is unclear, keep the rule and ask its owner. Use the normal change
+process and retain the previous revision so the owner can restore it.
+
 Record the observation and its impact in the adoption work item. When proposing
 an upstream change, create a bounded upstream issue with a sanitized example,
 the simpler alternative, intended applicability, and a way to validate the result.

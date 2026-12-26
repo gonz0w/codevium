@@ -15,25 +15,25 @@ lint:
 	.tools/bin/actionlint
 
 test:
-	.tools/venv/bin/python3 -m unittest discover -s tools/tests -v
+	python3 -B tools/run_retained.py core-tools -- .tools/venv/bin/python3 -m unittest discover -s tools/tests -v
 
 secrets:
 	.tools/bin/gitleaks dir --redact --no-banner --config .gitleaks.toml .
 
 verify: check lint test secrets research product
-	python3 tools/server-contracts.py
+	python3 -B tools/run_retained.py core-server-contracts -- python3 tools/server-contracts.py
 
 qualify: verify
-	python3 tools/qualification-audit.py --report .tools/product-results.json --require-complete
+	python3 -B tools/run_retained.py core-qualification-audit -- python3 tools/qualification-audit.py --report .tools/product-results.json --require-complete
 
 research-tools:
 	python3 tools/bootstrap-go.py
 	python3 tools/bootstrap-admission.py
 
 research: research-tools
-	python3 tools/research-check.py
-	python3 tools/research-check.py --batch state-composition
-	python3 tools/research-check.py --batch admission
+	python3 -B tools/run_retained.py core-research-check -- python3 tools/research-check.py
+	python3 -B tools/run_retained.py core-research-check-state-composition -- python3 tools/research-check.py --batch state-composition
+	python3 -B tools/run_retained.py core-research-check-admission -- python3 tools/research-check.py --batch admission
 
 hooks:
 	git config core.hooksPath .githooks
@@ -42,10 +42,10 @@ backlog:
 	python3 tools/sync-backlog.py --apply
 
 product: research-tools
-	python3 tools/product-check.py $(PRODUCT_CHECK_ARGS)
+	python3 -B tools/run_retained.py core-product-check -- python3 tools/product-check.py $(PRODUCT_CHECK_ARGS)
 
 server-contracts: research-tools
-	python3 tools/server-contracts.py
+	python3 -B tools/run_retained.py core-server-contracts -- python3 tools/server-contracts.py
 
 .PHONY: local-build local-vm
 GO ?= go

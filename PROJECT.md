@@ -9,7 +9,7 @@ conflict with the authorized owner rather than choosing the easier rule.
 
 Adopt the pinned [Agent Temper method](.agent-temper/METHOD.md) and **only** the
 [Codex routing profile](.agent-temper/profiles/codex.md), from reviewed revision
-`38582d6f08504a82b5990ce83a1aad30357828cb`; [source and integrity](.agent-temper/SOURCE.md)
+`d1386e39e68af5f192d9fe94371d391e45648ef2`; [source and integrity](.agent-temper/SOURCE.md)
 identify the exact bundle. The bundled GitHub and strict-test-first profiles are
 inactive. No external extension is selected; the local choices below belong to
 the consumer revision containing this file.
