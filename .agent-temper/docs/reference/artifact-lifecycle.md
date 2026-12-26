@@ -85,6 +85,17 @@ the reason. For example, a fictional suite with five completed cycles and an
 unresolved first failure keeps cycles 1, 3, 4 and 5. Only cycle 2 is a candidate.
 If protected output prevents the next allocation, stop and report the conflict.
 
+Why keep four cycles when the window is three? In that fictional suite,
+the window covers the latest results. The hold protects a different need.
+
+| Cycle | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| In the recent window | No | No | Yes | Yes | Yes |
+| Decision | Keep for investigation | Review for retirement | Keep | Keep | Keep |
+
+The oldest log might be the only witness. Even cycle 2 still needs the
+[cleanup checks](#inspect-before-cleanup).
+
 Clean up the run's own disposable scratch on success, failure and interruption.
 Separate it from retained output before starting. After a crash, reconcile the
 owner, evidence and dependencies before resuming. Exclude Git history and active
