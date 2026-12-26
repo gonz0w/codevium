@@ -69,6 +69,28 @@ review or recover. Avoid duplicate source archives when retained version-control
 revisions already preserve the required bytes. An unpushed or expiring revision
 is not a durable substitute without a verified retention plan.
 
+## Keep recent test cycles
+
+By default, keep the last **three completed cycles per suite, platform and
+architecture**. A cycle is one final result for that group. Count passes and
+failures in completion order, including a held failure. A shard, retry inside
+the same run, cancelled run or incomplete run does not advance the window.
+Record the group, source, command and result once. Keep compact reports after
+bulky output expires. Document a different window and its reason in local policy.
+
+Apply holds independently of the count. Keep active work, unresolved diagnostics,
+release and recovery material, shared inputs and every required backing disk.
+Release a hold only after its owner verifies the remaining evidence and records
+the reason. For example, a fictional suite with five completed cycles and an
+unresolved first failure keeps cycles 1, 3, 4 and 5. Only cycle 2 is a candidate.
+If protected output prevents the next allocation, stop and report the conflict.
+
+Clean up the run's own disposable scratch on success, failure and interruption.
+Separate it from retained output before starting. After a crash, reconcile the
+owner, evidence and dependencies before resuming. Exclude Git history and active
+worktrees from rolling retirement. Reuse verified media by content identity
+across cycles, subject to the dependency checks above.
+
 ## Inspect before cleanup
 
 1. Confirm the bounded work item, authority, affected repositories, current owners
@@ -147,3 +169,5 @@ outside the checkout and concurrent peak demand. Use a staged or changed-object
 Git guard for large generated binaries, with reviewed exceptions for real assets.
 The optional [storage guard](https://github.com/gonz0w/agent-temper/blob/main/docs/how-to/check-storage.md) supplies read-only
 preflight and index checks; it performs no cleanup or automatic consumer rollout.
+The optional [runner example](https://github.com/gonz0w/agent-temper/blob/main/docs/how-to/retain-test-output.md)
+shows how to retain test logs and verify a local integration.

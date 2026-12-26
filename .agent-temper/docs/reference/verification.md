@@ -6,6 +6,13 @@ command is evidence only for what it actually exercised.
 
 ## Choose checks by change and consequence
 
+Estimate impact from who can be affected and how hard recovery would be.
+For a local label edit, start with a focused rendering check. A change of the
+same size to a shared default can alter every new record. Check the callers.
+For costly or irreversible effects, examine failure and recovery before proceeding.
+If reach is unclear, investigate or broaden coverage. Use the existing work item.
+No score is required. Keep all required checks and review.
+
 | Change | Expected approach |
 | --- | --- |
 | Defect | Reproduce expected versus actual behavior. Add a regression that fails for the defect and passes with the fix. |
@@ -26,9 +33,15 @@ contracts. Assertions that duplicate the implementation can repeat its mistake.
 Use the cheapest layer that provides the needed evidence, and add integration or
 real-system checks where mocks cannot establish the contract. Repeat a case
 at another layer when that layer can reveal a distinct failure or a gate
-requires it. For example, test invalid records in the parser and send one
-through the real writer to check that failure preserves the previous file.
-Keep all required delivery checks.
+requires it. Keep all required delivery checks.
+
+For shared behavior, start at the changed decision and follow its result to each
+affected caller. Match each distinct consequence to a check in the project's
+check map. A reader test might prove that an invalid row is rejected. A preview
+must also explain the error, and an export must preserve the previous file.
+Run the direct check and cover both consequences at the checkpoint. If you
+cannot establish who consumes the result, investigate or broaden coverage.
+Refresh [affected evidence](#reuse-evidence-after-a-change) after a correction.
 
 ## Use test-first work honestly
 
@@ -104,6 +117,12 @@ Reference existing project policy instead of repeating it. A routine focused
 check can be one run followed by inspection of any failure; it needs no separate
 plan or arbitrary universal time allowance. A larger campaign needs a finite
 budget appropriate to the project and its execution authority.
+
+Before repeating an optional search, read or test, ask what new result could
+change the next action. A corrected fixture can justify a rerun. A second search
+through the same files for the same name will not find a renamed operation.
+Follow a caller instead, or checkpoint the unanswered question if the limit is
+reached. Always perform required checks at their specified boundaries.
 
 Use these outcomes:
 
@@ -191,6 +210,12 @@ Repeat or vary execution order when needed to assess noise, cache effects, and
 sample limits. Record differences that prevent a fair comparison. A small sample
 can support a bounded trial; it does not establish a universal ranking.
 
+For successive issues, start each approach from the same source. Give each
+approach its own preceding result for the next issue. Identify which earlier
+expectations still apply and which the new issue deliberately changes. Check
+both at each step. Count repairs and blocked steps. If a prerequisite fails,
+record the gap instead of silently substituting a clean implementation.
+
 Measure the whole task through acceptance, including the lead, delegates, context
 and available input/output/cache token usage, tool calls, retries, coordination,
 validation, review, repair, and elapsed time. Preserve failed and cancelled attempts.
@@ -249,6 +274,17 @@ Use such observations to choose questions to test, rather than transfer reported
 gains to a different workflow.
 
 ## Review the result
+
+When a change removes, skips or relaxes a check, identify the behavior it
+protected. Show where the replacement still detects the original failure, or
+link the authorized change in expectations and test the new contract. If
+neither holds, restore coverage before acceptance.
+
+**Fictional example:** A writer retries a busy device up to three times. A
+successful retry must produce one record. On exhaustion, return an error and
+leave the prior record intact. A test that checks only the error loses the
+preservation guarantee. Moving the same preservation check to a public read
+is valid if it still detects a partial write.
 
 Review acceptance, tests, implementation, documentation, dependencies, and applicable
 security/recovery effects together. Use a separate reviewer for consequential work
