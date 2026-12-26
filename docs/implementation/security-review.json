@@ -315,7 +315,7 @@
     "internal/worker/supervisor_policy.go": "35210659899101dd7dd4c4fe5de681e617549f1797074accc7423fc7333703c4",
     "internal/worker/supervisor_test.go": "6ea54073702295da69643416c2c38d9f29f213b6198a415863a53d7cc2221a2e",
     "internal/worker/worker_test.go": "61f9f57b3907994c8687bda49e76112f333cb8da77a22ee719e985d1c5cafb26",
-    "tools/check-production-research.py": "b5f7a8ede84b72e51641ae2ee8301bbe8d362a79b4f83e01787ca89404962464",
+    "tools/check-production-research.py": "0153c028efa656df23ddbda55e99231dcea8cb608b5e24e914c665d00d26ff61",
     "tools/governed-throughput.py": "92f88b26e604219936fee64d339baaf37b4a7737a77ca9fdfba9b471a91696be",
     "tools/kernel-workload/main.go": "1ddeaa7dc27ada066f9e57a8f1bc21de401687af05b5f0551b710e0385a65517",
     "tools/kernel-workload/workload.go": "220d5057adbd9e9968a70adb89a5c339add9248758b50cd4dafe4b7b9cff3f70",
@@ -352,7 +352,7 @@
   "scans": [
     {
       "mode": "source",
-      "raw_sha256": "8faccc36fdb406b874e2b79b9d5aed06a26cf3da24da431eb24bbf9d4f78ba55",
+      "raw_sha256": "db78b9087b4f9c5bbaa1185ecf7ce119fad4f25560a957e383edab9c32614edd",
       "config": {
         "protocol_version": "v1.0.0",
         "scanner_name": "govulncheck",
