@@ -599,6 +599,37 @@ the controller. Losing that intent, death before commit, sustained mixed
 load, independent recovery and full CV-T17 remain open. The earlier
 201-turn fairness failure remains unresolved.
 
+### Client death before upload commit
+
+For BS-T08 and BS-T09, the same `--resilience` fixture now adds a
+second client at 20 seconds. The controller locks project B’s quota row.
+New scheduled writes target A, and existing-key replays return before
+the quota lock. PostgreSQL must show the API blocked by this controller
+on the quota query with a transaction ID and its exclusive lock. Kill and
+reap the client while the quota lock prevents commit. Keep the lock until
+the writer’s transaction ID lock disappears. Cancellation or the existing
+database lock timeout can retire it. Verify zero requests for this key,
+no corresponding blob and unchanged usage before releasing the row.
+
+A fresh mTLS client on the peer must see an unknown receipt. That reply
+alone cannot prove rollback. With the preceding database evidence, resume
+the retained intent with its original key, body, expiry and incarnation.
+Require a fresh success, an identical committed receipt, exact bytes and
+one charge. Replay must preserve the response and accounting.
+
+The [two-probe run](server-read-api/evidence/ae5609e5bf404266934477be61bae3bd/contracts.stdout)
+passed in 99.51 seconds. The pre-commit probe took 53.486 ms with 28
+scheduled completions. The reply-delivery probe took 32.694 ms with 16.
+Each had a five-second limit. The controller and both client peak RSS
+values summed to 76,210,176 bytes against 512 MiB. All 60,000 scheduled
+responses verified. The snapshot held 44 receipts and the final count was
+124 (two seeds, 120 scheduled writes and two probes). Same-host restore
+verified 34 tables and 407 blobs and rejected stale authority. The largest
+gap across 350 claims was 200. The [publication check](server-read-api/evidence/94e17b7ee92349d68bcf4851aea019f5/result.json)
+passed in 16.27 seconds with the same 263 inputs. Both labs were cleaned
+up. These observations leave lost intent, sustained mixed load, independent
+recovery, the earlier 201-turn failure and full CV-T17 open.
+
 ### Restore under live traffic
 
 At 35 s of a 90 s two-project mTLS run, the driver exported a repeatable-read
