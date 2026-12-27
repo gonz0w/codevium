@@ -1,0 +1,11 @@
+=== RUN   TestPostgresResilienceAPI
+    integration_test.go:744: claim COMMIT lost: project 3 original receipt recovered, replay dispatch fenced
+    integration_test.go:744: claimant killed before dispatch: project 6 original receipt recovered, replay dispatch fenced
+    integration_test.go:744: worker fairness/accounting <nil> 350 350 4 400 200 350 201
+    integration_test.go:147: Linux control kernel high-water RSS bytes: 20922368
+    integration_test.go:622: Linux API process 2 kernel high-water RSS bytes: 19808256
+    integration_test.go:622: Linux API process 1 kernel high-water RSS bytes: 19808256
+    integration_test.go:519: conservative sum of all API process high-water RSS bytes (including restart): 39616512
+    integration_test.go:521: API resource evidence incomplete
+--- FAIL: TestPostgresResilienceAPI (21.69s)
+FAIL

@@ -741,7 +741,7 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 		return
 	}
 	if scenario == resilienceRecovery {
-		qualifyWorkerTurns(t, deadline, admin, database, nonce, incarnation, ca, caKey)
+		qualifyWorkerTurns(t, deadline, admin, database, nonce, incarnation, ca, caKey, pgCert, pgKey)
 		qualifyLocalRestore(t, deadline, admin, cfg, owner, database, agentA, certA, first, second, a, b, actor, incarnation)
 		if err := killContractAPI(process); err != nil {
 			t.Fatal(err)

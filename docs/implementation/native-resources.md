@@ -229,3 +229,20 @@ inventory follows observer flush, and every successful run verifies absence of
 owned processes/resources/caches before discarding its private credentials/state.
 
 Under [ADR 0013](../adr/0013-current-verification-and-qualification-history.md), current complete observations and historical qualification are reported separately. Current numeric failures still fail capability CI. Earlier failed reports remain failed and archived; same-input history emits an explicit warning and blocks full qualification. Known unresolved evidence is additionally tracked and input-bound so a clean cache or a changed verification script cannot clear it.
+
+### Claim recovery candidate
+
+The [first recording of 1264b14](native-scenario-failures/failed-qualification-d9c4e6230bc9d3ab.json)
+completed all 30 schedules. Seed 17, repetition 1 had a 90.685 ms sampling
+gap against the 50 ms limit. Maximum observer work was 90.682 ms and
+maximum wait was 33.050 ms. The cause remains unknown. Cleanup counters
+were zero. The [same-input retry](https://github.com/gonz0w/codevium/blob/5618f14/docs/implementation/native-scenarios.json)
+passed all schedules. The [blocker inventory](../milestones/M2-local-kernel/qualification-blockers.json)
+binds the full failed report so a fresh checkout or a new source revision
+retains the hold without relying on private progress files.
+
+The [first recording after adding the blocker](native-scenario-failures/failed-qualification-3b0c006c19b5517a.json)
+on `8c7517e` completed all 30 schedules with a second failure. Seed 29,
+repetition 6 had a 60.325 ms gap. Maximum observer work was 60.321 ms
+and maximum wait was 36.770 ms. No owned processes or resources remained.
+The inventory retains both failures independently of subsequent runs.

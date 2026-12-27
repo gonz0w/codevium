@@ -12,6 +12,18 @@
       "evidence_path": "docs/research/qualification/publication-sampling-failure.json",
       "evidence_sha256": "9c88ba739b13b279ad881b3acd2f86e706c78ba755356fb02c0954958ac31572",
       "reason": "Unexplained 114.844-ms normal-lifecycle sampling gap exceeds the unchanged 50-ms gate. Observer work was 114.842 ms; two instrumented exact-schedule observations did not reproduce or explain it. Fresh passing runs cannot resolve this observation."
+    },
+    {
+      "id": "local-1264b14-native-sampling",
+      "evidence_path": "docs/implementation/native-scenario-failures/failed-qualification-d9c4e6230bc9d3ab.json",
+      "evidence_sha256": "d9c4e6230bc9d3ab2772f9587f4aaad9074346638c0b3dc80e25c34fb8d64c1f",
+      "reason": "Seed 17 repetition 1 exceeded the 50 ms sampling limit with a 90.685 ms gap. The maximum observer work was 90.682 ms. The passing retry did not establish the cause or resolve the failure."
+    },
+    {
+      "id": "local-8c7517e-native-sampling",
+      "evidence_path": "docs/implementation/native-scenario-failures/failed-qualification-3b0c006c19b5517a.json",
+      "evidence_sha256": "3b0c006c19b5517a2fb9d57a3e55c5add63bf9b0a3d9a1298c7c33e98561af98",
+      "reason": "Seed 29 repetition 6 exceeded the 50 ms sampling limit with a 60.325 ms gap. Maximum observer work was 60.321 ms. The cause remains unknown."
     }
   ]
 }
