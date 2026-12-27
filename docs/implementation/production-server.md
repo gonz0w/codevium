@@ -1073,6 +1073,13 @@ private directory were absent after cleanup. The VM returned to stopped.
 The independent replay check now requires the delayed TLS error, receipt
 and five-to-seven-second interval on the same probe line. Both archived
 fault runs passed this check. This publication run did not repeat the load
-or fault campaign. The earlier product reports, fault measurements and
-security review apply only to their recorded inputs. Full product verification
-and independent review of the combined sources remain open.
+or fault campaign. The earlier fault measurements apply only to their recorded inputs.
+
+The [product report](work-results.json) and [advisory review](security-review.json)
+bind 332 inputs on signed source `6c1679c`. The first product attempt stopped
+in the race suite because the controller's private mask changed fixture
+permissions. With the [CI child mask](../engineering/ci.md), 2,221 cases
+passed across 22 race-tested packages, along with three bounded fuzz runs,
+six interruptions and 30 schedules. Two historical sampling blockers and
+the throughput gate remain open. Independent review and required CI checks
+are separate from these local results.

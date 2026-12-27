@@ -185,9 +185,14 @@ gates still owned by K02–K05. The lane executes the admitted fixed Go source
 fixtures and local synthetic providers. Arbitrary source execution and real
 provider effects remain outside its scope.
 
-The private runner uses umask `077`. Source fixtures explicitly set their admitted
-file/directory modes; product evidence records the inherited umask. CLI/storage
-permissions are tested without weakening the owner-only runner default.
+The [product controller](../../tools/local-product-ci.py) uses umask `077`
+for its private work and starts the Make child with `022`. Match the child
+setting for a local product record in a private workspace. Run
+`(umask 022 && python3 -B tools/run_retained.py core-product-check -- python3 tools/product-check.py --record)`.
+The subshell preserves the caller's mask. Applying `077` to the test process
+turns requested `0644` source fixtures into `0600` files and also makes
+deliberately unsafe permission fixtures private. The report records the
+inherited mask. Keep credentials and runner state owner-only.
 
 K05 also records and executes all 30 full normal-wait lifecycle/resource schedules.
 See [the resource method](../implementation/native-resources.md) and

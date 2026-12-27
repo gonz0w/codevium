@@ -187,8 +187,8 @@ Hostile same-UID rollback and hardware power loss remain outside the admitted pr
 
 `make verify` now checks the current work record while retaining the earlier source
 record. Run `python3 tools/product-check.py --explore` for development. Commit
-executable inputs, explicitly run `python3 tools/scan-product.py`, then record with
-`umask 077; python3 tools/product-check.py --record` and commit evidence separately.
+executable inputs, explicitly run `python3 tools/scan-product.py`, then follow the
+[product recording procedure](../engineering/ci.md) and commit evidence separately.
 The product lane builds the actual binary, starts real TLS processes, drives three
 agent clients, kills/restarts the authority, verifies structural composition and
 blocked acceptance, and proves owned process cleanup. K05's full scenario, service
