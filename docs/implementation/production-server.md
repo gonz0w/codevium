@@ -666,6 +666,13 @@ up. Routing was preselected by the fixture and the controller retained
 intent. Automatic failover, lost intent, sustained load, independent
 recovery and CV-T17 remain open, as does the earlier 201-turn failure.
 
+The later [product sampling failure](native-resources.md) on `c278446`
+added a fifth portable qualification hold. The [refreshed publication
+check](server-read-api/evidence/f74b35fe82bd40e69011ba6e78975805/result.json)
+passed in 16.37 seconds with verified cleanup. Only the input inventory in
+`tools/product-check.py` changed among the 264 captured lab files. The Go
+and SQL sources and the resilience driver stayed identical.
+
 ### Restore under live traffic
 
 At 35 s of a 90 s two-project mTLS run, the driver exported a repeatable-read

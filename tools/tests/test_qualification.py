@@ -10,6 +10,7 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 PROMOTION = runpy.run_path(str(ROOT / 'tools/governed-throughput.py'))
+RESTART_FAILURE = 'docs/implementation/native-scenario-failures/failed-qualification-da66f90f2e7411f6.json'
 RECORD_FAILURE = 'docs/implementation/native-scenario-failures/failed-qualification-3b0c006c19b5517a.json'
 CLAIM_FAILURE = 'docs/implementation/native-scenario-failures/failed-qualification-d9c4e6230bc9d3ab.json'
 AUDIT = runpy.run_path(str(ROOT / 'tools/qualification-audit.py'))
@@ -74,7 +75,7 @@ class QualificationTests(unittest.TestCase):
         interrupted = json.loads((ROOT / report['compiled_interrupted_qualification']['report_path']).read_text())
         for name in ('docs/milestones/M2-local-kernel/qualification-blockers.json',
                      'docs/research/qualification/eight-builder-ci-failure.json',
-                     'docs/research/qualification/publication-sampling-failure.json', CLAIM_FAILURE, RECORD_FAILURE):
+                     'docs/research/qualification/publication-sampling-failure.json', CLAIM_FAILURE, RECORD_FAILURE, RESTART_FAILURE):
             report['input_sha256'][name] = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
         normal['input_sha256'] = dict(report['input_sha256'])
         interrupted['input_sha256'] = dict(report['input_sha256'])
@@ -98,7 +99,7 @@ class QualificationTests(unittest.TestCase):
     def test_blocker_evidence_must_be_present_and_input_bound(self):
         report, normal, interrupted = self.fixture()
         for key in ('docs/research/qualification/eight-builder-ci-failure.json',
-                    'docs/research/qualification/publication-sampling-failure.json', CLAIM_FAILURE, RECORD_FAILURE):
+                    'docs/research/qualification/publication-sampling-failure.json', CLAIM_FAILURE, RECORD_FAILURE, RESTART_FAILURE):
             original = report['input_sha256'][key]
             report['input_sha256'][key] = '0' * 64
             with self.assertRaisesRegex(ValueError, 'blocker evidence digest'):
@@ -108,9 +109,10 @@ class QualificationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'blocker inventory'):
             AUDIT['qualification_history'](report, normal, interrupted)
 
-    def test_claim_sampling_hold_survives_changed_inputs_without_private_history(self):
+    def test_sampling_holds_survive_changed_inputs_without_private_history(self):
         inputs = runpy.run_path(str(ROOT / 'tools/product-check.py'))['inputs']()
         for path, candidate, gap in (
+                (RESTART_FAILURE, 'c27844661bbaeb87612d53d2572c9fadbf653644', 102.408),
                 (CLAIM_FAILURE, '1264b14c2a9d6d0496bd5e75dd695d94bcc51b5c', 90.685),
                 (RECORD_FAILURE, '8c7517e9cac09b8554133c3f7aba1716c49c8043', 60.325)):
             matrix = json.loads((ROOT / path).read_bytes())
@@ -123,7 +125,8 @@ class QualificationTests(unittest.TestCase):
         history = AUDIT['qualification_history']({'input_sha256': inputs}, {}, {})
         self.assertFalse(history['eligible'])
         ids = {row['id'] for row in history['blockers']}
-        self.assertTrue({'local-1264b14-native-sampling', 'local-8c7517e-native-sampling'} <= ids)
+        self.assertTrue({'local-1264b14-native-sampling', 'local-8c7517e-native-sampling',
+                         'local-c278446-native-sampling'} <= ids)
 
     def test_retained_normal_sampling_failure_matches_complete_matrix(self):
         witness = json.loads((ROOT / 'docs/research/qualification/publication-sampling-failure.json').read_text())

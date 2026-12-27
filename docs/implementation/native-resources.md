@@ -246,3 +246,10 @@ on `8c7517e` completed all 30 schedules with a second failure. Seed 29,
 repetition 6 had a 60.325 ms gap. Maximum observer work was 60.321 ms
 and maximum wait was 36.770 ms. No owned processes or resources remained.
 The inventory retains both failures independently of subsequent runs.
+
+The [first API-loss product recording](native-scenario-failures/failed-qualification-da66f90f2e7411f6.json)
+on `c278446` completed all 30 schedules. Seed 29, repetition 6 recorded
+a 102.408 ms gap against the unchanged 50 ms limit. Maximum observer work
+was 102.386 ms and maximum wait was 9.786 ms. Cleanup counters were zero.
+The same schedule previously exceeded the limit on `8c7517e`. The cause
+remains unknown. The inventory retains the two observations separately.
