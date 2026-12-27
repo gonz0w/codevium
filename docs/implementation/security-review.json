@@ -99,6 +99,7 @@
     "internal/server/admin_witness.go": "6c7ece33f742d09cea551f444e83a54063669b754d301b4993a85c73429845f8",
     "internal/server/authentication_freshness_test.go": "2ca3c460fb8c94d9e010958aaf95e09f56d4b176a4c6f7bd8b4cc4caa181eca6",
     "internal/server/chain_expiry_test.go": "99a56a330a3a140cc1a72d85819dbe85b92efbbc0830a7b7b3712fc4eda2bd6c",
+    "internal/server/claim_loss_integration_test.go": "a91fd762a2b85da209bb76924b4cc0405ee7ea37502777552569655f59343e20",
     "internal/server/command_assembly_test.go": "7f679c6ab38dc8b649bc0219f04a544a2f89d49f305be76c18e9d041d591f1be",
     "internal/server/commands.go": "7840824b3b027b53e672b55358a52514575b28c6f2646682eb0b55b4a3237092",
     "internal/server/commands_integration_test.go": "54c31fa1d2d7a7769cb49eaf6bb2ba31e988d174c8ce973c8d1d341b6f369204",
@@ -123,7 +124,7 @@
     "internal/server/install_witness.go": "517a2556800283ecff6a4b0420dba549d9b74b2cd6e03e6acfdeec4bcbff267b",
     "internal/server/integration_fixture_test.go": "039d233850dcadbee5d9df71b4da4d55e331bfc197cfc1cfa9715d9646b16389",
     "internal/server/integration_proxy_test.go": "ea091a3125301fb8a593553c0f09398cee1aeba4c0b5520e5a09ae3a1abbccf4",
-    "internal/server/integration_test.go": "c8027d9f644830a3c3816d1d6ced5b4e1423a134a110f0d8c1ec421420ffb97b",
+    "internal/server/integration_test.go": "952679cd7e579b6f7f717420b5103b42d2e630f9e2b006a85ee0922bc43abb71",
     "internal/server/leased_agent_test.go": "bf6fb97feb5d5387224be8a4ad722e6d0b8fab4499f806a6b3ff038a6f805d13",
     "internal/server/leased_contract_test.go": "4dd40ebffb00c586976e5f394233468b50aef2024bbdd232bb58b0805f17f0b9",
     "internal/server/leased_fixture_test.go": "b925dd6d7f771174ef26c09aa7fc8155158c40823120beefb9b9b20fdfbc7677",
@@ -187,7 +188,7 @@
     "internal/server/worker_supervisor.go": "cb65f12b30133768f3cfa9af2c18e7a1fba9dae87eac8be7aaaa6aee0298d974",
     "internal/server/worker_supervisor_test.go": "d25c5253f66a56d5c1b2710e7f6fe70c31233998461ad0921bc1d50b4a7dce61",
     "internal/server/worker_turn.go": "3f73a0e0ad43c6b0d3152ccf5b1cbccc238dd307644836b3be5df01bd93f58ec",
-    "internal/server/worker_turn_integration_test.go": "3011dd7ccd6bff9291d6c807476dfcb983a13117db1c7074a2df8b8be69085d4",
+    "internal/server/worker_turn_integration_test.go": "fa0d08af76dbe25f0c87255efe964e6f28abd0753006d08287a65c04df4e46db",
     "internal/server/workflow.go": "f107ef16eb79ece5ad8740cb116e0cc97205aacb9f348eef55d099671a11bc07",
     "internal/server/workflow_create.go": "cc6b52701e1be4f5954743c5b5de53d1b369161fa3c0b01055edce9750191a74",
     "internal/server/workflow_integration_test.go": "98fe99636f5c3e7daf2e8e1579b720c3b8aada446dbbf703d830b11d1a6db397",
@@ -329,10 +330,10 @@
     "tools/product-check.py": "48d9044a49131f0440bc5f848da0063510dc6c7000cdcc64a541342a4a8471e7",
     "tools/qualification-audit.py": "009279913c41211ab7e71011572dc2639f0caf115a8a90fb87accd757f6fef8c",
     "tools/scan-product.py": "58403539bd04773c8888b92577e18c78c4dabb9ae0d945fb4ec5d385d3fdbc90",
-    "tools/server-contracts.py": "c41a71f064e468bac1c8461f9d4a5899169b65b6018c6a99d74d549baae41108",
+    "tools/server-contracts.py": "fd804fa49945e7713f6623005cca3fd47a67ec3ff2e848b596fc05c0830b82d7",
     "tools/tests/test_native_resource.py": "4a611bd2cba103f1a95a8c4c492b52805c7545f631e0b3a30a20e0253424bc1e",
     "tools/tests/test_qualification.py": "01d9b4afad44bd200713db0a4c371df260afeeafc2c648d92b78b1918f929e54",
-    "tools/tests/test_server_contracts.py": "35a5de1dee7c11a6c3717467fabc2d64649c005d60c65379fe8dab8856570ac3"
+    "tools/tests/test_server_contracts.py": "50255e43b0036c0e672224da250d303dad7fdc623834a313c223a2a658235b59"
   },
   "scanner_build": [
     "\tpath\tgolang.org/x/vuln/cmd/govulncheck",
