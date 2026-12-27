@@ -169,27 +169,36 @@ func qualifyLocalRestore(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *p
 	}
 	time.Sleep(time.Until(start.Add(10 * time.Second)))
 	probeStart := time.Since(start)
-	peak := qualifyClientLoss(t, ctx, db, intent, second, actor)
+	peak := qualifyClientLoss(t, ctx, db, intent, second, actor, false)
 	probeEnd := time.Since(start)
+	time.Sleep(time.Until(start.Add(20 * time.Second)))
+	intent.Project = b
+	waitStart := time.Since(start)
+	peak += qualifyClientLoss(t, ctx, db, intent, second, actor, true)
+	waitEnd := time.Since(start)
 	time.Sleep(time.Until(start.Add(35 * time.Second)))
 	restored := restoreDuringLoad(t, ctx, db, cfg, owner, api, cert, actor)
 	group.Wait()
-	var overlap int
+	var overlap, waitOverlap int
 	for i, result := range results {
 		completed := scheduledOffset(i) + result.latency
+		if completed >= waitStart && completed <= waitEnd {
+			waitOverlap++
+		}
 		if completed >= probeStart && completed <= probeEnd {
 			overlap++
 		}
 	}
-	if overlap == 0 || probeEnd >= 30*time.Second {
+	if overlap == 0 || waitOverlap == 0 || waitEnd >= 30*time.Second {
 		t.Fatal("client loss did not overlap steady traffic")
 	}
+	t.Logf("scheduled completions during quota wait probe: %d", waitOverlap)
 	t.Logf("scheduled completions during client loss: %d", overlap)
 	checkWindow(t, results[:15000], 0)
 	checkWindow(t, results[15000:45000], 15000)
 	checkWindow(t, results[45000:], 45000)
 	var live int
-	if err := db.QueryRow(ctx, "SELECT count(*) FROM codevium.requests WHERE principal_id=$1 AND status=200", actor).Scan(&live); err != nil || live != 123 || live <= restored {
+	if err := db.QueryRow(ctx, "SELECT count(*) FROM codevium.requests WHERE principal_id=$1 AND status=200", actor).Scan(&live); err != nil || live != 124 || live <= restored {
 		t.Fatal("snapshot cut or final durable write count", restored, live, err)
 	}
 	if !t.Failed() {

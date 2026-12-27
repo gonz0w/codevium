@@ -456,15 +456,21 @@ def require_test_pass(stdout, test, *, scheduled=True):
         check_turn_order(stdout)
         loss = re.findall(r'client killed at first reply byte: peer receipt before replay, one 8192-byte charge, '
                           r'peak RSS (\d+) bytes, elapsed (\d+) us$', stdout, re.MULTILINE)
+        aborted = re.findall(r'client killed at quota wait: transaction retired, zero effects, peer unknown, '
+                             r'original key committed once, peak RSS (\d+) bytes, elapsed (\d+) us$', stdout, re.MULTILINE)
+        traffic = re.findall(r'scheduled completions during quota wait probe: (\d+)$', stdout, re.MULTILINE)
         overlap = re.findall(r'scheduled completions during client loss: (\d+)$', stdout, re.MULTILINE)
         control = re.findall(r'Linux control kernel high-water RSS bytes: (\d+)$', stdout, re.MULTILINE)
-        snapshot = re.findall(r'all 60000 scheduled responses verified, snapshot receipts (\d+), final receipts 123$',
+        snapshot = re.findall(r'all 60000 scheduled responses verified, snapshot receipts (\d+), final receipts 124$',
                               stdout, re.MULTILINE)
         if (len(loss) != 1 or stdout.count('client killed at first reply byte') != 1
+                or len(aborted) != 1 or stdout.count('client killed at quota wait') != 1
+                or len(traffic) != 1 or not 0 < int(traffic[0]) <= 15000
+                or int(aborted[0][0]) <= 0 or not 0 < int(aborted[0][1]) <= 5_000_000
                 or len(overlap) != 1 or not 0 < int(overlap[0]) <= 15000
-                or len(control) != 1 or not 0 < int(control[0]) <= (512 << 20) - int(loss[0][0])
+                or len(control) != 1 or not 0 < int(control[0]) <= (512 << 20) - int(loss[0][0]) - int(aborted[0][0])
                 or int(loss[0][0]) <= 0 or not 0 < int(loss[0][1]) <= 5_000_000
-                or len(snapshot) != 1 or not 3 < int(snapshot[0]) < 123):
+                or len(snapshot) != 1 or not 4 < int(snapshot[0]) < 124):
             raise ValueError('missing or out-of-budget client loss proof')
         for marker in ('claim COMMIT lost: project 3 original receipt recovered, replay dispatch fenced',
                        'claimant killed before dispatch: project 6 original receipt recovered, replay dispatch fenced',

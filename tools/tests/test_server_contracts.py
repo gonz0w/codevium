@@ -147,8 +147,11 @@ class NativeServerEvidence(unittest.TestCase):
                    'client killed at first reply byte: peer receipt before replay, one 8192-byte charge, '
                    'peak RSS 20000000 bytes, elapsed 45000 us',
                    'scheduled completions during client loss: 20',
+                   'client killed at quota wait: transaction retired, zero effects, peer unknown, '
+                   'original key committed once, peak RSS 21000000 bytes, elapsed 1040000 us',
+                   'scheduled completions during quota wait probe: 490',
                    'Linux control kernel high-water RSS bytes: 30000000',
-                   'all 60000 scheduled responses verified, snapshot receipts 43, final receipts 123',
+                   'all 60000 scheduled responses verified, snapshot receipts 44, final receipts 124',
                    f'--- PASS: {case} (101s)']
         SERVER.require_test_pass('\n'.join(markers), case)
         for marker in markers:
@@ -156,8 +159,10 @@ class NativeServerEvidence(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     SERVER.require_test_pass('\n'.join(markers).replace(marker, change), case)
 
-        for old, new in [('45000 us', '5000001 us'), ('loss: 20', 'loss: 0'), ('123', '122'),
-                         ('20000000 bytes', '0 bytes'), ('30000000', '520000000'), ('43, final', '123, final')]:
+        for old, new in [('45000 us', '5000001 us'), ('loss: 20', 'loss: 0'), ('receipts 124', 'receipts 123'),
+                         ('1040000 us', '5000001 us'), ('probe: 490', 'probe: 0'), ('zero effects', 'pending'),
+                         ('21000000 bytes', '0 bytes'), ('30000000', '500000000'),
+                         ('20000000 bytes', '0 bytes'), ('30000000', '520000000'), ('44, final', '124, final')]:
             with self.assertRaises(ValueError):
                 SERVER.require_test_pass('\n'.join(markers).replace(old, new), case)
         for changed in (order[:-1], order[::-1], order[:-1] + b'\x01',
@@ -167,14 +172,24 @@ class NativeServerEvidence(unittest.TestCase):
         with self.assertRaises(ValueError):
             SERVER.require_test_pass('\n'.join(markers).replace('gap 200', 'gap 199'), case)
 
-    def test_client_loss_and_publication_share_executed_inputs(self):
+    def test_both_client_loss_probes_share_publication_inputs(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        loss = archive / 'ae5609e5bf404266934477be61bae3bd'
+        publication = archive / '94e17b7ee92349d68bcf4851aea019f5'
+        self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
+        for run in (loss, publication):
+            self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
+        SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+
+    def test_reply_loss_alone_cannot_prove_precommit_recovery(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
         loss = archive / '083b88adf7ac4da0a939447e6b06942c'
         publication = archive / 'a5b662acd04e4b1b9eaa6daa568128fb'
         self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
         for run in (loss, publication):
             self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
-        SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+        with self.assertRaisesRegex(ValueError, 'client loss proof'):
+            SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
 
     def test_archived_claim_loss_and_fairness_failure(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
