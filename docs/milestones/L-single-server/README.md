@@ -139,3 +139,6 @@ on the signed L05 candidate. This is a qualification exercise.
   receipts, signed members, export inventories and bytes across service
   restart, reboot, recovery, downgrade and re-upgrade. Hold on missing
   evidence, time overruns, stale authority or ambiguous ownership.
+  Use the [continuity check](../../implementation/freebsd-rehearsal.md#repeat-the-continuity-check)
+  for subsequent captures. Run `python3 -B -m unittest tools.tests.test_alpha_continuity`
+  for portable comparison regressions.

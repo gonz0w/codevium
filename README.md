@@ -28,7 +28,7 @@ retrieval of the accepted revision after restart.
 **Next milestone** — [Single-server alpha](docs/backlog/README.md#single-server-alpha).
 Run Codevium privately on one FreeBSD amd64 server, try a copy of an existing Go project
 and verify that its work can be recovered and exported before switching over.
-Start with [service installation](https://github.com/gonz0w/codevium/issues/112).
+Follow the [L06 recovery runbook](docs/implementation/freebsd-rehearsal.md) for target qualification.
 
 [Build and install the FreeBSD amd64 alpha](packaging/freebsd/README.md) ·
 [Local VM evidence](docs/implementation/freebsd-service.md) ·

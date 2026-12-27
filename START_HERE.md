@@ -2,12 +2,11 @@
 
 ## Current execution priority
 
-Start with [L01 #112](https://github.com/gonz0w/codevium/issues/112) in the
+Continue [L06 #117](https://github.com/gonz0w/codevium/issues/117) in the
 [single-server alpha](docs/backlog/README.md#single-server-alpha).
-Build on the installed Go workflow. First pin the FreeBSD amd64 server release and
-the separate worker profile and admit the bounded design. Keep Git authoritative during the trial.
-Use [focused checks while coding](docs/testing/strategy.md#alpha-test-cadence)
-and run the integrated rehearsal on the assembled milestone candidate.
+L01–L05 are complete. The [local FreeBSD rehearsal](docs/implementation/freebsd-rehearsal.md)
+passed. Keep Git authoritative and hold cutover until the selected physical
+server passes with an independent backup and exclusion of the old instance.
 
 ## Production qualification backlog
 

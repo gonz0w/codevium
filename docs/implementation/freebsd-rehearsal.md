@@ -69,6 +69,53 @@ diff is limited to read-only status during validation and its tests.
 Schema, installation, rc and storage are unchanged. No validating job may
 be outstanding at rollback. Return to /root/current after both checks.
 
+## Repeat the continuity check
+
+For the next rehearsal, use the [offline comparator](../../tools/check-alpha-continuity.py)
+at each checkpoint. The December run used manual comparisons. Its published
+hashes alone cannot reproduce the original captures.
+
+On a private workstation outside the server failure domain, set `umask 077`.
+Use a fresh directory per capture, outside Git. Keep all files stationary
+during comparison. Use ordinary files and directories without links.
+Prepare a protected `reference` directory before restarting the service.
+
+* Save successful, independently checked CLI stdout verbatim under the
+  names below. Keep diagnostics separate. Pin the same project, incarnation,
+  request IDs, client versions and output options for subsequent reads.
+* Put the latest completed signed witness from the [owner protocol](../../packaging/freebsd/README.md)
+  in `epoch`. Populate `tree/` from the independently expected repair source,
+  without Git metadata. Keep the reference read-only and separate from
+  the server and every capture.
+
+| File | Output |
+| --- | --- |
+| `projects`, `second`, `status` | Owner discovery, second project task and first project workflow status |
+| `proof`, `export` | Verified acceptance with expected members and source, then the [Git export manifest](git-snapshot.md) |
+| `import`, `agent-a`, `agent-b`, `conflict`, `receipt` | Committed receipt reads for import, both proposals, conflict and final acceptance |
+
+For each stage, repeat those ten reads into its own directory. Export the
+accepted files to its fresh `tree/`. Obtain `epoch` from the server's current
+witness after checking the active epoch. As the revoked agent, GET the
+known second-project blob through mTLS. Save the HTTP status digits in
+`revoked-status` and raw response body in `revoked-body`. Require the exact
+403 scope error. Separately check discovery and task denial as above.
+
+From the repository root run the following for each stage as it completes,
+starting with `initial`, then `restart`, `reboot`, `restore`, `previous`,
+`older` and `current`. Set `private` to the protected parent directory.
+
+```sh
+stage=initial
+python3 tools/check-alpha-continuity.py "$private/reference" "$private/$stage" || exit 1
+```
+
+Stop on any error. Keep the failed capture private. Record the returned
+digests and counts with stage, elapsed times and candidate. The check
+compares reply and witness bytes by SHA-256 and length, and compares file
+paths, executable flags, lengths and hashes. It cannot authenticate captures,
+verify signatures, prove freshness or fencing, or authorize cutover.
+
 ## Outcome · 2026-12-24
 
 **Local rehearsal passed. Hold private server cutover.** The
