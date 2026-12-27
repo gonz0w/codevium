@@ -630,6 +630,42 @@ passed in 16.27 seconds with the same 263 inputs. Both labs were cleaned
 up. These observations leave lost intent, sustained mixed load, independent
 recovery, the earlier 201-turn failure and full CV-T17 open.
 
+### API death during live uploads
+
+The [API-loss fixture](../../internal/server/api_loss_integration_test.go)
+moves the existing replacement into the 90-second `--resilience` window
+for BS-T04 and BS-T08. The fixture sends the final 15,000 scheduled
+requests to the survivor from 60 seconds onward. At 65 seconds, start
+a separate PUT on the original API, observe its transaction waiting on
+project B’s quota lock and kill and reap that API. Require the production
+client to return an unresolved outcome for the original key. Prove
+transaction retirement and zero effects as in the client-loss check above.
+
+Measure from the kill request through replacement startup, an unknown
+receipt lookup, original-key commit, content and charge checks, exact
+replay and both seed receipt reads. Count only survivor requests scheduled
+and completed inside that interval. After drain, compare the replacement’s
+receipts byte for byte with all 120 scheduled write replies. Those extra
+reads are outside the timed recovery and scheduled response counts.
+
+The [99.54-second run](server-read-api/evidence/5b0638e1a97247dfb3abb90575bf1044/contracts.stdout)
+measured **1.070077 seconds** against the 30-second restart limit.
+The survivor completed 531 requests during recovery. All 60,000 scheduled
+responses and 120 write receipts verified. The snapshot held 44 receipts,
+and the final 125 included two seeds, 120 scheduled writes, two client-loss
+probes and one recovered API upload. Final steady-window p95/p99 reached
+156.995/341.719 ms compared with 6.230/7.369 ms in the first window.
+Both passed the 250/1,000 ms limits. Peak scheduling lag reached 438.375 ms.
+This single run does not isolate the cause of the latency increase.
+
+The largest gap across 350 claims was 200. Same-host restore verified
+34 tables and 407 blobs and denied stale authority. The [publication
+check](server-read-api/evidence/d897dc4c2d724742af7a938261e14c00/result.json)
+passed in 16.44 seconds on identical 264 inputs. Both labs were cleaned
+up. Routing was preselected by the fixture and the controller retained
+intent. Automatic failover, lost intent, sustained load, independent
+recovery and CV-T17 remain open, as does the earlier 201-turn failure.
+
 ### Restore under live traffic
 
 At 35 s of a 90 s two-project mTLS run, the driver exported a repeatable-read
