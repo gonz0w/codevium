@@ -7,6 +7,12 @@ no plugin runtime or configuration language.
 
 ## Decide where a difference belongs
 
+Consider a fictional Windows puzzle game.
+Its team needs to check that an interrupted save leaves a usable checkpoint.
+Should a command-line calculator inherit a Windows playtest? That detail
+belongs with the game. The broader question about preserving data on failure
+can help both teams.
+
 During adoption, identify the actual problem before replacing an existing
 practice. Compare its effect on correctness, clarity, delivery, and maintenance.
 A different tool, filename, or stronger check is not evidence of poor design.
@@ -152,6 +158,17 @@ conditions. Identify local versus hosted checks and integration versus release o
 operation. A structural checker cannot establish policy meaning or actual authority.
 Use the [verification](verification.md) and [workflow](workflow.md) references.
 
+For mixed languages, link existing targets by component in that same map.
+These fictional entries illustrate the choice at the repository root.
+
+| Change | Local checkpoint | Required delivery |
+| --- | --- | --- |
+| Python parser | `make parser` checks formatting, lint, types and parser tests. | Linux CI runs `make verify`. |
+| C reader | `make reader` checks compiler warnings and reader tests. A current language server can help trace calls. | Native CI runs `make clean-check`. |
+
+A shared format change needs both rows. If navigation is unavailable, search
+the source. If a required tool is missing, report the blocked check.
+
 A delivery adapter maps these concepts to the chosen engine, build tools, forge
 and pipeline. Required checks must produce truthful outcomes for the selected
 scope. An unavailable required executor remains a block until resolved through
@@ -177,6 +194,13 @@ These examples illustrate composition; they do not prescribe a project stack:
 | The local workflow repeats general rules and adds a product-specific evidence requirement | Replace general duplicates with links; retain the evidence requirement at its canonical local path. |
 
 ## Feed useful findings back
+
+When a rule looks redundant, find the failure it addressed. Walk that case
+without the extra wording and check what still protects the outcome. A check
+that catches a missing file may miss incorrect contents. Keep any unique
+obligation and link the canonical rule in place of a duplicate. If coverage or
+authority is unclear, keep the rule and ask its owner. Use the normal change
+process and retain the previous revision so the owner can restore it.
 
 Record the observation and its impact in the adoption work item. When proposing
 an upstream change, create a bounded upstream issue with a sanitized example,

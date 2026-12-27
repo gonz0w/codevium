@@ -274,3 +274,54 @@ The guard can also inspect staged or current-tree Git blobs. That optional comma
 is not yet wired into Codevium's admission path. The changed cache helper requires
 current C01 exact-source admission and all existing checks before actual use;
 source tests alone do not establish live enforcement or native qualification.
+
+## Retain test logs
+
+Under [the owner's bounded decision](https://github.com/gonz0w/codevium/issues/119),
+[the test runner](../../tools/run_retained.py) applies the
+[log limits](../../retention.toml) before each selected command. It uses
+Python 3.11+ on a local POSIX filesystem, the existing storage guard and
+`tools/retention.py` from Agent Temper
+`d1386e39e68af5f192d9fe94371d391e45648ef2`
+under the retained [BSD license](../../.agent-temper/LICENSE).
+
+The Make test target captures the Python suite. Research batches, product
+checks, server contracts and qualification audits use separate suites.
+The external supervisor still owns the deadline and process group. The
+wrapper forwards a soft cancellation once and lets the child finish
+cleanup inside that deadline. For direct runs, the operator must enforce
+the approved deadline. The C01 verifier's direct Python source checks and
+optional bootstrap keep their separate controls. The approved operators still own disposition of external product
+receipts, lab artifacts and other operational evidence.
+
+Keep the last three completed results per suite, host platform and
+architecture across checkouts for the same account. Inside
+`$HOME/.temper-test-logs-v1/codevium`, each group has a private
+directory with a compact `cycles.json` report and individual logs. A failure
+counts as completed and stays on hold. Interrupted runs stay on hold without
+advancing the window. After each result the runner previews eligible logs
+and removes only verified, newly managed, unheld logs outside the window.
+It prints a receipt with the retired IDs and measured bytes.
+
+The 512 MiB aggregate budget, 64 MiB peak estimate and 1 GiB free-space
+reserve apply to the new logs. Keep the existing capacity checks for other
+outputs and account for concurrent peaks separately. The runner forwards
+both streams and keeps combined output up to the peak. Excess output marks
+the log truncated and held. The command can still finish cleanup. Its
+failure status is preserved. A runner error or truncation after a successful
+command returns 125. Keep secrets out of output. Record the exact build and
+command separately when a base commit alone cannot identify changed inputs.
+
+Use a persistent private home. Stop on contention, insufficient space or
+ledger drift. Signal the existing process group on cancellation and preserve
+incomplete stores for authorized recovery. Inspect a group from the root
+with `python3 -B tools/retention.py inspect "$STORE"`. Before another run,
+record any additional protection using `retention.set_hold` with the store,
+cycle ID, decision and reason. Only an authorized owner may release a hold.
+Preserve existing worktrees, Git history, OS media, caches, backing disks
+and required evidence. Existing execution and publication holds still apply.
+
+Check wiring with the disposable Make fixtures and runner tests in
+`tools/tests/test_make_retention.py` and `tools/tests/test_run_retained.py`.
+Verify each real entry point under its required gate before reporting
+operational acceptance. Recheck after an entry point or dependency changes.

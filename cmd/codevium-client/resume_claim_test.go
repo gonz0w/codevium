@@ -92,3 +92,26 @@ func TestResumeClaimFlagRejectsAmbiguousSelection(t *testing.T) {
 		}
 	}
 }
+
+func TestResumeCheckpointBindsProgressAndFence(t *testing.T) {
+	c := wire.Command{Action: "checkpoint", ExpectedVersion: 2, WorkerEpoch: 1, Payload: json.RawMessage(`{"context":{"progress":"ready"}}`)}
+	r := wire.Response{Data: json.RawMessage(`{"checkpoint":{"context":{"progress":"ready"},"role":"agent-a"}}`)}
+	if !validOwnershipCommand(c) || !checkpointMatches(c, r) {
+		t.Fatal("valid checkpoint rejected")
+	}
+	for _, body := range []string{`{}`, `{"context":{"progress":" "}}`, `{"context":{"progress":"ready","extra":true}}`, `{"context":{"progress":"` + strings.Repeat("x", 513) + `"}}`} {
+		bad := c
+		bad.Payload = json.RawMessage(body)
+		if validOwnershipCommand(bad) {
+			t.Error("accepted invalid saved progress")
+		}
+	}
+	c.WorkerEpoch = 0
+	if validOwnershipCommand(c) {
+		t.Error("allowed checkpoint without ownership")
+	}
+	r.Data = json.RawMessage(`{"checkpoint":{"context":{"progress":"different"}}}`)
+	if checkpointMatches(c, r) {
+		t.Fatal("accepted unrelated checkpoint receipt")
+	}
+}

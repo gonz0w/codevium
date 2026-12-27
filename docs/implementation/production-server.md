@@ -1049,3 +1049,30 @@ These tests exercise finite queues, trusted builds, synthetic delivery
 and same-volume crash recovery. Uncertain claims, client process loss,
 independent protected restore with current authority and fencing, and
 the full sustained workload with failures remain unqualified.
+
+### Publication check after integrating the single-server alpha
+
+On December 27, 2026, the [publication and recovery run](server-read-api/evidence/4f75975146bf4cbda8e1d8e4897b9382/result.json)
+checked the combined sources from `4132baa` and `84e588a` with the revised
+TLS evidence checker. The [input inventory](server-read-api/evidence/4f75975146bf4cbda8e1d8e4897b9382/inputs.json)
+covers 261 inputs. Run the default case with
+`python3 -B tools/run_retained.py core-server-contracts -- python3 tools/server-contracts.py`
+on the admitted local lab.
+
+The first setup (`448bd9e898984ca3abdcfc1b942b4dea`) failed at the first
+VM disk query. The VM was offline and cleanup reported unknown ownership.
+Before the authorized retry, the operator verified absence of the named
+container, volume and private directory. No database test ran in that attempt.
+
+The retry used Linux ARM64, PostgreSQL 18.6 and Go 1.27.5. Two API processes
+and a replacement passed the [publication, authority and lost-commit checks](server-read-api/evidence/4f75975146bf4cbda8e1d8e4897b9382/contracts.stdout)
+in 15.99 measured seconds. Database peak was 362,266,624 bytes with no OOM
+kills. Owned data ended at 135,742,278 bytes. The container, volume and
+private directory were absent after cleanup. The VM returned to stopped.
+
+The independent replay check now requires the delayed TLS error, receipt
+and five-to-seven-second interval on the same probe line. Both archived
+fault runs passed this check. This publication run did not repeat the load
+or fault campaign. The earlier product reports, fault measurements and
+security review apply only to their recorded inputs. Full product verification
+and independent review of the combined sources remain open.

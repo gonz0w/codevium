@@ -37,7 +37,8 @@ READ_API_ROOTS = (
 
 
 def is_read_api_source(name):
-    return name.endswith(('.go', '.sql')) or name.startswith('examples/first-go-service/')
+    return (name.endswith(('.go', '.sql')) or name.startswith('examples/first-go-service/')
+            or name.startswith('cmd/codevium-client/') and name.endswith(('.html', '.css')))
 
 
 def read_api_source_paths(root):
@@ -347,8 +348,12 @@ def recovery_records(stdout):
     controller, pid, reaped = map(int, compiler[0])
     if pid <= 1 or pid == controller or reaped < 2:
         raise ValueError('invalid process retirement')
-    if stdout.count('deadline probe HTTP 0 reused=true written=true response=false elapsed ') != 1 or \
-            stdout.count('peer receipt committed bytes 4194304 error ') != 1 or stdout.count('local error: tls: bad record MAC') != 1:
+    # Go logs one duration with nanosecond precision, inclusive of 5s and 7s.
+    probes = [line for line in stdout.splitlines() if 'deadline probe HTTP' in line]
+    if len(probes) != 1 or not re.search(
+            r'deadline probe HTTP 0 reused=true written=true response=false elapsed '
+            r'(?:[56](?:\.[0-9]{1,9})?|7)s peer receipt committed bytes 4194304 '
+            r'error Put "[^"]+": local error: tls: bad record MAC$', probes[0]):
         raise ValueError('missing lost upload receipt')
     reads = re.findall(r'recovery receipt stream exact ([1-9]\d*) unavailable ([1-9]\d*) total (\d+)', stdout)
     if len(reads) != 1 or sum(map(int, reads[0][:2])) != int(reads[0][2]):

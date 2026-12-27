@@ -694,7 +694,7 @@ func TestChangedReadRepairRequiresExplicitOptIn(t *testing.T) {
 }
 
 func TestObjectiveInspectionEnvelopeAndReadOnlySummary(t *testing.T) {
-	for _, mode := range []string{"ready", "running", "complete", "expired", "foreign", "id-length", "offset", "fence", "base", "complete-task"} {
+	for _, mode := range []string{"ready", "running", "validating", "validating-task", "complete", "expired", "foreign", "id-length", "offset", "fence", "base", "complete-task"} {
 		t.Run(mode, func(t *testing.T) {
 			f, c, p := workflowInput()
 			c.Action = "inspect"
@@ -716,7 +716,7 @@ func TestObjectiveInspectionEnvelopeAndReadOnlySummary(t *testing.T) {
 			case "base":
 				base := strings.Repeat("f", 64)
 				c.BaseRevision = &base
-			case "complete-task":
+			case "complete-task", "validating-task":
 				payload.Kind = "task"
 			}
 			c.Payload, _ = source.Canonical(payload)
@@ -734,6 +734,9 @@ func TestObjectiveInspectionEnvelopeAndReadOnlySummary(t *testing.T) {
 			state := "ready"
 			var accepted *string
 			deadline := time.Unix(p.Deadline, 0)
+			if mode == "validating" || mode == "validating-task" {
+				state = "validating"
+			}
 			if mode == "running" {
 				state = "running"
 			}
@@ -748,13 +751,13 @@ func TestObjectiveInspectionEnvelopeAndReadOnlySummary(t *testing.T) {
 			policy := charter{Actions: f.state.actions, Paths: f.state.grant.Paths, Budget: p.Budget, Deadline: p.Deadline}
 			body, _ := source.Canonical(policy)
 			steps := []revisionSQL{wfClock(f.now), {kind: "row", fragment: "FROM codevium.objectives o", values: []any{int64(3), state, deadline, revisionOracleID("policy", body), accepted}}, {kind: "row", fragment: "FROM codevium.policies", values: []any{body}}}
-			if mode != "complete-task" {
+			if mode != "complete-task" && mode != "validating-task" {
 				steps = append(steps, wfClock(f.now))
 			}
 			tx := f.tx(t, steps)
 			reply, _, _, err := newServer(nil, "status").workflowTransaction(context.Background(), tx, f.state, f.project, c)
 			tx.done()
-			if mode == "expired" || mode == "complete-task" {
+			if mode == "expired" || mode == "complete-task" || mode == "validating-task" {
 				if err == nil || tx.commits != 0 {
 					t.Fatal("unavailable objective exposed", err)
 				}

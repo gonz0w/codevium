@@ -54,6 +54,7 @@ class NativeServerEvidence(unittest.TestCase):
             root = Path(temp)
             included = ['internal/source/model.go', 'internal/server/schema.sql',
                         'cmd/codevium-client/main.go', 'internal/wire/worker.go',
+                        'cmd/codevium-client/console.html', 'cmd/codevium-client/console.css',
                         'internal/serverclient/client.go', 'cmd/codevium-install/main.go',
                         'internal/worker/localvm/run.go', 'cmd/codevium-job-guest/main.go',
                         'internal/toolchain/version.go', 'internal/localrelease/release.go',

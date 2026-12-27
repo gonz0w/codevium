@@ -4,6 +4,31 @@ Acceptance measures the behavior of the exact candidate composition and its
 external effects. Agent confidence, a clean textual merge, or a previous revision's
 tests cannot substitute for the applicable contract.
 
+## Alpha test cadence
+
+Group related stories into one working candidate. The
+[alpha milestone](../backlog/README.md#single-server-alpha) uses the following
+cadence to get feedback quickly while keeping the release evidence meaningful.
+
+| When | Evidence to collect |
+|---|---|
+| During edits | Run the affected package or contract cases and a regression for each fix. For example, compare Git tree hashes for the importer or check access denial for the console. Record what ran and what is pending. |
+| At a changed boundary | Test the affected integration directly. Exercise restart for persistence changes, cross-project denial for access changes, fencing for lease changes and rollback for schema changes. Stop on lost data, uncertain writes, stale acceptance or isolation failures. |
+| At a PR boundary | Group commits before pushing. Run the required checks for the assembled candidate under the [existing CI rules](../engineering/ci.md). Preserve DCO, signed history, review and any required native runs. |
+| At L06 | Run the full private pilot on a frozen build. Record versions, host and worker profiles, timings, budgets, hashes, failures, restoration and cleanup. Repeat invalidated evidence after fixes. |
+| At production qualification | Run BS-T01 through BS-T10 and CV-T17 under the [production TDD](../milestones/B-production-server/TDD.md). Keep sustained load, full fault matrices and independent recovery campaigns here unless a changed contract requires earlier evidence. |
+
+For L06, install cleanly on FreeBSD amd64, create two projects, verify access separation and
+import a disposable Go snapshot. Drive two independent agents from the same
+base through conflict, repair, isolated validation and signed acceptance.
+Compare the CLI, console and exported bytes. Restart the service, reboot the host, verify automatic startup and
+restore a protected
+backup to clean storage, check current revocation and fencing, then rehearse
+upgrade and rollback. Compare the original and recovered revision IDs and
+receipts. Keep Git available and record a hold if any step lacks evidence.
+No repetitive full campaign is scheduled per story. Mandatory checks still
+apply to each submitted candidate.
+
 ## Layers
 
 | Layer | Evidence |
@@ -63,6 +88,22 @@ Test evidence records exact source revision, content/composition identities,
 platform, toolchain, dependency versions, environment/trust scope, policy, seed,
 commands, outputs, cleanup, and artifact digests. Native/platform/provider claims
 require native/platform/provider execution. Mocks and cross-builds are labeled.
+
+## Research comparisons
+
+The [autonomous development studies](../research/questions.md#autonomous-development)
+use the cases below as controls. Their results do not count as passed
+qualification cases. Freeze the baseline, expected outcomes, failure schedule,
+resource limits and comparison criteria before each run. Include blocked and
+inconclusive trials. Distinguish fixture behavior from actual agent performance.
+
+| Studies | Existing controls | Additional observation |
+|---|---|---|
+| A01, A02, A06 | CV-T03, CV-T07, CV-T14 | Omitted or invented constraints, reproducible decisions and invalid knowledge reuse after replacement. |
+| A03, A07 | CV-T02, CV-T03, CV-T16 | Cost per valid composition, false notices and starvation at matched concurrency or resource limits. Keep CV-T17 unchanged. |
+| A09 | CV-T08, CV-T12, CV-T15 | False healthy verdicts when readiness, deployed behavior and plan conformance disagree. |
+| A04, A08 | CV-T04 through CV-T07, CV-T09 | Time from fault to sustained recovery, secondary failures and outstanding cleanup per incident. |
+| A05, A10 | CV-T08, CV-T16 and [S01 comparative proof](../product/forge-replacement.md#comparative-proof) | Later change cost, recurrence and false blocks on held-out cases under the same independent checks. |
 
 ## Factory direction traceability
 

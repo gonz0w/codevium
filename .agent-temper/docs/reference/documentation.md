@@ -19,6 +19,11 @@ Give each page one main purpose. Link to related information instead of mixing
 an installation procedure with a long design discussion. Create sections when
 readers need them; do not create empty directories to complete a diagram.
 
+Imagine a fictional command that inspects files. “What does
+exit code `2` mean?” belongs in the command reference. “Why did we choose
+that code?” belongs in an explanation. Someone debugging a script at midnight
+will appreciate getting the first answer first.
+
 ## Give each fact one home
 
 | Artifact | Responsibility |
@@ -76,16 +81,21 @@ reader should not need the author's conversation history.
 
 ## Review documentation as a deliverable
 
-For every affected document, verify technical facts against the implemented
-contract and its supported version. Follow changed procedures in a suitable
-fixture. Check links, navigation, commands, and the rendered result. Record
-actual checks and limitations in the work item or review, as described in
-[verification](verification.md).
+Verify facts against the supported contract. Trace changes to affected help,
+user procedures, technical references, comments and agent instructions. Follow
+the procedure from its entry point in a suitable fixture on the supported
+version. Check links, navigation, rendered output, control labels, screenshots,
+expected results and relevant recovery. Record [checks and limits](verification.md).
 
-For a changed procedure, start at the entry point a reader would use. Follow the
-instructions on the supported version. Match control labels, commands, and
-expected results to what appears. Exercise relevant recovery when the change
-affects it. Check that screenshots describe the same version and state.
+If a documented command fails, check prerequisites and version first. A missing
+tool leaves the procedure unverified. If the supported command changed, correct
+stale instructions within scope and link or file unrelated findings. If the
+procedure conflicts with policy, stop the affected action for a decision.
+
+For a command prone to drift, let an existing test compare the published
+example with a reviewed invocation. Run only that fixed invocation in an
+authorized fixture and check its output. Never feed arbitrary Markdown to
+a shell.
 
 Automated checks can detect broken links and missing fields. They cannot prove
 that instructions are safe, complete, comprehensible, or formally STE-compliant.

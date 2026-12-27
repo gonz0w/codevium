@@ -182,7 +182,7 @@ func saveLocalCertificate(dir, name string, cert localCertificate) (string, stri
 	return certPath, keyPath, err
 }
 
-func localRegistry(state, origin string, ca localCertificate, now time.Time) (securityRegistry, LocalInstallation, string, error) {
+func localRegistry(state, origin string, ca localCertificate, now time.Time, projects bool) (securityRegistry, LocalInstallation, string, error) {
 	out := LocalInstallation{Profiles: map[string]string{}}
 	reg := securityRegistry{Schema: "codevium.security-registry/v1"}
 	rootID := security.Fingerprint(ca.cert.Raw)
@@ -194,6 +194,10 @@ func localRegistry(state, origin string, ca localCertificate, now time.Time) (se
 	}
 	until := now.AddDate(1, 0, 0).Unix()
 	projectActions := []string{"checkpoint", "claim", "compose", "content:read", "content:write", "create-objective", "heartbeat", "inspect", "project:discover", "publish-evidence", "publish-revision"}
+	if projects {
+		projectActions = append(projectActions, "project:authority")
+		slices.Sort(projectActions)
+	}
 	reg.Projects = []registryProject{{AuthorityVersion: 1, ID: out.Project, Name: "local", PolicyEpoch: 1,
 		QuotaBytes: 512 << 20, SourceProfile: source.ServerSourceProfile, Charter: charter{Actions: projectActions, Paths: []string{"."}, Budget: 1024, Deadline: until}}}
 	var controller string
@@ -222,19 +226,27 @@ func localRegistry(state, origin string, ca localCertificate, now time.Time) (se
 			return reg, out, "", err
 		}
 		p := registryPrincipal{CertificatePEM: string(cert.pem), Class: "agent", CredentialEpoch: 1, Fingerprint: security.Fingerprint(cert.cert.Raw), GlobalActions: []string{}, NotAfter: cert.cert.NotAfter.Unix(), PrincipalID: id}
-		actions := []string{"checkpoint", "claim", "content:read", "content:write", "heartbeat", "inspect", "project:discover", "publish-revision"}
+		actions := localAgentActions()
 		switch role {
 		case "controller":
 			controller, p.Class = id, role
 			p.GlobalActions = []string{"server:recover"}
 			p.ControllerCharter = &controllerCharter{Deadline: until, DelegableGlobalActions: p.GlobalActions, MaxProjectQuotaBytes: 512 << 20, MaxTotalProjects: 1, ProjectActions: projectActions, Schema: "codevium.controller-charter/v1"}
+			if projects {
+				p.GlobalActions = []string{"server:projects:create", "server:recover"}
+				p.ControllerCharter.DelegableGlobalActions = p.GlobalActions
+				p.ControllerCharter.MaxTotalProjects = 8
+			}
 			actions = projectActions
 		case "verifier":
 			p.Class = role
 			p.EvidencePublicKey = cert.cert.PublicKey.(ed25519.PublicKey)
-			actions = []string{"content:read", "content:write", "inspect", "project:discover", "publish-evidence"}
+			actions = localVerifierActions()
 		}
 		reg.Principals = append(reg.Principals, p)
+		if projects && role == "agent-b" {
+			continue
+		}
 		reg.Memberships = append(reg.Memberships, registryMembership{actions, 1, id, out.Project, false})
 	}
 	slices.SortFunc(reg.Principals, func(a, b registryPrincipal) int { return strings.Compare(a.PrincipalID, b.PrincipalID) })
@@ -242,10 +254,17 @@ func localRegistry(state, origin string, ca localCertificate, now time.Time) (se
 	return reg, out, controller, nil
 }
 
-func localWitness(reg securityRegistry, controller string) (FreshInstall, error) {
+func localWitness(reg securityRegistry, controller string, seed []byte) (FreshInstall, error) {
 	issuer, private, err := ed25519.GenerateKey(rand.Reader)
 	if err != nil {
 		return FreshInstall{}, err
+	}
+	if seed != nil {
+		if len(seed) != ed25519.SeedSize {
+			return FreshInstall{}, errors.New("invalid issuer seed")
+		}
+		private = ed25519.NewKeyFromSeed(seed)
+		issuer = private.Public().(ed25519.PublicKey)
 	}
 	op, err := source.NewID()
 	if err != nil {
@@ -296,7 +315,19 @@ func bootstrapLocalRoles(ctx context.Context, socket string, port uint16, bootst
 
 // InitializeLocal installs a new loopback-only deployment in an unused private
 // directory, using only the specified PostgreSQL distribution.
-func InitializeLocal(ctx context.Context, state, postgresBin string, apiPort uint16) (out LocalInstallation, err error) {
+func InitializeLocal(ctx context.Context, state, postgresBin string, apiPort uint16) (LocalInstallation, error) {
+	return initializeLocal(ctx, state, postgresBin, apiPort, nil)
+}
+
+// InitializeProjects provisions the separate loopback Admin profile on a new host.
+func InitializeProjects(ctx context.Context, state, postgresBin string, seed []byte) (LocalInstallation, error) {
+	if len(seed) != ed25519.SeedSize {
+		return LocalInstallation{}, errors.New("issuer seed required")
+	}
+	return initializeLocal(ctx, state, postgresBin, 9443, seed)
+}
+
+func initializeLocal(ctx context.Context, state, postgresBin string, apiPort uint16, seed []byte) (out LocalInstallation, err error) {
 	state, err = filepath.Abs(state)
 	if err != nil || len(filepath.Join(state, "socket")) > 83 || strings.ContainsAny(state, "\r\n'\\") {
 		return out, errors.New("short absolute local state path without quotes required")
@@ -354,11 +385,11 @@ func InitializeLocal(ctx context.Context, state, postgresBin string, apiPort uin
 		return out, errors.New("distinct local database/API ports required")
 	}
 	listen := net.JoinHostPort("127.0.0.1", strconv.Itoa(int(apiPort)))
-	reg, out, controller, err := localRegistry(state, "https://"+listen, ca, now)
+	reg, out, controller, err := localRegistry(state, "https://"+listen, ca, now, seed != nil)
 	if err != nil {
 		return out, err
 	}
-	install, err := localWitness(reg, controller)
+	install, err := localWitness(reg, controller, seed)
 	if err != nil {
 		return out, err
 	}
@@ -395,6 +426,9 @@ func InitializeLocal(ctx context.Context, state, postgresBin string, apiPort uin
 	}
 	hba := "local all codevium_local scram-sha-256\n" +
 		"hostssl codevium_local codevium_api,codevium_installer 127.0.0.1/32 scram-sha-256\n"
+	if seed != nil {
+		hba += "hostssl codevium_local codevium_admin_login 127.0.0.1/32 scram-sha-256\n"
+	}
 	if err := os.WriteFile(filepath.Join(data, "pg_hba.conf"), []byte(hba), 0600); err != nil {
 		return out, err
 	}
@@ -430,6 +464,21 @@ func InitializeLocal(ctx context.Context, state, postgresBin string, apiPort uin
 	if err != nil || tag.RowsAffected() != 1 {
 		return out, errors.New("initialize the two local agent slots")
 	}
+	if seed != nil {
+		password, err := source.NewID()
+		if err != nil {
+			return out, err
+		}
+		if _, err = bootstrap.Exec(ctx, "CREATE ROLE codevium_admin_login LOGIN NOINHERIT PASSWORD '"+password+"'; GRANT codevium_admin TO codevium_admin_login WITH ADMIN FALSE, INHERIT FALSE, SET TRUE; GRANT CONNECT ON DATABASE codevium_local TO codevium_admin_login"); err != nil {
+			return out, err
+		}
+		adminDB := installer
+		adminDB.User, adminDB.Password = "codevium_admin_login", password
+		cfg := map[string]any{"activation_nonce": install.ActivationNonce, "admin": AdminConfig{Database: adminDB, IssuerPublicKey: install.IssuerPublicKey, MinimumEpoch: 1, WitnessDirectory: filepath.Join(state, "witness")}, "listen": "127.0.0.1:9444", "schema": "codevium.admin-server/v1", "server_certificate": apiCert, "server_key": apiKey}
+		if err = localWriteJSON(filepath.Join(state, "admin.json"), cfg); err != nil {
+			return out, err
+		}
+	}
 	installer.User, installer.Password = "codevium_api", apiPassword
 	out.Incarnation, out.Server = install.ResourceIncarnation, filepath.Join(state, "server.json")
 	type config struct {
@@ -447,4 +496,12 @@ func InitializeLocal(ctx context.Context, state, postgresBin string, apiPort uin
 		return out, err
 	}
 	return out, localWriteJSON(filepath.Join(state, "postgres.json"), localDatabaseProcess{bin, "codevium.local-postgres/v1"})
+}
+
+func localAgentActions() []string {
+	return []string{"checkpoint", "claim", "content:read", "content:write", "heartbeat", "inspect", "project:discover", "publish-revision"}
+}
+
+func localVerifierActions() []string {
+	return []string{"content:read", "content:write", "inspect", "project:discover", "publish-evidence"}
 }
