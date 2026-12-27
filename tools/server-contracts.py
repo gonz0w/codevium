@@ -454,6 +454,18 @@ def require_test_pass(stdout, test, *, scheduled=True):
             raise ValueError('fault probe inside sustained run')
     if test == 'TestPostgresResilienceAPI':
         check_turn_order(stdout)
+        loss = re.findall(r'client killed at first reply byte: peer receipt before replay, one 8192-byte charge, '
+                          r'peak RSS (\d+) bytes, elapsed (\d+) us$', stdout, re.MULTILINE)
+        overlap = re.findall(r'scheduled completions during client loss: (\d+)$', stdout, re.MULTILINE)
+        control = re.findall(r'Linux control kernel high-water RSS bytes: (\d+)$', stdout, re.MULTILINE)
+        snapshot = re.findall(r'all 60000 scheduled responses verified, snapshot receipts (\d+), final receipts 123$',
+                              stdout, re.MULTILINE)
+        if (len(loss) != 1 or stdout.count('client killed at first reply byte') != 1
+                or len(overlap) != 1 or not 0 < int(overlap[0]) <= 15000
+                or len(control) != 1 or not 0 < int(control[0]) <= (512 << 20) - int(loss[0][0])
+                or int(loss[0][0]) <= 0 or not 0 < int(loss[0][1]) <= 5_000_000
+                or len(snapshot) != 1 or not 3 < int(snapshot[0]) < 123):
+            raise ValueError('missing or out-of-budget client loss proof')
         for marker in ('claim COMMIT lost: project 3 original receipt recovered, replay dispatch fenced',
                        'claimant killed before dispatch: project 6 original receipt recovered, replay dispatch fenced',
                        'four workers verified 350 claims', 'fresh anchor refused restored authority',
@@ -599,7 +611,7 @@ def main():
     if recovery:
         result['scope'] = '400-job backlog with a lost TLS reply, compiler interruption and PostgreSQL SIGKILL. Owned local volume, synthetic delivery only.'
     if args.resilience:
-        result['scope'] = 'Linux ARM64 worker claims, same-host restore denial and HTTP subset. No execution, off-host DR or CV-T17.'
+        result['scope'] = 'Linux ARM64 worker claims, client loss, same-host restore denial and HTTP subset. No execution, off-host DR or CV-T17.'
     if worker:
         result['scope'] = 'Linux ARM64 PostgreSQL worker custody and lost COMMIT recovery. Intercepted guests and oracle.'
         result['artifact_sha256'] = hashlib.sha256(artifact).hexdigest()

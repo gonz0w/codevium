@@ -570,6 +570,35 @@ These are controlled failures before dispatch. They do not measure recovery
 time under contention, prove unattended key retention after host loss, or
 exercise a public client dying during the HTTP load window.
 
+### Public client loss during HTTP traffic
+
+For BS-T08 and BS-T09, run the same `--resilience` command above. At ten
+seconds the [client-loss fixture](../../internal/server/client_loss_integration_test.go)
+starts a separate production Go client with a disposable mTLS identity over
+a private pipe. The controller retains the request key, bytes, expiry and
+incarnation. This additional PUT uses new content outside the 60,000
+scheduled requests. On the first HTTP response byte the child blocks in the
+transport before the application receives a result. Kill and reap it, then
+use a new connection to the other replica. Require a committed receipt,
+exact content and one quota charge before replay. Replaying the same request
+must return the original response without adding a receipt or charge.
+
+The [December 27 run](server-read-api/evidence/083b88adf7ac4da0a939447e6b06942c/contracts.stdout)
+passed in 99.37 seconds. The probe including process startup and recovery
+took 39.616 ms of five seconds. Eighteen scheduled responses completed
+during the probe. Client and controller peak RSS summed to 52,666,368
+bytes against 512 MiB. All 60,000 scheduled responses verified. The
+snapshot held 43 receipts and the final count was 123 (two seeds, 120
+scheduled writes and one additional PUT). Restore verified 34 tables and
+406 blobs and rejected stale authority. The maximum gap across 350 claims
+was 200. The [publication run](server-read-api/evidence/a5b662acd04e4b1b9eaa6daa568128fb/result.json)
+passed in 16.58 seconds on identical 263 inputs. Both labs were cleaned up.
+
+This covers client death during reply delivery with intent retained by
+the controller. Losing that intent, death before commit, sustained mixed
+load, independent recovery and full CV-T17 remain open. The earlier
+201-turn fairness failure remains unresolved.
+
 ### Restore under live traffic
 
 At 35 s of a 90 s two-project mTLS run, the driver exported a repeatable-read
