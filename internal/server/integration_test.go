@@ -137,6 +137,7 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 		t.Fatal("integrated first-workflow requires the exact captured Admin binary")
 	}
 	started := time.Now()
+	var clientPeak int64
 	defer func() {
 		var usage syscall.Rusage
 		if syscall.Getrusage(syscall.RUSAGE_SELF, &usage) != nil {
@@ -145,8 +146,8 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 		}
 		rss := contractRSSBytes(usage.Maxrss, runtime.GOOS)
 		t.Logf("%s control kernel high-water RSS bytes: %d", contractOSLabel(), rss)
-		if rss > 512<<20 {
-			t.Error("control exceeded 512-MiB budget")
+		if rss+clientPeak > 512<<20 {
+			t.Error("control and upload client exceeded 512-MiB budget")
 		}
 	}()
 	budget := 120 * time.Second
@@ -329,7 +330,7 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 	}
 	a, b, c := strings.Repeat("a", 32), strings.Repeat("b", 32), strings.Repeat("c", 32)
 	actor, peer := strings.Repeat("1", 32), strings.Repeat("2", 32)
-	clientA, certA, _, _ := leaf(t, ca, caKey, actor, "")
+	clientA, certA, clientPEM, clientKeyPEM := leaf(t, ca, caKey, actor, "")
 	clientB, certB, _, _ := leaf(t, ca, caKey, peer, "")
 	var clientNew tls.Certificate
 	var newCert *x509.Certificate
@@ -742,7 +743,7 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 	}
 	if scenario == resilienceRecovery {
 		qualifyWorkerTurns(t, deadline, admin, database, nonce, incarnation, ca, caKey, pgCert, pgKey)
-		qualifyLocalRestore(t, deadline, admin, cfg, owner, database, agentA, certA, first, second, a, b, actor, incarnation)
+		clientPeak = qualifyLocalRestore(t, deadline, admin, cfg, owner, database, agentA, certA, first, second, a, b, actor, incarnation, clientLossIntent{Root: caPEM, Certificate: clientPEM, Key: clientKeyPEM, Endpoint: first, Project: a, Incarnation: incarnation})
 		if err := killContractAPI(process); err != nil {
 			t.Fatal(err)
 		}
