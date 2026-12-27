@@ -509,6 +509,14 @@ remain separate gates.
 
 ### Resolving claims before dispatch
 
+Run 52167770366 exposed a source reconstruction failure after the squash
+merge of #108. Its deleted branch held 13 base files for run `4f759751`.
+Those files and the new publication run `d3cc7bcc` now reconstruct from
+merged commit `23cba23`. Candidate identities and executed input hashes
+are unchanged. When adding archives, use a merged base and advance the
+merged checkpoint in `ArchiveReads` as needed. Older first-workflow
+archives also use the retained `evidence/server-qualification-20261201` ref.
+
 The [claim recovery fixture](../../internal/server/claim_loss_integration_test.go)
 covers parts of BS-T02, BS-T04 and BS-T08. Run
 `python3 -B tools/run_retained.py core-server-contracts -- python3 tools/server-contracts.py --resilience`

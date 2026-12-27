@@ -524,7 +524,7 @@
   "internal/server/governed_controller_test.go": {
     "path": "internal/server/governed_controller_test.go",
     "sha256": "8cace2470bfbdfdb80b2ff3d9f711857f3d329cac7dcb4366d6ebfcedc77e39c",
-    "base_commit": "4132baa580c36067a6fd5cfb8aa004dbf436a093",
+    "base_commit": "23cba231ad2683adc2c7191448b56915ed503c64",
     "edits": []
   },
   "internal/server/governed_fixture_test.go": {
@@ -608,7 +608,7 @@
   "internal/server/integration_test.go": {
     "path": "internal/server/integration_test.go",
     "sha256": "c8027d9f644830a3c3816d1d6ced5b4e1423a134a110f0d8c1ec421420ffb97b",
-    "base_commit": "4132baa580c36067a6fd5cfb8aa004dbf436a093",
+    "base_commit": "23cba231ad2683adc2c7191448b56915ed503c64",
     "edits": []
   },
   "internal/server/leased_agent_test.go": {
@@ -626,7 +626,7 @@
   "internal/server/leased_fixture_test.go": {
     "path": "internal/server/leased_fixture_test.go",
     "sha256": "b925dd6d7f771174ef26c09aa7fc8155158c40823120beefb9b9b20fdfbc7677",
-    "base_commit": "4132baa580c36067a6fd5cfb8aa004dbf436a093",
+    "base_commit": "23cba231ad2683adc2c7191448b56915ed503c64",
     "edits": []
   },
   "internal/server/leased_integration_test.go": {
@@ -710,7 +710,7 @@
   "internal/server/publication_integration_test.go": {
     "path": "internal/server/publication_integration_test.go",
     "sha256": "e9f5762a8d1c5e6a5711b7fff57be7e6b7e95bccef6089cda546cb313202c73c",
-    "base_commit": "4132baa580c36067a6fd5cfb8aa004dbf436a093",
+    "base_commit": "23cba231ad2683adc2c7191448b56915ed503c64",
     "edits": []
   },
   "internal/server/publication_test.go": {
@@ -728,25 +728,25 @@
   "internal/server/recovery_compiler_linux_test.go": {
     "path": "internal/server/recovery_compiler_linux_test.go",
     "sha256": "c624c9b71a3b8a2c5bc60fd2c2a8d2cca477e7699293cfe4c1089f99faf4bc20",
-    "base_commit": "4132baa580c36067a6fd5cfb8aa004dbf436a093",
+    "base_commit": "23cba231ad2683adc2c7191448b56915ed503c64",
     "edits": []
   },
   "internal/server/recovery_compiler_other_test.go": {
     "path": "internal/server/recovery_compiler_other_test.go",
     "sha256": "e81dd63c3ffa887e197655225134345c56cadb0baa785d32678dc142f5c56116",
-    "base_commit": "4132baa580c36067a6fd5cfb8aa004dbf436a093",
+    "base_commit": "23cba231ad2683adc2c7191448b56915ed503c64",
     "edits": []
   },
   "internal/server/recovery_database_test.go": {
     "path": "internal/server/recovery_database_test.go",
     "sha256": "879a06b676954666b9a8516de01a55162aab60aaea1f5b47a0aa44a3570a70c6",
-    "base_commit": "4132baa580c36067a6fd5cfb8aa004dbf436a093",
+    "base_commit": "23cba231ad2683adc2c7191448b56915ed503c64",
     "edits": []
   },
   "internal/server/recovery_upload_test.go": {
     "path": "internal/server/recovery_upload_test.go",
     "sha256": "569d7ce73c8a7216e67666154d315c6b03980f9741a1a11dabb142d1dffacd28",
-    "base_commit": "4132baa580c36067a6fd5cfb8aa004dbf436a093",
+    "base_commit": "23cba231ad2683adc2c7191448b56915ed503c64",
     "edits": []
   },
   "internal/server/resilience_load_test.go": {
@@ -794,19 +794,19 @@
   "internal/server/saturation_audit_test.go": {
     "path": "internal/server/saturation_audit_test.go",
     "sha256": "4fdde556cd59cadbe203ff1d875ffb4ddd4c818a9e20bce0c94271498ffa96b6",
-    "base_commit": "4132baa580c36067a6fd5cfb8aa004dbf436a093",
+    "base_commit": "23cba231ad2683adc2c7191448b56915ed503c64",
     "edits": []
   },
   "internal/server/saturation_test.go": {
     "path": "internal/server/saturation_test.go",
     "sha256": "5e41adc6f3b8ab692c746e95853d1fc3d6d8352a93d7520de57fe818c35af941",
-    "base_commit": "4132baa580c36067a6fd5cfb8aa004dbf436a093",
+    "base_commit": "23cba231ad2683adc2c7191448b56915ed503c64",
     "edits": []
   },
   "internal/server/saturation_worker_test.go": {
     "path": "internal/server/saturation_worker_test.go",
     "sha256": "4959611d24eabbb5ef5b119ad17f74d06c1eb590173b8893dfb6d075ccb9dacb",
-    "base_commit": "4132baa580c36067a6fd5cfb8aa004dbf436a093",
+    "base_commit": "23cba231ad2683adc2c7191448b56915ed503c64",
     "edits": []
   },
   "internal/server/schema.sql": {
@@ -1010,7 +1010,7 @@
   "internal/server/workflow_integration_test.go": {
     "path": "internal/server/workflow_integration_test.go",
     "sha256": "98fe99636f5c3e7daf2e8e1579b720c3b8aada446dbbf703d830b11d1a6db397",
-    "base_commit": "4132baa580c36067a6fd5cfb8aa004dbf436a093",
+    "base_commit": "23cba231ad2683adc2c7191448b56915ed503c64",
     "edits": []
   },
   "internal/server/workflow_summary.go": {
@@ -1562,18 +1562,7 @@
   "tools/server-contracts.py": {
     "path": "tools/server-contracts.py",
     "sha256": "c41a71f064e468bac1c8461f9d4a5899169b65b6018c6a99d74d549baae41108",
-    "base_commit": "4132baa580c36067a6fd5cfb8aa004dbf436a093",
-    "edits": [
-      {
-        "line": 39,
-        "old": "    return name.endswith(('.go', '.sql')) or name.startswith('examples/first-go-service/')\n",
-        "new": "    return (name.endswith(('.go', '.sql')) or name.startswith('examples/first-go-service/')\n            or name.startswith('cmd/codevium-client/') and name.endswith(('.html', '.css')))\n"
-      },
-      {
-        "line": 349,
-        "old": "    if stdout.count('deadline probe HTTP 0 reused=true written=true response=false elapsed ') != 1 or \\\n            stdout.count('peer receipt committed bytes 4194304 error ') != 1 or stdout.count('local error: tls: bad record MAC') != 1:\n",
-        "new": "    # Go logs one duration with nanosecond precision, inclusive of 5s and 7s.\n    probes = [line for line in stdout.splitlines() if 'deadline probe HTTP' in line]\n    if len(probes) != 1 or not re.search(\n            r'deadline probe HTTP 0 reused=true written=true response=false elapsed '\n            r'(?:[56](?:\\.[0-9]{1,9})?|7)s peer receipt committed bytes 4194304 '\n            r'error Put \"[^\"]+\": local error: tls: bad record MAC$', probes[0]):\n"
-      }
-    ]
+    "base_commit": "23cba231ad2683adc2c7191448b56915ed503c64",
+    "edits": []
   }
 }
