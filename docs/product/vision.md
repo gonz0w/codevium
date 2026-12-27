@@ -11,6 +11,9 @@ should provide this lifecycle without requiring users to assemble Git, Terraform
 standalone runners and Actions-style workflows. Compatibility integrations are
 optional boundaries, and the inspection console is an optional client.
 
+See [Forge and Codevium](forge-console.md) for client responsibilities,
+the optional inspection console and cross-client acceptance gates.
+
 ## Product requirements
 
 | ID | Requirement |

@@ -23,11 +23,11 @@
     },
     {
       "title": "M5 Autonomous operation",
-      "description": "Qualify multiple execution hosts and bounded unattended maintenance and recovery."
+      "description": "Qualify multiple execution hosts and bounded unattended maintenance and recovery. Prove worker replacement and stale-work rejection with the console disconnected and no Forge dependency."
     },
     {
       "title": "M6 Native forge replacement",
-      "description": "Qualify Codevium as the native source, work, CI/CD and infrastructure system for a declared project class, including its own development and independent disaster recovery."
+      "description": "Qualify Codevium as the native source, work, CI/CD and infrastructure system for a declared project class, including its own development and independent disaster recovery. Serve authorized project context and evidence to interchangeable clients. GoPi owns the dedicated Forge console and model runtime."
     },
     {
       "title": "Production server baseline",
@@ -852,13 +852,15 @@
       "deliverables": [
         "Just-in-time M5 design and measured workload, failure, authority, backup, and retention qualification.",
         "Consume O02 recovery, upgrade, retention and quota implementation in multi-host qualification; feed exact platform/provider and intervention evidence into S01.",
-        "Consider [A03](https://github.com/gonz0w/codevium/issues/87) and [A07](https://github.com/gonz0w/codevium/issues/90) for coordination costs, [A04](https://github.com/gonz0w/codevium/issues/92) for verified repairs and [A08](https://github.com/gonz0w/codevium/issues/93) for sustained fault schedules. Qualify actual hosts independently."
+        "Consider [A03](https://github.com/gonz0w/codevium/issues/87) and [A07](https://github.com/gonz0w/codevium/issues/90) for coordination costs, [A04](https://github.com/gonz0w/codevium/issues/92) for verified repairs and [A08](https://github.com/gonz0w/codevium/issues/93) for sustained fault schedules. Qualify actual hosts independently.",
+        "Coordinate work across hosts independently of any GUI or model runtime. Keep assignment, fencing, budgets and effect recovery in Codevium. GoPi owns the headless Forge agent and local inference scheduling."
       ],
       "acceptance": [
         "Meet admitted concurrency and recovery budgets without mandatory human handoffs.",
         "Demonstrate stale-host fencing and control-plane restore.",
         "Publish qualified scale rather than extrapolating from local tests.",
-        "Measure local/cloud agent coordination, throughput, resource growth and repair costs against declared workloads; support claims identify actual hosting, execution and provider coverage."
+        "Measure local/cloud agent coordination, throughput, resource growth and repair costs against declared workloads; support claims identify actual hosting, execution and provider coverage.",
+        "Disconnect the console and replace an agent with a conforming client independent of Forge. Reject the stale epoch and resolve a lost publication reply by original request identity without duplicate effects. Preserve unknown outcomes."
       ],
       "timebox": "Design after real delivery qualification.",
       "state": "open"
@@ -883,15 +885,17 @@
         "A migration path from the single-objective authority and an explicit first-release tenant/isolation model; later organization features are scoped separately.",
         "Apply docs/research/2026-10-15-scion.md when admitting source queries: bounded authorized history/ancestry/diff operations should avoid workspace materialization where possible; derived indexes remain rebuildable and cannot bypass project isolation or current revocation.",
         "Apply ADR 0016 and B01 production admission; retain existing native/isolation/provider gates while replacing dependence on SQLite proof completion with the production server contract.",
-        "Consider [A01](https://github.com/gonz0w/codevium/issues/85) for objective scope, [A02](https://github.com/gonz0w/codevium/issues/86) for design rationale and [A06](https://github.com/gonz0w/codevium/issues/89) for retrieving still-applicable evidence after replacement. Keep advice separate from authority."
+        "Consider [A01](https://github.com/gonz0w/codevium/issues/85) for objective scope, [A02](https://github.com/gonz0w/codevium/issues/86) for design rationale and [A06](https://github.com/gonz0w/codevium/issues/89) for retrieving still-applicable evidence after replacement. Keep advice separate from authority.",
+        "Serve bounded assignment context through common authenticated reads. Include the objective, immutable source, scope, dependencies, applicable decisions, acceptance criteria, budgets and recovery references. GoPi owns Forge prompts, model routing and the interactive console."
       ],
       "acceptance": [
         "Run two projects concurrently and prove source, work, search, artifacts and events cannot be read or mutated across unauthorized project boundaries.",
         "Agents can discover work, publish a versioned decision/document, query its source/evidence links and resume after restart without a GitHub issue or UI session.",
         "Role changes and revocation take effect on subsequent commands and execution; tests include stale sessions and project deletion/retention boundaries.",
-        "Declare supported namespace/member/project limits and meet admitted latency/storage budgets; a console is not required for normal progress."
+        "Declare supported namespace/member/project limits and meet admitted latency/storage budgets; a console is not required for normal progress.",
+        "Compare task, baseline, dependencies and evidence from two authorized clients after restart without a preselected work file. Deny revoked access on the next operation even with a warm client cache."
       ],
-      "timebox": "Admit one project-to-delivery slice after K05; split implementation only at working capability boundaries.",
+      "timebox": "Admit one project-to-delivery slice after P01, B02 and G02. Split implementation only at working capability boundaries.",
       "state": "open"
     },
     {
