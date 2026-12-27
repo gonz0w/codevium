@@ -673,6 +673,11 @@ passed in 16.37 seconds with verified cleanup. Only the input inventory in
 `tools/product-check.py` changed among the 264 captured lab files. The Go
 and SQL sources and the resilience driver stayed identical.
 
+After the [CI composition failure](qualification.md#composition-latency-in-ci-run-52188631183),
+the sixth hold changed the same inventory. The [publication refresh](server-read-api/evidence/126a6c0d35ec46d7b651a2f93099b6dd/result.json)
+passed in 14.59 seconds with verified cleanup. Again, only
+`tools/product-check.py` differed among the 264 captured lab files.
+
 ### Restore under live traffic
 
 At 35 s of a 90 s two-project mTLS run, the driver exported a repeatable-read

@@ -10,6 +10,7 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 PROMOTION = runpy.run_path(str(ROOT / 'tools/governed-throughput.py'))
+COMPOSITION_FAILURE = 'docs/research/qualification/composition-ci-52188631183.json'
 RESTART_FAILURE = 'docs/implementation/native-scenario-failures/failed-qualification-da66f90f2e7411f6.json'
 RECORD_FAILURE = 'docs/implementation/native-scenario-failures/failed-qualification-3b0c006c19b5517a.json'
 CLAIM_FAILURE = 'docs/implementation/native-scenario-failures/failed-qualification-d9c4e6230bc9d3ab.json'
@@ -75,7 +76,8 @@ class QualificationTests(unittest.TestCase):
         interrupted = json.loads((ROOT / report['compiled_interrupted_qualification']['report_path']).read_text())
         for name in ('docs/milestones/M2-local-kernel/qualification-blockers.json',
                      'docs/research/qualification/eight-builder-ci-failure.json',
-                     'docs/research/qualification/publication-sampling-failure.json', CLAIM_FAILURE, RECORD_FAILURE, RESTART_FAILURE):
+                     'docs/research/qualification/publication-sampling-failure.json', CLAIM_FAILURE, RECORD_FAILURE, RESTART_FAILURE,
+                     COMPOSITION_FAILURE):
             report['input_sha256'][name] = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
         normal['input_sha256'] = dict(report['input_sha256'])
         interrupted['input_sha256'] = dict(report['input_sha256'])
@@ -99,7 +101,8 @@ class QualificationTests(unittest.TestCase):
     def test_blocker_evidence_must_be_present_and_input_bound(self):
         report, normal, interrupted = self.fixture()
         for key in ('docs/research/qualification/eight-builder-ci-failure.json',
-                    'docs/research/qualification/publication-sampling-failure.json', CLAIM_FAILURE, RECORD_FAILURE, RESTART_FAILURE):
+                    'docs/research/qualification/publication-sampling-failure.json', CLAIM_FAILURE, RECORD_FAILURE, RESTART_FAILURE,
+                     COMPOSITION_FAILURE):
             original = report['input_sha256'][key]
             report['input_sha256'][key] = '0' * 64
             with self.assertRaisesRegex(ValueError, 'blocker evidence digest'):
@@ -108,6 +111,31 @@ class QualificationTests(unittest.TestCase):
         report['input_sha256'].pop('docs/milestones/M2-local-kernel/qualification-blockers.json')
         with self.assertRaisesRegex(ValueError, 'blocker inventory'):
             AUDIT['qualification_history'](report, normal, interrupted)
+
+    def test_ci_composition_hold_binds_original_workload(self):
+        witness = json.loads((ROOT / COMPOSITION_FAILURE).read_bytes())
+        workload, = witness['runs']
+        raw = (json.dumps(workload, indent=2) + '\n').encode()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), witness['source_report_sha256'])
+        self.assertFalse(workload['component_gates_passed'])
+        self.assertEqual(workload['failures'], ['composition p95 exceeded seed=43 repetition=0 placement=independent'])
+        self.assertEqual(len(workload['rounds']), 18)
+        budget = 'docs/milestones/M2-local-kernel/budgets.json'
+        data = (ROOT / budget).read_bytes()
+        self.assertEqual(hashlib.sha256(data).hexdigest(), witness['input_sha256'][budget])
+        limit = json.loads(data)['composition_p95_ms']
+        # Nearest-rank p95 for eight builders is the maximum.
+        failed = []
+        for row in workload['rounds']:
+            self.assertEqual(len(row['queue_ms']), 8)
+            peak = max(row['queue_ms'])
+            if peak > limit:
+                failed.append((row['seed'], row['repetition'], row['placement'], peak))
+        self.assertEqual(failed, [(43, 0, 'independent', 3104.6615)])
+        inputs = runpy.run_path(str(ROOT / 'tools/product-check.py'))['inputs']()
+        history = AUDIT['qualification_history']({'input_sha256': inputs}, {}, {})
+        self.assertFalse(history['eligible'])
+        self.assertIn('ci-52188631183-composition', [row['id'] for row in history['blockers']])
 
     def test_sampling_holds_survive_changed_inputs_without_private_history(self):
         inputs = runpy.run_path(str(ROOT / 'tools/product-check.py'))['inputs']()

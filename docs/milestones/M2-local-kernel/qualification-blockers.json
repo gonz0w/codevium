@@ -30,6 +30,12 @@
       "evidence_path": "docs/implementation/native-scenario-failures/failed-qualification-da66f90f2e7411f6.json",
       "evidence_sha256": "da66f90f2e7411f6ddf997fbe3d9f2daf782283008e2f35c19cf0269e8cf2d2b",
       "reason": "Seed 29 repetition 6 exceeded the 50 ms sampling limit with a 102.408 ms gap. Maximum observer work was 102.386 ms. The cause remains unknown."
+    },
+    {
+      "id": "ci-52188631183-composition",
+      "evidence_path": "docs/research/qualification/composition-ci-52188631183.json",
+      "evidence_sha256": "1c99602839487c3f105d09d45c515dc6e8bfe8b24e518ae0a094623a9bb91255",
+      "reason": "Independent placement seed 43 repetition 0 recorded composition p95 of 3104.6615 ms against 2000 ms. All eight queue observations exceeded the limit. The cause is unknown."
     }
   ]
 }
