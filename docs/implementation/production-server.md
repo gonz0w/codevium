@@ -507,6 +507,61 @@ This measures ready-task claims. Build throughput, execution-slot scheduling,
 repeated refill, cancellation, claimant loss and drain under real service
 remain separate gates.
 
+### Resolving claims before dispatch
+
+The [claim recovery fixture](../../internal/server/claim_loss_integration_test.go)
+covers parts of BS-T02, BS-T04 and BS-T08. Run
+`python3 -B tools/run_retained.py core-server-contracts -- python3 tools/server-contracts.py --resilience`
+in the admitted lab. After the locked-project probe and before the four
+competing workers start, spend two of the existing 350 turns.
+
+* For project 3, the TLS database bridge withholds the commit reply after
+  observing the receipt update and PostgreSQL's COMMIT. Require a 503
+  unresolved request, the exact original offer and an empty task. Another
+  eligible project must remain untouched.
+* For project 6, a separate dispatcher process signals that the claim returned
+  and pauses before dispatch. Kill and reap that child. The parent keeps the
+  request identity and runner certificate. Include the child's high-water
+  RSS in the worker sum.
+
+In both cases, a fresh worker pool must read the committed receipt before
+replaying the original command. Compare the exact response with PostgreSQL,
+including the task, objective, source, owner, epoch and lease. Require replay
+to refuse dispatch and a changed version under the same key to conflict.
+Check the stored response, lease, ticket, attempts, task version, queue
+counts and free slots again before letting the fleet proceed.
+
+The [first claim-loss attempt](server-read-api/evidence/d7a6a96f02dd487199acd281488ee602/contracts.stdout)
+passed both recovery checks but **failed fairness**. The largest interval
+was 201 successful turns against a limit of 200. Totals still matched all
+350 claims, four owners, 200 projects and 400 free slots. The run stopped
+before restore, HTTP load and the replacement API sample. The aggregate
+does not identify the delayed project or the cause.
+
+The [driver](../../tools/server-contracts.py) now checks the ticket trace
+independently of the SQL maximum. Each byte in the hex string identifies
+one project (1–200) in ascending committed ticket order. Count from zero
+to the first turn, then between consecutive turns of each project.
+The first three must be projects 5, 3 and 6. The trace must include 16
+claims for each of projects 1–10 and one for each remaining project.
+Run `python3 -B -m unittest tools.tests.test_server_contracts` to exercise
+missing or duplicate observations, incorrect order, counts and gaps.
+
+The [December 27 retry](server-read-api/evidence/c5cb07ebc1654eb390f8cd6fdb236035/contracts.stdout)
+passed with the same 200-turn limit and a measured maximum of 200.
+From return of the ambiguous claim to completion of the replay and
+accounting checks took 30.50 ms. From requesting the child kill through
+the same checks took 30.15 ms. The 100.39-second run verified all 60,000
+scheduled responses and denied stale authority on a same-host restore
+with 34 application tables and 405 blobs. The [publication check](server-read-api/evidence/f9d242b1a8994043a66e7bfc9a38653b/result.json)
+passed in 16.01 seconds with the same 262 inputs. Both successful runs
+and the failed attempt have verified lab cleanup. The earlier 201-turn
+failure remains unexplained. No scheduler change was made.
+
+These are controlled failures before dispatch. They do not measure recovery
+time under contention, prove unattended key retention after host loss, or
+exercise a public client dying during the HTTP load window.
+
 ### Restore under live traffic
 
 At 35 s of a 90 s two-project mTLS run, the driver exported a repeatable-read

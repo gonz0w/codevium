@@ -2,7 +2,7 @@
   "schema": "codevium.server-read-evidence/v1",
   "date": "2026-12-27",
   "source_archive_base": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
-  "primary_run": "4f75975146bf4cbda8e1d8e4897b9382",
+  "primary_run": "f9d242b1a8994043a66e7bfc9a38653b",
   "runs": [
     {
       "run": "223ed25ed11f410fa7c94b3514cc6977",
@@ -2821,6 +2821,104 @@
         "control_kernel_high_water_bytes": 185769984,
         "conservative_api_peak_sum_bytes": 395968512
       }
+    },
+    {
+      "run": "d7a6a96f02dd487199acd281488ee602",
+      "result": {
+        "passed": false,
+        "scope": "Linux ARM64 worker claims, same-host restore denial and HTTP subset. No execution, off-host DR or CV-T17.",
+        "returncode": 1,
+        "measured_seconds": 25.833564874948934,
+        "final_owned_data_bytes": 69967582,
+        "database_cgroup_peak_bytes": 204271616,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "error": "actual server contract failed or exceeded its frozen budget"
+      },
+      "resources": null,
+      "resource_evidence_accepted": false
+    },
+    {
+      "run": "c5cb07ebc1654eb390f8cd6fdb236035",
+      "result": {
+        "passed": true,
+        "scope": "Linux ARM64 worker claims, same-host restore denial and HTTP subset. No execution, off-host DR or CV-T17.",
+        "returncode": 0,
+        "measured_seconds": 100.38658745901193,
+        "final_owned_data_bytes": 120872834,
+        "database_cgroup_peak_bytes": 363499520,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 28549120,
+            "2": 21147648,
+            "1": 21073920
+          },
+          "control_kernel_high_water_bytes": 28549120,
+          "conservative_api_peak_sum_bytes": 70770688
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 28549120,
+          "2": 21147648,
+          "1": 21073920
+        },
+        "control_kernel_high_water_bytes": 28549120,
+        "conservative_api_peak_sum_bytes": 70770688
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "f9d242b1a8994043a66e7bfc9a38653b",
+      "result": {
+        "passed": true,
+        "scope": "actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17",
+        "returncode": 0,
+        "measured_seconds": 16.006223750067875,
+        "final_owned_data_bytes": 135742278,
+        "database_cgroup_peak_bytes": 298094592,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 225349632,
+            "2": 149712896,
+            "1": 19464192
+          },
+          "control_kernel_high_water_bytes": 185872384,
+          "conservative_api_peak_sum_bytes": 394526720
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 225349632,
+          "2": 149712896,
+          "1": 19464192
+        },
+        "control_kernel_high_water_bytes": 185872384,
+        "conservative_api_peak_sum_bytes": 394526720
+      },
+      "resource_evidence_accepted": true
     }
   ],
   "complete_BS_tests_passed": [],

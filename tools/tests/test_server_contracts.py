@@ -132,19 +132,46 @@ class NativeServerEvidence(unittest.TestCase):
             with self.assertRaises(ValueError):
                 SERVER.contract_test(False, False, resilience=True, window=window)
 
-    def test_resilience_requires_its_own_run_and_all_three_proofs(self):
+    def test_resilience_requires_its_own_run_and_all_proofs(self):
         case = SERVER.contract_test(False, False, resilience=True)
         self.assertEqual(case, 'TestPostgresResilienceAPI')
         for flags in ((True, False, False), (False, True, False), (False, False, True)):
             with self.assertRaises(ValueError):
                 SERVER.contract_test(*flags, resilience=True)
-        markers = ['four workers verified 350 claims', 'fresh anchor refused restored authority',
+        first = [5, 3, 6, 1, 2, 4, 7, 8, 9, 10]
+        order = bytes(first + list(range(11, 201)) + first * 15)
+        markers = ['dispatch projects in ticket order ' + order.hex(),
+                   'claim COMMIT lost: project 3 original receipt recovered, replay dispatch fenced',
+                   'claimant killed before dispatch: project 6 original receipt recovered, replay dispatch fenced',
+                   'four workers verified 350 claims, 200 projects, max opportunity gap 200,', 'fresh anchor refused restored authority',
                    'all 60000 scheduled responses verified', f'--- PASS: {case} (101s)']
         SERVER.require_test_pass('\n'.join(markers), case)
         for marker in markers:
             for change in ('', marker + '\n' + marker):
                 with self.assertRaises(ValueError):
                     SERVER.require_test_pass('\n'.join(markers).replace(marker, change), case)
+
+        for changed in (order[:-1], order[::-1], order[:-1] + b'\x01',
+                        order[:200] + order[201:202] + order[200:201] + order[202:]):
+            with self.assertRaises(ValueError):
+                SERVER.require_test_pass('\n'.join(markers).replace(order.hex(), changed.hex()), case)
+        with self.assertRaises(ValueError):
+            SERVER.require_test_pass('\n'.join(markers).replace('gap 200', 'gap 199'), case)
+
+    def test_archived_claim_loss_and_fairness_failure(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        passed = archive / 'c5cb07ebc1654eb390f8cd6fdb236035'
+        failed = archive / 'd7a6a96f02dd487199acd281488ee602'
+        publication = archive / 'f9d242b1a8994043a66e7bfc9a38653b'
+        case = SERVER.contract_test(False, False, resilience=True)
+        self.assertEqual((passed / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
+        self.assertTrue(json.loads((passed / 'result.json').read_text())['passed'])
+        SERVER.require_test_pass((passed / 'contracts.stdout').read_text(), case)
+        self.assertFalse(json.loads((failed / 'result.json').read_text())['passed'])
+        output = (failed / 'contracts.stdout').read_text()
+        self.assertIn('worker fairness/accounting <nil> 350 350 4 400 200 350 201', output)
+        with self.assertRaises(ValueError):
+            SERVER.require_test_pass(output, case)
 
     def test_worker_custody_uses_its_own_case_and_exact_measurement(self):
         test = SERVER.contract_test(False, False, True)

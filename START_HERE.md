@@ -11,7 +11,7 @@ and run the integrated rehearsal on the assembled milestone candidate.
 
 ## Production qualification backlog
 
-Track the TLS and in-flight recovery work in [#108](https://github.com/gonz0w/codevium/pull/108).
+The TLS and in-flight recovery tests merged in [#108](https://github.com/gonz0w/codevium/pull/108).
 The following qualification work remains separate from the private pilot.
 
 [B02 #51](https://github.com/gonz0w/codevium/issues/51) retains the
@@ -30,7 +30,8 @@ each drained 400 jobs across 200 projects in under 92 seconds, including a
 worker loss and API restart. Two [fault runs](docs/implementation/production-server.md#compiler-and-database-loss-during-drain)
 also exercised live compiler interruption and PostgreSQL loss. A delayed
 reply reproduced the TLS symptom. The original outcome remains unknown.
-Continue with uncertain claims, client loss and independent restore
+See [claim recovery](docs/implementation/production-server.md#resolving-claims-before-dispatch)
+for the pre-dispatch boundary. Continue with client loss under load and independent restore
 before claiming capacity under
 [ADR 0016](docs/adr/0016-production-server-priority.md).
 

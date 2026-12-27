@@ -371,6 +371,26 @@ def recovery_records(stdout):
                 prior_peak_bytes=int(peak), recovery_ms=int(ms), reaped=reaped)
 
 
+def check_turn_order(stdout):
+    """Recompute gaps and claim counts from the 200-project fixture's ticket order."""
+    traces = [line.split('dispatch projects in ticket order ', 1)[1] for line in stdout.splitlines()
+              if 'dispatch projects in ticket order ' in line]
+    if len(traces) != 1 or not re.fullmatch('[0-9a-f]{700}', traces[0]):
+        raise ValueError('missing or malformed worker turn order')
+    order = bytes.fromhex(traces[0])
+    if order[:3] != bytes([5, 3, 6]):
+        raise ValueError('unexpected locked or recovery turns')
+    previous, counts, gap = {}, {}, 0
+    for position, project in enumerate(order, 1):
+        counts[project] = counts.get(project, 0) + 1
+        gap = max(gap, position - previous.get(project, 0))
+        previous[project] = position
+    if counts != {i: 16 if i <= 10 else 1 for i in range(1, 201)}:
+        raise ValueError('unexpected per-project claim counts')
+    if gap > 200 or re.findall(r'max opportunity gap ([0-9]+),', stdout) != [str(gap)]:
+        raise ValueError('worker turn gap exceeded or misreported')
+
+
 def require_test_pass(stdout, test, *, scheduled=True):
     # A skipped or unmatched -test.run also exits zero.
     passes = re.findall(r'^--- PASS: (\w+) \(', stdout, re.MULTILINE)
@@ -433,7 +453,10 @@ def require_test_pass(stdout, test, *, scheduled=True):
         elif 'warm read wave' in stdout:
             raise ValueError('fault probe inside sustained run')
     if test == 'TestPostgresResilienceAPI':
-        for marker in ('four workers verified 350 claims', 'fresh anchor refused restored authority',
+        check_turn_order(stdout)
+        for marker in ('claim COMMIT lost: project 3 original receipt recovered, replay dispatch fenced',
+                       'claimant killed before dispatch: project 6 original receipt recovered, replay dispatch fenced',
+                       'four workers verified 350 claims', 'fresh anchor refused restored authority',
                        'all 60000 scheduled responses verified'):
             if stdout.count(marker) != 1:
                 raise ValueError('missing unique resilience proof: ' + marker)

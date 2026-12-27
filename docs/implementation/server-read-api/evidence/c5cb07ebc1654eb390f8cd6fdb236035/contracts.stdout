@@ -1,0 +1,17 @@
+=== RUN   TestPostgresResilienceAPI
+    integration_test.go:744: claim COMMIT lost: project 3 original receipt recovered, replay dispatch fenced in 30.501399ms
+    integration_test.go:744: claimant killed before dispatch: project 6 original receipt recovered, replay dispatch fenced in 30.153186ms
+    integration_test.go:744: dispatch projects in ticket order 0503060102040708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c80503060102040708090a0503060102040708090a0503060102040708090a0503060102040708090a0503060102040708090a0503060102040708090a0503060102040708090a0503060102040708090a0503060102040708090a0503060102040708090a0503060102040708090a0503060102040708090a0503060102040708090a0503060102040708090a0503060102040708090a
+    integration_test.go:744: four workers verified 350 claims, 200 projects, max opportunity gap 200, locked queue, task and objective skipped in 19.705897ms, worker peak RSS sum 103309312 bytes
+    integration_test.go:745: fresh anchor refused restored authority, 34 application tables and 405 blobs verified, 202787 portable bytes in 978.966748ms
+    integration_test.go:745: HTTP at 0s: 15000 scheduled, 14998 completed within window, outcomes map[content:4990 receipt:4990 replay:4990 write:30], p95 8.557409ms p99 12.530318ms max lag 57.684411ms drain 1.864636ms
+    integration_test.go:745: HTTP at 30s: 30000 scheduled, 29994 completed within window, outcomes map[content:9980 receipt:9980 replay:9980 write:60], p95 12.660029ms p99 32.125806ms max lag 98.269042ms drain 3.958862ms
+    integration_test.go:745: HTTP at 1m0s: 15000 scheduled, 14998 completed within window, outcomes map[content:4990 receipt:4990 replay:4990 write:30], p95 8.911403ms p99 13.028133ms max lag 14.612117ms drain 3.010946ms
+    integration_test.go:745: all 60000 scheduled responses verified, snapshot receipts 42, final receipts 122
+    integration_test.go:147: Linux control kernel high-water RSS bytes: 28549120
+    integration_test.go:622: Linux API process 3 kernel high-water RSS bytes: 28549120
+    integration_test.go:622: Linux API process 2 kernel high-water RSS bytes: 21147648
+    integration_test.go:622: Linux API process 1 kernel high-water RSS bytes: 21073920
+    integration_test.go:519: conservative sum of all API process high-water RSS bytes (including restart): 70770688
+--- PASS: TestPostgresResilienceAPI (99.03s)
+PASS
