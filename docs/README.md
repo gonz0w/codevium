@@ -16,6 +16,7 @@
 
 ## Research and execution
 
+- [How a replacement client can recover project evidence](research/2026-12-27-project-evidence.md) (proposed A06 test)
 - [Milestones](milestones/README.md)
 - [Research milestone](milestones/M1-research/README.md)
 - [Research questions](research/questions.md)
