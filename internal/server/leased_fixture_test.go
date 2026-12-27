@@ -13,6 +13,8 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
+const fleetSQL = `CREATE TEMP TABLE fleet AS SELECT i, lpad(to_hex(i),32,'0') AS project,lpad(to_hex(29999+i),32,'0') AS objective FROM generate_series(1,200) i`
+
 // Setup is outside throughput. Use a dedicated fixture connection, never a
 // client credential, to provision the same initial repository in each tenant.
 func seedLeased(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.Certificate, key *ecdsa.PrivateKey, inc, first, second string, total int, lane *workerLane) [agentProcesses]agentConfig {
@@ -35,8 +37,8 @@ func seedLeased(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.Certif
 	cp := fixtureJSON(revisionCheckpoint{Context: []byte("{}"), Grant: grant, Reads: []source.Read{}, Role: "agent", Schema: "codevium.checkpoint/v1"})
 	cpID := fixtureID("blob", cp)
 	h.blobs[cpID] = cp
-	sql(`CREATE TEMP TABLE fleet AS SELECT i, lpad(to_hex(i),32,'0') AS project,lpad(to_hex(29999+i),32,'0') AS objective FROM generate_series(1,200) i;
- INSERT INTO codevium.projects SELECT project,project,'codevium.server-source/v1' FROM fleet`)
+	sql(fleetSQL)
+	sql(`INSERT INTO codevium.projects SELECT project,project,'codevium.server-source/v1' FROM fleet`)
 	sql("INSERT INTO codevium.policies SELECT project,$1,$2 FROM fleet", policyID, policy)
 	sql("INSERT INTO codevium.project_authority(project_id,version,policy_epoch,charter_id) SELECT project,1,1,$1 FROM fleet", policyID)
 	sql("INSERT INTO codevium.objectives(project_id,id,version,state,charter_id,budget_limit,deadline) SELECT project,objective,1,'running',$1,100000,to_timestamp($2) FROM fleet", policyID, grant.Deadline)

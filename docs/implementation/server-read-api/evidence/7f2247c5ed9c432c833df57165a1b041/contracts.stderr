@@ -1,0 +1,6 @@
+Running as unit: codevium-b02-31da927d0afe5f32-workflow.service
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 2min 24.254s
+             CPU time consumed: 3min 29.969s
+                   Memory peak: 1.1G (swap: 0B)

@@ -1,0 +1,45 @@
+{
+  "passed": true,
+  "scope": "400-job backlog with a lost TLS reply, compiler interruption and PostgreSQL SIGKILL. Owned local volume, synthetic delivery only.",
+  "owned_data_cap_bytes": 25769803776,
+  "postgres_peak_limit_bytes": 8589934592,
+  "retired_workflow_cgroup": "/user.slice/user-501.slice/user@501.service/app.slice/codevium-b02-069f4de30fa8a6ee-workflow.service",
+  "returncode": 0,
+  "measured_seconds": 153.97329412493855,
+  "final_owned_data_bytes": 1913250667,
+  "database_cgroup_peak_bytes": 2005975040,
+  "database_memory_events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0,
+    "sock_throttled": 0
+  },
+  "queue_cgroup": {
+    "peak_bytes": 1204203520,
+    "cpu_us": 248559358,
+    "oom_kill": 0,
+    "read_bytes": 163840,
+    "write_bytes": 140831232
+  },
+  "recovery": {
+    "active": 17,
+    "ready": 351,
+    "committed": 615,
+    "digest": "eb39d3e91aef7ae1b6b841eee92a13d57ba74d94233a5e0dc0c5fab0673ab613",
+    "prior_peak_bytes": 1740447744,
+    "recovery_ms": 693,
+    "reaped": 2
+  },
+  "native_process_resources": {
+    "api_kernel_high_water_bytes": {
+      "3": 138551296,
+      "2": 124796928,
+      "1": 87175168
+    },
+    "control_kernel_high_water_bytes": 271450112,
+    "conservative_api_peak_sum_bytes": 350523392
+  }
+}

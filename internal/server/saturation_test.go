@@ -22,6 +22,7 @@ import (
 func TestPostgresSaturationAPI(t *testing.T) { runPostgresContract(t, workerSaturation) }
 
 type saturatedQueue struct {
+	faultCalls   int64
 	slots        [queueSize]int
 	commands     []wire.Command
 	admitted     [queueSize]laneTransfer
@@ -105,7 +106,7 @@ func (q *saturatedQueue) replaceAPI(t *testing.T, ctx context.Context, l *worker
 	t.Logf("API recovered original receipt in %s with %d ready and %d active", elapsed, backlog, owned)
 }
 
-func runSaturation(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.Certificate, key *ecdsa.PrivateKey, inc, first, second string, api DatabaseConfig, nonce string, process *exec.Cmd, startAPI func(int) (string, *exec.Cmd)) {
+func runSaturation(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.Certificate, key *ecdsa.PrivateKey, inc, first, second string, api DatabaseConfig, nonce string, process *exec.Cmd, startAPI func(int) (string, *exec.Cmd), loss bool) {
 	t.Helper()
 	lane := &workerLane{saturation: true}
 	if err := lane.provision(ctx, db, api, nonce); err != nil {
@@ -116,15 +117,19 @@ func runSaturation(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.Cer
 		stop()
 	}
 	q := &saturatedQueue{}
+	if loss {
+		prepareCompilerLoss(t)
+		q.deadlineProbe(t, lane.runners[1])
+	}
 	q.fill(t, ctx, lane, db)
 	var workers [4]*batchWorker
 	for i, cfg := range lane.runners {
 		workers[i] = startBatchWorker(t, ctx, cfg, q.commands)
 	}
 	// Kill the sole claimant in this process after its transaction has returned,
-	// before it starts any compiler. Leave the other three controllers running.
+	// either before compilation or after observing its live compiler.
 	victim := workers[0]
-	if err := victim.send.Encode(batchCommand{Pause: true}); err != nil {
+	if err := victim.send.Encode(batchCommand{Pause: !loss, Interrupt: loss}); err != nil {
 		t.Fatal(err)
 	}
 	paused, err := victim.receive(ctx)
@@ -133,7 +138,16 @@ func runSaturation(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.Cer
 	}
 	q.lost = paused.Request.N
 	start := time.Now()
-	rss := victim.retire(t, true)
+	var rss int64
+	if loss {
+		if len(paused.Build.Transfers) != 1 || paused.Build.Transfers[0].Received != 1<<20 {
+			t.Fatal("missing interrupted source download")
+		}
+		q.recordProbe(paused.Build.Transfers[0])
+		start, rss = interruptCompiler(t, victim)
+	} else {
+		rss = victim.retire(t, true)
+	}
 	workers[0] = startBatchWorker(t, ctx, lane.runners[0], q.commands)
 	if workers[0].pid == victim.pid {
 		t.Fatal("no replacement process")
@@ -152,6 +166,7 @@ func runSaturation(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.Cer
 	pending, done, idle := queueSize-1, 0, 0
 	recovered := false
 	firstWave := true
+	crashed := false
 	var peakActive int
 	for done < queueSize {
 		if err = drain.Err(); err != nil {
@@ -227,6 +242,10 @@ func runSaturation(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.Cer
 			}
 		}
 		peakActive = max(peakActive, len(results))
+		if loss && !crashed && done >= 32 {
+			db = q.crashDatabase(t, drain, db, lane)
+			crashed = true
+		}
 		// Bound artifact reads even when all winners use the same API.
 		reads := make(chan struct{}, 4)
 		var group sync.WaitGroup
@@ -268,7 +287,7 @@ func runSaturation(t *testing.T, ctx context.Context, db *pgx.Conn, ca *x509.Cer
 		}
 	}
 	elapsed := time.Since(time.Unix(0, q.admitted[0].At))
-	if !recovered || pending != 0 || elapsed > 400*time.Second || peakActive < 4 {
+	if crashed != loss || !recovered || pending != 0 || elapsed > 400*time.Second || peakActive < 4 {
 		t.Fatal("incomplete drain", recovered, pending, elapsed, peakActive)
 	}
 	for _, w := range workers {

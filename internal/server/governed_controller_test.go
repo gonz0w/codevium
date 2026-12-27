@@ -182,7 +182,7 @@ func compileFixture(ctx context.Context, b buildInput, raw []byte, cache string)
 	return data, cmd.ProcessState.UserTime() + cmd.ProcessState.SystemTime(), e
 }
 
-func (r *laneBuild) execute(c *http.Client, cfg laneConfig, req laneRequest, uploads chan struct{}) error {
+func (r *laneBuild) execute(c *http.Client, cfg laneConfig, req laneRequest, uploads chan struct{}, beforeCompile func() error) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	n := req.N
@@ -191,6 +191,11 @@ func (r *laneBuild) execute(c *http.Client, cfg laneConfig, req laneRequest, upl
 	r.Transfers = append(r.Transfers, s)
 	if e != nil {
 		return e
+	}
+	if beforeCompile != nil {
+		if e = beforeCompile(); e != nil {
+			return e
+		}
 	}
 	r.Source = validation.Raw(raw)
 	exe, cpu, e := compileFixture(ctx, buildFixture(n), raw, cfg.Cache)
@@ -213,9 +218,16 @@ func (r *laneBuild) execute(c *http.Client, cfg laneConfig, req laneRequest, upl
 		}
 	}
 	start := time.Now()
-	result := sendUpload(c, addr, loadProject(n), r.Blob, turnID(90000+n), cfg.Incarnation, start.Unix()+20, data)
+	trace := &uploadTrace{}
+	key := turnID(90000 + n)
+	result := tracedUpload(c, addr, loadProject(n), r.Blob, key, cfg.Incarnation, start.Unix()+20, data, trace)
 	r.Transfers = append(r.Transfers, laneTransfer{"upload", start.UnixNano(), time.Since(start), len(data), len(result.body), result.status})
-	if result.err != nil || result.status != 200 || result.incarnation != cfg.Incarnation {
+	if result.err != nil {
+		// Diagnose ambiguous responses without promoting a failed load attempt.
+		state, err := resolveFixtureUpload(cfg, cfg.Endpoints[1-n%2], loadProject(n), key, data, nil)
+		return fmt.Errorf("upload %v HTTP %d %s receipt=%q resolution=%v", result.err, result.status, trace, state, err)
+	}
+	if result.status != 200 || result.incarnation != cfg.Incarnation {
 		return fmt.Errorf("upload %v HTTP %d %.180s", result.err, result.status, result.body)
 	}
 	return nil
@@ -285,7 +297,7 @@ func TestGovernedControllerProcess(t *testing.T) {
 			req.N = selected
 			if claimErr != nil {
 				result.Failure = fmt.Sprintf("scheduler: %v", claimErr)
-			} else if e := result.execute(c, cfg, req, nil); e != nil {
+			} else if e := result.execute(c, cfg, req, nil, nil); e != nil {
 				result.Failure = e.Error()
 			}
 			var usage syscall.Rusage

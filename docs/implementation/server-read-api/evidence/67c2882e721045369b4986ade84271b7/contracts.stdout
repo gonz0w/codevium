@@ -1,0 +1,24 @@
+=== RUN   TestPostgresMultiProcessPublicationRecoveryAPI
+    integration_test.go:827: heartbeat oracle: DB-time lease/deadline, exact duplicate/replay, unchanged version/checkpoint, stale owner/lock-wait expiry, independent project, current authority and lost-COMMIT recovery passed
+    integration_test.go:828: membership restriction committed ahead of a blocked replay: both replicas denied access, original receipt recovered after regrant
+    integration_test.go:828: publication oracle: one cross-replica receipt/effect, independent write, actor/action isolation, quota rollback, actual lost COMMIT, expired/incarnation replay passed
+    integration_test.go:829: API death at backend-observed pre-COMMIT boundary: no acknowledged success; same-key retry on second process committed once
+    integration_test.go:844: stalled/canceled maximum upload: byte admission, no authority lock over client IO, reservation reclamation and no receipt passed
+=== RUN   TestPostgresMultiProcessPublicationRecoveryAPI/request_during_quota_wait
+    lock_expiry_integration_test.go:190: blocked across DB deadline: 409 expired-authority, no receipt, blob or quota change; project B committed in 7.287975ms
+=== RUN   TestPostgresMultiProcessPublicationRecoveryAPI/charter_during_quota_wait
+    lock_expiry_integration_test.go:190: blocked across DB deadline: 409 expired-authority, no receipt, blob or quota change; project B committed in 9.452659ms
+=== RUN   TestPostgresMultiProcessPublicationRecoveryAPI/charter_during_authentication
+    lock_expiry_integration_test.go:190: blocked across DB deadline: 403 scope-rejected, no receipt, blob or quota change; project B committed in 9.526076ms
+=== NAME  TestPostgresMultiProcessPublicationRecoveryAPI
+    integration_test.go:942: actual PostgreSQL TLS, two independent API processes plus restart, durable publication/receipts and server-confirmed lost COMMIT acknowledgment, project/charter isolation, current cert/root revocation, binary integrity and fresh-anchor denial passed in 14.898s
+    integration_test.go:147: Linux control kernel high-water RSS bytes: 185831424
+    integration_test.go:622: Linux API process 3 kernel high-water RSS bytes: 225472512
+    integration_test.go:622: Linux API process 2 kernel high-water RSS bytes: 149643264
+    integration_test.go:622: Linux API process 1 kernel high-water RSS bytes: 19308544
+    integration_test.go:519: conservative sum of all API process high-water RSS bytes (including restart): 394424320
+--- PASS: TestPostgresMultiProcessPublicationRecoveryAPI (14.91s)
+    --- PASS: TestPostgresMultiProcessPublicationRecoveryAPI/request_during_quota_wait (1.22s)
+    --- PASS: TestPostgresMultiProcessPublicationRecoveryAPI/charter_during_quota_wait (1.00s)
+    --- PASS: TestPostgresMultiProcessPublicationRecoveryAPI/charter_during_authentication (1.00s)
+PASS

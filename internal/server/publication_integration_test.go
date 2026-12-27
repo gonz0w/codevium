@@ -13,6 +13,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/http/httptrace"
 	"os/exec"
 	"strconv"
 	"strings"
@@ -31,6 +32,10 @@ type uploadResult struct {
 }
 
 func sendUpload(client *http.Client, address, project, id, key, inc string, expiry int64, body []byte) uploadResult {
+	return tracedUpload(client, address, project, id, key, inc, expiry, body, nil)
+}
+
+func tracedUpload(client *http.Client, address, project, id, key, inc string, expiry int64, body []byte, trace *uploadTrace) uploadResult {
 	r, e := http.NewRequest(http.MethodPut, address+"/v1/projects/"+project+"/content/"+id, bytes.NewReader(body))
 	if e != nil {
 		return uploadResult{err: e}
@@ -39,6 +44,9 @@ func sendUpload(client *http.Client, address, project, id, key, inc string, expi
 	r.Header.Set("Codevium-Request-ID", key)
 	r.Header.Set("Codevium-Incarnation", inc)
 	r.Header.Set("Codevium-Expires-Unix", strconv.FormatInt(expiry, 10))
+	if trace != nil {
+		r = r.WithContext(httptrace.WithClientTrace(r.Context(), trace.trace()))
+	}
 	response, e := client.Do(r)
 	if e != nil {
 		return uploadResult{err: e}

@@ -151,7 +151,7 @@ func (q *saturatedQueue) audit(t *testing.T, ctx context.Context, db *pgx.Conn, 
 		}{n, queueProject(n), r.PID, ticket, epoch, wait, r.Wall, r.CPU, owner, id, rev, accepted, evidence, artifact, operation}))
 	}
 	t.Logf("saturation HTTP %d calls, %d sent, %d received including rejection and readback", calls, sent, received)
-	if calls != 6*queueSize+4 || rows.Err() != nil || len(order) != 400 || len(owners) != 4 || peak > 64 {
+	if calls != 6*queueSize+4+q.faultCalls || rows.Err() != nil || len(order) != 400 || len(owners) != 4 || peak > 64 {
 		t.Fatal("incomplete saturation evidence", rows.Err(), len(order), owners, peak)
 	}
 	largest, err := opportunityGap(order)

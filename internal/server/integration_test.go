@@ -101,6 +101,7 @@ const (
 	governedPreflight
 	governedSustained
 	workerSaturation
+	workerLoadRecovery
 )
 
 func TestPostgresMultiProcessPublicationRecoveryAPI(t *testing.T) {
@@ -116,7 +117,8 @@ func TestPostgresProjectAdminAPI(t *testing.T) {
 	runPostgresContract(t, projectAdministration)
 }
 func runPostgresContract(t *testing.T, scenario postgresScenario) {
-	combined := scenario == workerSaturation || scenario == governedPreflight || scenario == governedSustained
+	saturation := scenario == workerSaturation || scenario == workerLoadRecovery
+	combined := saturation || scenario == governedPreflight || scenario == governedSustained
 	leased := combined || scenario == leasedPreflight || scenario == leasedSustained
 	httpLoad := scenario == loadPreflight || scenario == sustainedLoad || leased
 	firstWorkflow := scenario != publicationRecovery && scenario != resilienceRecovery && !httpLoad
@@ -161,7 +163,7 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 	}
 	if combined {
 		budget = 360 * time.Second
-		if scenario == workerSaturation {
+		if saturation {
 			budget = 600 * time.Second
 		}
 		lifetime = 40 * time.Minute
@@ -557,6 +559,9 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 			if combined {
 				cmd.Args[len(cmd.Args)-1] = "-test.timeout=2150s"
 				cmd.Env = append(cmd.Env, "CODEVIUM_GOVERNED_WINDOW=owned")
+				if scenario == workerLoadRecovery {
+					cmd.Env = append(cmd.Env, "CODEVIUM_TEST_LOSS=owned")
+				}
 			}
 		}
 		stdout, err := cmd.StdoutPipe()
@@ -698,8 +703,8 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 		}
 		return body
 	}
-	if scenario == workerSaturation {
-		runSaturation(t, deadline, admin, ca, caKey, incarnation, first, second, database, nonce, process, startAPI)
+	if saturation {
+		runSaturation(t, deadline, admin, ca, caKey, incarnation, first, second, database, nonce, process, startAPI, scenario == workerLoadRecovery)
 		return
 	}
 	if leased {
