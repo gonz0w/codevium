@@ -708,6 +708,11 @@ three labs. The fixture knows the endpoints and retains intent. Product
 discovery, automatic failover, independent restore and sustained capacity
 remain open along with the earlier 201-turn failure.
 
+After the [CI rotation failure](native-resources.md#rotation-sampling-in-ci-run-52305042349),
+the [publication refresh](server-read-api/evidence/fa94008691574a3583b2111f8fd6bdf7/result.json)
+passed in 16.46 seconds with verified cleanup. Only the input inventory in
+`tools/product-check.py` changed among the 265 lab inputs.
+
 ### Restore under live traffic
 
 At 35 s of a 90 s two-project mTLS run, the driver exported a repeatable-read

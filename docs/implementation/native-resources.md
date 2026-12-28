@@ -253,3 +253,13 @@ a 102.408 ms gap against the unchanged 50 ms limit. Maximum observer work
 was 102.386 ms and maximum wait was 9.786 ms. Cleanup counters were zero.
 The same schedule previously exceeded the limit on `8c7517e`. The cause
 remains unknown. The inventory retains the two observations separately.
+
+### Rotation sampling in CI run 52305042349
+
+[PR #136 CI](https://github.com/gonz0w/codevium/actions/runs/52305042349)
+on merge `750ee9c` completed [all six interruption schedules](native-scenario-failures/failed-interrupted-c38f386775186629.json).
+Only rotation failed. The maximum sample gap reached 202.185 ms against
+50 ms. Maximum observer work was 202.180 ms and maximum wait was
+12.242 ms. These maxima do not establish the cause. CI stopped before
+the normal matrix and PostgreSQL. The [qualification inventory](../milestones/M2-local-kernel/qualification-blockers.json)
+retains this seventh blocker across input changes and later passing runs.

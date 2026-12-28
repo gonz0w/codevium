@@ -10,6 +10,7 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 PROMOTION = runpy.run_path(str(ROOT / 'tools/governed-throughput.py'))
+ROTATION_FAILURE = 'docs/implementation/native-scenario-failures/failed-interrupted-c38f386775186629.json'
 COMPOSITION_FAILURE = 'docs/research/qualification/composition-ci-52188631183.json'
 RESTART_FAILURE = 'docs/implementation/native-scenario-failures/failed-qualification-da66f90f2e7411f6.json'
 RECORD_FAILURE = 'docs/implementation/native-scenario-failures/failed-qualification-3b0c006c19b5517a.json'
@@ -77,7 +78,7 @@ class QualificationTests(unittest.TestCase):
         for name in ('docs/milestones/M2-local-kernel/qualification-blockers.json',
                      'docs/research/qualification/eight-builder-ci-failure.json',
                      'docs/research/qualification/publication-sampling-failure.json', CLAIM_FAILURE, RECORD_FAILURE, RESTART_FAILURE,
-                     COMPOSITION_FAILURE):
+                     COMPOSITION_FAILURE, ROTATION_FAILURE):
             report['input_sha256'][name] = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
         normal['input_sha256'] = dict(report['input_sha256'])
         interrupted['input_sha256'] = dict(report['input_sha256'])
@@ -102,7 +103,7 @@ class QualificationTests(unittest.TestCase):
         report, normal, interrupted = self.fixture()
         for key in ('docs/research/qualification/eight-builder-ci-failure.json',
                     'docs/research/qualification/publication-sampling-failure.json', CLAIM_FAILURE, RECORD_FAILURE, RESTART_FAILURE,
-                     COMPOSITION_FAILURE):
+                     COMPOSITION_FAILURE, ROTATION_FAILURE):
             original = report['input_sha256'][key]
             report['input_sha256'][key] = '0' * 64
             with self.assertRaisesRegex(ValueError, 'blocker evidence digest'):
@@ -111,6 +112,21 @@ class QualificationTests(unittest.TestCase):
         report['input_sha256'].pop('docs/milestones/M2-local-kernel/qualification-blockers.json')
         with self.assertRaisesRegex(ValueError, 'blocker inventory'):
             AUDIT['qualification_history'](report, normal, interrupted)
+
+    def test_ci_rotation_sampling_failure_survives_changed_inputs(self):
+        matrix = json.loads((ROOT / ROTATION_FAILURE).read_bytes())
+        self.assertEqual(matrix['candidate'], '750ee9c56bd97beca04603f21c9f9622de7f2201')
+        self.assertFalse(matrix['all_runs_passed'])
+        self.assertEqual(len(matrix['runs']), 6)
+        failed, = [row for row in matrix['runs'] if row['failures']]
+        self.assertEqual(failed['schedule'], 'rotation')
+        self.assertEqual(failed['result']['resources']['max_sample_gap_ms'], 202.185)
+        self.assertEqual(failed['failures'], ['sampling outside budget: 202.185 (max 50)'])
+        inputs = runpy.run_path(str(ROOT / 'tools/product-check.py'))['inputs']()
+        self.assertNotEqual(matrix['input_sha256'], inputs)
+        history = AUDIT['qualification_history']({'input_sha256': inputs}, {}, {})
+        self.assertFalse(history['eligible'])
+        self.assertIn('ci-52305042349-rotation-sampling', [row['id'] for row in history['blockers']])
 
     def test_ci_composition_hold_binds_original_workload(self):
         witness = json.loads((ROOT / COMPOSITION_FAILURE).read_bytes())
