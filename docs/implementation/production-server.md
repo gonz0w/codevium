@@ -684,8 +684,8 @@ For BS-T02, BS-T08 and BS-T09 the [routing fixture](../../internal/server/live_r
 keeps both APIs serving until the quota-blocked PUT loses its API. Each of
 the 16 affected lanes must observe connection loss, retry its read or exact
 known replay once on the survivor and resume on the verified replacement.
-Latency includes the retry from the original scheduled arrival. All 120 fresh
-scheduled writes stay on the survivor. The separate interrupted PUT still
+Latency includes the retry from the original scheduled arrival. In this earlier run all 120 fresh
+scheduled writes stayed on the survivor. The separate interrupted PUT still
 requires reconciliation by its original key.
 
 The [first run](server-read-api/evidence/8570a09632cb46f29b11d510b06e59e4/contracts.stdout)
@@ -712,6 +712,39 @@ After the [CI rotation failure](native-resources.md#rotation-sampling-in-ci-run-
 the [publication refresh](server-read-api/evidence/fa94008691574a3583b2111f8fd6bdf7/result.json)
 passed in 16.46 seconds with verified cleanup. Only the input inventory in
 `tools/product-check.py` changed among the 265 lab inputs.
+
+### Receipt continuity across API loss
+
+For BS-T02, BS-T08 and BS-T09 the 90-second resilience fixture swaps
+the first two operations in each group of 1,000 arrivals. Both target
+project A. The 120 fresh PUTs retain their keys and payloads. Sixty use
+the survivor lanes at offset 500 and sixty use the odd lanes at offset
+1. Each odd lane starts on the API that will die, uses the survivor after
+a connection loss and returns to the verified replacement. A fresh PUT
+failure fails the run without retry. The separately blocked project B PUT
+still requires resolution under its original key.
+
+After drain, query every scheduled write receipt on both live APIs and
+compare each stored reply byte for byte with the original acknowledgment.
+These 240 reads fall outside scheduled traffic and the restart timer.
+The [driver](../../tools/server-contracts.py) derives the expected origin
+of each acknowledgment from its lane's retry and rejoin arrivals. It
+requires writes from all three processes, recorded in key order as `S`
+(survivor), `K` (killed API) and `R` (replacement). This checks receipt
+continuity on shared PostgreSQL storage. Independent storage recovery
+and automatic product routing remain separate gates.
+
+In the [100.02-second run](server-read-api/evidence/4d93fc1a14964c6dbef258c3ccf168ba/contracts.stdout),
+the killed API acknowledged **48 writes**, the survivor 61 and the
+replacement 11. Both live APIs reproduced all 120 replies. Recovery took
+1.058494 seconds with 528 survivor completions. All 16 affected lanes
+rejoined. The fixture verified 60,000 responses from 60,016 scheduled
+application calls. The first and last steady windows measured p95/p99
+of 6.716/24.917 ms and 6.825/7.783 ms. Both client losses passed.
+Four workers verified 350 claims with a maximum gap of 200. Same-host
+restore verified 34 tables and 407 blobs. The [publication check](server-read-api/evidence/950b9cf2037445bfaa0b1789d48c7e38/result.json)
+passed in 15.60 seconds on the same 265 inputs. Cleanup verified for
+both labs. The earlier latency and fairness failures remain unresolved.
 
 ### Restore under live traffic
 

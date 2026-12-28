@@ -154,12 +154,18 @@ class NativeServerEvidence(unittest.TestCase):
                    'API killed at quota wait: unresolved PUT, zero effects, replacement committed once '
                    'and verified both seeds in 1100000 us',
                    'survivor completions during API recovery: 540',
-                   'replacement verified 120 scheduled write acknowledgments',
+                   'survivor and replacement verified 120 scheduled write acknowledgments, origins by key: ' +
+                   'KS' * 48 + 'SS' + 'RS' * 11,
                    'scheduled calls 60016, retry/rejoin arrivals by odd lane:' +
                    ''.join(f' {47520+n}/{48064+n}' for n in range(1, 32, 2)),
                    'all 60000 scheduled responses verified, snapshot receipts 44, final receipts 125',
                    f'--- PASS: {case} (101s)']
         SERVER.require_test_pass('\n'.join(markers), case)
+        # A lane can rejoin on a fresh write, but cannot retry one.
+        rejoined = '\n'.join(markers).replace('47521/48065', '47521/48001')
+        with self.assertRaisesRegex(ValueError, 'peer write origins'):
+            SERVER.require_test_pass(rejoined, case)
+        SERVER.require_test_pass(rejoined.replace('KS' * 48 + 'SS', 'KS' * 48 + 'RS'), case)
         for marker in markers:
             for change in ('', marker + '\n' + marker):
                 with self.assertRaises(ValueError):
@@ -168,6 +174,9 @@ class NativeServerEvidence(unittest.TestCase):
         for old, new in [('45000 us', '5000001 us'), ('loss: 20', 'loss: 0'), ('receipts 125', 'receipts 124'),
                          ('1100000 us', '30000001 us'), ('recovery: 540', 'recovery: 0'),
                          ('recovery: 540', 'recovery: 552'), ('120 scheduled', '119 scheduled'),
+                         ('origins by key: KS', 'origins by key: SS'), ('SSRS', 'SSKS'),
+                         ('survivor and replacement', 'replacement'), ('KSSSRS', 'KSKSRS'),
+                         ('47521/48065', '48001/48065'),
                          ('unresolved PUT', 'successful PUT'), ('60016', '60015'),
                          ('47521/48065', '47523/48067'), ('47521/48065', '47520/48064'),
                          ('47521/48065', '47521/47521'), ('47521/48065', '47521/60001'),
@@ -184,6 +193,15 @@ class NativeServerEvidence(unittest.TestCase):
         with self.assertRaises(ValueError):
             SERVER.require_test_pass('\n'.join(markers).replace('gap 200', 'gap 199'), case)
 
+    def test_peer_receipts_match_publication_inputs(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        loss = archive / '4d93fc1a14964c6dbef258c3ccf168ba'
+        publication = archive / '950b9cf2037445bfaa0b1789d48c7e38'
+        self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
+        for run in (loss, publication):
+            self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
+        SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+
     def test_live_routing_retains_latency_failure_and_matches_publication(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
         failed = archive / '8570a09632cb46f29b11d510b06e59e4'
@@ -194,7 +212,8 @@ class NativeServerEvidence(unittest.TestCase):
         self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
         for run in (loss, publication):
             self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
-        SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+        with self.assertRaisesRegex(ValueError, 'peer write origins'):
+            SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
 
     def test_api_loss_during_traffic_matches_publication_inputs(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'

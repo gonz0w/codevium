@@ -32,7 +32,9 @@ also exercised live compiler interruption and PostgreSQL loss. A delayed
 reply reproduced the TLS symptom. The original outcome remains unknown.
 See [claim recovery](docs/implementation/production-server.md#resolving-claims-before-dispatch)
 for the pre-dispatch boundary. The [live routing check](docs/implementation/production-server.md#live-routing-after-api-loss)
-covered two client losses and API replacement under load. Independent
+covered two client losses and API replacement under load. Both live APIs
+[reproduced all 120 write receipts](docs/implementation/production-server.md#receipt-continuity-across-api-loss),
+including 48 from the killed process. Independent
 restore and sustained capacity remain open under
 [ADR 0016](docs/adr/0016-production-server-priority.md).
 
