@@ -31,8 +31,9 @@ worker loss and API restart. Two [fault runs](docs/implementation/production-ser
 also exercised live compiler interruption and PostgreSQL loss. A delayed
 reply reproduced the TLS symptom. The original outcome remains unknown.
 See [claim recovery](docs/implementation/production-server.md#resolving-claims-before-dispatch)
-for the pre-dispatch boundary. Continue with client loss under load and independent restore
-before claiming capacity under
+for the pre-dispatch boundary. The [live routing check](docs/implementation/production-server.md#live-routing-after-api-loss)
+covered two client losses and API replacement under load. Independent
+restore and sustained capacity remain open under
 [ADR 0016](docs/adr/0016-production-server-priority.md).
 
 [N02 #60](https://github.com/gonz0w/codevium/issues/60) stays open under

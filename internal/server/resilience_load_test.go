@@ -13,6 +13,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -72,6 +73,9 @@ func (x contentTarget) request(client *http.Client, address string, i int) strin
 	}
 	if route == 0 {
 		r := sendUpload(client, address, x.project, x.id, x.key, x.inc, x.expiry, x.body)
+		if connectionLost(r.err) && (r.status == 0 || r.status == 200 && r.replayed == "true" && r.incarnation == x.inc) {
+			return "connection-loss"
+		}
 		if r.err != nil || r.status != 200 || r.replayed != "true" || r.incarnation != x.inc || !bytes.Equal(r.body, x.response) {
 			return fmt.Sprintf("replay/%d", r.status)
 		}
@@ -82,11 +86,17 @@ func (x contentTarget) request(client *http.Client, address string, i int) strin
 		path = "/receipts/" + x.key
 	}
 	r, err := client.Get(address + "/v1/projects/" + x.project + path)
+	if connectionLost(err) {
+		return "connection-loss"
+	}
 	if err != nil {
 		return "transport"
 	}
 	defer r.Body.Close()
 	raw, err := io.ReadAll(io.LimitReader(r.Body, 8193))
+	if connectionLost(err) && r.StatusCode == 200 && r.Header.Get("Codevium-Incarnation") == x.inc {
+		return "connection-loss"
+	}
 	if err != nil || r.StatusCode != 200 || r.Header.Get("Codevium-Incarnation") != x.inc {
 		return fmt.Sprintf("read/%d", r.StatusCode)
 	}
@@ -158,9 +168,13 @@ func qualifyLocalRestore(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *p
 	defer func() { stop(); group.Wait() }()
 	// Bounded sender lanes, one in flight per lane. A late response delays the
 	// next request on that lane, but never resets its scheduled start or drops it.
-	for lane := range 32 {
+	survivor := make([]bool, arrivalCount)
+	var attempts [32]int
+	var routes [32]laneHandoff
+	var ready atomic.Value
+	ready.Store("")
+	for lane := range routes {
 		group.Go(func() {
-			address := []string{first, second}[lane%2]
 			target := targets[(lane/2)%2]
 			for i := lane; i < arrivalCount; i += 32 {
 				at := start.Add(scheduledOffset(i))
@@ -169,12 +183,11 @@ func qualifyLocalRestore(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *p
 				}
 				time.Sleep(time.Until(at))
 				lag := time.Since(at)
-				// Route the final steady window to the survivor. No retries
-				// or changes to scheduled times mask failures on either process.
-				if i >= 45000 {
-					address = second
-				}
-				outcome := target.request(client, address, i)
+				outcome := routes[lane].send(start, i, first, second, ready.Load().(string), func(address string) string {
+					attempts[lane]++
+					survivor[i] = address == first
+					return target.request(client, address, i)
+				})
 				results[i] = arrivalResult{time.Since(at), lag, outcome}
 			}
 		})
@@ -191,12 +204,16 @@ func qualifyLocalRestore(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *p
 	time.Sleep(time.Until(start.Add(35 * time.Second)))
 	restored := restoreDuringLoad(t, ctx, db, cfg, owner, api, cert, actor)
 	time.Sleep(time.Until(start.Add(65 * time.Second)))
+	intent.Endpoint = second
 	killed, recovered, replacement := qualifyAPILoss(t, ctx, db, intent, actor, process, startAPI, client, targets)
+	ready.Store(replacement)
 	group.Wait()
+	logSteadyTiming(t, results)
+	verifyHandoffs(t, routes[:], attempts[:], killed.Sub(start), recovered.Sub(start))
 	var overlap, waitOverlap, apiOverlap int
 	for i, result := range results {
 		completed := scheduledOffset(i) + result.latency
-		if i >= 45000 && scheduledOffset(i) >= killed.Sub(start) && completed <= recovered.Sub(start) {
+		if survivor[i] && i >= 45000 && scheduledOffset(i) >= killed.Sub(start) && completed <= recovered.Sub(start) {
 			apiOverlap++
 		}
 		if completed >= waitStart && completed <= waitEnd {
