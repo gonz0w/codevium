@@ -51,11 +51,16 @@ func TestResilienceOpenSchedule(t *testing.T) {
 	}
 }
 
+type writeAck struct {
+	address string
+	body    []byte
+}
+
 type contentTarget struct {
 	project, id, key, inc string
 	body, response        []byte
 	expiry                int64
-	acknowledgments       [][]byte
+	acknowledgments       []writeAck
 }
 
 func (x contentTarget) request(client *http.Client, address string, i int) string {
@@ -67,7 +72,7 @@ func (x contentTarget) request(client *http.Client, address string, i int) strin
 			return fmt.Sprintf("write/%d", r.status)
 		}
 		if x.acknowledgments != nil {
-			x.acknowledgments[i/500] = r.body
+			x.acknowledgments[i/500] = writeAck{address, r.body}
 		}
 		return "write"
 	}
@@ -159,8 +164,8 @@ func qualifyLocalRestore(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *p
 		x.response = uploadRequest(t, client, first, p, x.id, x.key, inc, x.expiry, body, 200).body
 		targets = append(targets, x)
 	}
-	// Every scheduled fresh PUT has i divisible by 500 and therefore targets A.
-	targets[0].acknowledgments = make([][]byte, arrivalCount/500)
+	// Both write lanes target project A. Each key owns one slot until drain.
+	targets[0].acknowledgments = make([]writeAck, arrivalCount/500)
 	results := make([]arrivalResult, arrivalCount)
 	start := time.Now()
 	ctx, stop := context.WithCancel(ctx)
@@ -186,7 +191,7 @@ func qualifyLocalRestore(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *p
 				outcome := routes[lane].send(start, i, first, second, ready.Load().(string), func(address string) string {
 					attempts[lane]++
 					survivor[i] = address == first
-					return target.request(client, address, i)
+					return target.request(client, address, liveOperation(i))
 				})
 				results[i] = arrivalResult{time.Since(at), lag, outcome}
 			}
@@ -230,7 +235,7 @@ func qualifyLocalRestore(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *p
 		t.Fatal("no traffic during API recovery")
 	}
 	t.Logf("survivor completions during API recovery: %d", apiOverlap)
-	verifyScheduledWrites(t, client, replacement, targets[0])
+	verifyScheduledWrites(t, client, first, second, replacement, targets[0])
 	t.Logf("scheduled completions during quota wait probe: %d", waitOverlap)
 	t.Logf("scheduled completions during client loss: %d", overlap)
 	checkWindow(t, results[:15000], 0)

@@ -25,8 +25,37 @@ type laneHandoff struct {
 	resumed  int
 }
 
-// A lane gets one handoff. Never resend a fresh write, even if a future
-// schedule moves one onto the failed API. A failed second call stays failed.
+// Swap the first two operations per thousand in this fixture only. Both
+// arrivals target project A. Keep the same keys, arrival times and mix,
+// but give the second API a fresh PUT on the odd lane every thousand.
+func liveOperation(i int) int {
+	if i%1000 < 2 {
+		return i ^ 1
+	}
+	return i
+}
+
+func TestLiveWriteSchedule(t *testing.T) {
+	var writes [2]int
+	for i := range arrivalCount {
+		op := liveOperation(i)
+		if liveOperation(op) != i || op/4 != i/4 {
+			t.Fatal("changed operation inventory or project", i, op)
+		}
+		if op%500 == 0 {
+			if (i/2)%2 != 0 || i%1000 != 1 && i%1000 != 500 {
+				t.Fatal("unexpected write arrival", i)
+			}
+			writes[i%2]++
+		}
+	}
+	if writes != [2]int{60, 60} {
+		t.Fatal("unbalanced write lanes", writes)
+	}
+}
+
+// A lane gets one handoff. Never resend a fresh write. A failed second
+// call stays failed.
 func (h *laneHandoff) send(start time.Time, i int, first, second, replacement string, call func(string) string) string {
 	if i%2 == 0 {
 		return call(first)
@@ -41,7 +70,7 @@ func (h *laneHandoff) send(start time.Time, i int, first, second, replacement st
 		return call(first)
 	}
 	outcome := call(second)
-	if outcome != "connection-loss" || i%500 == 0 {
+	if outcome != "connection-loss" || liveOperation(i)%500 == 0 {
 		return outcome
 	}
 	h.failedAt = time.Since(start)
@@ -64,9 +93,9 @@ func TestLiveRouting(t *testing.T) {
 	for _, failure := range []string{"read/403", "read/503", "replay/409", "invalid-receipt", "transport", "connection-loss"} {
 		var h laneHandoff
 		calls := 0
-		i := 1
+		i := 3
 		if failure == "connection-loss" {
-			i = 500
+			i = 1
 		}
 		got := h.send(start, i, "A", "B", "", func(string) string { calls++; return failure })
 		if calls != 1 || got != failure || h.failedAt != 0 {
@@ -76,12 +105,12 @@ func TestLiveRouting(t *testing.T) {
 	var h laneHandoff
 	var path string
 	call := func(address string) string { path += address; return "connection-loss" }
-	if h.send(start, 1, "A", "B", "", call) != "connection-loss" || path != "BA" || h.arrival != 1 {
+	if h.send(start, 3, "A", "B", "", call) != "connection-loss" || path != "BA" || h.arrival != 3 {
 		t.Fatal("survivor failure masked", path)
 	}
-	h.send(start, 33, "A", "B", "", call)
-	h.send(start, 65, "A", "B", "C", call)
-	if path != "BAAC" || h.resumed != 65 {
+	h.send(start, 35, "A", "B", "", call)
+	h.send(start, 67, "A", "B", "C", call)
+	if path != "BAAC" || h.resumed != 67 {
 		t.Fatal("repeated retry or premature replacement", path)
 	}
 }

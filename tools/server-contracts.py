@@ -475,10 +475,8 @@ def require_test_pass(stdout, test, *, scheduled=True):
         recovery = re.findall(r'API killed at quota wait: unresolved PUT, zero effects, replacement committed once '
                               r'and verified both seeds in (\d+) us$', stdout, re.MULTILINE)
         progress = re.findall(r'survivor completions during API recovery: (\d+)$', stdout, re.MULTILINE)
-        writes = re.findall(r'replacement verified (\d+) scheduled write acknowledgments$', stdout, re.MULTILINE)
         if (len(recovery) != 1 or not 0 < int(recovery[0]) <= 30_000_000
-                or len(progress) != 1 or not 0 < int(progress[0]) <= (int(recovery[0]) // 2000 + 1)
-                or writes != ['120']):
+                or len(progress) != 1 or not 0 < int(progress[0]) <= (int(recovery[0]) // 2000 + 1)):
             raise ValueError('missing or inconsistent API recovery proof')
         routes = re.findall(r'scheduled calls (\d+), retry/rejoin arrivals by odd lane:((?: \d+/\d+)+)$',
                             stdout, re.MULTILINE)
@@ -487,10 +485,26 @@ def require_test_pass(stdout, test, *, scheduled=True):
         pairs = routes[0][1].split()
         if len(pairs) != 16:
             raise ValueError('incomplete API handoff trace')
+        transitions = {}
         for lane, pair in zip(range(1, 32, 2), pairs):
             retry, rejoin = map(int, pair.split('/'))
             if not (45000 <= retry < rejoin < 60000 and retry % 32 == rejoin % 32 == lane):
                 raise ValueError('invalid API handoff arrival or lane')
+            if retry % 1000 == 1:
+                raise ValueError('fresh write cannot trigger a handoff')
+            transitions[lane] = retry, rejoin
+        # The nth pair of keys is written at arrivals 1000*n+1 and 1000*n+500.
+        # Derive the first origin from that lane's actual switch points.
+        expected = []
+        for arrival in range(1, 60000, 1000):
+            retry, rejoin = transitions[arrival % 32]
+            expected.append('K' if arrival < retry else 'R' if arrival >= rejoin else 'S')
+            expected.append('S')
+        writes = re.findall(r'survivor and replacement verified 120 scheduled write acknowledgments, '
+                            r'origins by key: ([SKR]{120})$', stdout, re.MULTILINE)
+        if (writes != [''.join(expected)] or set(expected) != set('SKR')
+                or stdout.count('scheduled write acknowledgments') != 1):
+            raise ValueError('missing or inconsistent peer write origins')
         for marker in ('claim COMMIT lost: project 3 original receipt recovered, replay dispatch fenced',
                        'claimant killed before dispatch: project 6 original receipt recovered, replay dispatch fenced',
                        'four workers verified 350 claims', 'fresh anchor refused restored authority',

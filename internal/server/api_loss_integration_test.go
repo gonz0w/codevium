@@ -7,6 +7,7 @@ import (
 	"errors"
 	"net/http"
 	"os/exec"
+	"strings"
 	"syscall"
 	"testing"
 	"time"
@@ -66,15 +67,32 @@ func qualifyAPILoss(t *testing.T, ctx context.Context, db *pgx.Conn, p clientLos
 	return killed, recovered, replacement
 }
 
-// Query every scheduled write by its original key through the replacement.
-// Use the same receipt check as the scheduled reads, with the exact PUT reply.
-func verifyScheduledWrites(t *testing.T, client *http.Client, replacement string, target contentTarget) {
+// After drain both live APIs must reproduce each original PUT reply,
+// including those returned by the process that was killed.
+func verifyScheduledWrites(t *testing.T, client *http.Client, first, second, replacement string, target contentTarget) {
 	t.Helper()
+	var origins strings.Builder
 	for n, ack := range target.acknowledgments {
-		target.key, target.response = turnID(100000+500*n), ack
-		if len(ack) == 0 || target.request(client, replacement, receiptReadIndex) != "receipt" {
-			t.Fatalf("replacement receipt mismatch for scheduled arrival %d", 500*n)
+		switch ack.address {
+		case first:
+			origins.WriteByte('S')
+		case second:
+			origins.WriteByte('K')
+		case replacement:
+			origins.WriteByte('R')
+		default:
+			t.Fatalf("missing write origin for operation %d", 500*n)
+		}
+		target.key, target.response = turnID(100000+500*n), ack.body
+		for _, endpoint := range []string{first, replacement} {
+			if len(ack.body) == 0 || target.request(client, endpoint, receiptReadIndex) != "receipt" {
+				t.Fatalf("peer receipt mismatch for operation %d", 500*n)
+			}
 		}
 	}
-	t.Logf("replacement verified %d scheduled write acknowledgments", len(target.acknowledgments))
+	trace := origins.String()
+	if !strings.Contains(trace, "K") || !strings.Contains(trace, "R") || !strings.Contains(trace, "S") {
+		t.Fatal("missing acknowledged write route", trace)
+	}
+	t.Logf("survivor and replacement verified %d scheduled write acknowledgments, origins by key: %s", len(target.acknowledgments), trace)
 }
