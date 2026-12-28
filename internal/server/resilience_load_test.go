@@ -52,6 +52,7 @@ func TestResilienceOpenSchedule(t *testing.T) {
 }
 
 type writeAck struct {
+	expiry  int64
 	address string
 	body    []byte
 }
@@ -73,12 +74,13 @@ func (x contentTarget) request(client *http.Client, address string, i int) strin
 			x.body = scheduledBody(i / 500)
 			x.id = oracleBlobID(x.body)
 		}
-		r := sendUpload(client, address, x.project, x.id, key, x.inc, time.Now().Unix()+40, x.body)
+		expiry := time.Now().Unix() + 40
+		r := sendUpload(client, address, x.project, x.id, key, x.inc, expiry, x.body)
 		if r.err != nil || r.status != 200 || r.replayed != "false" || r.incarnation != x.inc || !bytes.Contains(r.body, []byte(key)) || !bytes.Contains(r.body, []byte(x.id)) {
 			return fmt.Sprintf("write/%d", r.status)
 		}
 		if x.acknowledgments != nil {
-			x.acknowledgments[i/500] = writeAck{address, r.body}
+			x.acknowledgments[i/500] = writeAck{address: address, body: r.body, expiry: expiry}
 		}
 		return "write"
 	}
@@ -245,6 +247,7 @@ func qualifyLocalRestore(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *p
 		t.Fatal("no traffic during API recovery")
 	}
 	t.Logf("survivor completions during API recovery: %d", apiOverlap)
+	verifyScheduledReplays(t, ctx, db, client, first, replacement, targets[0], restored)
 	verifyScheduledWrites(t, client, first, second, replacement, targets[0])
 	verifySnapshotCut(t, restored, results, targets[0].acknowledgments)
 	verifySnapshotContent(t, restored, baseUsage, projectA.usage(t, ctx, db), client, first, replacement, targets[0])
