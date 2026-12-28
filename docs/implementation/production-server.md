@@ -760,6 +760,44 @@ with fixture authority and shared cluster roles. It leaves independent backup
 storage, new logins, current signed witness reconciliation, outstanding
 effects, activation, and off-host RPO/RTO unqualified.
 
+### Client acknowledgments at the snapshot boundary
+
+For BS-T02, BS-T08 and BS-T09, the [restore check](../../internal/server/snapshot_receipts_test.go)
+compares the inactive database with the replies clients received. Matching
+source and restored table hashes alone would miss a receipt already absent
+from the source. The fixture records the interval from just before beginning
+the read-only transaction through the return of `pg_export_snapshot()`.
+All times use the load generator’s monotonic clock.
+
+For each of the 120 scheduled keys, require an exact reply if the client
+finished before the interval. Exclude writes dispatched after it. An
+overlapping call can fall on either side. Every present receipt must match
+the project, actor, key, content-write action, successful status and raw
+reply. Read the restored rows without activating the database. Wait for
+all sender lanes to finish before comparing their acknowledgments.
+
+The [driver](../../tools/server-contracts.py) independently checks dispatch
+and completion times against the schedule and snapshot interval. The number
+of present scheduled replies plus two seed writes and two client-loss probes
+must equal the snapshot total. This same-host check leaves off-host recovery,
+activation and post-snapshot replay open.
+
+The [100.98-second run](server-read-api/evidence/daed5e9c0df4430093305b8442a118bf/contracts.stdout)
+bracketed snapshot acquisition between 35.000863 and 35.002460 seconds.
+All 40 scheduled writes acknowledged before that interval matched exactly.
+All 79 dispatched afterward were absent. The remaining write started at
+35.001270 seconds and completed at 35.019018 seconds. Its absence was
+consistent with the snapshot. The two seeds and two client-loss probes
+brought the total to 44. The inactive restore verified 34 tables and
+407 blobs and denied authentication. The live database finished with
+125 receipts. Both live APIs reproduced all 120 scheduled write replies.
+
+All 60,000 scheduled responses verified. API recovery took 1.090649 seconds
+with 540 survivor completions. The maximum gap across 350 claims was 200.
+The [publication check](server-read-api/evidence/6eefa36930594058875defadd0a57a97/result.json)
+passed in 16.96 seconds on the same 266 inputs. Both labs verified cleanup.
+Earlier latency and fairness failures remain unresolved.
+
 ### Thirty-minute HTTP result
 
 The [sustained run](server-read-api/evidence/090def44419747fa9195139effffc2b5/contracts.stdout)

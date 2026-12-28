@@ -391,6 +391,33 @@ def check_turn_order(stdout):
         raise ValueError('worker turn gap exceeded or misreported')
 
 
+def require_snapshot_writes(stdout, total):
+    matches = re.findall(r'snapshot bracket ns (\d+)/(\d+), dispatch/completion/restored by key:'
+                         r'((?: \d+/\d+/(?:true|false)){120})$', stdout, re.MULTILINE)
+    if len(matches) != 1 or stdout.count('snapshot bracket ns') != 1:
+        raise ValueError('missing or duplicate snapshot receipt trace')
+    lo, hi, trace = matches[0]
+    lo, hi = int(lo), int(hi)
+    if not 35_000_000_000 <= lo <= hi < 65_000_000_000:
+        raise ValueError('invalid snapshot acquisition interval')
+    present = earlier = later = 0
+    for n, entry in enumerate(trace.split()):
+        sent, done, found = entry.split('/')
+        sent, done = int(sent), int(done)
+        # The two writes per thousand arrive at offsets 1 and 500.
+        i = n // 2 * 1000 + (1 if n % 2 == 0 else 500)
+        due_ms = i + min(i, 15000) + max(0, i - 45000)
+        if not due_ms * 1_000_000 <= sent <= done:
+            raise ValueError('impossible scheduled write timing')
+        if (done < lo and found != 'true') or (sent > hi and found != 'false'):
+            raise ValueError('restored write outside snapshot boundary')
+        earlier += done < lo
+        later += sent > hi
+        present += found == 'true'
+    if not earlier or not later or present + 4 != total:
+        raise ValueError('inconsistent snapshot receipt inventory')
+
+
 def require_test_pass(stdout, test, *, scheduled=True):
     # A skipped or unmatched -test.run also exits zero.
     passes = re.findall(r'^--- PASS: (\w+) \(', stdout, re.MULTILINE)
@@ -505,6 +532,7 @@ def require_test_pass(stdout, test, *, scheduled=True):
         if (writes != [''.join(expected)] or set(expected) != set('SKR')
                 or stdout.count('scheduled write acknowledgments') != 1):
             raise ValueError('missing or inconsistent peer write origins')
+        require_snapshot_writes(stdout, int(snapshot[0]))
         for marker in ('claim COMMIT lost: project 3 original receipt recovered, replay dispatch fenced',
                        'claimant killed before dispatch: project 6 original receipt recovered, replay dispatch fenced',
                        'four workers verified 350 claims', 'fresh anchor refused restored authority',
