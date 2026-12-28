@@ -168,10 +168,18 @@ class NativeServerEvidence(unittest.TestCase):
                    'both APIs verified 90 new blobs, live charged bytes 737280',
                    'post-drain survivor/replacement exact 120/120 conflicts 120/120, '
                    'expired at start 72, snapshot keys 40, unchanged tables 34',
+                   'live revocation survivor/replacement warm receipts 1/1, '
+                   'denied 3/3, allowed 3/3, unchanged tables 34',
                    'all 60000 scheduled responses verified, snapshot receipts 44, final receipts 125',
                    f'--- PASS: {case} (101s)']
         SERVER.require_test_pass('\n'.join(markers), case)
         proof = '\n'.join(markers)
+        live = next(line for line in markers if line.startswith('live revocation'))
+        for invalid in ('', live + '\n' + live, live.replace('1/1', '1/0'),
+                        live.replace('denied 3/3', 'denied 2/3'),
+                        live.replace('allowed 3/3', 'allowed 3/2'), live.replace('34', '35')):
+            with self.assertRaisesRegex(ValueError, 'live revocation'):
+                SERVER.require_test_pass(proof.replace(live, invalid), case)
         # The next write starts at 35.001 s. A snapshot that overlaps
         # its request can include or exclude it.
         overlapping = proof.replace('35000500000', '35002000000')
@@ -235,6 +243,21 @@ class NativeServerEvidence(unittest.TestCase):
         with self.assertRaises(ValueError):
             SERVER.require_test_pass('\n'.join(markers).replace('gap 200', 'gap 199'), case)
 
+    def test_live_revocation_matches_publication_and_preserves_first_failure(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        failed = archive / '839ea7a4afc043c1b6c129416b530c4c'
+        loss = archive / '24275048a3c745279c5a171b19a3136e'
+        publication = archive / '2bf231ccf32f4c45ba87fd231c7512b1'
+        self.assertFalse(json.loads((failed / 'result.json').read_text())['passed'])
+        original = (failed / 'contracts.stdout').read_text()
+        self.assertIn('replay/0:1', original)
+        with self.assertRaises(ValueError):
+            SERVER.require_test_pass(original, 'TestPostgresResilienceAPI')
+        self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
+        for run in (loss, publication):
+            self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
+        SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+
     def test_replay_continuity_matches_publication_inputs(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
         loss = archive / '4145307568d74d23bd32a9af4dd1a8a3'
@@ -242,7 +265,8 @@ class NativeServerEvidence(unittest.TestCase):
         self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
         for run in (loss, publication):
             self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
-        SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+        with self.assertRaisesRegex(ValueError, 'live revocation'):
+            SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
 
     def test_snapshot_content_matches_publication_inputs(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'

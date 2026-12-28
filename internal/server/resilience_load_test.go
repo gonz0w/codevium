@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/x509"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -89,6 +90,9 @@ func (x contentTarget) request(client *http.Client, address string, i int) strin
 		if connectionLost(r.err) && (r.status == 0 || r.status == 200 && r.replayed == "true" && r.incarnation == x.inc) {
 			return "connection-loss"
 		}
+		if r.err != nil && r.status == 0 {
+			return replayTransportFailure(r.err)
+		}
 		if r.err != nil || r.status != 200 || r.replayed != "true" || r.incarnation != x.inc || !bytes.Equal(r.body, x.response) {
 			return fmt.Sprintf("replay/%d", r.status)
 		}
@@ -124,6 +128,20 @@ func (x contentTarget) request(client *http.Client, address string, i int) strin
 		return "invalid-receipt"
 	}
 	return "receipt"
+}
+
+// Retain error types only. A URL error can include project and content IDs.
+func replayTransportFailure(err error) string {
+	for errors.Unwrap(err) != nil {
+		err = errors.Unwrap(err)
+	}
+	return fmt.Sprintf("replay/0/%T", err)
+}
+
+func TestReplayTransportFailure(t *testing.T) {
+	if got := replayTransportFailure(fmt.Errorf("private path: %w", context.DeadlineExceeded)); got != fmt.Sprintf("replay/0/%T", context.DeadlineExceeded) || connectionLost(context.DeadlineExceeded) {
+		t.Fatal("missing or unsafe replay diagnostic")
+	}
 }
 
 type arrivalResult struct {
@@ -203,7 +221,17 @@ func qualifyLocalRestore(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *p
 				outcome := routes[lane].send(start, i, first, second, ready.Load().(string), func(address string) string {
 					attempts[lane]++
 					survivor[i] = address == first
-					return target.request(client, address, liveOperation(i))
+					outcome := target.request(client, address, liveOperation(i))
+					if strings.HasPrefix(outcome, "replay/0/") {
+						role := "original"
+						if address == first {
+							role = "survivor"
+						} else if address != second {
+							role = "replacement"
+						}
+						return fmt.Sprintf("%s/%s/%d", outcome, role, i)
+					}
+					return outcome
 				})
 				results[i] = arrivalResult{time.Since(at), lag, outcome}
 			}
@@ -251,6 +279,7 @@ func qualifyLocalRestore(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *p
 	verifyScheduledWrites(t, client, first, second, replacement, targets[0])
 	verifySnapshotCut(t, restored, results, targets[0].acknowledgments)
 	verifySnapshotContent(t, restored, baseUsage, projectA.usage(t, ctx, db), client, first, replacement, targets[0])
+	verifyLiveRevocation(t, ctx, db, client, first, replacement, actor, targets[0], targets[1])
 	t.Logf("scheduled completions during quota wait probe: %d", waitOverlap)
 	t.Logf("scheduled completions during client loss: %d", overlap)
 	checkWindow(t, results[:15000], 0)

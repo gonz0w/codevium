@@ -38,7 +38,10 @@ including 48 from the killed process. The [snapshot check](docs/implementation/p
 matched all 40 earlier scheduled acknowledgments. The [content check](docs/implementation/production-server.md#restored-content-and-quota-charges)
 verified restored charges for 10 new blobs and live charges for all 90.
 The [replay check](docs/implementation/production-server.md#replay-after-api-replacement)
-verified all 120 keys through both live APIs after replacement. Independent
+verified all 120 keys through both live APIs after replacement. Both APIs enforced
+[project revocation](docs/implementation/production-server.md#project-revocation-after-api-replacement)
+on existing connections. One scheduled replay had no HTTP status on the
+first run. The retry passed and the original cause remains unknown. Independent
 restore and sustained capacity remain open under
 [ADR 0016](docs/adr/0016-production-server-priority.md).
 
