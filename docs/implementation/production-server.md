@@ -863,6 +863,11 @@ The survivor and replacement shared the live database. The restored
 database remained inactive. Replay after off-host recovery, activation,
 sustained capacity and earlier latency and fairness failures remain open.
 
+After the [CI sampling failure](native-resources.md#sampling-gap-in-ci-run-52367613699),
+the [publication refresh](server-read-api/evidence/868b3f8c2ad64dbfad02dd4635cf4a2a/result.json)
+passed in 15.72 seconds with verified cleanup. Only the input inventory
+in `tools/product-check.py` changed among the 268 lab inputs.
+
 ### Thirty-minute HTTP result
 
 The [sustained run](server-read-api/evidence/090def44419747fa9195139effffc2b5/contracts.stdout)
