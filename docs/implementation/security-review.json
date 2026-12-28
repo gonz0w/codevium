@@ -64,10 +64,11 @@
     "docs/implementation/native-scenario-failures/failed-qualification-d9c4e6230bc9d3ab.json": "d9c4e6230bc9d3ab2772f9587f4aaad9074346638c0b3dc80e25c34fb8d64c1f",
     "docs/implementation/native-scenario-failures/failed-qualification-da66f90f2e7411f6.json": "da66f90f2e7411f6ddf997fbe3d9f2daf782283008e2f35c19cf0269e8cf2d2b",
     "docs/milestones/M2-local-kernel/budgets.json": "0a61817593d839ebdafe5395cb0111779c480ffe04203594797e4510d71cf39c",
-    "docs/milestones/M2-local-kernel/qualification-blockers.json": "15e3b0711ea1f61bd8797bed7538d0b4332b66811e53d6a98257ba35541de5be",
+    "docs/milestones/M2-local-kernel/qualification-blockers.json": "3a96352698f4bad0da514acaacdb0d181a60bbbc085681ff493858c0f82522e3",
     "docs/milestones/M2-local-kernel/qualification-matrix.json": "4d8b7e9a8ed97f6532bd018e7122827386fc150a2a35fd3f257d5fb5bcc78174",
     "docs/milestones/M2-local-kernel/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
     "docs/research/admission/experiments/pins.json": "a56d9d7f8e060f4447f45e77ed727b9aa5f6aa05e15b0c640de9e4381e1b4f9e",
+    "docs/research/qualification/composition-ci-52188631183.json": "1c99602839487c3f105d09d45c515dc6e8bfe8b24e518ae0a094623a9bb91255",
     "docs/research/qualification/eight-builder-ci-failure.json": "15f2d0d95275f7e72c4c6e4664dc302235f0b3204201703f1909a2dc7e45979d",
     "docs/research/qualification/publication-sampling-failure.json": "9c88ba739b13b279ad881b3acd2f86e706c78ba755356fb02c0954958ac31572",
     "docs/research/qualification/wide-integration-probe.json": "f73346efbb8d8c9620ef1d7208daabc18fc76e72cd9f4a0b298fd6d946fa353a",
@@ -332,12 +333,12 @@
     "tools/kernel-workload/workload_test.go": "8c45aac1f8e6a679125ea152722ba1a06649a2411376e3e37d4104d691ff2ac3",
     "tools/native-resource/measure.py": "a3757e02aa4293e2c382eced29df87e2afd4f2ad42d96b3799516c24a85ba303",
     "tools/native-resource/sampler.c": "ba7bbd82ac7dd857007371bfeb10b7b28bcb4be70ea474a56637f0051e6738e8",
-    "tools/product-check.py": "a5f45da5e75353d043952cdb80622c33871aab6d1fe08fa31f25a609a804e227",
+    "tools/product-check.py": "b1daac57f006cd26e9e0c6c6f8a9683a601ca0c18a2f511db4804a86e2b52fd1",
     "tools/qualification-audit.py": "009279913c41211ab7e71011572dc2639f0caf115a8a90fb87accd757f6fef8c",
     "tools/scan-product.py": "58403539bd04773c8888b92577e18c78c4dabb9ae0d945fb4ec5d385d3fdbc90",
     "tools/server-contracts.py": "837459f32a2a85e29697467284f8dab5a42bbe32d0370e0fb7fa64c8fc98d4ca",
     "tools/tests/test_native_resource.py": "4a611bd2cba103f1a95a8c4c492b52805c7545f631e0b3a30a20e0253424bc1e",
-    "tools/tests/test_qualification.py": "0e6cc5edac1b4a34494fd1b30b75e467f704fed134986f9bf5f690246397b111",
+    "tools/tests/test_qualification.py": "c7c33679ba354d307a37610d9499696fd4b7f645a619948a623b337d04ee641e",
     "tools/tests/test_server_contracts.py": "36a6ce87bf3f8ef57fd0fdd98ab77c8fe51b807e0576cbb44e218e784c9f49db"
   },
   "scanner_build": [
@@ -362,7 +363,7 @@
   "scans": [
     {
       "mode": "source",
-      "raw_sha256": "8faccc36fdb406b874e2b79b9d5aed06a26cf3da24da431eb24bbf9d4f78ba55",
+      "raw_sha256": "5ec6e40d2112751478c6b8895bccf6a80bda182f034ed447d2f56200fbab1373",
       "config": {
         "protocol_version": "v1.0.0",
         "scanner_name": "govulncheck",
