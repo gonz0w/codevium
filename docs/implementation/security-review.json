@@ -156,8 +156,8 @@
     "internal/server/recovery_compiler_other_test.go": "e81dd63c3ffa887e197655225134345c56cadb0baa785d32678dc142f5c56116",
     "internal/server/recovery_database_test.go": "879a06b676954666b9a8516de01a55162aab60aaea1f5b47a0aa44a3570a70c6",
     "internal/server/recovery_upload_test.go": "569d7ce73c8a7216e67666154d315c6b03980f9741a1a11dabb142d1dffacd28",
-    "internal/server/resilience_load_test.go": "e18eeeb8a8224ebbee48a5702bfb62b0141d3382c109902a6246873d403f5212",
-    "internal/server/resilience_restore_test.go": "1037f3477e42607e9e8701be8eef7dbd554a14b7eb962c5fc1d3936d56842f7f",
+    "internal/server/resilience_load_test.go": "f9c98c9e3ad4d85d70fca0fb0b905e2aad9f744fb275ca55dfbb785d5e48dc10",
+    "internal/server/resilience_restore_test.go": "27525abaac662580cb98a4daae053d728b1793957d360721784e14c13be1146b",
     "internal/server/revision_inline.go": "bd4e3dc88f53f80fc0e25dbe9b54b9813a54b132cb7c6ca025db8b2b845bdaef",
     "internal/server/revision_preparation.go": "0f1acfed5a68d90a256d18d50b895e6c863c64d131d941c83ab59821aa21cf10",
     "internal/server/revision_preparation_test.go": "672a4c8db9cd71bbdcf46d061e10632be4f646fb90ef4a3e6128b2e34f6c2c59",
@@ -169,6 +169,7 @@
     "internal/server/schema.sql": "ffd9dfa82641ae9fa82140d9ca0eeb20bbf38e4acf2b69e9ac5898f25596b606",
     "internal/server/server.go": "a011f4d398c618e72ba887fe599764b38c010cb10b7ae141a9f34e3d7e8d236c",
     "internal/server/server_test.go": "b715c3c3776441e61508cd8aa867a101cac65eb37abc7627ee163bcbde9e460d",
+    "internal/server/snapshot_receipts_test.go": "a6fb3a7ab3e5144064d88aa12828e51cb78a787a64728082643f48cbf4a62094",
     "internal/server/sustained_integration_test.go": "364751514e6b44a59557293c5371974ebdc571fa353d2e82e603dc345fe87272",
     "internal/server/testdata/admin-handoff/README.md": "6e70b188288a802eb0ea7157d442d179f3e9e8c071e426eb9c2f4632c7728aaf",
     "internal/server/testdata/admin-handoff/agent1.crt": "80a7c3c7aac4a712d8ef01852cbb0c049992a2ec04d622e49e21b72edabcc330",
@@ -338,10 +339,10 @@
     "tools/product-check.py": "74b29e77edfa2f7306336b191647a0552f30e2c78c4c9227fb6c6fa20ab33274",
     "tools/qualification-audit.py": "009279913c41211ab7e71011572dc2639f0caf115a8a90fb87accd757f6fef8c",
     "tools/scan-product.py": "58403539bd04773c8888b92577e18c78c4dabb9ae0d945fb4ec5d385d3fdbc90",
-    "tools/server-contracts.py": "e37f14e1716fcd3306b45b3a5cabff66bd5bbe638b46b443a8b1a7218663a370",
+    "tools/server-contracts.py": "a9dbc592ffff7bf99dd41183ad522ce69889e6f44e401de8897ee0d56ff88247",
     "tools/tests/test_native_resource.py": "4a611bd2cba103f1a95a8c4c492b52805c7545f631e0b3a30a20e0253424bc1e",
     "tools/tests/test_qualification.py": "0d7167e922a751d0aa4665db02a06be94eac7740c726759922dd72c99758adef",
-    "tools/tests/test_server_contracts.py": "4ff9254275ce697d595caa98895c6f6c26ca7b8aebb47ca6041f4f1a7b43f6c5"
+    "tools/tests/test_server_contracts.py": "7cb76f2dae9cf344df05327e832279d346093eb0b956d556c7d94024b3024b9f"
   },
   "scanner_build": [
     "\tpath\tgolang.org/x/vuln/cmd/govulncheck",
@@ -365,7 +366,7 @@
   "scans": [
     {
       "mode": "source",
-      "raw_sha256": "5ec6e40d2112751478c6b8895bccf6a80bda182f034ed447d2f56200fbab1373",
+      "raw_sha256": "8faccc36fdb406b874e2b79b9d5aed06a26cf3da24da431eb24bbf9d4f78ba55",
       "config": {
         "protocol_version": "v1.0.0",
         "scanner_name": "govulncheck",
