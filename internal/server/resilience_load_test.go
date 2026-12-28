@@ -67,6 +67,12 @@ func (x contentTarget) request(client *http.Client, address string, i int) strin
 	route := (i / 4) % 3
 	if i%500 == 0 {
 		key := turnID(100000 + i)
+		// Only the short resilience fixture records per-key replies.
+		// Preserve the sustained workload and the first two client probes.
+		if x.acknowledgments != nil && i/500 >= firstNewWrite {
+			x.body = scheduledBody(i / 500)
+			x.id = oracleBlobID(x.body)
+		}
 		r := sendUpload(client, address, x.project, x.id, key, x.inc, time.Now().Unix()+40, x.body)
 		if r.err != nil || r.status != 200 || r.replayed != "false" || r.incarnation != x.inc || !bytes.Contains(r.body, []byte(key)) || !bytes.Contains(r.body, []byte(x.id)) {
 			return fmt.Sprintf("write/%d", r.status)
@@ -166,6 +172,10 @@ func qualifyLocalRestore(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *p
 	}
 	// Both write lanes target project A. Each key owns one slot until drain.
 	targets[0].acknowledgments = make([]writeAck, arrivalCount/500)
+	// After the seeds, the first client-loss probe adds exactly one
+	// project A blob. Both subsequent probes target project B.
+	projectA := intent
+	baseUsage := projectA.usage(t, ctx, db) + 8192
 	results := make([]arrivalResult, arrivalCount)
 	start := time.Now()
 	ctx, stop := context.WithCancel(ctx)
@@ -237,6 +247,7 @@ func qualifyLocalRestore(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *p
 	t.Logf("survivor completions during API recovery: %d", apiOverlap)
 	verifyScheduledWrites(t, client, first, second, replacement, targets[0])
 	verifySnapshotCut(t, restored, results, targets[0].acknowledgments)
+	verifySnapshotContent(t, restored, baseUsage, projectA.usage(t, ctx, db), client, first, replacement, targets[0])
 	t.Logf("scheduled completions during quota wait probe: %d", waitOverlap)
 	t.Logf("scheduled completions during client loss: %d", overlap)
 	checkWindow(t, results[:15000], 0)

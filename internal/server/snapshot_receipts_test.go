@@ -16,6 +16,8 @@ type snapshotCut struct {
 	before, after time.Duration
 	total         int
 	replies       map[string][]byte
+	blobs         map[string]bool
+	used          int64
 }
 
 // Inspect the inactive restore directly. The live sender lanes still own

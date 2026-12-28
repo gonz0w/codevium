@@ -164,6 +164,8 @@ class NativeServerEvidence(unittest.TestCase):
                    'scheduled calls 60016, retry/rejoin arrivals by odd lane:' +
                    ''.join(f' {47520+n}/{48064+n}' for n in range(1, 32, 2)),
                    'snapshot bracket ns 35000000000/35000500000, dispatch/completion/restored by key:' + ''.join(writes),
+                   'restored new blobs by key ' + '1' * 10 + '0' * 80 + ', charged bytes 81920, '
+                   'both APIs verified 90 new blobs, live charged bytes 737280',
                    'all 60000 scheduled responses verified, snapshot receipts 44, final receipts 125',
                    f'--- PASS: {case} (101s)']
         SERVER.require_test_pass('\n'.join(markers), case)
@@ -173,7 +175,17 @@ class NativeServerEvidence(unittest.TestCase):
         overlapping = proof.replace('35000500000', '35002000000')
         SERVER.require_test_pass(overlapping, case)
         included = overlapping.replace(writes[40], writes[40].replace('false', 'true'))
-        SERVER.require_test_pass(included.replace('44, final', '45, final'), case)
+        included = included.replace('44, final', '45, final')
+        with self.assertRaisesRegex(ValueError, 'snapshot content'):
+            SERVER.require_test_pass(included, case)
+        included = included.replace('1' * 10 + '0' * 80, '1' * 11 + '0' * 79)
+        SERVER.require_test_pass(included.replace('charged bytes 81920', 'charged bytes 90112'), case)
+        for old, new in [('1' * 10 + '0' * 80, '0' + '1' * 10 + '0' * 79),
+                         ('charged bytes 81920', 'charged bytes 81919'),
+                         ('verified 90 new blobs', 'verified 89 new blobs'),
+                         ('live charged bytes 737280', 'live charged bytes 737281')]:
+            with self.assertRaisesRegex(ValueError, 'snapshot content'):
+                SERVER.require_test_pass(proof.replace(old, new), case)
         # Change membership without changing the count. Either error must fail.
         swapped = proof.replace(writes[0], writes[0].replace('true', 'false')).replace(
             writes[-1], writes[-1].replace('false', 'true'))
@@ -215,6 +227,15 @@ class NativeServerEvidence(unittest.TestCase):
         with self.assertRaises(ValueError):
             SERVER.require_test_pass('\n'.join(markers).replace('gap 200', 'gap 199'), case)
 
+    def test_snapshot_content_matches_publication_inputs(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        loss = archive / 'e528aa86c6194109a4621f3732a7379f'
+        publication = archive / '8ab09bdbcc6b46708305ff1cb9e868e1'
+        self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
+        for run in (loss, publication):
+            self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
+        SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+
     def test_snapshot_receipts_match_publication_inputs(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
         loss = archive / 'daed5e9c0df4430093305b8442a118bf'
@@ -222,7 +243,8 @@ class NativeServerEvidence(unittest.TestCase):
         self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
         for run in (loss, publication):
             self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
-        SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+        with self.assertRaisesRegex(ValueError, 'snapshot content'):
+            SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
 
     def test_peer_receipts_match_publication_inputs(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'

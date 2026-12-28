@@ -798,6 +798,46 @@ The [publication check](server-read-api/evidence/6eefa36930594058875defadd0a57a9
 passed in 16.96 seconds on the same 266 inputs. Both labs verified cleanup.
 Earlier latency and fairness failures remain unresolved.
 
+### Restored content and quota charges
+
+For BS-T02, BS-T05, BS-T08 and BS-T09, the [content check](../../internal/server/snapshot_content_test.go)
+keeps the first 30 scheduled PUTs on the project A seed during both
+client-loss probes. Each of the remaining 90 PUTs repeats its own
+32-byte request key 256 times to produce a distinct 8 KiB body. This
+changes only the 90-second resilience fixture. Reads and known replays
+continue to use the original seeds.
+
+In the inactive restore, verify each blob’s length and content hash.
+For each new key, its expected project A blob must be present exactly
+when the corresponding receipt is present. The [driver](../../tools/server-contracts.py)
+checks all 90 membership decisions against the receipt trace, including
+any write overlapping snapshot acquisition. Require 8,192 bytes of
+project usage per restored new blob. The baseline includes usage after
+seeding and one project A client-loss upload. Both subsequent loss probes
+write to project B.
+
+After drain, read all 90 new payloads through both live APIs and compare
+the bytes with the original inputs. Require exactly 737,280 additional
+bytes of live project usage. These 180 reads are outside the scheduled
+responses and restart timer. The same-host fixture leaves independent
+storage recovery, activation and sustained capacity open.
+
+In the [101.20-second same-host run](server-read-api/evidence/e528aa86c6194109a4621f3732a7379f/contracts.stdout),
+all 40 earlier scheduled receipts matched and all 80 later writes were
+absent. The restored project contained exactly the first 10 new blobs
+and 81,920 additional charged bytes. The inactive restore verified 34
+tables and 417 blobs and denied authentication. Both live APIs returned
+all 90 new bodies and reproduced all 120 write replies. The live charge
+increased by exactly 737,280 bytes.
+
+All 60,000 scheduled responses verified. API recovery took 1.098250 seconds
+with 547 survivor completions. The maximum gap across 350 claims was 200.
+The [publication check](server-read-api/evidence/8ab09bdbcc6b46708305ff1cb9e868e1/result.json)
+passed in 16.53 seconds on the same 267 inputs. Both labs verified cleanup.
+The host switched power sources around lab startup. These observations
+do not establish sustained capacity or resolve prior latency and fairness
+failures.
+
 ### Thirty-minute HTTP result
 
 The [sustained run](server-read-api/evidence/090def44419747fa9195139effffc2b5/contracts.stdout)

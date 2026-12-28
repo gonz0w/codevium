@@ -400,6 +400,7 @@ def require_snapshot_writes(stdout, total):
     lo, hi = int(lo), int(hi)
     if not 35_000_000_000 <= lo <= hi < 65_000_000_000:
         raise ValueError('invalid snapshot acquisition interval')
+    content = []
     present = earlier = later = 0
     for n, entry in enumerate(trace.split()):
         sent, done, found = entry.split('/')
@@ -414,8 +415,16 @@ def require_snapshot_writes(stdout, total):
         earlier += done < lo
         later += sent > hi
         present += found == 'true'
+        if n >= 30:
+            content.append('1' if found == 'true' else '0')
     if not earlier or not later or present + 4 != total:
         raise ValueError('inconsistent snapshot receipt inventory')
+    blobs = re.findall(r'restored new blobs by key ([01]{90}), charged bytes (\d+), '
+                       r'both APIs verified 90 new blobs, live charged bytes (\d+)$', stdout, re.MULTILINE)
+    expected = (''.join(content), str(content.count('1') * 8192), str(90 * 8192))
+    if (stdout.count('restored new blobs by key') != 1 or blobs != [expected]
+            or set(content) != {'0', '1'}):
+        raise ValueError('inconsistent snapshot content or quota proof')
 
 
 def require_test_pass(stdout, test, *, scheduled=True):
