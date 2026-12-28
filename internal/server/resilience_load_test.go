@@ -207,7 +207,7 @@ func qualifyLocalRestore(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *p
 	peak += qualifyClientLoss(t, ctx, db, intent, second, actor, true)
 	waitEnd := time.Since(start)
 	time.Sleep(time.Until(start.Add(35 * time.Second)))
-	restored := restoreDuringLoad(t, ctx, db, cfg, owner, api, cert, actor)
+	restored := restoreDuringLoad(t, ctx, db, cfg, owner, api, cert, actor, a, start)
 	time.Sleep(time.Until(start.Add(65 * time.Second)))
 	intent.Endpoint = second
 	killed, recovered, replacement := qualifyAPILoss(t, ctx, db, intent, actor, process, startAPI, client, targets)
@@ -236,17 +236,18 @@ func qualifyLocalRestore(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *p
 	}
 	t.Logf("survivor completions during API recovery: %d", apiOverlap)
 	verifyScheduledWrites(t, client, first, second, replacement, targets[0])
+	verifySnapshotCut(t, restored, results, targets[0].acknowledgments)
 	t.Logf("scheduled completions during quota wait probe: %d", waitOverlap)
 	t.Logf("scheduled completions during client loss: %d", overlap)
 	checkWindow(t, results[:15000], 0)
 	checkWindow(t, results[15000:45000], 15000)
 	checkWindow(t, results[45000:], 45000)
 	var live int
-	if err := db.QueryRow(ctx, "SELECT count(*) FROM codevium.requests WHERE principal_id=$1 AND status=200", actor).Scan(&live); err != nil || live != 125 || live <= restored {
-		t.Fatal("snapshot cut or final durable write count", restored, live, err)
+	if err := db.QueryRow(ctx, "SELECT count(*) FROM codevium.requests WHERE principal_id=$1 AND status=200", actor).Scan(&live); err != nil || live != 125 || live <= restored.total {
+		t.Fatal("snapshot cut or final durable write count", restored.total, live, err)
 	}
 	if !t.Failed() {
-		t.Logf("all 60000 scheduled responses verified, snapshot receipts %d, final receipts %d", restored, live)
+		t.Logf("all 60000 scheduled responses verified, snapshot receipts %d, final receipts %d", restored.total, live)
 	}
 	return peak
 }

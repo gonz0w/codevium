@@ -63,7 +63,7 @@ class ArchiveReads(unittest.TestCase):
         bases = {entry['base_commit'] for path in archive.glob('*/sources.json')
                  for entry in json.loads(path.read_bytes()).values()}
         retained = subprocess.check_output(
-            ['git', 'rev-list', '90900aca02a8a16d3669ebe2a2bb76be033a1c67',
+            ['git', 'rev-list', '7935b1d16c75ff36203328842ef4efa94bcf40b6',
              '8428ed1f97abc940397954b32fe080c771495d47'], cwd=REVIEW.ROOT, text=True)
         self.assertEqual(bases.difference(retained.splitlines()), set())
 

@@ -140,6 +140,11 @@ class NativeServerEvidence(unittest.TestCase):
                 SERVER.contract_test(*flags, resilience=True)
         first = [5, 3, 6, 1, 2, 4, 7, 8, 9, 10]
         order = bytes(first + list(range(11, 201)) + first * 15)
+        writes = []
+        for i in range(0, 60000, 500):
+            arrival = i + (i % 1000 == 0)
+            ms = 2 * arrival if arrival < 15000 else (arrival + 15000 if arrival < 45000 else 2 * arrival - 30000)
+            writes.append(f' {ms * 1000000}/{(ms + 2) * 1000000}/{"true" if i < 20000 else "false"}')
         markers = ['dispatch projects in ticket order ' + order.hex(),
                    'claim COMMIT lost: project 3 original receipt recovered, replay dispatch fenced',
                    'claimant killed before dispatch: project 6 original receipt recovered, replay dispatch fenced',
@@ -158,9 +163,26 @@ class NativeServerEvidence(unittest.TestCase):
                    'KS' * 48 + 'SS' + 'RS' * 11,
                    'scheduled calls 60016, retry/rejoin arrivals by odd lane:' +
                    ''.join(f' {47520+n}/{48064+n}' for n in range(1, 32, 2)),
+                   'snapshot bracket ns 35000000000/35000500000, dispatch/completion/restored by key:' + ''.join(writes),
                    'all 60000 scheduled responses verified, snapshot receipts 44, final receipts 125',
                    f'--- PASS: {case} (101s)']
         SERVER.require_test_pass('\n'.join(markers), case)
+        proof = '\n'.join(markers)
+        # The next write starts at 35.001 s. A snapshot that overlaps
+        # its request can include or exclude it.
+        overlapping = proof.replace('35000500000', '35002000000')
+        SERVER.require_test_pass(overlapping, case)
+        included = overlapping.replace(writes[40], writes[40].replace('false', 'true'))
+        SERVER.require_test_pass(included.replace('44, final', '45, final'), case)
+        # Change membership without changing the count. Either error must fail.
+        swapped = proof.replace(writes[0], writes[0].replace('true', 'false')).replace(
+            writes[-1], writes[-1].replace('false', 'true'))
+        with self.assertRaisesRegex(ValueError, 'snapshot boundary'):
+            SERVER.require_test_pass(swapped, case)
+        for old, new in [(writes[-1], ''), (writes[0], ' 0/1/true'), ('44, final', '45, final'),
+                         ('35000500000', '34999999999'), (writes[-1], writes[-1].replace('false', 'true'))]:
+            with self.assertRaises(ValueError):
+                SERVER.require_test_pass(proof.replace(old, new), case)
         # A lane can rejoin on a fresh write, but cannot retry one.
         rejoined = '\n'.join(markers).replace('47521/48065', '47521/48001')
         with self.assertRaisesRegex(ValueError, 'peer write origins'):
@@ -193,6 +215,15 @@ class NativeServerEvidence(unittest.TestCase):
         with self.assertRaises(ValueError):
             SERVER.require_test_pass('\n'.join(markers).replace('gap 200', 'gap 199'), case)
 
+    def test_snapshot_receipts_match_publication_inputs(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        loss = archive / 'daed5e9c0df4430093305b8442a118bf'
+        publication = archive / '6eefa36930594058875defadd0a57a97'
+        self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
+        for run in (loss, publication):
+            self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
+        SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+
     def test_peer_receipts_match_publication_inputs(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
         loss = archive / '4d93fc1a14964c6dbef258c3ccf168ba'
@@ -200,7 +231,8 @@ class NativeServerEvidence(unittest.TestCase):
         self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
         for run in (loss, publication):
             self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
-        SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+        with self.assertRaisesRegex(ValueError, 'snapshot receipt trace'):
+            SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
 
     def test_live_routing_retains_latency_failure_and_matches_publication(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
