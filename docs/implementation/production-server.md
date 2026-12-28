@@ -838,6 +838,36 @@ The host switched power sources around lab startup. These observations
 do not establish sustained capacity or resolve prior latency and fairness
 failures.
 
+### Replay after API replacement
+
+For BS-T02, BS-T05, BS-T08 and BS-T09, the [replay check](../../internal/server/replay_continuity_test.go)
+keeps the original expiry for each acknowledged PUT. After the scheduled
+traffic drains, send a changed body with its correct content ID under the
+original key, project, incarnation and expiry to each live API. Require
+HTTP 409 with `body-conflict`. Then repeat the original PUT. Require an
+explicit replay, the current incarnation and the original response bytes.
+Compare ordered row hashes for every application table before and after
+the probes. Recheck receipts, content and usage through the existing checks.
+The 480 extra calls fall outside the scheduled arrivals and recovery timer.
+
+The [103.55-second run](server-read-api/evidence/4145307568d74d23bd32a9af4dd1a8a3/contracts.stdout)
+verified 240 exact replays and 240 conflicts. PostgreSQL’s clock showed
+72 of 120 requests had expired at the start of the probes. The inactive
+snapshot contained 40 scheduled keys. All 34 live application tables
+matched across the probes. API recovery took 1.073586 seconds with
+535 survivor completions. All 60,000 scheduled responses verified and
+the maximum gap across 350 claims was 200. The [publication check](server-read-api/evidence/f979d193de1c45f6abcc747738bce06c/result.json)
+passed in 15.54 seconds on the same 268 inputs. Both labs verified cleanup.
+
+The survivor and replacement shared the live database. The restored
+database remained inactive. Replay after off-host recovery, activation,
+sustained capacity and earlier latency and fairness failures remain open.
+
+After the [CI sampling failure](native-resources.md#sampling-gap-in-ci-run-52367613699),
+the [publication refresh](server-read-api/evidence/868b3f8c2ad64dbfad02dd4635cf4a2a/result.json)
+passed in 15.72 seconds with verified cleanup. Only the input inventory
+in `tools/product-check.py` changed among the 268 lab inputs.
+
 ### Thirty-minute HTTP result
 
 The [sustained run](server-read-api/evidence/090def44419747fa9195139effffc2b5/contracts.stdout)

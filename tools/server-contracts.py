@@ -425,6 +425,13 @@ def require_snapshot_writes(stdout, total):
     if (stdout.count('restored new blobs by key') != 1 or blobs != [expected]
             or set(content) != {'0', '1'}):
         raise ValueError('inconsistent snapshot content or quota proof')
+    replay = re.findall(r'post-drain survivor/replacement exact 120/120 conflicts 120/120, '
+                        r'expired at start (\d+), snapshot keys (\d+), unchanged tables (\d+)$', stdout, re.MULTILINE)
+    tables = re.findall(r'fresh anchor refused restored authority, (\d+) application tables', stdout)
+    if (len(replay) != 1 or stdout.count('post-drain survivor/replacement') != 1
+            or not 0 < int(replay[0][0]) < 120 or int(replay[0][1]) != present
+            or tables != [replay[0][2]] or int(tables[0]) < 34):
+        raise ValueError('inconsistent post-drain replay proof')
 
 
 def require_test_pass(stdout, test, *, scheduled=True):

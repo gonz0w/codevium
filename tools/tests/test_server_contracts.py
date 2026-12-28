@@ -148,7 +148,7 @@ class NativeServerEvidence(unittest.TestCase):
         markers = ['dispatch projects in ticket order ' + order.hex(),
                    'claim COMMIT lost: project 3 original receipt recovered, replay dispatch fenced',
                    'claimant killed before dispatch: project 6 original receipt recovered, replay dispatch fenced',
-                   'four workers verified 350 claims, 200 projects, max opportunity gap 200,', 'fresh anchor refused restored authority',
+                   'four workers verified 350 claims, 200 projects, max opportunity gap 200,', 'fresh anchor refused restored authority, 34 application tables',
                    'client killed at first reply byte: peer receipt before replay, one 8192-byte charge, '
                    'peak RSS 20000000 bytes, elapsed 45000 us',
                    'scheduled completions during client loss: 20',
@@ -166,6 +166,8 @@ class NativeServerEvidence(unittest.TestCase):
                    'snapshot bracket ns 35000000000/35000500000, dispatch/completion/restored by key:' + ''.join(writes),
                    'restored new blobs by key ' + '1' * 10 + '0' * 80 + ', charged bytes 81920, '
                    'both APIs verified 90 new blobs, live charged bytes 737280',
+                   'post-drain survivor/replacement exact 120/120 conflicts 120/120, '
+                   'expired at start 72, snapshot keys 40, unchanged tables 34',
                    'all 60000 scheduled responses verified, snapshot receipts 44, final receipts 125',
                    f'--- PASS: {case} (101s)']
         SERVER.require_test_pass('\n'.join(markers), case)
@@ -179,7 +181,13 @@ class NativeServerEvidence(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'snapshot content'):
             SERVER.require_test_pass(included, case)
         included = included.replace('1' * 10 + '0' * 80, '1' * 11 + '0' * 79)
-        SERVER.require_test_pass(included.replace('charged bytes 81920', 'charged bytes 90112'), case)
+        included = included.replace('charged bytes 81920', 'charged bytes 90112')
+        SERVER.require_test_pass(included.replace('snapshot keys 40', 'snapshot keys 41'), case)
+        for old, new in [('exact 120/120', 'exact 119/120'), ('conflicts 120/120', 'conflicts 120/119'),
+                         ('at start 72', 'at start 0'), ('at start 72', 'at start 120'),
+                         ('snapshot keys 40', 'snapshot keys 39'), ('unchanged tables 34', 'unchanged tables 33')]:
+            with self.assertRaisesRegex(ValueError, 'post-drain replay'):
+                SERVER.require_test_pass(proof.replace(old, new), case)
         for old, new in [('1' * 10 + '0' * 80, '0' + '1' * 10 + '0' * 79),
                          ('charged bytes 81920', 'charged bytes 81919'),
                          ('verified 90 new blobs', 'verified 89 new blobs'),
@@ -227,6 +235,15 @@ class NativeServerEvidence(unittest.TestCase):
         with self.assertRaises(ValueError):
             SERVER.require_test_pass('\n'.join(markers).replace('gap 200', 'gap 199'), case)
 
+    def test_replay_continuity_matches_publication_inputs(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        loss = archive / '4145307568d74d23bd32a9af4dd1a8a3'
+        publication = archive / 'f979d193de1c45f6abcc747738bce06c'
+        self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
+        for run in (loss, publication):
+            self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
+        SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+
     def test_snapshot_content_matches_publication_inputs(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
         loss = archive / 'e528aa86c6194109a4621f3732a7379f'
@@ -234,7 +251,8 @@ class NativeServerEvidence(unittest.TestCase):
         self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
         for run in (loss, publication):
             self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
-        SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+        with self.assertRaisesRegex(ValueError, 'post-drain replay'):
+            SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
 
     def test_snapshot_receipts_match_publication_inputs(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'

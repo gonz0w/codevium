@@ -64,8 +64,9 @@
     "docs/implementation/native-scenario-failures/failed-qualification-3b0c006c19b5517a.json": "3b0c006c19b5517a2fb9d57a3e55c5add63bf9b0a3d9a1298c7c33e98561af98",
     "docs/implementation/native-scenario-failures/failed-qualification-d9c4e6230bc9d3ab.json": "d9c4e6230bc9d3ab2772f9587f4aaad9074346638c0b3dc80e25c34fb8d64c1f",
     "docs/implementation/native-scenario-failures/failed-qualification-da66f90f2e7411f6.json": "da66f90f2e7411f6ddf997fbe3d9f2daf782283008e2f35c19cf0269e8cf2d2b",
+    "docs/implementation/native-scenario-failures/failed-qualification-dff9fac6795860c4.json": "dff9fac6795860c471b47dede5ea353cf08a33ee95665a1ad72c8b0e1d964128",
     "docs/milestones/M2-local-kernel/budgets.json": "0a61817593d839ebdafe5395cb0111779c480ffe04203594797e4510d71cf39c",
-    "docs/milestones/M2-local-kernel/qualification-blockers.json": "67dcb634b14fa0ea4a9a20f86830d4ab3d9fce72ba18fdc93a64389509f1ffd0",
+    "docs/milestones/M2-local-kernel/qualification-blockers.json": "66f40402dfa298f831b021776b516bfa99acbe5f7eb9d1c7d3f913e186856b9b",
     "docs/milestones/M2-local-kernel/qualification-matrix.json": "4d8b7e9a8ed97f6532bd018e7122827386fc150a2a35fd3f257d5fb5bcc78174",
     "docs/milestones/M2-local-kernel/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
     "docs/research/admission/experiments/pins.json": "a56d9d7f8e060f4447f45e77ed727b9aa5f6aa05e15b0c640de9e4381e1b4f9e",
@@ -156,7 +157,8 @@
     "internal/server/recovery_compiler_other_test.go": "e81dd63c3ffa887e197655225134345c56cadb0baa785d32678dc142f5c56116",
     "internal/server/recovery_database_test.go": "879a06b676954666b9a8516de01a55162aab60aaea1f5b47a0aa44a3570a70c6",
     "internal/server/recovery_upload_test.go": "569d7ce73c8a7216e67666154d315c6b03980f9741a1a11dabb142d1dffacd28",
-    "internal/server/resilience_load_test.go": "c05fba394943ca57ea18d0d577462fe77c690624ea1ea662f70ba2343b2d086b",
+    "internal/server/replay_continuity_test.go": "67a8707ff000a5d6966c4b3526e19a9698bb902077b55ae877acc4385656a2e5",
+    "internal/server/resilience_load_test.go": "d075e5c1f0ea13a824c199c30ede5f3b7cc737dfcc670f199f307414a92abc9a",
     "internal/server/resilience_restore_test.go": "e09db6f3a460ec5c701c3b07ac702f748d21a4456a8ec1e29db5580a6ae3c224",
     "internal/server/revision_inline.go": "bd4e3dc88f53f80fc0e25dbe9b54b9813a54b132cb7c6ca025db8b2b845bdaef",
     "internal/server/revision_preparation.go": "0f1acfed5a68d90a256d18d50b895e6c863c64d131d941c83ab59821aa21cf10",
@@ -337,13 +339,13 @@
     "tools/kernel-workload/workload_test.go": "8c45aac1f8e6a679125ea152722ba1a06649a2411376e3e37d4104d691ff2ac3",
     "tools/native-resource/measure.py": "a3757e02aa4293e2c382eced29df87e2afd4f2ad42d96b3799516c24a85ba303",
     "tools/native-resource/sampler.c": "ba7bbd82ac7dd857007371bfeb10b7b28bcb4be70ea474a56637f0051e6738e8",
-    "tools/product-check.py": "74b29e77edfa2f7306336b191647a0552f30e2c78c4c9227fb6c6fa20ab33274",
+    "tools/product-check.py": "1cfdd724afcf4f971246aab28206d12e3cd4135105be4180b90dcc1129274ebd",
     "tools/qualification-audit.py": "009279913c41211ab7e71011572dc2639f0caf115a8a90fb87accd757f6fef8c",
     "tools/scan-product.py": "58403539bd04773c8888b92577e18c78c4dabb9ae0d945fb4ec5d385d3fdbc90",
-    "tools/server-contracts.py": "491b52bc80bf0c8ed40196dac598ab5ac9a6e50508674ae961083558e0605627",
+    "tools/server-contracts.py": "923c199efe7c483594662c77fd5177daf8df034392c132311af28200b3be3174",
     "tools/tests/test_native_resource.py": "4a611bd2cba103f1a95a8c4c492b52805c7545f631e0b3a30a20e0253424bc1e",
-    "tools/tests/test_qualification.py": "0d7167e922a751d0aa4665db02a06be94eac7740c726759922dd72c99758adef",
-    "tools/tests/test_server_contracts.py": "e01de2b2690e2de93bae6ff969dbdf9d19f6942092b5db23c8aeccd39e0e71c8"
+    "tools/tests/test_qualification.py": "c17628ac6c877178e72dd387238780452bc01acd8189686103532a70cd365287",
+    "tools/tests/test_server_contracts.py": "6ef867e5bfd6df5fc68eb5b9989f95bd417416cc7c9df1d38c92e765f946ac85"
   },
   "scanner_build": [
     "\tpath\tgolang.org/x/vuln/cmd/govulncheck",
@@ -367,7 +369,7 @@
   "scans": [
     {
       "mode": "source",
-      "raw_sha256": "db78b9087b4f9c5bbaa1185ecf7ce119fad4f25560a957e383edab9c32614edd",
+      "raw_sha256": "6dffac7d30b555586684585ae4b09dd67b168b5b657151d53174e70edcb1a488",
       "config": {
         "protocol_version": "v1.0.0",
         "scanner_name": "govulncheck",

@@ -263,3 +263,14 @@ Only rotation failed. The maximum sample gap reached 202.185 ms against
 12.242 ms. These maxima do not establish the cause. CI stopped before
 the normal matrix and PostgreSQL. The [qualification inventory](../milestones/M2-local-kernel/qualification-blockers.json)
 retains this seventh blocker across input changes and later passing runs.
+
+### Sampling gap in CI run 52367613699
+
+[PR #142 CI](https://github.com/gonz0w/codevium/actions/runs/52367613699)
+on merge `24e3ac1` completed [all 30 normal schedules](native-scenario-failures/failed-qualification-dff9fac6795860c4.json).
+Only seed 43, repetition 1 failed. The maximum sample gap reached
+122.689 ms against the unchanged 50 ms limit. Maximum observer work
+was 122.686 ms and maximum wait was 6.271 ms. These maxima do not
+establish the cause. CI stopped before PostgreSQL. The [qualification
+inventory](../milestones/M2-local-kernel/qualification-blockers.json)
+retains this eighth blocker across input changes and later passing runs.
