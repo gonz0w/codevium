@@ -1,0 +1,202 @@
+[
+  {
+    "elapsed_seconds": 2.414490416063927,
+    "owned_data_bytes": 48419558,
+    "vm_free_bytes": 10049114112
+  },
+  {
+    "elapsed_seconds": 4.813299541012384,
+    "owned_data_bytes": 48419558,
+    "vm_free_bytes": 10049380352
+  },
+  {
+    "elapsed_seconds": 7.274639166076668,
+    "owned_data_bytes": 69714694,
+    "vm_free_bytes": 10020904960
+  },
+  {
+    "elapsed_seconds": 9.664645832963288,
+    "owned_data_bytes": 69944070,
+    "vm_free_bytes": 10020585472
+  },
+  {
+    "elapsed_seconds": 12.060009166016243,
+    "owned_data_bytes": 69944070,
+    "vm_free_bytes": 10020585472
+  },
+  {
+    "elapsed_seconds": 14.480762916035019,
+    "owned_data_bytes": 69944070,
+    "vm_free_bytes": 10020585472
+  },
+  {
+    "elapsed_seconds": 16.86710591602605,
+    "owned_data_bytes": 69944070,
+    "vm_free_bytes": 10020585472
+  },
+  {
+    "elapsed_seconds": 19.30339316604659,
+    "owned_data_bytes": 69944070,
+    "vm_free_bytes": 10020585472
+  },
+  {
+    "elapsed_seconds": 21.738938416005112,
+    "owned_data_bytes": 69918430,
+    "vm_free_bytes": 10020540416
+  },
+  {
+    "elapsed_seconds": 24.175354041042738,
+    "owned_data_bytes": 69918430,
+    "vm_free_bytes": 10020540416
+  },
+  {
+    "elapsed_seconds": 26.57071104098577,
+    "owned_data_bytes": 69918430,
+    "vm_free_bytes": 10020540416
+  },
+  {
+    "elapsed_seconds": 29.007375332992524,
+    "owned_data_bytes": 69918430,
+    "vm_free_bytes": 10021457920
+  },
+  {
+    "elapsed_seconds": 31.434438208001666,
+    "owned_data_bytes": 69918430,
+    "vm_free_bytes": 10021543936
+  },
+  {
+    "elapsed_seconds": 33.80952424998395,
+    "owned_data_bytes": 69918430,
+    "vm_free_bytes": 10021572608
+  },
+  {
+    "elapsed_seconds": 36.214435999980196,
+    "owned_data_bytes": 69918430,
+    "vm_free_bytes": 10021687296
+  },
+  {
+    "elapsed_seconds": 38.70997179101687,
+    "owned_data_bytes": 69926622,
+    "vm_free_bytes": 10025332736
+  },
+  {
+    "elapsed_seconds": 41.12912387505639,
+    "owned_data_bytes": 70131422,
+    "vm_free_bytes": 10024763392
+  },
+  {
+    "elapsed_seconds": 43.608624208020046,
+    "owned_data_bytes": 70591416,
+    "vm_free_bytes": 9988993024
+  },
+  {
+    "elapsed_seconds": 46.04055487504229,
+    "owned_data_bytes": 100207114,
+    "vm_free_bytes": 9988313088
+  },
+  {
+    "elapsed_seconds": 48.45127591607161,
+    "owned_data_bytes": 100256266,
+    "vm_free_bytes": 9987956736
+  },
+  {
+    "elapsed_seconds": 50.865385208046064,
+    "owned_data_bytes": 100379158,
+    "vm_free_bytes": 9987969024
+  },
+  {
+    "elapsed_seconds": 53.27082762506325,
+    "owned_data_bytes": 100502038,
+    "vm_free_bytes": 9987710976
+  },
+  {
+    "elapsed_seconds": 55.68249412497971,
+    "owned_data_bytes": 100649506,
+    "vm_free_bytes": 9987551232
+  },
+  {
+    "elapsed_seconds": 58.174976791022345,
+    "owned_data_bytes": 100854306,
+    "vm_free_bytes": 9986715648
+  },
+  {
+    "elapsed_seconds": 60.643426958005875,
+    "owned_data_bytes": 117934670,
+    "vm_free_bytes": 9969160192
+  },
+  {
+    "elapsed_seconds": 63.10538941598497,
+    "owned_data_bytes": 118292246,
+    "vm_free_bytes": 9969045504
+  },
+  {
+    "elapsed_seconds": 65.60479666606989,
+    "owned_data_bytes": 118595362,
+    "vm_free_bytes": 9968484352
+  },
+  {
+    "elapsed_seconds": 68.07136679103132,
+    "owned_data_bytes": 118800174,
+    "vm_free_bytes": 9968889856
+  },
+  {
+    "elapsed_seconds": 70.52373720798641,
+    "owned_data_bytes": 118873902,
+    "vm_free_bytes": 9969287168
+  },
+  {
+    "elapsed_seconds": 73.06108279107139,
+    "owned_data_bytes": 118914862,
+    "vm_free_bytes": 9970163712
+  },
+  {
+    "elapsed_seconds": 75.51147475000471,
+    "owned_data_bytes": 118972206,
+    "vm_free_bytes": 9973428224
+  },
+  {
+    "elapsed_seconds": 77.94238495803438,
+    "owned_data_bytes": 119013166,
+    "vm_free_bytes": 9973428224
+  },
+  {
+    "elapsed_seconds": 80.47138795803767,
+    "owned_data_bytes": 119045934,
+    "vm_free_bytes": 9973428224
+  },
+  {
+    "elapsed_seconds": 82.98340749996714,
+    "owned_data_bytes": 119272414,
+    "vm_free_bytes": 9972973568
+  },
+  {
+    "elapsed_seconds": 85.48436470807064,
+    "owned_data_bytes": 119313374,
+    "vm_free_bytes": 9973002240
+  },
+  {
+    "elapsed_seconds": 88.47308145801071,
+    "owned_data_bytes": 119575530,
+    "vm_free_bytes": 9972199424
+  },
+  {
+    "elapsed_seconds": 91.6427544580074,
+    "owned_data_bytes": 119862262,
+    "vm_free_bytes": 9971822592
+  },
+  {
+    "elapsed_seconds": 94.21278633305337,
+    "owned_data_bytes": 119787482,
+    "vm_free_bytes": 9972043776
+  },
+  {
+    "elapsed_seconds": 96.70609116600826,
+    "owned_data_bytes": 119853018,
+    "vm_free_bytes": 9971941376
+  },
+  {
+    "elapsed_seconds": 99.18917220807634,
+    "owned_data_bytes": 119861210,
+    "vm_free_bytes": 9972006912
+  }
+]

@@ -151,3 +151,19 @@ all current authority/COMMIT checks remain required. The signed current recordin
 passes both new reviewed cases, all thirty normal/six interrupted schedules and
 legacy compatibility. Independent CI must rerun the assembled candidate; no
 diagnostic or current passing trial qualifies M2 or clears historical failures.
+
+### Composition latency in CI run 52188631183
+
+[Run 52188631183](https://github.com/gonz0w/codevium/actions/runs/52188631183)
+stopped at the kernel workload on merge `6e08ca5`, before native scenarios
+or PostgreSQL. The [sanitized workload](../research/qualification/composition-ci-52188631183.json)
+retains all 1,000 command samples, 18 rounds, original input hashes and
+the report digest. Independent placement, seed 43, repetition 0 measured
+2,837.507–3,104.662 ms across eight builders. Nearest-rank p95 was
+3,104.6615 ms against 2,000 ms. The other 17 rounds passed that limit.
+All 1,000 receipts survived restart. Command p95 was 31.748375 ms.
+
+The listener stopped and the original run was reconciled after checking
+the process list and empty guest. The cause remains unknown. This is a
+separate composition hold in addition to the five sampling observations.
+Later passing runs cannot clear it under ADR 0013.

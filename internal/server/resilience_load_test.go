@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os/exec"
 	"slices"
 	"strings"
 	"sync"
@@ -53,6 +54,7 @@ type contentTarget struct {
 	project, id, key, inc string
 	body, response        []byte
 	expiry                int64
+	acknowledgments       [][]byte
 }
 
 func (x contentTarget) request(client *http.Client, address string, i int) string {
@@ -62,6 +64,9 @@ func (x contentTarget) request(client *http.Client, address string, i int) strin
 		r := sendUpload(client, address, x.project, x.id, key, x.inc, time.Now().Unix()+40, x.body)
 		if r.err != nil || r.status != 200 || r.replayed != "false" || r.incarnation != x.inc || !bytes.Contains(r.body, []byte(key)) || !bytes.Contains(r.body, []byte(x.id)) {
 			return fmt.Sprintf("write/%d", r.status)
+		}
+		if x.acknowledgments != nil {
+			x.acknowledgments[i/500] = r.body
 		}
 		return "write"
 	}
@@ -134,7 +139,7 @@ func checkWindow(t *testing.T, results []arrivalResult, first int) {
 	}
 }
 
-func qualifyLocalRestore(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *pgx.ConnConfig, owner contractOwner, api DatabaseConfig, client *http.Client, cert *x509.Certificate, first, second, a, b, actor, inc string, intent clientLossIntent) int64 {
+func qualifyLocalRestore(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *pgx.ConnConfig, owner contractOwner, api DatabaseConfig, client *http.Client, cert *x509.Certificate, first, second, a, b, actor, inc string, intent clientLossIntent, process *exec.Cmd, startAPI func(int) (string, *exec.Cmd)) int64 {
 	t.Helper()
 	client.Transport.(*http.Transport).MaxIdleConnsPerHost = 16
 	var targets []contentTarget
@@ -144,6 +149,8 @@ func qualifyLocalRestore(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *p
 		x.response = uploadRequest(t, client, first, p, x.id, x.key, inc, x.expiry, body, 200).body
 		targets = append(targets, x)
 	}
+	// Every scheduled fresh PUT has i divisible by 500 and therefore targets A.
+	targets[0].acknowledgments = make([][]byte, arrivalCount/500)
 	results := make([]arrivalResult, arrivalCount)
 	start := time.Now()
 	ctx, stop := context.WithCancel(ctx)
@@ -162,6 +169,11 @@ func qualifyLocalRestore(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *p
 				}
 				time.Sleep(time.Until(at))
 				lag := time.Since(at)
+				// Route the final steady window to the survivor. No retries
+				// or changes to scheduled times mask failures on either process.
+				if i >= 45000 {
+					address = second
+				}
 				outcome := target.request(client, address, i)
 				results[i] = arrivalResult{time.Since(at), lag, outcome}
 			}
@@ -178,10 +190,15 @@ func qualifyLocalRestore(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *p
 	waitEnd := time.Since(start)
 	time.Sleep(time.Until(start.Add(35 * time.Second)))
 	restored := restoreDuringLoad(t, ctx, db, cfg, owner, api, cert, actor)
+	time.Sleep(time.Until(start.Add(65 * time.Second)))
+	killed, recovered, replacement := qualifyAPILoss(t, ctx, db, intent, actor, process, startAPI, client, targets)
 	group.Wait()
-	var overlap, waitOverlap int
+	var overlap, waitOverlap, apiOverlap int
 	for i, result := range results {
 		completed := scheduledOffset(i) + result.latency
+		if i >= 45000 && scheduledOffset(i) >= killed.Sub(start) && completed <= recovered.Sub(start) {
+			apiOverlap++
+		}
 		if completed >= waitStart && completed <= waitEnd {
 			waitOverlap++
 		}
@@ -192,13 +209,18 @@ func qualifyLocalRestore(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *p
 	if overlap == 0 || waitOverlap == 0 || waitEnd >= 30*time.Second {
 		t.Fatal("client loss did not overlap steady traffic")
 	}
+	if apiOverlap == 0 || recovered.Sub(start) >= 90*time.Second {
+		t.Fatal("no traffic during API recovery")
+	}
+	t.Logf("survivor completions during API recovery: %d", apiOverlap)
+	verifyScheduledWrites(t, client, replacement, targets[0])
 	t.Logf("scheduled completions during quota wait probe: %d", waitOverlap)
 	t.Logf("scheduled completions during client loss: %d", overlap)
 	checkWindow(t, results[:15000], 0)
 	checkWindow(t, results[15000:45000], 15000)
 	checkWindow(t, results[45000:], 45000)
 	var live int
-	if err := db.QueryRow(ctx, "SELECT count(*) FROM codevium.requests WHERE principal_id=$1 AND status=200", actor).Scan(&live); err != nil || live != 124 || live <= restored {
+	if err := db.QueryRow(ctx, "SELECT count(*) FROM codevium.requests WHERE principal_id=$1 AND status=200", actor).Scan(&live); err != nil || live != 125 || live <= restored {
 		t.Fatal("snapshot cut or final durable write count", restored, live, err)
 	}
 	if !t.Failed() {

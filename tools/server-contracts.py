@@ -461,7 +461,7 @@ def require_test_pass(stdout, test, *, scheduled=True):
         traffic = re.findall(r'scheduled completions during quota wait probe: (\d+)$', stdout, re.MULTILINE)
         overlap = re.findall(r'scheduled completions during client loss: (\d+)$', stdout, re.MULTILINE)
         control = re.findall(r'Linux control kernel high-water RSS bytes: (\d+)$', stdout, re.MULTILINE)
-        snapshot = re.findall(r'all 60000 scheduled responses verified, snapshot receipts (\d+), final receipts 124$',
+        snapshot = re.findall(r'all 60000 scheduled responses verified, snapshot receipts (\d+), final receipts 125$',
                               stdout, re.MULTILINE)
         if (len(loss) != 1 or stdout.count('client killed at first reply byte') != 1
                 or len(aborted) != 1 or stdout.count('client killed at quota wait') != 1
@@ -472,6 +472,14 @@ def require_test_pass(stdout, test, *, scheduled=True):
                 or int(loss[0][0]) <= 0 or not 0 < int(loss[0][1]) <= 5_000_000
                 or len(snapshot) != 1 or not 4 < int(snapshot[0]) < 124):
             raise ValueError('missing or out-of-budget client loss proof')
+        recovery = re.findall(r'API killed at quota wait: unresolved PUT, zero effects, replacement committed once '
+                              r'and verified both seeds in (\d+) us$', stdout, re.MULTILINE)
+        progress = re.findall(r'survivor completions during API recovery: (\d+)$', stdout, re.MULTILINE)
+        writes = re.findall(r'replacement verified (\d+) scheduled write acknowledgments$', stdout, re.MULTILINE)
+        if (len(recovery) != 1 or not 0 < int(recovery[0]) <= 30_000_000
+                or len(progress) != 1 or not 0 < int(progress[0]) <= (int(recovery[0]) // 2000 + 1)
+                or writes != ['120']):
+            raise ValueError('missing or inconsistent API recovery proof')
         for marker in ('claim COMMIT lost: project 3 original receipt recovered, replay dispatch fenced',
                        'claimant killed before dispatch: project 6 original receipt recovered, replay dispatch fenced',
                        'four workers verified 350 claims', 'fresh anchor refused restored authority',
@@ -617,7 +625,7 @@ def main():
     if recovery:
         result['scope'] = '400-job backlog with a lost TLS reply, compiler interruption and PostgreSQL SIGKILL. Owned local volume, synthetic delivery only.'
     if args.resilience:
-        result['scope'] = 'Linux ARM64 worker claims, client loss, same-host restore denial and HTTP subset. No execution, off-host DR or CV-T17.'
+        result['scope'] = 'Linux ARM64 worker claims, client and API loss, same-host restore denial and HTTP subset. No execution, off-host DR or CV-T17.'
     if worker:
         result['scope'] = 'Linux ARM64 PostgreSQL worker custody and lost COMMIT recovery. Intercepted guests and oracle.'
         result['artifact_sha256'] = hashlib.sha256(artifact).hexdigest()
