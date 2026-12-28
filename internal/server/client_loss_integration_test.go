@@ -74,7 +74,7 @@ func qualifyClientLoss(t *testing.T, ctx context.Context, db *pgx.Conn, p client
 		p.Body = bytes.Repeat([]byte{0x38}, 8192)
 	}
 	id := oracleBlobID(p.Body)
-	// Scheduled PUTs only reference content seeded before the load window.
+	// Through both probes, scheduled PUTs reference only the original seed.
 	before := p.usage(t, ctx, db)
 	var hold pgx.Tx
 	if precommit {

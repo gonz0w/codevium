@@ -35,7 +35,8 @@ for the pre-dispatch boundary. The [live routing check](docs/implementation/prod
 covered two client losses and API replacement under load. Both live APIs
 [reproduced all 120 write receipts](docs/implementation/production-server.md#receipt-continuity-across-api-loss),
 including 48 from the killed process. The [snapshot check](docs/implementation/production-server.md#client-acknowledgments-at-the-snapshot-boundary)
-matched all 40 earlier scheduled acknowledgments. Independent
+matched all 40 earlier scheduled acknowledgments. The [content check](docs/implementation/production-server.md#restored-content-and-quota-charges)
+verified restored charges for 10 new blobs and live charges for all 90. Independent
 restore and sustained capacity remain open under
 [ADR 0016](docs/adr/0016-production-server-priority.md).
 

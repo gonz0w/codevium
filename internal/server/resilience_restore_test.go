@@ -128,22 +128,29 @@ func restoreDuringLoad(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *pgx
 	if !maps.Equal(expected, snapshotRows(t, ctx, read)) {
 		t.Fatal("restored application rows differ from exported snapshot")
 	}
-	rows, err := read.Query(ctx, "SELECT id,body,byte_length FROM codevium.blobs")
+	rows, err := read.Query(ctx, "SELECT project_id,id,body,byte_length FROM codevium.blobs")
 	if err != nil {
 		t.Fatal(err)
 	}
+	cut.blobs = make(map[string]bool)
 	blobs := 0
 	for rows.Next() {
-		var id string
+		var ownerProject, id string
 		var body []byte
 		var size int
-		if err := rows.Scan(&id, &body, &size); err != nil || size != len(body) || id != oracleBlobID(body) {
+		if err := rows.Scan(&ownerProject, &id, &body, &size); err != nil || size != len(body) || id != oracleBlobID(body) {
 			t.Fatal("restored blob failed independent hash")
+		}
+		if ownerProject == project {
+			cut.blobs[id] = true
 		}
 		blobs++
 	}
 	if rows.Err() != nil || blobs == 0 {
 		t.Fatal("restored content unavailable", rows.Err())
+	}
+	if err = read.QueryRow(ctx, "SELECT used_bytes FROM codevium.project_usage WHERE project_id=$1", project).Scan(&cut.used); err != nil {
+		t.Fatal(err)
 	}
 	cut.replies = restoredWrites(t, ctx, read, actor, project)
 	if err = read.Commit(ctx); err != nil {
