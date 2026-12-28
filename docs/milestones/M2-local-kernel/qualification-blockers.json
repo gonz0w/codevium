@@ -36,6 +36,12 @@
       "evidence_path": "docs/research/qualification/composition-ci-52188631183.json",
       "evidence_sha256": "1c99602839487c3f105d09d45c515dc6e8bfe8b24e518ae0a094623a9bb91255",
       "reason": "Independent placement seed 43 repetition 0 recorded composition p95 of 3104.6615 ms against 2000 ms. All eight queue observations exceeded the limit. The cause is unknown."
+    },
+    {
+      "id": "ci-52305042349-rotation-sampling",
+      "evidence_path": "docs/implementation/native-scenario-failures/failed-interrupted-c38f386775186629.json",
+      "evidence_sha256": "c38f3867751866295c1fe92a64705f74056acf2fb82d3d591bf7352b731468bd",
+      "reason": "Rotation interruption recorded a 202.185 ms sampling gap against the 50 ms limit. Maximum observer work was 202.180 ms. The cause remains unknown."
     }
   ]
 }

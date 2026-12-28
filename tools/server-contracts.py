@@ -480,6 +480,17 @@ def require_test_pass(stdout, test, *, scheduled=True):
                 or len(progress) != 1 or not 0 < int(progress[0]) <= (int(recovery[0]) // 2000 + 1)
                 or writes != ['120']):
             raise ValueError('missing or inconsistent API recovery proof')
+        routes = re.findall(r'scheduled calls (\d+), retry/rejoin arrivals by odd lane:((?: \d+/\d+)+)$',
+                            stdout, re.MULTILINE)
+        if len(routes) != 1 or routes[0][0] != '60016' or stdout.count('retry/rejoin arrivals') != 1:
+            raise ValueError('missing or duplicate API handoff trace')
+        pairs = routes[0][1].split()
+        if len(pairs) != 16:
+            raise ValueError('incomplete API handoff trace')
+        for lane, pair in zip(range(1, 32, 2), pairs):
+            retry, rejoin = map(int, pair.split('/'))
+            if not (45000 <= retry < rejoin < 60000 and retry % 32 == rejoin % 32 == lane):
+                raise ValueError('invalid API handoff arrival or lane')
         for marker in ('claim COMMIT lost: project 3 original receipt recovered, replay dispatch fenced',
                        'claimant killed before dispatch: project 6 original receipt recovered, replay dispatch fenced',
                        'four workers verified 350 claims', 'fresh anchor refused restored authority',

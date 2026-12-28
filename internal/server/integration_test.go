@@ -661,7 +661,7 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 		database.Port = bridgePort
 	}
 	first, process := startAPI(1)
-	second, _ := startAPI(2)
+	second, secondProcess := startAPI(2)
 	if scenario == workerRecovery {
 		direct := database
 		direct.Port = owner.Port
@@ -743,7 +743,7 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 	}
 	if scenario == resilienceRecovery {
 		qualifyWorkerTurns(t, deadline, admin, database, nonce, incarnation, ca, caKey, pgCert, pgKey)
-		clientPeak = qualifyLocalRestore(t, deadline, admin, cfg, owner, database, agentA, certA, first, second, a, b, actor, incarnation, clientLossIntent{Root: caPEM, Certificate: clientPEM, Key: clientKeyPEM, Endpoint: first, Project: a, Incarnation: incarnation}, process, startAPI)
+		clientPeak = qualifyLocalRestore(t, deadline, admin, cfg, owner, database, agentA, certA, first, second, a, b, actor, incarnation, clientLossIntent{Root: caPEM, Certificate: clientPEM, Key: clientKeyPEM, Endpoint: first, Project: a, Incarnation: incarnation}, secondProcess, startAPI)
 		return
 	}
 	// Exercise the real production read client before the selected workflow, with

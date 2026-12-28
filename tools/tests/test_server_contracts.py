@@ -155,6 +155,8 @@ class NativeServerEvidence(unittest.TestCase):
                    'and verified both seeds in 1100000 us',
                    'survivor completions during API recovery: 540',
                    'replacement verified 120 scheduled write acknowledgments',
+                   'scheduled calls 60016, retry/rejoin arrivals by odd lane:' +
+                   ''.join(f' {47520+n}/{48064+n}' for n in range(1, 32, 2)),
                    'all 60000 scheduled responses verified, snapshot receipts 44, final receipts 125',
                    f'--- PASS: {case} (101s)']
         SERVER.require_test_pass('\n'.join(markers), case)
@@ -166,7 +168,10 @@ class NativeServerEvidence(unittest.TestCase):
         for old, new in [('45000 us', '5000001 us'), ('loss: 20', 'loss: 0'), ('receipts 125', 'receipts 124'),
                          ('1100000 us', '30000001 us'), ('recovery: 540', 'recovery: 0'),
                          ('recovery: 540', 'recovery: 552'), ('120 scheduled', '119 scheduled'),
-                         ('unresolved PUT', 'successful PUT'),
+                         ('unresolved PUT', 'successful PUT'), ('60016', '60015'),
+                         ('47521/48065', '47523/48067'), ('47521/48065', '47520/48064'),
+                         ('47521/48065', '47521/47521'), ('47521/48065', '47521/60001'),
+                         ('47521/48065', '1/48065'), (' 47521/48065', ''),
                          ('1040000 us', '5000001 us'), ('probe: 490', 'probe: 0'), ('zero effects', 'pending'),
                          ('21000000 bytes', '0 bytes'), ('30000000', '500000000'),
                          ('20000000 bytes', '0 bytes'), ('30000000', '520000000'), ('44, final', '124, final')]:
@@ -179,6 +184,18 @@ class NativeServerEvidence(unittest.TestCase):
         with self.assertRaises(ValueError):
             SERVER.require_test_pass('\n'.join(markers).replace('gap 200', 'gap 199'), case)
 
+    def test_live_routing_retains_latency_failure_and_matches_publication(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        failed = archive / '8570a09632cb46f29b11d510b06e59e4'
+        self.assertFalse(json.loads((failed / 'result.json').read_text())['passed'])
+        self.assertIn('steady HTTP component budget exceeded', (failed / 'contracts.stdout').read_text())
+        loss = archive / '3bbed19a6233470f81b929d5bd86be44'
+        publication = archive / 'a5f6e0f8fbfc4a7ab35160f108abd93d'
+        self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
+        for run in (loss, publication):
+            self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
+        SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+
     def test_api_loss_during_traffic_matches_publication_inputs(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
         loss = archive / '5b0638e1a97247dfb3abb90575bf1044'
@@ -186,7 +203,8 @@ class NativeServerEvidence(unittest.TestCase):
         self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
         for run in (loss, publication):
             self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
-        SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+        with self.assertRaisesRegex(ValueError, 'API handoff trace'):
+            SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
 
     def test_client_loss_alone_cannot_prove_api_recovery(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'

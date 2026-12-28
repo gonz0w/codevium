@@ -634,7 +634,7 @@ recovery, the earlier 201-turn failure and full CV-T17 open.
 
 The [API-loss fixture](../../internal/server/api_loss_integration_test.go)
 moves the existing replacement into the 90-second `--resilience` window
-for BS-T04 and BS-T08. The fixture sends the final 15,000 scheduled
+for BS-T04 and BS-T08. In this earlier run the fixture sent the final 15,000 scheduled
 requests to the survivor from 60 seconds onward. At 65 seconds, start
 a separate PUT on the original API, observe its transaction waiting on
 project B’s quota lock and kill and reap that API. Require the production
@@ -677,6 +677,41 @@ After the [CI composition failure](qualification.md#composition-latency-in-ci-ru
 the sixth hold changed the same inventory. The [publication refresh](server-read-api/evidence/126a6c0d35ec46d7b651a2f93099b6dd/result.json)
 passed in 14.59 seconds with verified cleanup. Again, only
 `tools/product-check.py` differed among the 264 captured lab files.
+
+### Live routing after API loss
+
+For BS-T02, BS-T08 and BS-T09 the [routing fixture](../../internal/server/live_routing_test.go)
+keeps both APIs serving until the quota-blocked PUT loses its API. Each of
+the 16 affected lanes must observe connection loss, retry its read or exact
+known replay once on the survivor and resume on the verified replacement.
+Latency includes the retry from the original scheduled arrival. All 120 fresh
+scheduled writes stay on the survivor. The separate interrupted PUT still
+requires reconciliation by its original key.
+
+The [first run](server-read-api/evidence/8570a09632cb46f29b11d510b06e59e4/contracts.stdout)
+recovered all lanes and verified the write replies but failed before the kill
+in the first 30-second window. Its p95/p99 reached 902.496/1,154.763 ms
+against 250/1,000 ms limits. Peak dispatch lag reached 1,342.734 ms.
+The cause remains unknown. The retry added per-lane call counts and
+five-second timing summaries after drain, keeping the same limits.
+
+The [99.29-second retry](server-read-api/evidence/3bbed19a6233470f81b929d5bd86be44/contracts.stdout)
+verified 60,000 scheduled responses in 60,016 application calls, excluding
+any internal transport retries. Recovery took 1.077440 seconds with 537
+survivor completions. The replacement matched all 120 write receipts.
+The first and last steady windows measured p95/p99 of 6.152/17.282 ms and
+8.293/11.066 ms. Both client losses passed. The largest gap in 350 claims
+was 200. Same-host restore verified 34 tables and 407 blobs.
+The [publication run](server-read-api/evidence/a5f6e0f8fbfc4a7ab35160f108abd93d/result.json)
+passed in 16.17 seconds on the same 265 inputs. Cleanup verified for all
+three labs. The fixture knows the endpoints and retains intent. Product
+discovery, automatic failover, independent restore and sustained capacity
+remain open along with the earlier 201-turn failure.
+
+After the [CI rotation failure](native-resources.md#rotation-sampling-in-ci-run-52305042349),
+the [publication refresh](server-read-api/evidence/fa94008691574a3583b2111f8fd6bdf7/result.json)
+passed in 16.46 seconds with verified cleanup. Only the input inventory in
+`tools/product-check.py` changed among the 265 lab inputs.
 
 ### Restore under live traffic
 
