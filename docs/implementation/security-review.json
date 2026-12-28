@@ -1,5 +1,5 @@
 {
-  "reviewed_on": "2026-12-27",
+  "reviewed_on": "2026-12-28",
   "input_sha256": {
     ".go-version": "eb1d369c6cecb6ae3217b13669346d9dd0d76293741e613bd6cac689733fe4c0",
     "Makefile": "1af22c211cb6f13acb4fa6f8e6af348feab32bef72de49cc6924c667dd6659a6",
@@ -130,7 +130,7 @@
     "internal/server/install_witness.go": "517a2556800283ecff6a4b0420dba549d9b74b2cd6e03e6acfdeec4bcbff267b",
     "internal/server/integration_fixture_test.go": "039d233850dcadbee5d9df71b4da4d55e331bfc197cfc1cfa9715d9646b16389",
     "internal/server/integration_proxy_test.go": "ea091a3125301fb8a593553c0f09398cee1aeba4c0b5520e5a09ae3a1abbccf4",
-    "internal/server/integration_test.go": "ece18e2db0809fae7364e01d6984f0e98a6ba581884469679c3a2fafa309ccb5",
+    "internal/server/integration_test.go": "f7b55c1d4f8bdb463151e8c72905d9942c1b57a7e38390b62b69876498a1ecba",
     "internal/server/leased_agent_test.go": "bf6fb97feb5d5387224be8a4ad722e6d0b8fab4499f806a6b3ff038a6f805d13",
     "internal/server/leased_contract_test.go": "4dd40ebffb00c586976e5f394233468b50aef2024bbdd232bb58b0805f17f0b9",
     "internal/server/leased_fixture_test.go": "b925dd6d7f771174ef26c09aa7fc8155158c40823120beefb9b9b20fdfbc7677",
@@ -138,6 +138,7 @@
     "internal/server/leased_pressure_test.go": "2fcad09b475ee1a583897db343e18e1ae859f206d706103e9694bf8c26b8f1b6",
     "internal/server/leased_queue_test.go": "2a0dcafea515cc711b3dedbf818f8a7208fe9c4f1023b1c9899d3c74b123299b",
     "internal/server/leased_schedule_test.go": "93a4a6b580996dfb5b499b1698f2cace6637fb177651b69e1b7273643b78ccdf",
+    "internal/server/live_routing_test.go": "3df54bf0704384558a28f514e529be1b010a1b8b3ee83740351dd4723b9cc4ee",
     "internal/server/load_dispatch_test.go": "649ca840a0b4b2582cc75a90654094ae33b5e83ef2e47ef73fa808152dce1847",
     "internal/server/local_install.go": "0c351a877305ac5ddcac2b2133fe58e6bacf8faf245c0d9f94ff86840f6cf154",
     "internal/server/local_owner.go": "c7c3ce28ae73088672622314b3a6293ad3ed98c0cb52248bcc8cf8e7492d1de9",
@@ -154,7 +155,7 @@
     "internal/server/recovery_compiler_other_test.go": "e81dd63c3ffa887e197655225134345c56cadb0baa785d32678dc142f5c56116",
     "internal/server/recovery_database_test.go": "879a06b676954666b9a8516de01a55162aab60aaea1f5b47a0aa44a3570a70c6",
     "internal/server/recovery_upload_test.go": "569d7ce73c8a7216e67666154d315c6b03980f9741a1a11dabb142d1dffacd28",
-    "internal/server/resilience_load_test.go": "90edec4a43ad6ceb4520b6693812a07242174ee16c0dbb24d91d836f6947a652",
+    "internal/server/resilience_load_test.go": "8dcf6de2fdd1a64296904390d469b8ad7c137ea2a521eac7b7bbbeeb33fb7b89",
     "internal/server/resilience_restore_test.go": "1037f3477e42607e9e8701be8eef7dbd554a14b7eb962c5fc1d3936d56842f7f",
     "internal/server/revision_inline.go": "bd4e3dc88f53f80fc0e25dbe9b54b9813a54b132cb7c6ca025db8b2b845bdaef",
     "internal/server/revision_preparation.go": "0f1acfed5a68d90a256d18d50b895e6c863c64d131d941c83ab59821aa21cf10",
@@ -336,10 +337,10 @@
     "tools/product-check.py": "b1daac57f006cd26e9e0c6c6f8a9683a601ca0c18a2f511db4804a86e2b52fd1",
     "tools/qualification-audit.py": "009279913c41211ab7e71011572dc2639f0caf115a8a90fb87accd757f6fef8c",
     "tools/scan-product.py": "58403539bd04773c8888b92577e18c78c4dabb9ae0d945fb4ec5d385d3fdbc90",
-    "tools/server-contracts.py": "837459f32a2a85e29697467284f8dab5a42bbe32d0370e0fb7fa64c8fc98d4ca",
+    "tools/server-contracts.py": "c5fcdbbedc04f99eb0bafdc676e83d6e9b20dd90f2bb9f5e90cfee723906fb92",
     "tools/tests/test_native_resource.py": "4a611bd2cba103f1a95a8c4c492b52805c7545f631e0b3a30a20e0253424bc1e",
     "tools/tests/test_qualification.py": "c7c33679ba354d307a37610d9499696fd4b7f645a619948a623b337d04ee641e",
-    "tools/tests/test_server_contracts.py": "36a6ce87bf3f8ef57fd0fdd98ab77c8fe51b807e0576cbb44e218e784c9f49db"
+    "tools/tests/test_server_contracts.py": "5de0d059dac351e22f31a6d1ecbd56f17b046b7868769607cd3b2538b5227acf"
   },
   "scanner_build": [
     "\tpath\tgolang.org/x/vuln/cmd/govulncheck",
