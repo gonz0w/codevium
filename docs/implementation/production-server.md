@@ -900,6 +900,11 @@ scheduled responses, 240 exact replays and 240 conflicts. The
 passed in 15.77 seconds with the same 269 inputs. Cleanup was verified
 for all three runs.
 
+After recording the [local sampling gap](native-resources.md#sampling-gap-during-local-project-revocation-verification),
+the [publication refresh](server-read-api/evidence/d8a2e2da37fe4c8eb5dbef125ccc80d7/result.json)
+passed in 15.55 seconds with verified cleanup. Only the input inventory in
+`tools/product-check.py` changed among the 269 lab inputs.
+
 The two processes share a live database. This fixture exercises a committed
 membership change after drain. It leaves the restored database inactive.
 Concurrent revocation, off-host activation and sustained capacity remain open.
