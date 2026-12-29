@@ -21,6 +21,7 @@ func singleConnection(t *testing.T, base *http.Client) *http.Client {
 	t.Helper()
 	tr := base.Transport.(*http.Transport).Clone()
 	tr.MaxConnsPerHost = 1
+	tr.ExpectContinueTimeout = base.Timeout
 	var dials atomic.Int32
 	tr.DialContext = func(ctx context.Context, network, address string) (net.Conn, error) {
 		if dials.Add(1) != 1 {
@@ -65,11 +66,8 @@ func verifyLiveRevocation(t *testing.T, ctx context.Context, db *pgx.Conn, base 
 			t.Fatalf("missing pre-revocation receipt on endpoint %d", i)
 		}
 	}
-	// Commit the fixture change outside the read-only comparison interval.
-	tag, err := db.Exec(ctx, "UPDATE codevium.memberships SET revoked=true,epoch=epoch+1 WHERE project_id=$1 AND principal_id=$2 AND NOT revoked", a.project, actor)
-	if err != nil || tag.RowsAffected() != 1 {
-		t.Fatal("expected one membership revocation", err)
-	}
+	pendingRevocation(t, ctx, db, clients, endpoints, actor, a, false)
+	pendingRevocation(t, ctx, db, clients, endpoints, actor, a, true)
 	before := replayState(t, ctx, db)
 	for i, address := range endpoints {
 		client := clients[i]

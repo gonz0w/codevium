@@ -2,7 +2,7 @@
   "schema": "codevium.server-read-evidence/v1",
   "date": "2026-12-28",
   "source_archive_base": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
-  "primary_run": "d8a2e2da37fe4c8eb5dbef125ccc80d7",
+  "primary_run": "384467f7e43747c38e310cb49fac8ed0",
   "runs": [
     {
       "run": "223ed25ed11f410fa7c94b3514cc6977",
@@ -3873,6 +3873,82 @@
         },
         "control_kernel_high_water_bytes": 185171968,
         "conservative_api_peak_sum_bytes": 395087872
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "dcf5a8b72242488f90b3cae40e87d796",
+      "result": {
+        "passed": true,
+        "scope": "Linux ARM64 worker claims, client and API loss, same-host restore denial and HTTP subset. No execution, off-host DR or CV-T17.",
+        "returncode": 0,
+        "measured_seconds": 100.70529666705988,
+        "final_owned_data_bytes": 118239122,
+        "database_cgroup_peak_bytes": 364175360,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 28434432,
+            "2": 20738048,
+            "1": 21389312
+          },
+          "control_kernel_high_water_bytes": 28434432,
+          "conservative_api_peak_sum_bytes": 70561792
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 28434432,
+          "2": 20738048,
+          "1": 21389312
+        },
+        "control_kernel_high_water_bytes": 28434432,
+        "conservative_api_peak_sum_bytes": 70561792
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "384467f7e43747c38e310cb49fac8ed0",
+      "result": {
+        "passed": true,
+        "scope": "actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17",
+        "returncode": 0,
+        "measured_seconds": 14.53045399999246,
+        "final_owned_data_bytes": 135742278,
+        "database_cgroup_peak_bytes": 294322176,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 225730560,
+            "2": 149712896,
+            "1": 19333120
+          },
+          "control_kernel_high_water_bytes": 185741312,
+          "conservative_api_peak_sum_bytes": 394776576
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 225730560,
+          "2": 149712896,
+          "1": 19333120
+        },
+        "control_kernel_high_water_bytes": 185741312,
+        "conservative_api_peak_sum_bytes": 394776576
       },
       "resource_evidence_accepted": true
     }

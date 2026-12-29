@@ -909,6 +909,38 @@ The two processes share a live database. This fixture exercises a committed
 membership change after drain. It leaves the restored database inactive.
 Concurrent revocation, off-host activation and sustained capacity remain open.
 
+### In-flight replay during project revocation
+
+The [pending revocation fixture](../../internal/server/pending_revocation_test.go)
+extends BS-T01, BS-T02 and BS-T08 after drain. On the same two warmed
+connections, submit project A’s original PUT with `Expect: 100-continue`.
+The server first checks membership and releases the transaction before
+reading the body. Pause both clients when the APIs ask for the bytes.
+Update the membership in an open fixture transaction, release the bodies
+and require PostgreSQL to show two distinct API sessions waiting on that
+transaction in the membership query. Keep the one-second lock timeout.
+
+1. Roll back the change. Both replies must identify an exact replay with
+   the original bytes and incarnation. Compare all rows with the state
+   before the transaction.
+2. Repeat the two uploads and commit the change. Both replies must be
+   complete HTTP 403 scope denials. Compare all rows with the fixture’s
+   view after its update and before the bodies were released.
+
+The original post-commit checks for both projects still follow. These four
+additional requests exercise publication authorization outside the timed
+workload. They do not explain the earlier missing replay response.
+
+The [100.71-second run](server-read-api/evidence/dcf5a8b72242488f90b3cae40e87d796/contracts.stdout)
+observed two blocked API sessions in each trial. Both exact replays succeeded
+on rollback and both were denied on commit. All 34 table hashes matched
+the expected state in each trial. The run verified 350 claims, 60,000
+scheduled responses and all six post-commit checks on each connection.
+The [publication run](server-read-api/evidence/384467f7e43747c38e310cb49fac8ed0/result.json)
+passed in 14.53 seconds on the same 270 inputs. Both labs verified cleanup.
+These results cover a shared live database after API replacement. The
+restored database stayed inactive.
+
 ### Thirty-minute HTTP result
 
 The [sustained run](server-read-api/evidence/090def44419747fa9195139effffc2b5/contracts.stdout)
