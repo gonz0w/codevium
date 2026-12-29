@@ -25,4 +25,6 @@ regexes = [
     '''^\s*integration_test\.go:746: snapshot bracket ns 35000305665/35001287791, dispatch/completion/restored by key: 2385169/32579536/true(?: [0-9]+/[0-9]+/true){39}(?: [0-9]+/[0-9]+/false){80}\s*$''',
     # Run dcf5a8b7: monotonic nanoseconds and boolean membership only.
     '''^\s*integration_test\.go:746: snapshot bracket ns 35000065979/35000727487, dispatch/completion/restored by key: 2402572/17565970/true(?: [0-9]+/[0-9]+/true){39}(?: [0-9]+/[0-9]+/false){80}\s*$''',
+    # Run f2b3f955: monotonic nanoseconds and boolean membership only.
+    '''^\s*integration_test\.go:746: snapshot bracket ns 35000026706/35000606164, dispatch/completion/restored by key: 2086584/14172546/true(?: [0-9]+/[0-9]+/true){39}(?: [0-9]+/[0-9]+/false){80}\s*$''',
 ]

@@ -16,13 +16,13 @@ import (
 
 // The server starts reading the body only after the first authorization
 // transaction has released its locks. Hold the body at that boundary.
-type pendingReplay struct {
+type pendingUpload struct {
 	transport http.RoundTripper
 	ready     chan struct{}
 	release   <-chan struct{}
 }
 
-func (p pendingReplay) RoundTrip(r *http.Request) (*http.Response, error) {
+func (p pendingUpload) RoundTrip(r *http.Request) (*http.Response, error) {
 	trace := &httptrace.ClientTrace{Got100Continue: func() {
 		close(p.ready)
 		select {
@@ -37,7 +37,7 @@ func (p pendingReplay) RoundTrip(r *http.Request) (*http.Response, error) {
 
 // Both API processes must be waiting on this transaction's membership
 // update at the same time. An unrelated wait or a late request cannot count.
-func waitForMembershipReplays(t *testing.T, ctx context.Context, tx pgx.Tx) {
+func waitForMembershipUploads(t *testing.T, ctx context.Context, tx pgx.Tx, want int) int {
 	t.Helper()
 	for until := time.Now().Add(700 * time.Millisecond); time.Now().Before(until); {
 		if _, err := tx.Exec(ctx, "SELECT pg_stat_clear_snapshot()"); err != nil {
@@ -52,15 +52,16 @@ func waitForMembershipReplays(t *testing.T, ctx context.Context, tx pgx.Tx) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if waiting == 2 {
-			return
+		if waiting == want {
+			return waiting
 		}
-		if waiting > 2 {
+		if waiting > want {
 			t.Fatal("unexpected membership waiters", waiting)
 		}
 		time.Sleep(5 * time.Millisecond)
 	}
-	t.Fatal("both replays did not wait on the pending membership change")
+	t.Fatal("not all uploads waited on the pending membership change")
+	return 0
 }
 
 func replayDecision(r uploadResult, a contentTarget, commit bool) bool {
@@ -70,14 +71,42 @@ func replayDecision(r uploadResult, a contentTarget, commit bool) bool {
 	return r.err == nil && r.status == 200 && r.replayed == "true" && r.incarnation == a.inc && bytes.Equal(r.body, a.response)
 }
 
+// Use never-published keys and distinct content so a denied fresh PUT
+// cannot be mistaken for an expired replay or a deduplicated blob.
+func freshUploads(t *testing.T, ctx context.Context, db *pgx.Conn, a contentTarget, actor string) [2]contentTarget {
+	t.Helper()
+	expires := databaseClock(t, ctx, db).Unix() + 40
+	var fresh [2]contentTarget
+	for i := range fresh {
+		body := bytes.Repeat([]byte{byte(0x40 + i)}, 8192)
+		x := contentTarget{project: a.project, inc: a.inc, key: turnID(1800005 + i), body: body, id: oracleBlobID(body), expiry: expires}
+		var available bool
+		err := db.QueryRow(ctx, `SELECT NOT EXISTS (SELECT FROM codevium.requests WHERE project_id=$1 AND principal_id=$2 AND request_id=$3)
+   AND NOT EXISTS (SELECT FROM codevium.blobs WHERE project_id=$1 AND id=$4)
+   AND EXISTS (SELECT FROM codevium.project_usage WHERE project_id=$1 AND limit_bytes-used_bytes-reserved_bytes >= $5)`, x.project, actor, x.key, x.id, len(fresh)*len(body)).Scan(&available)
+		if err != nil || !available {
+			t.Fatal("fresh upload precondition failed", err)
+		}
+		fresh[i] = x
+	}
+	if fresh[0].key == fresh[1].key || fresh[0].id == fresh[1].id {
+		t.Fatal("duplicate fresh upload")
+	}
+	return fresh
+}
+
 func pendingRevocation(t *testing.T, ctx context.Context, db *pgx.Conn, clients [2]*http.Client, endpoints [2]string, actor string, a contentTarget, commit bool) {
 	t.Helper()
 	// Rollback must restore the pre-update state. For commit, the expected
 	// state includes only the membership change, captured before releasing
-	// either body to publication.
+	// any body to publication.
 	var expected map[string][32]byte
+	targets := []contentTarget{a, a}
 	if !commit {
 		expected = replayState(t, ctx, db)
+	} else {
+		fresh := freshUploads(t, ctx, db, a, actor)
+		targets = append(targets, fresh[:]...)
 	}
 	tx, err := db.Begin(ctx)
 	if err != nil {
@@ -89,14 +118,21 @@ func pendingRevocation(t *testing.T, ctx context.Context, db *pgx.Conn, clients 
 	release := make(chan struct{})
 	resume := sync.OnceFunc(func() { close(release) })
 	defer resume()
-	var ready [2]chan struct{}
-	var replies [2]uploadResult
-	for i, address := range endpoints {
+	ready := make([]chan struct{}, len(targets))
+	replies := make([]uploadResult, len(targets))
+	for i, target := range targets {
+		endpoint := i % len(endpoints)
+		address := endpoints[endpoint]
 		ready[i] = make(chan struct{})
-		client := *clients[i]
-		client.Transport = pendingReplay{client.Transport, ready[i], release}
+		base := clients[endpoint]
+		if i >= len(endpoints) {
+			// The simultaneous fresh PUT needs its own HTTP/1.1 connection.
+			base = singleConnection(t, base)
+		}
+		client := *base
+		client.Transport = pendingUpload{client.Transport, ready[i], release}
 		group.Go(func() {
-			replies[i] = sendUpload(&client, address, a.project, a.id, a.key, a.inc, a.expiry, a.body)
+			replies[i] = sendUpload(&client, address, target.project, target.id, target.key, target.inc, target.expiry, target.body)
 		})
 	}
 	deadline, cancel := context.WithTimeout(ctx, 2*time.Second)
@@ -105,7 +141,7 @@ func pendingRevocation(t *testing.T, ctx context.Context, db *pgx.Conn, clients 
 		select {
 		case <-ch:
 		case <-deadline.Done():
-			t.Fatalf("endpoint %d did not authorize the body", i)
+			t.Fatalf("probe %d did not authorize the body", i)
 		}
 	}
 	tag, err := tx.Exec(ctx, "UPDATE codevium.memberships SET revoked=true,epoch=epoch+1 WHERE project_id=$1 AND principal_id=$2 AND NOT revoked", a.project, actor)
@@ -116,7 +152,7 @@ func pendingRevocation(t *testing.T, ctx context.Context, db *pgx.Conn, clients 
 		expected = snapshotRows(t, ctx, tx)
 	}
 	resume()
-	waitForMembershipReplays(t, ctx, tx)
+	blocked := waitForMembershipUploads(t, ctx, tx, len(targets))
 	if commit {
 		err = tx.Commit(ctx)
 	} else {
@@ -127,14 +163,23 @@ func pendingRevocation(t *testing.T, ctx context.Context, db *pgx.Conn, clients 
 	}
 	group.Wait()
 	for i, r := range replies {
-		if !replayDecision(r, a, commit) {
-			t.Fatalf("wrong replay result after commit=%t endpoint %d status %d", commit, i, r.status)
+		if !replayDecision(r, targets[i], commit) {
+			t.Fatalf("wrong upload result after commit=%t probe %d status %d", commit, i, r.status)
 		}
 	}
 	if !maps.Equal(expected, replayState(t, ctx, db)) {
 		t.Fatal("unexpected row change across pending revocation")
 	}
-	t.Logf("publication membership wait commit=%t, continued 2, blocked 2, verified 2, matched tables %d", commit, len(expected))
+	fresh := targets[len(endpoints):]
+	if len(fresh) > 0 {
+		now := databaseClock(t, ctx, db).Unix()
+		for _, target := range fresh {
+			if now >= target.expiry {
+				t.Fatal("fresh upload deadline elapsed")
+			}
+		}
+	}
+	t.Logf("publication membership wait commit=%t, continued %d, blocked %d, verified %d, fresh %d, matched tables %d", commit, len(ready), blocked, len(replies), len(fresh), len(expected))
 }
 
 func TestReplayDecisionRequiresOriginalReplyAfterRollback(t *testing.T) {

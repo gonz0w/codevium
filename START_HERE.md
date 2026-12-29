@@ -42,7 +42,9 @@ verified all 120 keys through both live APIs after replacement. Both APIs enforc
 [project revocation](docs/implementation/production-server.md#project-revocation-after-api-replacement)
 on existing connections. [In-flight replays](docs/implementation/production-server.md#in-flight-replay-during-project-revocation)
 on both APIs waited for the membership decision and succeeded only after
-rollback. One scheduled replay had no HTTP status on the
+rollback. In the follow-up trial, two fresh uploads waited alongside
+both replays. Committing the revocation denied all four requests and left
+only the membership change. One scheduled replay had no HTTP status on the
 first run. The retry passed and the original cause remains unknown. Independent
 restore and sustained capacity remain open under
 [ADR 0016](docs/adr/0016-production-server-priority.md).
