@@ -35,22 +35,27 @@ func snapshotRows(t *testing.T, ctx context.Context, tx pgx.Tx) map[string][32]b
 	hashes := map[string][32]byte{}
 	for _, name := range names {
 		path := pgx.Identifier{"codevium", name}.Sanitize()
-		rows, err := tx.Query(ctx, `SELECT to_jsonb(r)::text COLLATE "C" FROM `+path+" r ORDER BY 1")
-		if err != nil {
-			t.Fatal(err)
-		}
-		h := sha256.New()
-		for rows.Next() {
-			raw := rows.RawValues()[0]
-			fmt.Fprintf(h, "%d:", len(raw))
-			h.Write(raw)
-		}
-		if rows.Err() != nil {
-			t.Fatal(rows.Err())
-		}
-		hashes[name] = [32]byte(h.Sum(nil))
+		hashes[name] = snapshotHash(t, ctx, tx, `SELECT to_jsonb(r)::text COLLATE "C" FROM `+path+" r ORDER BY 1")
 	}
 	return hashes
+}
+
+func snapshotHash(t *testing.T, ctx context.Context, tx pgx.Tx, query string, args ...any) [32]byte {
+	t.Helper()
+	rows, err := tx.Query(ctx, query, args...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := sha256.New()
+	for rows.Next() {
+		raw := rows.RawValues()[0]
+		fmt.Fprintf(h, "%d:", len(raw))
+		h.Write(raw)
+	}
+	if rows.Err() != nil {
+		t.Fatal(rows.Err())
+	}
+	return [32]byte(h.Sum(nil))
 }
 
 func restoreDuringLoad(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *pgx.ConnConfig, owner contractOwner, api DatabaseConfig, cert *x509.Certificate, actor, project string, start time.Time) snapshotCut {

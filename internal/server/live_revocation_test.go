@@ -66,8 +66,8 @@ func verifyLiveRevocation(t *testing.T, ctx context.Context, db *pgx.Conn, base 
 			t.Fatalf("missing pre-revocation receipt on endpoint %d", i)
 		}
 	}
-	pendingRevocation(t, ctx, db, clients, endpoints, actor, a, false)
-	pendingRevocation(t, ctx, db, clients, endpoints, actor, a, true)
+	pendingRevocation(t, ctx, db, clients, endpoints, actor, a, b, false)
+	pendingRevocation(t, ctx, db, clients, endpoints, actor, a, b, true)
 	before := replayState(t, ctx, db)
 	for i, address := range endpoints {
 		client := clients[i]
