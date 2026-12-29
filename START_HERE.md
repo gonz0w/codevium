@@ -44,7 +44,9 @@ on existing connections. [In-flight replays](docs/implementation/production-serv
 on both APIs waited for the membership decision and succeeded only after
 rollback. In the follow-up trial, two fresh uploads waited alongside
 both replays. Committing the revocation denied all four requests and left
-only the membership change. One scheduled replay had no HTTP status on the
+only the membership change. In a [separate trial](docs/implementation/production-server.md#independent-progress-during-the-membership-wait),
+project B committed in 5.725 ms while all four project A requests waited.
+One scheduled replay had no HTTP status on the
 first run. The retry passed and the original cause remains unknown. Independent
 restore and sustained capacity remain open under
 [ADR 0016](docs/adr/0016-production-server-priority.md).

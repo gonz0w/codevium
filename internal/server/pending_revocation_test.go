@@ -7,6 +7,7 @@ import (
 	"maps"
 	"net/http"
 	"net/http/httptrace"
+	"slices"
 	"sync"
 	"testing"
 	"time"
@@ -37,31 +38,31 @@ func (p pendingUpload) RoundTrip(r *http.Request) (*http.Response, error) {
 
 // Both API processes must be waiting on this transaction's membership
 // update at the same time. An unrelated wait or a late request cannot count.
-func waitForMembershipUploads(t *testing.T, ctx context.Context, tx pgx.Tx, want int) int {
+func waitForMembershipUploads(t *testing.T, ctx context.Context, tx pgx.Tx, want int) []int32 {
 	t.Helper()
 	for until := time.Now().Add(700 * time.Millisecond); time.Now().Before(until); {
 		if _, err := tx.Exec(ctx, "SELECT pg_stat_clear_snapshot()"); err != nil {
 			t.Fatal(err)
 		}
-		var waiting int
-		err := tx.QueryRow(ctx, `SELECT count(DISTINCT pid) FROM pg_stat_activity
+		var waiting []int32
+		err := tx.QueryRow(ctx, `SELECT ARRAY(SELECT DISTINCT pid FROM pg_stat_activity
  WHERE datname=current_database() AND application_name='codevium-api'
  AND usename='codevium_api' AND state='active' AND wait_event_type='Lock'
  AND query LIKE '%FROM codevium.memberships%FOR SHARE%'
- AND pg_backend_pid()=ANY(pg_blocking_pids(pid))`).Scan(&waiting)
+ AND pg_backend_pid()=ANY(pg_blocking_pids(pid)) ORDER BY pid)`).Scan(&waiting)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if waiting == want {
+		if len(waiting) == want {
 			return waiting
 		}
-		if waiting > want {
+		if len(waiting) > want {
 			t.Fatal("unexpected membership waiters", waiting)
 		}
 		time.Sleep(5 * time.Millisecond)
 	}
 	t.Fatal("not all uploads waited on the pending membership change")
-	return 0
+	return nil
 }
 
 func replayDecision(r uploadResult, a contentTarget, commit bool) bool {
@@ -95,11 +96,11 @@ func freshUploads(t *testing.T, ctx context.Context, db *pgx.Conn, a contentTarg
 	return fresh
 }
 
-func pendingRevocation(t *testing.T, ctx context.Context, db *pgx.Conn, clients [2]*http.Client, endpoints [2]string, actor string, a contentTarget, commit bool) {
+func pendingRevocation(t *testing.T, ctx context.Context, db *pgx.Conn, clients [2]*http.Client, endpoints [2]string, actor string, a, b contentTarget, commit bool) {
 	t.Helper()
 	// Rollback must restore the pre-update state. For commit, the expected
-	// state includes only the membership change, captured before releasing
-	// any body to publication.
+	// initial snapshot includes the membership change. Only the independently
+	// verified project B receipt may be added while project A waits.
 	var expected map[string][32]byte
 	targets := []contentTarget{a, a}
 	if !commit {
@@ -152,8 +153,15 @@ func pendingRevocation(t *testing.T, ctx context.Context, db *pgx.Conn, clients 
 		expected = snapshotRows(t, ctx, tx)
 	}
 	resume()
+	var elapsed time.Duration
 	blocked := waitForMembershipUploads(t, ctx, tx, len(targets))
 	if commit {
+		// Reuse one blocked request key in the other project, with B's
+		// existing bytes. Neither the blob nor the charge may change.
+		elapsed = publishWhileBlocked(t, ctx, tx, clients, endpoints, actor, b, targets[len(endpoints)], expected)
+		if !slices.Equal(blocked, waitForMembershipUploads(t, ctx, tx, len(targets))) {
+			t.Fatal("membership waiters changed during project B publication")
+		}
 		err = tx.Commit(ctx)
 	} else {
 		err = tx.Rollback(ctx)
@@ -178,8 +186,9 @@ func pendingRevocation(t *testing.T, ctx context.Context, db *pgx.Conn, clients 
 				t.Fatal("fresh upload deadline elapsed")
 			}
 		}
+		t.Logf("project B committed during revocation in %d us, peer receipt verified, same waiters %d, new receipts 1, charged bytes 0", elapsed.Microseconds(), len(blocked))
 	}
-	t.Logf("publication membership wait commit=%t, continued %d, blocked %d, verified %d, fresh %d, matched tables %d", commit, len(ready), blocked, len(replies), len(fresh), len(expected))
+	t.Logf("publication membership wait commit=%t, continued %d, blocked %d, verified %d, fresh %d, matched tables %d", commit, len(ready), len(blocked), len(replies), len(fresh), len(expected))
 }
 
 func TestReplayDecisionRequiresOriginalReplyAfterRollback(t *testing.T) {

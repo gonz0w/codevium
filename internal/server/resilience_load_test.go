@@ -286,7 +286,7 @@ func qualifyLocalRestore(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *p
 	checkWindow(t, results[15000:45000], 15000)
 	checkWindow(t, results[45000:], 45000)
 	var live int
-	if err := db.QueryRow(ctx, "SELECT count(*) FROM codevium.requests WHERE principal_id=$1 AND status=200", actor).Scan(&live); err != nil || live != 125 || live <= restored.total {
+	if err := db.QueryRow(ctx, "SELECT count(*) FROM codevium.requests WHERE principal_id=$1 AND status=200", actor).Scan(&live); err != nil || live != 126 || live <= restored.total {
 		t.Fatal("snapshot cut or final durable write count", restored.total, live, err)
 	}
 	if !t.Failed() {
