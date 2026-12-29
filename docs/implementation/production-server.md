@@ -912,24 +912,43 @@ Concurrent revocation, off-host activation and sustained capacity remain open.
 ### In-flight replay during project revocation
 
 The [pending revocation fixture](../../internal/server/pending_revocation_test.go)
-extends BS-T01, BS-T02 and BS-T08 after drain. On the same two warmed
-connections, submit project A’s original PUT with `Expect: 100-continue`.
-The server first checks membership and releases the transaction before
-reading the body. Pause both clients when the APIs ask for the bytes.
-Update the membership in an open fixture transaction, release the bodies
-and require PostgreSQL to show two distinct API sessions waiting on that
-transaction in the membership query. Keep the one-second lock timeout.
+extends BS-T01, BS-T02 and BS-T08 after drain. The surviving API and its
+replacement each receive project A’s original PUT on a warmed connection.
+With `Expect: 100-continue`, the client can pause after the server checks
+membership and releases its first transaction, before sending the body.
 
-1. Roll back the change. Both replies must identify an exact replay with
-   the original bytes and incarnation. Compare all rows with the state
+In each trial, wait for every API response of HTTP 100 Continue. Update
+the membership in an open fixture transaction and release the bodies.
+Before deciding the transaction, require PostgreSQL to show a distinct
+API session per upload waiting on that transaction in the membership
+query. Keep the one-second lock timeout.
+
+1. **Rollback** — Send two replays. Both must return the original bytes
+   and incarnation with the replay flag. Compare all rows with the state
    before the transaction.
-2. Repeat the two uploads and commit the change. Both replies must be
-   complete HTTP 403 scope denials. Compare all rows with the fixture’s
-   view after its update and before the bodies were released.
+2. **Commit** — Alongside both replays, send one fresh PUT per API over
+   a separate connection. Check that the two request keys and two 8 KiB
+   blobs are distinct and absent from the project, with quota for both.
+   All four requests must return complete HTTP 403 scope denials before
+   the fresh requests expire according to PostgreSQL. Compare all rows
+   with the fixture’s view after its update and before releasing the
+   bodies. Only the membership change may persist.
 
-The original post-commit checks for both projects still follow. These four
-additional requests exercise publication authorization outside the timed
-workload. They do not explain the earlier missing replay response.
+The original post-commit checks for both projects still follow on the
+warmed connections. These probes run outside the timed workload. They
+do not explain the earlier missing replay response.
+
+The [100.72-second resilience run](server-read-api/evidence/f2b3f955b6a94ef987ae6e20cdeaf035/contracts.stdout)
+observed two blocked sessions on rollback and four on commit. Both fresh
+uploads and both replays were denied on commit. All 34 table hashes matched
+in each trial. The other project remained readable and replayable through
+both APIs. All 60,000 scheduled responses and 350 worker claims passed.
+The [publication and recovery run](server-read-api/evidence/95f48ed1f24e4bcab21fb3ae54121cec/result.json)
+passed in 14.84 seconds on the same 272 inputs. Both labs verified cleanup.
+The trials used a shared live PostgreSQL instance on Linux ARM64. Independent
+restore and sustained capacity remain open.
+
+#### Earlier replay-only trials
 
 The [100.71-second run](server-read-api/evidence/dcf5a8b72242488f90b3cae40e87d796/contracts.stdout)
 observed two blocked API sessions in each trial. Both exact replays succeeded
