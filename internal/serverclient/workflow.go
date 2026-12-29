@@ -15,15 +15,20 @@ import (
 // CommandUnresolved retains the caller's original identity after dispatch.
 // It is not rollback, retry permission, or evidence of a new/current lease.
 type CommandUnresolved struct {
-	RequestID string
-	Action    string
+	RequestID  string
+	Action     string
+	diagnostic string
 }
 
 func (e *CommandUnresolved) Error() string {
 	if e.Action == "inspect" {
 		return "inspection response unverified; no mutation receipt is created"
 	}
-	return "command outcome unresolved; query the original receipt " + e.RequestID
+	message := "command outcome unresolved; query the original receipt " + e.RequestID
+	if e.diagnostic != "" {
+		return "publication " + e.diagnostic + ": " + message
+	}
+	return message
 }
 
 type CommandResult struct {
@@ -63,20 +68,48 @@ func (c *Client) WorkflowCommand(ctx context.Context, project string, body []byt
 	r.Header.Set("Content-Type", "application/json")
 	response, err := c.http.Do(r)
 	if err != nil {
-		return result, &CommandUnresolved{command.RequestID, command.Action}
+		return result, unresolvedWorkflow(command, nil, err)
 	}
 	defer response.Body.Close()
 	b, current, headers, err := readResponse(response, "application/json", wire.MaxResponse)
 	if err != nil || len(headers.Values("Codevium-Replayed")) != 1 || headers.Get("Codevium-Replayed") != "true" && headers.Get("Codevium-Replayed") != "false" {
-		return result, &CommandUnresolved{command.RequestID, command.Action}
+		return result, unresolvedWorkflow(command, response, ctx.Err())
 	}
 	var reply wire.Response
 	_, normalizedErr := wire.Normalize(b)
 	replayed := headers.Get("Codevium-Replayed") == "true"
 	if normalizedErr != nil || source.DecodeCanonical(b, &reply) != nil || reply.Schema != "codevium.responses/v1" || reply.Category != "ok" || reply.RequestID != command.RequestID || reply.Incarnation != *command.Incarnation || reply.NextAction != nil || reply.Reason != nil || reply.Versions.Objective < 0 || reply.Versions.Task < 0 || !replayed && current != *command.Incarnation || command.Action == "inspect" && replayed {
-		return result, &CommandUnresolved{command.RequestID, command.Action}
+		return result, unresolvedWorkflow(command, response, nil)
 	}
 	return CommandResult{command.Action, current, replayed, reply}, nil
+}
+
+// Keep the private recovery error intact. Diagnostic labels never contain
+// response bytes, transport text, request fields or a suggested retry.
+func unresolvedWorkflow(c wire.Command, response *http.Response, err error) error {
+	unresolved := &CommandUnresolved{RequestID: c.RequestID, Action: c.Action}
+	if c.Action != "publish-revision" {
+		return unresolved
+	}
+	label := "invalid-response"
+	switch {
+	case errors.Is(err, context.Canceled):
+		label = "canceled"
+	case errors.Is(err, context.DeadlineExceeded):
+		label = "deadline"
+	case response == nil:
+		label = "transport"
+	case response.StatusCode == http.StatusTooManyRequests:
+		label = "http-overloaded"
+	case response.StatusCode >= 400 && response.StatusCode < 500:
+		label = "http-client-error"
+	case response.StatusCode >= 500 && response.StatusCode < 600:
+		label = "http-server-error"
+	case response.StatusCode != http.StatusOK:
+		label = "http-other"
+	}
+	unresolved.diagnostic = label
+	return unresolved
 }
 
 // PrepareWorkflowCommand serializes a fully specified saved envelope in the

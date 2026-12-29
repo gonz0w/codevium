@@ -254,12 +254,17 @@ class NativeServerEvidence(unittest.TestCase):
 
     def test_pending_revocation_matches_publication_inputs(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
-        loss = archive / 'dcf5a8b72242488f90b3cae40e87d796'
-        publication = archive / '384467f7e43747c38e310cb49fac8ed0'
-        self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
-        for run in (loss, publication):
-            self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
-        SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+        pairs = [
+            ('dcf5a8b72242488f90b3cae40e87d796', '384467f7e43747c38e310cb49fac8ed0'),
+            ('00d26535632747709cec0715a09675be', '1d85c3693b5245c0930f00331ca6681d'),
+        ]
+        for loss_id, publication_id in pairs:
+            with self.subTest(loss=loss_id):
+                loss, publication = archive / loss_id, archive / publication_id
+                self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
+                for run in (loss, publication):
+                    self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
+                SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
 
     def test_live_revocation_matches_publication_and_preserves_first_failure(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'

@@ -941,6 +941,13 @@ passed in 14.53 seconds on the same 270 inputs. Both labs verified cleanup.
 These results cover a shared live database after API replacement. The
 restored database stayed inactive.
 
+After integrating the [publication diagnostics](publication-diagnostics.md),
+the [100.64-second resilience run](server-read-api/evidence/00d26535632747709cec0715a09675be/contracts.stdout)
+again verified both waiting replays for each membership decision, all 34
+tables, 350 claims and 60,000 scheduled responses. The
+[publication check](server-read-api/evidence/1d85c3693b5245c0930f00331ca6681d/result.json)
+passed in 14.11 seconds on the same 272 inputs. Both labs verified cleanup.
+
 ### Thirty-minute HTTP result
 
 The [sustained run](server-read-api/evidence/090def44419747fa9195139effffc2b5/contracts.stdout)
