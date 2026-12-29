@@ -274,3 +274,13 @@ was 122.686 ms and maximum wait was 6.271 ms. These maxima do not
 establish the cause. CI stopped before PostgreSQL. The [qualification
 inventory](../milestones/M2-local-kernel/qualification-blockers.json)
 retains this eighth blocker across input changes and later passing runs.
+
+### Sampling gap during local project revocation verification
+
+The [local product matrix](native-scenario-failures/failed-qualification-ff390460a48045d5.json)
+on `ab1ce83` completed all 30 normal schedules. Only seed 17,
+repetition 9 failed. The maximum sample gap was 54.307 ms against the
+50 ms limit. Maximum observer wait was 51.134 ms and maximum observer
+work was 5.771 ms. These measurements do not establish the cause.
+Both owned cleanup counters were zero. The [qualification inventory](../milestones/M2-local-kernel/qualification-blockers.json)
+retains the ninth blocker across input changes and later passing runs.

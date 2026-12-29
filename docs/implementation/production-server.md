@@ -868,6 +868,47 @@ the [publication refresh](server-read-api/evidence/868b3f8c2ad64dbfad02dd4635cf4
 passed in 15.72 seconds with verified cleanup. Only the input inventory
 in `tools/product-check.py` changed among the 268 lab inputs.
 
+### Project revocation after API replacement
+
+For BS-T01, BS-T02 and BS-T08, the [revocation check](../../internal/server/live_revocation_test.go)
+opens one mTLS connection to each live API after the scheduled workload
+and replay checks finish. Both must return project A’s committed seed
+receipt. The disposable fixture then revokes that principal’s membership
+in A and increments its epoch in a single committed update. Each client
+allows only one TCP dial across all seven requests. A reconnect fails the test.
+
+On each existing connection, repeat A’s original PUT, query its receipt
+and read its content. Require HTTP 403 and the complete `scope-rejected`
+response with no replay or incarnation header. Repeat the three operations
+in project B using the same principal and request key. Require the original
+B reply, committed receipt and distinct content. Compare all application
+table hashes across the twelve requests following the membership change.
+
+The [first run](server-read-api/evidence/839ea7a4afc043c1b6c129416b530c4c/contracts.stdout)
+failed despite passing the revocation probes. In the final 30-second window,
+one scheduled replay returned no HTTP status (`replay/0`). The trace cannot
+identify its endpoint, arrival or cause. The next fixture records the arrival,
+endpoint role and underlying error type for this failure without logging URLs
+or changing which failures permit a retry. The missing response remains
+unresolved and blocks a claim of reliable replay under load.
+
+The [102.40-second retry](server-read-api/evidence/24275048a3c745279c5a171b19a3136e/contracts.stdout)
+verified both initial receipts, six denials and six successes over the two
+connections. All 34 tables matched. The run verified 350 claims, all 60,000
+scheduled responses, 240 exact replays and 240 conflicts. The
+[publication check](server-read-api/evidence/2bf231ccf32f4c45ba87fd231c7512b1/result.json)
+passed in 15.77 seconds with the same 269 inputs. Cleanup was verified
+for all three runs.
+
+After recording the [local sampling gap](native-resources.md#sampling-gap-during-local-project-revocation-verification),
+the [publication refresh](server-read-api/evidence/d8a2e2da37fe4c8eb5dbef125ccc80d7/result.json)
+passed in 15.55 seconds with verified cleanup. Only the input inventory in
+`tools/product-check.py` changed among the 269 lab inputs.
+
+The two processes share a live database. This fixture exercises a committed
+membership change after drain. It leaves the restored database inactive.
+Concurrent revocation, off-host activation and sustained capacity remain open.
+
 ### Thirty-minute HTTP result
 
 The [sustained run](server-read-api/evidence/090def44419747fa9195139effffc2b5/contracts.stdout)

@@ -432,6 +432,10 @@ def require_snapshot_writes(stdout, total):
             or not 0 < int(replay[0][0]) < 120 or int(replay[0][1]) != present
             or tables != [replay[0][2]] or int(tables[0]) < 34):
         raise ValueError('inconsistent post-drain replay proof')
+    live = re.findall(r'live revocation survivor/replacement warm receipts 1/1, '
+                      r'denied 3/3, allowed 3/3, unchanged tables (\d+)$', stdout, re.MULTILINE)
+    if stdout.count('live revocation survivor/replacement') != 1 or live != tables:
+        raise ValueError('missing or inconsistent live revocation proof')
 
 
 def require_test_pass(stdout, test, *, scheduled=True):
