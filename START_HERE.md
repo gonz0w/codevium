@@ -40,7 +40,9 @@ verified restored charges for 10 new blobs and live charges for all 90.
 The [replay check](docs/implementation/production-server.md#replay-after-api-replacement)
 verified all 120 keys through both live APIs after replacement. Both APIs enforced
 [project revocation](docs/implementation/production-server.md#project-revocation-after-api-replacement)
-on existing connections. One scheduled replay had no HTTP status on the
+on existing connections. [In-flight replays](docs/implementation/production-server.md#in-flight-replay-during-project-revocation)
+on both APIs waited for the membership decision and succeeded only after
+rollback. One scheduled replay had no HTTP status on the
 first run. The retry passed and the original cause remains unknown. Independent
 restore and sustained capacity remain open under
 [ADR 0016](docs/adr/0016-production-server-priority.md).

@@ -436,6 +436,11 @@ def require_snapshot_writes(stdout, total):
                       r'denied 3/3, allowed 3/3, unchanged tables (\d+)$', stdout, re.MULTILINE)
     if stdout.count('live revocation survivor/replacement') != 1 or live != tables:
         raise ValueError('missing or inconsistent live revocation proof')
+    waits = re.findall(r'publication membership wait commit=(false|true), continued 2, '
+                       r'blocked 2, verified 2, matched tables (\d+)$', stdout, re.MULTILINE)
+    if (stdout.count('publication membership wait') != 2
+            or waits != [('false', tables[0]), ('true', tables[0])]):
+        raise ValueError('missing or inconsistent publication membership waits')
 
 
 def require_test_pass(stdout, test, *, scheduled=True):
