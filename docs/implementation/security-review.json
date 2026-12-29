@@ -150,7 +150,7 @@
     "internal/server/local_poc.go": "f3a25b29ded7a594799b74dec7244843bef70043cae2fa0579904f23d7ebdc22",
     "internal/server/local_poc_test.go": "fae023b105def91babfb1641d3a7db669748b3a991f6e663a1ae59c013f4e5de",
     "internal/server/lock_expiry_integration_test.go": "68098eb9e688d1f0dabbd6c2d3a6b0528c20ba17b99c9029f652dc4f07a4e43e",
-    "internal/server/pending_revocation_test.go": "e5290abe4ece40775a3515cc9effe424bc72633fa48f845e030785babe709dc8",
+    "internal/server/pending_revocation_test.go": "a1a8297ee0160348b0849b65f1cddf2daf386acd34565e4f01b34ae226a1ce1a",
     "internal/server/project_admin_integration_test.go": "b5928124d0a9d8536e5b7dd0c60835475e22cd8776843041407d26a4120817b0",
     "internal/server/publication.go": "a4c748c71751a94c3e3a133e271cd12dfc9881a4248140297fd87fa494489765",
     "internal/server/publication_diagnostic_test.go": "d6a750dd374b8e83c2f224119b60e45de93e06d125555d6e70d701a04c47b04b",
@@ -347,10 +347,10 @@
     "tools/product-check.py": "df4bda3b98c7d86ded74f4b5b03290a71a57af09635ca01e7139a2a0c62a1cf4",
     "tools/qualification-audit.py": "009279913c41211ab7e71011572dc2639f0caf115a8a90fb87accd757f6fef8c",
     "tools/scan-product.py": "58403539bd04773c8888b92577e18c78c4dabb9ae0d945fb4ec5d385d3fdbc90",
-    "tools/server-contracts.py": "eca8374abe3e1aee9072cdad91b05042c75bd8ca8f9d11de51a956482bab48e3",
+    "tools/server-contracts.py": "148dbbc58490e0331b5b4a313a95c3ef021941ea6e51b8f6ee6beb6321c0f3ac",
     "tools/tests/test_native_resource.py": "4a611bd2cba103f1a95a8c4c492b52805c7545f631e0b3a30a20e0253424bc1e",
     "tools/tests/test_qualification.py": "7ba3bdf95294d2edc1004d6c71931f4258d6e01e88eb77cb738adc05d47079ca",
-    "tools/tests/test_server_contracts.py": "b382b2f5a31d1fd3030e1ba53df908d0c91f1df419542f651f9a85b6c29edb73"
+    "tools/tests/test_server_contracts.py": "f75192ad52ab20851f7a5e8c21647989f62677729edcd863489d92b7e84372e4"
   },
   "scanner_build": [
     "\tpath\tgolang.org/x/vuln/cmd/govulncheck",
