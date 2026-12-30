@@ -169,7 +169,7 @@ class NativeServerEvidence(unittest.TestCase):
                    'post-drain survivor/replacement exact 120/120 conflicts 120/120, '
                    'expired at start 72, snapshot keys 40, unchanged tables 34',
                    'publication membership wait commit=false, continued 2, blocked 2, verified 2, fresh 0, matched tables 34',
-                   'project B committed during revocation in 12500 us, peer receipt verified, same waiters 4, new receipts 1, charged bytes 0',
+                   'project B committed during revocation in 12500 us, authorized 2, fresh 1, replays 1, reads verified 2, same waiters 4, new receipts 1, charged bytes 0',
                    'publication membership wait commit=true, continued 4, blocked 4, verified 4, fresh 2, matched tables 34',
                    'live revocation survivor/replacement warm receipts 1/1, '
                    'denied 3/3, allowed 3/3, unchanged tables 34',
@@ -182,6 +182,8 @@ class NativeServerEvidence(unittest.TestCase):
         for invalid in ('', progress + '\n' + progress, progress.replace('12500', '0'),
                         progress.replace('12500', '1000001'), progress.replace('verified', 'unknown'),
                         progress.replace('waiters 4', 'waiters 3'), progress.replace('receipts 1', 'receipts 2'),
+                        progress.replace('authorized 2', 'authorized 1'), progress.replace('fresh 1', 'fresh 2'),
+                        progress.replace('replays 1', 'replays 0'), progress.replace('verified 2', 'verified 1'),
                         progress.replace('bytes 0', 'bytes 8192')):
             with self.assertRaisesRegex(ValueError, 'project B progress'):
                 SERVER.require_test_pass(proof.replace(progress, invalid), case)
@@ -271,27 +273,30 @@ class NativeServerEvidence(unittest.TestCase):
 
     def test_concurrent_project_progress_matches_publication_inputs(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
-        loss = archive / '9ff540155a4b4d48a4d2ea4cfae03d75'
-        publication = archive / '7891b9b794cc4802ac9d93637a67af98'
+        loss = archive / '4f3cf50845654179ba339213071d1d72'
+        publication = archive / 'fe38bb5173e642aaa7052d5cca3d00ef'
         self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
         for run, case in ((loss, 'TestPostgresResilienceAPI'),
                           (publication, 'TestPostgresMultiProcessPublicationRecoveryAPI')):
             self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
             SERVER.require_test_pass((run / 'contracts.stdout').read_text(), case)
 
-    def test_fresh_revocation_alone_does_not_prove_concurrent_progress(self):
+    def test_earlier_progress_runs_do_not_prove_concurrent_duplicates(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
-        loss = archive / 'f2b3f955b6a94ef987ae6e20cdeaf035'
-        publication = archive / '95f48ed1f24e4bcab21fb3ae54121cec'
-        self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
-        for run, case in ((loss, 'TestPostgresResilienceAPI'),
-                          (publication, 'TestPostgresMultiProcessPublicationRecoveryAPI')):
-            self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
-            if run == loss:
+        pairs = [
+            ('9ff540155a4b4d48a4d2ea4cfae03d75', '7891b9b794cc4802ac9d93637a67af98'),
+            ('f2b3f955b6a94ef987ae6e20cdeaf035', '95f48ed1f24e4bcab21fb3ae54121cec'),
+        ]
+        for loss_id, publication_id in pairs:
+            with self.subTest(loss=loss_id):
+                loss, publication = archive / loss_id, archive / publication_id
+                self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
+                for run in (loss, publication):
+                    self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
                 with self.assertRaisesRegex(ValueError, 'project B progress'):
-                    SERVER.require_test_pass((run / 'contracts.stdout').read_text(), case)
-            else:
-                SERVER.require_test_pass((run / 'contracts.stdout').read_text(), case)
+                    SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+                SERVER.require_test_pass((publication / 'contracts.stdout').read_text(),
+                                         'TestPostgresMultiProcessPublicationRecoveryAPI')
 
     def test_replay_only_runs_do_not_establish_fresh_revocation(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'

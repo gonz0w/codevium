@@ -941,13 +941,15 @@ do not explain the earlier missing replay response.
 
 #### Independent progress during the membership wait
 
-For BS-T02, after observing all four blocked sessions, submit project B’s
-existing bytes to the surviving API using the same principal and one of
-the blocked fresh request keys. Require a new publication reply within
-one second, including connection setup. Read that exact committed receipt
-through the replacement and directly from PostgreSQL before committing
-the revocation. Check that the same four database sessions still wait on
-the fixture transaction.
+For BS-T02, wait for all four project A sessions to block, then send
+identical project B PUTs to the surviving and replacement APIs. Use B’s
+existing bytes, the same principal and one of A’s blocked fresh request
+keys. Hold both bodies until both APIs send HTTP 100 Continue. Measure
+from connection setup through the second complete reply. Within one
+second, either API may commit first. The other must return an exact
+replay. Read the new receipt through both APIs and directly from
+PostgreSQL before committing the revocation. Require the same four
+database sessions to still be waiting on the fixture transaction.
 
 The [progress check](../../internal/server/project_progress_test.go)
 compares the earlier receipt inventory with every row except B’s new
@@ -955,14 +957,30 @@ receipt. It then includes that receipt in the final comparison of all
 tables. This adds one successful request to the previous 125, without
 changing blob storage, quota charges or the 60,000 scheduled arrivals.
 
-The [100.49-second resilience run](server-read-api/evidence/9ff540155a4b4d48a4d2ea4cfae03d75/contracts.stdout)
+The [100.57-second resilience run](server-read-api/evidence/4f3cf50845654179ba339213071d1d72/contracts.stdout)
+received both replies in 7.807 ms. One API committed and the other replayed.
+Both returned the same receipt on read while the same four sessions waited.
+All four project A uploads were denied after commit. All 34 tables matched,
+with 126 successful receipts and no additional charge. The run verified
+350 claims and 60,000 scheduled responses. The
+[publication and recovery run](server-read-api/evidence/fe38bb5173e642aaa7052d5cca3d00ef/result.json)
+passed in 14.72 seconds on the same 273 inputs. Both labs verified cleanup.
+These post-drain observations do not establish sustained latency.
+
+After the [rotation sampling failure](interrupted-resources.md) on
+`88680e4`, the revised qualification inventory added the failed report.
+Only `tools/product-check.py` changed among the 273 lab inputs.
+The [publication refresh](server-read-api/evidence/9f029e79017747508e87420199ce5359/result.json)
+on `4f9d668` passed in 14.02 seconds with verified cleanup. The concurrent
+PUT observation belongs to the original pair of runs.
+
+The earlier single-writer [100.49-second resilience run](server-read-api/evidence/9ff540155a4b4d48a4d2ea4cfae03d75/contracts.stdout)
 observed project B’s reply in 5.725 ms. The replacement read the receipt
 while the same four sessions waited. All 34 tables matched after revocation,
 including 126 successful receipts and no additional quota charge. The run
 verified 350 claims and all 60,000 scheduled responses. The
 [publication check](server-read-api/evidence/7891b9b794cc4802ac9d93637a67af98/result.json)
 passed in 14.80 seconds on the same 273 inputs. Both labs verified cleanup.
-This single post-drain observation does not establish sustained latency.
 
 #### Earlier fresh upload trial
 

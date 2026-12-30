@@ -46,6 +46,9 @@ rollback. In the follow-up trial, two fresh uploads waited alongside
 both replays. Committing the revocation denied all four requests and left
 only the membership change. In a [separate trial](docs/implementation/production-server.md#independent-progress-during-the-membership-wait),
 project B committed in 5.725 ms while all four project A requests waited.
+With identical PUTs staged on both APIs, project B then received one
+fresh reply and one exact replay in 7.807 ms while the same four sessions
+waited. Both APIs read the new receipt. The duplicate added no charge.
 One scheduled replay had no HTTP status on the
 first run. The retry passed and the original cause remains unknown. Independent
 restore and sustained capacity remain open under

@@ -559,7 +559,7 @@ def require_test_pass(stdout, test, *, scheduled=True):
                 or stdout.count('scheduled write acknowledgments') != 1):
             raise ValueError('missing or inconsistent peer write origins')
         require_snapshot_writes(stdout, int(snapshot[0][0]))
-        progress = re.findall(r'project B committed during revocation in (\d+) us, peer receipt verified, '
+        progress = re.findall(r'project B committed during revocation in (\d+) us, authorized 2, fresh 1, replays 1, reads verified 2, '
                               r'same waiters 4, new receipts 1, charged bytes 0$', stdout, re.MULTILINE)
         if (stdout.count('project B committed during revocation') != 1 or len(progress) != 1
                 or not 0 < int(progress[0]) <= 1_000_000 or snapshot[0][1] != '126'):

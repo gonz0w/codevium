@@ -69,7 +69,12 @@ func replayDecision(r uploadResult, a contentTarget, commit bool) bool {
 	if commit {
 		return scopeDenied(r)
 	}
-	return r.err == nil && r.status == 200 && r.replayed == "true" && r.incarnation == a.inc && bytes.Equal(r.body, a.response)
+	return exactReplay(r, a.inc, a.response)
+}
+
+func exactReplay(r uploadResult, incarnation string, response []byte) bool {
+	return r.err == nil && r.status == http.StatusOK && r.replayed == "true" &&
+		r.incarnation == incarnation && bytes.Equal(r.body, response)
 }
 
 // Use never-published keys and distinct content so a denied fresh PUT
@@ -96,29 +101,11 @@ func freshUploads(t *testing.T, ctx context.Context, db *pgx.Conn, a contentTarg
 	return fresh
 }
 
-func pendingRevocation(t *testing.T, ctx context.Context, db *pgx.Conn, clients [2]*http.Client, endpoints [2]string, actor string, a, b contentTarget, commit bool) {
+// Return only when every API has requested its body. The caller owns
+// release and must unblock the transports before waiting on the group.
+func stageUploads(t *testing.T, ctx context.Context, group *sync.WaitGroup, release <-chan struct{},
+	clients [2]*http.Client, endpoints [2]string, targets []contentTarget) []uploadResult {
 	t.Helper()
-	// Rollback must restore the pre-update state. For commit, the expected
-	// initial snapshot includes the membership change. Only the independently
-	// verified project B receipt may be added while project A waits.
-	var expected map[string][32]byte
-	targets := []contentTarget{a, a}
-	if !commit {
-		expected = replayState(t, ctx, db)
-	} else {
-		fresh := freshUploads(t, ctx, db, a, actor)
-		targets = append(targets, fresh[:]...)
-	}
-	tx, err := db.Begin(ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var group sync.WaitGroup
-	defer group.Wait()
-	defer rollback(tx)
-	release := make(chan struct{})
-	resume := sync.OnceFunc(func() { close(release) })
-	defer resume()
 	ready := make([]chan struct{}, len(targets))
 	replies := make([]uploadResult, len(targets))
 	for i, target := range targets {
@@ -145,6 +132,33 @@ func pendingRevocation(t *testing.T, ctx context.Context, db *pgx.Conn, clients 
 			t.Fatalf("probe %d did not authorize the body", i)
 		}
 	}
+	return replies
+}
+
+func pendingRevocation(t *testing.T, ctx context.Context, db *pgx.Conn, clients [2]*http.Client, endpoints [2]string, actor string, a, b contentTarget, commit bool) {
+	t.Helper()
+	// Rollback must restore the pre-update state. For commit, the expected
+	// initial snapshot includes the membership change. Only the independently
+	// verified project B receipt may be added while project A waits.
+	var expected map[string][32]byte
+	targets := []contentTarget{a, a}
+	if !commit {
+		expected = replayState(t, ctx, db)
+	} else {
+		fresh := freshUploads(t, ctx, db, a, actor)
+		targets = append(targets, fresh[:]...)
+	}
+	tx, err := db.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var group sync.WaitGroup
+	defer group.Wait()
+	defer rollback(tx)
+	release := make(chan struct{})
+	resume := sync.OnceFunc(func() { close(release) })
+	defer resume()
+	replies := stageUploads(t, ctx, &group, release, clients, endpoints, targets)
 	tag, err := tx.Exec(ctx, "UPDATE codevium.memberships SET revoked=true,epoch=epoch+1 WHERE project_id=$1 AND principal_id=$2 AND NOT revoked", a.project, actor)
 	if err != nil || tag.RowsAffected() != 1 {
 		t.Fatal("expected one membership revocation", err)
@@ -186,9 +200,9 @@ func pendingRevocation(t *testing.T, ctx context.Context, db *pgx.Conn, clients 
 				t.Fatal("fresh upload deadline elapsed")
 			}
 		}
-		t.Logf("project B committed during revocation in %d us, peer receipt verified, same waiters %d, new receipts 1, charged bytes 0", elapsed.Microseconds(), len(blocked))
+		t.Logf("project B committed during revocation in %d us, authorized 2, fresh 1, replays 1, reads verified 2, same waiters %d, new receipts 1, charged bytes 0", elapsed.Microseconds(), len(blocked))
 	}
-	t.Logf("publication membership wait commit=%t, continued %d, blocked %d, verified %d, fresh %d, matched tables %d", commit, len(ready), len(blocked), len(replies), len(fresh), len(expected))
+	t.Logf("publication membership wait commit=%t, continued %d, blocked %d, verified %d, fresh %d, matched tables %d", commit, len(targets), len(blocked), len(replies), len(fresh), len(expected))
 }
 
 func TestReplayDecisionRequiresOriginalReplyAfterRollback(t *testing.T) {

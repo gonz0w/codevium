@@ -1,5 +1,5 @@
 {
-  "reviewed_on": "2026-12-29",
+  "reviewed_on": "2026-12-30",
   "input_sha256": {
     ".go-version": "eb1d369c6cecb6ae3217b13669346d9dd0d76293741e613bd6cac689733fe4c0",
     "Makefile": "1af22c211cb6f13acb4fa6f8e6af348feab32bef72de49cc6924c667dd6659a6",
@@ -60,6 +60,7 @@
     "cmd/codevium-server/local_poc_test.go": "fd9eec66a3c798e09c0ebaa5bc4e052fa7bb8e4fb99fbab0b151633835e73486",
     "cmd/codevium-server/main.go": "a0ac157e739d2f863735969c98c174453543f2b37392261d1dfc56604869eed8",
     "cmd/codevium-vm-supervisor/main.go": "eac7812255cf791e17ba46998fe9b43f3455be9c3fcefe2b594a433bb23d72b2",
+    "docs/implementation/native-scenario-failures/failed-interrupted-31bdfedf23a2dbf9.json": "31bdfedf23a2dbf973c38d3fa0742ae789efba614faca6128236b1c458c89523",
     "docs/implementation/native-scenario-failures/failed-interrupted-c38f386775186629.json": "c38f3867751866295c1fe92a64705f74056acf2fb82d3d591bf7352b731468bd",
     "docs/implementation/native-scenario-failures/failed-qualification-3b0c006c19b5517a.json": "3b0c006c19b5517a2fb9d57a3e55c5add63bf9b0a3d9a1298c7c33e98561af98",
     "docs/implementation/native-scenario-failures/failed-qualification-d9c4e6230bc9d3ab.json": "d9c4e6230bc9d3ab2772f9587f4aaad9074346638c0b3dc80e25c34fb8d64c1f",
@@ -67,7 +68,7 @@
     "docs/implementation/native-scenario-failures/failed-qualification-dff9fac6795860c4.json": "dff9fac6795860c471b47dede5ea353cf08a33ee95665a1ad72c8b0e1d964128",
     "docs/implementation/native-scenario-failures/failed-qualification-ff390460a48045d5.json": "ff390460a48045d5a7f232758409aaadf8920b9bd068c76b9405d1e8717944d5",
     "docs/milestones/M2-local-kernel/budgets.json": "0a61817593d839ebdafe5395cb0111779c480ffe04203594797e4510d71cf39c",
-    "docs/milestones/M2-local-kernel/qualification-blockers.json": "0fbe7f2953f98e65360200e668a00106bd52527c2c15747ca53e902ff4a142a5",
+    "docs/milestones/M2-local-kernel/qualification-blockers.json": "b946ca2017c6c09c6cdd18e0179e22c6a90a1149f0c5cb02eed2aa13362fe6da",
     "docs/milestones/M2-local-kernel/qualification-matrix.json": "4d8b7e9a8ed97f6532bd018e7122827386fc150a2a35fd3f257d5fb5bcc78174",
     "docs/milestones/M2-local-kernel/schema.sql": "685b54cb027998daf8bbcb0741acdcfccf6b2b29cb4be5e7416e1f8ade3efbf1",
     "docs/research/admission/experiments/pins.json": "a56d9d7f8e060f4447f45e77ed727b9aa5f6aa05e15b0c640de9e4381e1b4f9e",
@@ -150,9 +151,9 @@
     "internal/server/local_poc.go": "f3a25b29ded7a594799b74dec7244843bef70043cae2fa0579904f23d7ebdc22",
     "internal/server/local_poc_test.go": "fae023b105def91babfb1641d3a7db669748b3a991f6e663a1ae59c013f4e5de",
     "internal/server/lock_expiry_integration_test.go": "68098eb9e688d1f0dabbd6c2d3a6b0528c20ba17b99c9029f652dc4f07a4e43e",
-    "internal/server/pending_revocation_test.go": "83749cc82aec37de4468dd3ca10c23e870c228369cf190e5e425bf6c111b7439",
+    "internal/server/pending_revocation_test.go": "64ebba052fa578a88ffad7b634d0e5cf15477303480fb448dabdf2d0cf110208",
     "internal/server/project_admin_integration_test.go": "b5928124d0a9d8536e5b7dd0c60835475e22cd8776843041407d26a4120817b0",
-    "internal/server/project_progress_test.go": "3ecc970f52d92a30a971ba012dc4530b3ab348637ebcd22434f4893fdf5a0e8b",
+    "internal/server/project_progress_test.go": "a22493ea939acdab82d48f20c2e00732dc273f0263bff5f83107f9f9bd6b8c13",
     "internal/server/publication.go": "a4c748c71751a94c3e3a133e271cd12dfc9881a4248140297fd87fa494489765",
     "internal/server/publication_diagnostic_test.go": "d6a750dd374b8e83c2f224119b60e45de93e06d125555d6e70d701a04c47b04b",
     "internal/server/publication_integration_test.go": "e9f5762a8d1c5e6a5711b7fff57be7e6b7e95bccef6089cda546cb313202c73c",
@@ -345,13 +346,13 @@
     "tools/kernel-workload/workload_test.go": "8c45aac1f8e6a679125ea152722ba1a06649a2411376e3e37d4104d691ff2ac3",
     "tools/native-resource/measure.py": "a3757e02aa4293e2c382eced29df87e2afd4f2ad42d96b3799516c24a85ba303",
     "tools/native-resource/sampler.c": "ba7bbd82ac7dd857007371bfeb10b7b28bcb4be70ea474a56637f0051e6738e8",
-    "tools/product-check.py": "df4bda3b98c7d86ded74f4b5b03290a71a57af09635ca01e7139a2a0c62a1cf4",
+    "tools/product-check.py": "e2b2226844c44d8d75903dc62a3c9ff97c0d307759994c9c6d245337c8ee851f",
     "tools/qualification-audit.py": "009279913c41211ab7e71011572dc2639f0caf115a8a90fb87accd757f6fef8c",
     "tools/scan-product.py": "58403539bd04773c8888b92577e18c78c4dabb9ae0d945fb4ec5d385d3fdbc90",
-    "tools/server-contracts.py": "9ccee8b110e93b013dab69c560e73ecc9fcf95fd4bff82c6d09b08dd2d4aea9b",
+    "tools/server-contracts.py": "25911fd920f788ac99d205dc68eeaee4f7e3ffd50ce212c1af45cdf68bc265bc",
     "tools/tests/test_native_resource.py": "4a611bd2cba103f1a95a8c4c492b52805c7545f631e0b3a30a20e0253424bc1e",
-    "tools/tests/test_qualification.py": "7ba3bdf95294d2edc1004d6c71931f4258d6e01e88eb77cb738adc05d47079ca",
-    "tools/tests/test_server_contracts.py": "4ebe95c58c0f8fd8a2eae2dc5adc7e8050b6f8725d3a5c51185f3a4b3b9e9a5e"
+    "tools/tests/test_qualification.py": "e4ab8cbf79b3cc35090e3854d8933c53bed0f3e035ea7c8576f4fa6555271e4e",
+    "tools/tests/test_server_contracts.py": "c0e5648297b3d5aac8be26803779371c80219f1da73255a98978fc02239280e9"
   },
   "scanner_build": [
     "\tpath\tgolang.org/x/vuln/cmd/govulncheck",
@@ -375,7 +376,7 @@
   "scans": [
     {
       "mode": "source",
-      "raw_sha256": "d0289888159a2c36e37533a59e558b46d486543d22d21c05639a766627f6813e",
+      "raw_sha256": "47858a142e7ba3bf1f4d9dac09dcd5c5f81352ff77ab2d9a0d7985c8a82ffba8",
       "config": {
         "protocol_version": "v1.0.0",
         "scanner_name": "govulncheck",
