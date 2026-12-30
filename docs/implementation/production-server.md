@@ -967,6 +967,13 @@ with 126 successful receipts and no additional charge. The run verified
 passed in 14.72 seconds on the same 273 inputs. Both labs verified cleanup.
 These post-drain observations do not establish sustained latency.
 
+After the [rotation sampling failure](interrupted-resources.md) on
+`88680e4`, the revised qualification inventory added the failed report.
+Only `tools/product-check.py` changed among the 273 lab inputs.
+The [publication refresh](server-read-api/evidence/9f029e79017747508e87420199ce5359/result.json)
+on `4f9d668` passed in 14.02 seconds with verified cleanup. The concurrent
+PUT observation belongs to the original pair of runs.
+
 The earlier single-writer [100.49-second resilience run](server-read-api/evidence/9ff540155a4b4d48a4d2ea4cfae03d75/contracts.stdout)
 observed project B’s reply in 5.725 ms. The replacement read the receipt
 while the same four sessions waited. All 34 tables matched after revocation,

@@ -108,3 +108,7 @@ against the 50 ms limit. Maximum observer work was 56.971 ms and the
 maximum terminal visibility gap was 18.266 ms. The cause remains unknown.
 The normal matrix did not start. The [qualification inventory](../milestones/M2-local-kernel/qualification-blockers.json)
 retains this failure across input changes.
+
+On `4f9d668`, all six interruption schedules and all 30 normal schedules
+passed. Rotation’s maximum sampling gap was 8.520 ms. This observation
+does not explain the earlier failure. All ten qualification blockers remain.
