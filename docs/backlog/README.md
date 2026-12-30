@@ -16,6 +16,13 @@ Research issues can begin when their prerequisite issues have qualifying evidenc
 Implementation issues require their admitted milestone design. Later epics are
 outcome-level placeholders and must be decomposed at their milestone start.
 
+## Forge integration
+
+[Client and factory ownership](../product/forge-console.md) maps the alpha
+to [GoPi 06](https://github.com/gonz0w/GoPi/milestone/12). G01 owns shared
+work discovery and O01 owns unattended recovery. Keep model-driven trials
+in GoPi. They do not reorder the queue or reopen the alpha client issues.
+
 ## Work queue
 
 Use the [canonical contracts](backlog.json) for prerequisites and acceptance.
