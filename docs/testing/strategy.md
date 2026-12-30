@@ -4,6 +4,9 @@ Acceptance measures the behavior of the exact candidate composition and its
 external effects. Agent confidence, a clean textual merge, or a previous revision's
 tests cannot substitute for the applicable contract.
 
+See [cross-client recovery and discovery](../product/forge-console.md#milestone-evidence)
+for G01 and O01. Test CV-T13 independently of Forge.
+
 ## Alpha test cadence
 
 Group related stories into one working candidate. The

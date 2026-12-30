@@ -21,6 +21,9 @@ Azure, AWS and other providers can integrate through qualified adapters. Lab
 services and checkout paths are not product prerequisites. No real provider
 support is implemented yet.
 
+[Forge and Codevium](docs/product/forge-console.md) divides client and factory work.
+Forge is the dedicated agent console and worker. Other clients use the same contracts.
+
 **Local deployment:** [Install Codevium and run two agents on a Go repository](docs/implementation/local-deployment.md).
 The local workflow includes independent VM validation, signed acceptance, and
 retrieval of the accepted revision after restart.
