@@ -75,6 +75,7 @@ def inputs():
              ROOT / 'docs/implementation/native-scenario-failures/failed-qualification-da66f90f2e7411f6.json', PINS,
              ROOT / 'docs/implementation/native-scenario-failures/failed-qualification-ff390460a48045d5.json',
              ROOT / 'docs/implementation/native-scenario-failures/failed-qualification-dff9fac6795860c4.json',
+             ROOT / 'docs/implementation/native-scenario-failures/failed-interrupted-31bdfedf23a2dbf9.json',
              ROOT / 'docs/implementation/native-scenario-failures/failed-interrupted-c38f386775186629.json',
              ROOT / 'docs/research/qualification/composition-ci-52188631183.json',
              ROOT / 'docs/research/qualification/wide-integration-probe.json', ROOT / 'docs/milestones/M2-local-kernel/schema.sql', ROOT / 'docs/milestones/M2-local-kernel/budgets.json']

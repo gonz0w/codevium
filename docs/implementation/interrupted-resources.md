@@ -101,3 +101,10 @@ CPU, hard memory confinement, arbitrary execution, other platforms, real provide
 and production scale remain unclaimed.
 
 [ADR 0013](../adr/0013-current-verification-and-qualification-history.md) fixes the historical-cache deadlock: `all_runs_passed` describes the current six schedules, while earlier same-input failures remain separately reported and block full M2 qualification. Every current budget still applies. The original failed report is archived, and known unresolved observations also live in the portable qualification blocker inventory.
+
+The [six interruption results for 88680e4](native-scenario-failures/failed-interrupted-31bdfedf23a2dbf9.json)
+include one failed sample during rotation. The gap reached 56.973 ms
+against the 50 ms limit. Maximum observer work was 56.971 ms and the
+maximum terminal visibility gap was 18.266 ms. The cause remains unknown.
+The normal matrix did not start. The [qualification inventory](../milestones/M2-local-kernel/qualification-blockers.json)
+retains this failure across input changes.

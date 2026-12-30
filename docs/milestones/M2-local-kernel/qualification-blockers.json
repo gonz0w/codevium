@@ -54,6 +54,12 @@
       "evidence_path": "docs/implementation/native-scenario-failures/failed-qualification-ff390460a48045d5.json",
       "evidence_sha256": "ff390460a48045d5a7f232758409aaadf8920b9bd068c76b9405d1e8717944d5",
       "reason": "Seed 17 repetition 9 recorded a 54.307 ms sampling gap against the 50 ms limit. Maximum observer wait was 51.134 ms. The cause remains unknown."
+    },
+    {
+      "id": "local-88680e4-rotation-sampling",
+      "evidence_path": "docs/implementation/native-scenario-failures/failed-interrupted-31bdfedf23a2dbf9.json",
+      "evidence_sha256": "31bdfedf23a2dbf973c38d3fa0742ae789efba614faca6128236b1c458c89523",
+      "reason": "Rotation interruption recorded a 56.973 ms sampling gap against the 50 ms limit. Maximum observer work was 56.971 ms. The cause remains unknown."
     }
   ]
 }

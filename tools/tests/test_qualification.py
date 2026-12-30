@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PROMOTION = runpy.run_path(str(ROOT / 'tools/governed-throughput.py'))
 LIVE_REVOCATION_FAILURE = 'docs/implementation/native-scenario-failures/failed-qualification-ff390460a48045d5.json'
 REPLAY_FAILURE = 'docs/implementation/native-scenario-failures/failed-qualification-dff9fac6795860c4.json'
+LOCAL_ROTATION_FAILURE = 'docs/implementation/native-scenario-failures/failed-interrupted-31bdfedf23a2dbf9.json'
 ROTATION_FAILURE = 'docs/implementation/native-scenario-failures/failed-interrupted-c38f386775186629.json'
 COMPOSITION_FAILURE = 'docs/research/qualification/composition-ci-52188631183.json'
 RESTART_FAILURE = 'docs/implementation/native-scenario-failures/failed-qualification-da66f90f2e7411f6.json'
@@ -115,20 +116,28 @@ class QualificationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'blocker inventory'):
             AUDIT['qualification_history'](report, normal, interrupted)
 
-    def test_ci_rotation_sampling_failure_survives_changed_inputs(self):
-        matrix = json.loads((ROOT / ROTATION_FAILURE).read_bytes())
-        self.assertEqual(matrix['candidate'], '750ee9c56bd97beca04603f21c9f9622de7f2201')
-        self.assertFalse(matrix['all_runs_passed'])
-        self.assertEqual(len(matrix['runs']), 6)
-        failed, = [row for row in matrix['runs'] if row['failures']]
-        self.assertEqual(failed['schedule'], 'rotation')
-        self.assertEqual(failed['result']['resources']['max_sample_gap_ms'], 202.185)
-        self.assertEqual(failed['failures'], ['sampling outside budget: 202.185 (max 50)'])
+    def test_rotation_sampling_failures_survive_changed_inputs(self):
         inputs = runpy.run_path(str(ROOT / 'tools/product-check.py'))['inputs']()
-        self.assertNotEqual(matrix['input_sha256'], inputs)
         history = AUDIT['qualification_history']({'input_sha256': inputs}, {}, {})
         self.assertFalse(history['eligible'])
-        self.assertIn('ci-52305042349-rotation-sampling', [row['id'] for row in history['blockers']])
+        for path, candidate, gap, work, blocker in (
+                (ROTATION_FAILURE, '750ee9c56bd97beca04603f21c9f9622de7f2201', 202.185, 202.180,
+                 'ci-52305042349-rotation-sampling'),
+                (LOCAL_ROTATION_FAILURE, '88680e4099e1ff698a3435960c1c913c6746acdc', 56.973, 56.971,
+                 'local-88680e4-rotation-sampling')):
+            with self.subTest(path=path):
+                matrix = json.loads((ROOT / path).read_bytes())
+                self.assertEqual(matrix['candidate'], candidate)
+                self.assertFalse(matrix['all_runs_passed'])
+                self.assertEqual(len(matrix['runs']), 6)
+                failed, = [row for row in matrix['runs'] if row['failures']]
+                self.assertEqual(failed['schedule'], 'rotation')
+                resources = failed['result']['resources']
+                self.assertEqual(resources['max_sample_gap_ms'], gap)
+                self.assertEqual(resources['max_observer_work_ms'], work)
+                self.assertEqual(failed['failures'], [f'sampling outside budget: {gap} (max 50)'])
+                self.assertNotEqual(matrix['input_sha256'], inputs)
+                self.assertIn((blocker, path), [(row['id'], row['evidence_path']) for row in history['blockers']])
 
     def test_ci_composition_hold_binds_original_workload(self):
         witness = json.loads((ROOT / COMPOSITION_FAILURE).read_bytes())
