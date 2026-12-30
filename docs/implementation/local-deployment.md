@@ -39,6 +39,62 @@ its HTTPS address. On a normal stop, the server closes the API and its local
 database. Start the same command against the same state directory to restart.
 Use a fresh directory for a separate installation.
 
+## Verify one reviewed Go proposal
+
+Use the [N03 contract](../adr/0020-reviewed-go-tests.md) for a non-service
+Go module. Review the complete source, test harness, controller test and
+local Linux arm64 image first. Require an offline module cache and native
+dependencies in that image. The first line of `go.mod` must declare the module.
+Use a trusted local Docker engine on `/var/run/docker.sock`. Exclude hostile
+code. An in-process test cannot defend against a candidate that spoofs it.
+
+Start with a clean export and one allowed path. Use a fresh private work
+file and an ordinary agent A proposal. Keep all private inputs outside source.
+
+```sh
+"$BIN/codevium-client" local onboard --single-go --state "$STATE" --work "$WORK" \
+  --source "$BASE" --paths-a "$EDIT"
+"$BIN/codevium-client" local propose --state "$STATE" --work "$WORK" \
+  --agent agent-a --baseline "$BASE" --source "$EDITED" --intent "$INTENT"
+```
+
+Use the returned revision as `MEMBER`. If the result is uncertain, stop.
+Use `local recover-proposal` with the original agent and publication receipt.
+Never resubmit an unresolved claim or publication.
+
+```sh
+"$BIN/codevium-client" local checkout --state "$STATE" --work "$WORK" \
+  --revision "$MEMBER" --out "$REVIEWED"
+```
+
+Compare this export to the reviewed change. Supply a private mode 0600 Go
+test file of at most 64 KiB with one synchronous `TestCodeviumContract`.
+Choose its module-relative package directory. Leave
+`zz_codevium_contract_test.go` absent there. Use absolute physical paths.
+Set `IMAGE` to the reviewed local image ID with its `sha256:` prefix.
+
+```sh
+"$BIN/codevium-client" local validate --state "$STATE" --work "$WORK" \
+  --members "$MEMBER" --reviewed-source "$REVIEWED" --docker "$DOCKER" \
+  --go-image "$IMAGE" --go-package "$PACKAGE" --go-check "$CHECK"
+```
+
+The verifier mounts only a read-only copy with the added test. It runs
+`go test -json -count=1 -mod=readonly -timeout=45s ./...` without network
+access. Require the named pass, successful exit and confirmed cleanup.
+The output limit is 4 MiB. A failed run leaves the composition on hold.
+Inspect the original journal and status. Do not resume or select a repair.
+For success, retain the accepted revision and the evidence receipt.
+
+```sh
+"$BIN/codevium-client" local verify-acceptance --state "$STATE" --work "$WORK" \
+  --revision "$ACCEPTED" --receipt "$RECEIPT" --source "$REVIEWED" \
+  --expect-members "$MEMBER"
+```
+
+The signed artifact binds a transcript digest, manifest and source tree.
+It contains no executable. Single-task work grants no release permission.
+
 ## Onboard, publish and accept
 
 Give each agent a separate source directory from the same repository snapshot.

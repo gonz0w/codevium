@@ -138,7 +138,7 @@ func governingManifest(ctx context.Context, tx pgx.Tx, project, objective, id st
 	if err != nil {
 		return m, err
 	}
-	if source.DecodeCanonical(b, &m) != nil || m.Check() != nil || (m.Profile != "" && m.Profile != validation.FirstServiceProfile && m.Profile != validation.GoHTTPProfile) || m.Scope != objective {
+	if source.DecodeCanonical(b, &m) != nil || m.Check() != nil || (m.Profile != "" && m.Profile != validation.FirstServiceProfile && m.Profile != validation.GoHTTPProfile && m.Profile != validation.GoTestProfile) || m.Scope != objective {
 		return m, fault(403, "manifest-rejected")
 	}
 	return m, nil
@@ -151,6 +151,21 @@ func governingEvent(ctx context.Context, tx pgx.Tx, project, kind string, value 
 	}
 	_, err = tx.Exec(ctx, `INSERT INTO codevium.events(project_id,kind,body) VALUES($1,$2,$3)`, project, kind, b)
 	return err
+}
+
+func (p governingSelection) matchesRoots(single bool, tasks int) bool {
+	if single {
+		return tasks == 1 && len(p.Members) == 1 && !p.RepairConflict && !p.RepairChangedReads
+	}
+	return tasks >= 2
+}
+
+func selectedBodies(members []string) [][]byte {
+	bodies := make([][]byte, len(members))
+	for i, id := range members {
+		bodies[i] = []byte(id)
+	}
+	return bodies
 }
 
 func governingCompose(ctx context.Context, tx pgx.Tx, state session, project string, c wire.Command) (governingResult, int64, time.Time, error) {
@@ -182,7 +197,8 @@ func governingCompose(ctx context.Context, tx pgx.Tx, state session, project str
 	if err = tx.QueryRow(ctx, `SELECT count(*) FROM codevium.tasks WHERE project_id=$1 AND objective_id=$2 AND kind='agent' AND parent_id IS NULL AND source_revision=$3`, project, objective, base).Scan(&tasks); err != nil {
 		return out, 0, until, err
 	}
-	if tasks < 2 {
+	single := m.Profile == validation.GoTestProfile
+	if !p.matchesRoots(single, tasks) {
 		return out, 0, until, fault(409, "stale-base")
 	}
 	_, r, err := projectRevisionRecord(ctx, tx, project, base)
@@ -216,18 +232,18 @@ func governingCompose(ctx context.Context, tx pgx.Tx, state session, project str
 		}
 		proposals = append(proposals, source.CompositionMember{ID: id, Revision: r, Tree: tree})
 	}
-	if len(proposals) == 2 {
+	if len(proposals) == 2 || single {
 		if _, e := lastGoverningEvent(ctx, tx, project, "governing-job:"+objective); e == nil || !errors.Is(e, pgx.ErrNoRows) {
 			return out, 0, until, fault(409, "selection-already-recorded")
 		}
 		if _, e := lastGoverningEvent(ctx, tx, project, "governing-repair:"+objective); !errors.Is(e, pgx.ErrNoRows) {
 			return out, 0, until, fault(409, "selection-already-recorded")
 		}
-		// Bind both selected revision IDs to different root tasks and mTLS
+		// Bind selected revision IDs to distinct root tasks and mTLS
 		// principals which actually published the original proposals.
 		var n, owners, revisions int
-		e := tx.QueryRow(ctx, `SELECT count(DISTINCT t.id),count(DISTINCT t.owner),count(DISTINCT e.body) FROM codevium.tasks t JOIN codevium.events e ON e.project_id=t.project_id AND e.kind=('governing-proposal:'||t.id||':'||t.owner||':'||t.owner_epoch::text) WHERE t.project_id=$1 AND t.objective_id=$2 AND t.source_revision=$3 AND NOT t.cancelled AND e.body IN ($4,$5)`, project, objective, base, []byte(p.Members[0]), []byte(p.Members[1])).Scan(&n, &owners, &revisions)
-		if e != nil || n != 2 || owners != 2 || revisions != 2 {
+		e := tx.QueryRow(ctx, `SELECT count(DISTINCT t.id),count(DISTINCT t.owner),count(DISTINCT e.body) FROM codevium.tasks t JOIN codevium.events e ON e.project_id=t.project_id AND e.kind=('governing-proposal:'||t.id||':'||t.owner||':'||t.owner_epoch::text) WHERE t.project_id=$1 AND t.objective_id=$2 AND t.source_revision=$3 AND NOT t.cancelled AND t.parent_id IS NULL AND t.kind='agent' AND t.state='owned' AND e.body=ANY($4::bytea[])`, project, objective, base, selectedBodies(p.Members)).Scan(&n, &owners, &revisions)
+		if e != nil || n != len(proposals) || owners != n || revisions != n {
 			return out, 0, until, fault(409, "proposal-binding-rejected")
 		}
 	}
@@ -247,7 +263,7 @@ func governingCompose(ctx context.Context, tx pgx.Tx, state session, project str
 	}
 	// A single, failed governing job authorizes exactly one repair. The new
 	// proposal must have been published through that repair's owned task.
-	if len(proposals) == 1 {
+	if len(proposals) == 1 && !single {
 		var repair bindingRepair
 		body, e := lastGoverningEvent(ctx, tx, project, "governing-repair:"+objective)
 		if e != nil || source.DecodeCanonical(body, &repair) != nil || repair.Base != base {

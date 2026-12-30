@@ -98,6 +98,9 @@ func checkpointLocalTask(ctx context.Context, s localSession, w localWork, role,
 	if !validProgress(progress) || !source.ValidID(receipt, 32) {
 		return localClaim{}, errors.New("provide --resume-claim and --progress (1-512 bytes)")
 	}
+	if w.Schema == singleWork && (role != "agent-a" || repair != "") {
+		return localClaim{}, errors.New("single Go work requires original agent A task")
+	}
 	task := w.TaskA
 	if role == "agent-b" {
 		task = w.TaskB
