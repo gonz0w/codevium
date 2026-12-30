@@ -1,0 +1,37 @@
+=== RUN   TestPostgresResilienceAPI
+    integration_test.go:745: claim COMMIT lost: project 3 original receipt recovered, replay dispatch fenced in 31.296627ms
+    integration_test.go:745: claimant killed before dispatch: project 6 original receipt recovered, replay dispatch fenced in 29.557772ms
+    integration_test.go:745: dispatch projects in ticket order 0503060102040708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c80503060102040708090a0503060102040708090a0503060102040708090a0503060102040708090a0503060102040708090a0503060102040708090a0503060102040708090a0503060102040708090a0503060102040708090a0503060102040708090a0503060102040708090a0503060102040708090a0503060102040708090a0503060102040708090a0503060102040708090a
+    integration_test.go:745: four workers verified 350 claims, 200 projects, max opportunity gap 200, locked queue, task and objective skipped in 27.777542ms, worker peak RSS sum 107556864 bytes
+    integration_test.go:746: client killed at first reply byte: peer receipt before replay, one 8192-byte charge, peak RSS 26300416 bytes, elapsed 43495 us
+    integration_test.go:746: client killed at quota wait: transaction retired, zero effects, peer unknown, original key committed once, peak RSS 26775552 bytes, elapsed 48429 us
+    integration_test.go:746: fresh anchor refused restored authority, 34 application tables and 407 blobs verified, 203215 portable bytes in 635.396971ms
+    integration_test.go:746: API killed at quota wait: unresolved PUT, zero effects, replacement committed once and verified both seeds in 1058494 us
+    integration_test.go:746: steady 5s at 0s: over 250ms total 0, already late at dispatch 0, max lag 1.48875ms, max call time 29.558564ms
+    integration_test.go:746: steady 5s at 5s: over 250ms total 0, already late at dispatch 0, max lag 91.202496ms, max call time 149.911635ms
+    integration_test.go:746: steady 5s at 10s: over 250ms total 0, already late at dispatch 0, max lag 3.172611ms, max call time 20.183576ms
+    integration_test.go:746: steady 5s at 15s: over 250ms total 0, already late at dispatch 0, max lag 1.384343ms, max call time 11.185593ms
+    integration_test.go:746: steady 5s at 20s: over 250ms total 0, already late at dispatch 0, max lag 1.347386ms, max call time 11.984936ms
+    integration_test.go:746: steady 5s at 25s: over 250ms total 0, already late at dispatch 0, max lag 1.335322ms, max call time 12.691153ms
+    integration_test.go:746: steady 5s at 1m0s: over 250ms total 0, already late at dispatch 0, max lag 1.32955ms, max call time 8.21859ms
+    integration_test.go:746: steady 5s at 1m5s: over 250ms total 0, already late at dispatch 0, max lag 1.333557ms, max call time 22.925893ms
+    integration_test.go:746: steady 5s at 1m10s: over 250ms total 0, already late at dispatch 0, max lag 1.356488ms, max call time 10.395673ms
+    integration_test.go:746: steady 5s at 1m15s: over 250ms total 0, already late at dispatch 0, max lag 3.853959ms, max call time 44.022294ms
+    integration_test.go:746: steady 5s at 1m20s: over 250ms total 0, already late at dispatch 0, max lag 1.34828ms, max call time 11.840202ms
+    integration_test.go:746: steady 5s at 1m25s: over 250ms total 0, already late at dispatch 0, max lag 1.595144ms, max call time 9.410101ms
+    integration_test.go:746: scheduled calls 60016, retry/rejoin arrivals by odd lane: 47521/48065 47523/48067 47525/48037 47527/48039 47529/48041 47531/48043 47533/48045 47535/48047 47537/48049 47507/48051 47509/48053 47511/48055 47513/48057 47515/48059 47517/48061 47519/48063
+    integration_test.go:746: survivor completions during API recovery: 528
+    integration_test.go:746: survivor and replacement verified 120 scheduled write acknowledgments, origins by key: KSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSKSSSRSRSRSRSRSRSRSRSRSRSRS
+    integration_test.go:746: scheduled completions during quota wait probe: 24
+    integration_test.go:746: scheduled completions during client loss: 18
+    integration_test.go:746: HTTP at 0s: 15000 scheduled, 14999 completed within window, outcomes map[content:4990 receipt:4990 replay:4990 write:30], p95 6.716342ms p99 24.917208ms max lag 91.202496ms drain 1.524753ms
+    integration_test.go:746: HTTP at 30s: 30000 scheduled, 29997 completed within window, outcomes map[content:9980 receipt:9980 replay:9980 write:60], p95 8.073542ms p99 112.464636ms max lag 265.991042ms drain 2.711279ms
+    integration_test.go:746: HTTP at 1m0s: 15000 scheduled, 14998 completed within window, outcomes map[content:4990 receipt:4990 replay:4990 write:30], p95 6.825327ms p99 7.782887ms max lag 3.853959ms drain 2.418105ms
+    integration_test.go:746: all 60000 scheduled responses verified, snapshot receipts 44, final receipts 125
+    integration_test.go:148: Linux control kernel high-water RSS bytes: 28667904
+    integration_test.go:623: Linux API process 3 kernel high-water RSS bytes: 28135424
+    integration_test.go:623: Linux API process 2 kernel high-water RSS bytes: 21188608
+    integration_test.go:623: Linux API process 1 kernel high-water RSS bytes: 21712896
+    integration_test.go:520: conservative sum of all API process high-water RSS bytes (including restart): 71036928
+--- PASS: TestPostgresResilienceAPI (99.02s)
+PASS

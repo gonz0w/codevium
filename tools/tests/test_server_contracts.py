@@ -132,19 +132,303 @@ class NativeServerEvidence(unittest.TestCase):
             with self.assertRaises(ValueError):
                 SERVER.contract_test(False, False, resilience=True, window=window)
 
-    def test_resilience_requires_its_own_run_and_all_three_proofs(self):
+    def test_resilience_requires_its_own_run_and_all_proofs(self):
         case = SERVER.contract_test(False, False, resilience=True)
         self.assertEqual(case, 'TestPostgresResilienceAPI')
         for flags in ((True, False, False), (False, True, False), (False, False, True)):
             with self.assertRaises(ValueError):
                 SERVER.contract_test(*flags, resilience=True)
-        markers = ['four workers verified 350 claims', 'fresh anchor refused restored authority',
-                   'all 60000 scheduled responses verified', f'--- PASS: {case} (101s)']
+        first = [5, 3, 6, 1, 2, 4, 7, 8, 9, 10]
+        order = bytes(first + list(range(11, 201)) + first * 15)
+        writes = []
+        for i in range(0, 60000, 500):
+            arrival = i + (i % 1000 == 0)
+            ms = 2 * arrival if arrival < 15000 else (arrival + 15000 if arrival < 45000 else 2 * arrival - 30000)
+            writes.append(f' {ms * 1000000}/{(ms + 2) * 1000000}/{"true" if i < 20000 else "false"}')
+        markers = ['dispatch projects in ticket order ' + order.hex(),
+                   'claim COMMIT lost: project 3 original receipt recovered, replay dispatch fenced',
+                   'claimant killed before dispatch: project 6 original receipt recovered, replay dispatch fenced',
+                   'four workers verified 350 claims, 200 projects, max opportunity gap 200,', 'fresh anchor refused restored authority, 34 application tables',
+                   'client killed at first reply byte: peer receipt before replay, one 8192-byte charge, '
+                   'peak RSS 20000000 bytes, elapsed 45000 us',
+                   'scheduled completions during client loss: 20',
+                   'client killed at quota wait: transaction retired, zero effects, peer unknown, '
+                   'original key committed once, peak RSS 21000000 bytes, elapsed 1040000 us',
+                   'scheduled completions during quota wait probe: 490',
+                   'Linux control kernel high-water RSS bytes: 30000000',
+                   'API killed at quota wait: unresolved PUT, zero effects, replacement committed once '
+                   'and verified both seeds in 1100000 us',
+                   'survivor completions during API recovery: 540',
+                   'survivor and replacement verified 120 scheduled write acknowledgments, origins by key: ' +
+                   'KS' * 48 + 'SS' + 'RS' * 11,
+                   'scheduled calls 60016, retry/rejoin arrivals by odd lane:' +
+                   ''.join(f' {47520+n}/{48064+n}' for n in range(1, 32, 2)),
+                   'snapshot bracket ns 35000000000/35000500000, dispatch/completion/restored by key:' + ''.join(writes),
+                   'restored new blobs by key ' + '1' * 10 + '0' * 80 + ', charged bytes 81920, '
+                   'both APIs verified 90 new blobs, live charged bytes 737280',
+                   'post-drain survivor/replacement exact 120/120 conflicts 120/120, '
+                   'expired at start 72, snapshot keys 40, unchanged tables 34',
+                   'publication membership wait commit=false, continued 2, blocked 2, verified 2, fresh 0, matched tables 34',
+                   'project B committed during revocation in 12500 us, authorized 2, fresh 1, replays 1, reads verified 2, same waiters 4, new receipts 1, charged bytes 0',
+                   'publication membership wait commit=true, continued 4, blocked 4, verified 4, fresh 2, matched tables 34',
+                   'live revocation survivor/replacement warm receipts 1/1, '
+                   'denied 3/3, allowed 3/3, unchanged tables 34',
+                   'all 60000 scheduled responses verified, snapshot receipts 44, final receipts 126',
+                   f'--- PASS: {case} (101s)']
         SERVER.require_test_pass('\n'.join(markers), case)
+        proof = '\n'.join(markers)
+        progress = next(line for line in markers if line.startswith('project B committed'))
+        SERVER.require_test_pass(proof.replace('12500 us', '1000000 us'), case)
+        for invalid in ('', progress + '\n' + progress, progress.replace('12500', '0'),
+                        progress.replace('12500', '1000001'), progress.replace('verified', 'unknown'),
+                        progress.replace('waiters 4', 'waiters 3'), progress.replace('receipts 1', 'receipts 2'),
+                        progress.replace('authorized 2', 'authorized 1'), progress.replace('fresh 1', 'fresh 2'),
+                        progress.replace('replays 1', 'replays 0'), progress.replace('verified 2', 'verified 1'),
+                        progress.replace('bytes 0', 'bytes 8192')):
+            with self.assertRaisesRegex(ValueError, 'project B progress'):
+                SERVER.require_test_pass(proof.replace(progress, invalid), case)
+        live = next(line for line in markers if line.startswith('live revocation'))
+        for invalid in ('', live + '\n' + live, live.replace('1/1', '1/0'),
+                        live.replace('denied 3/3', 'denied 2/3'),
+                        live.replace('allowed 3/3', 'allowed 3/2'), live.replace('34', '35')):
+            with self.assertRaisesRegex(ValueError, 'live revocation'):
+                SERVER.require_test_pass(proof.replace(live, invalid), case)
+        rollback, commit = (line for line in markers if line.startswith('publication membership wait'))
+        for wait, opposite in ((rollback, commit), (commit, rollback)):
+            count = '2' if wait == rollback else '4'
+            for invalid in ('', wait + '\n' + wait, wait.replace('continued ' + count, 'continued 1'),
+                            wait.replace('blocked ' + count, 'blocked 1'), wait.replace('verified ' + count, 'verified 1'),
+                            wait.replace('fresh 0', 'fresh 1').replace('fresh 2', 'fresh 0'),
+                            wait.replace('34', '33'), opposite):
+                with self.assertRaisesRegex(ValueError, 'publication membership waits'):
+                    SERVER.require_test_pass(proof.replace(wait, invalid), case)
+        # Valid field values from the other decision must also fail.
+        for field in ('continued', 'blocked', 'verified'):
+            with self.assertRaisesRegex(ValueError, 'publication membership waits'):
+                SERVER.require_test_pass(proof.replace(commit, commit.replace(field + ' 4', field + ' 2')), case)
+        with self.assertRaisesRegex(ValueError, 'publication membership waits'):
+            SERVER.require_test_pass(proof.replace(rollback, rollback.replace('fresh 0', 'fresh 2')), case)
+        # The next write starts at 35.001 s. A snapshot that overlaps
+        # its request can include or exclude it.
+        overlapping = proof.replace('35000500000', '35002000000')
+        SERVER.require_test_pass(overlapping, case)
+        included = overlapping.replace(writes[40], writes[40].replace('false', 'true'))
+        included = included.replace('44, final', '45, final')
+        with self.assertRaisesRegex(ValueError, 'snapshot content'):
+            SERVER.require_test_pass(included, case)
+        included = included.replace('1' * 10 + '0' * 80, '1' * 11 + '0' * 79)
+        included = included.replace('charged bytes 81920', 'charged bytes 90112')
+        SERVER.require_test_pass(included.replace('snapshot keys 40', 'snapshot keys 41'), case)
+        for old, new in [('exact 120/120', 'exact 119/120'), ('conflicts 120/120', 'conflicts 120/119'),
+                         ('at start 72', 'at start 0'), ('at start 72', 'at start 120'),
+                         ('snapshot keys 40', 'snapshot keys 39'), ('unchanged tables 34', 'unchanged tables 33')]:
+            with self.assertRaisesRegex(ValueError, 'post-drain replay'):
+                SERVER.require_test_pass(proof.replace(old, new), case)
+        for old, new in [('1' * 10 + '0' * 80, '0' + '1' * 10 + '0' * 79),
+                         ('charged bytes 81920', 'charged bytes 81919'),
+                         ('verified 90 new blobs', 'verified 89 new blobs'),
+                         ('live charged bytes 737280', 'live charged bytes 737281')]:
+            with self.assertRaisesRegex(ValueError, 'snapshot content'):
+                SERVER.require_test_pass(proof.replace(old, new), case)
+        # Change membership without changing the count. Either error must fail.
+        swapped = proof.replace(writes[0], writes[0].replace('true', 'false')).replace(
+            writes[-1], writes[-1].replace('false', 'true'))
+        with self.assertRaisesRegex(ValueError, 'snapshot boundary'):
+            SERVER.require_test_pass(swapped, case)
+        for old, new in [(writes[-1], ''), (writes[0], ' 0/1/true'), ('44, final', '45, final'),
+                         ('35000500000', '34999999999'), (writes[-1], writes[-1].replace('false', 'true'))]:
+            with self.assertRaises(ValueError):
+                SERVER.require_test_pass(proof.replace(old, new), case)
+        # A lane can rejoin on a fresh write, but cannot retry one.
+        rejoined = '\n'.join(markers).replace('47521/48065', '47521/48001')
+        with self.assertRaisesRegex(ValueError, 'peer write origins'):
+            SERVER.require_test_pass(rejoined, case)
+        SERVER.require_test_pass(rejoined.replace('KS' * 48 + 'SS', 'KS' * 48 + 'RS'), case)
         for marker in markers:
             for change in ('', marker + '\n' + marker):
                 with self.assertRaises(ValueError):
                     SERVER.require_test_pass('\n'.join(markers).replace(marker, change), case)
+
+        for old, new in [('45000 us', '5000001 us'), ('loss: 20', 'loss: 0'), ('receipts 126', 'receipts 125'),
+                         ('1100000 us', '30000001 us'), ('recovery: 540', 'recovery: 0'),
+                         ('recovery: 540', 'recovery: 552'), ('120 scheduled', '119 scheduled'),
+                         ('origins by key: KS', 'origins by key: SS'), ('SSRS', 'SSKS'),
+                         ('survivor and replacement', 'replacement'), ('KSSSRS', 'KSKSRS'),
+                         ('47521/48065', '48001/48065'),
+                         ('unresolved PUT', 'successful PUT'), ('60016', '60015'),
+                         ('47521/48065', '47523/48067'), ('47521/48065', '47520/48064'),
+                         ('47521/48065', '47521/47521'), ('47521/48065', '47521/60001'),
+                         ('47521/48065', '1/48065'), (' 47521/48065', ''),
+                         ('1040000 us', '5000001 us'), ('probe: 490', 'probe: 0'), ('zero effects', 'pending'),
+                         ('21000000 bytes', '0 bytes'), ('30000000', '500000000'),
+                         ('20000000 bytes', '0 bytes'), ('30000000', '520000000'), ('44, final', '124, final')]:
+            with self.assertRaises(ValueError):
+                SERVER.require_test_pass('\n'.join(markers).replace(old, new), case)
+        for changed in (order[:-1], order[::-1], order[:-1] + b'\x01',
+                        order[:200] + order[201:202] + order[200:201] + order[202:]):
+            with self.assertRaises(ValueError):
+                SERVER.require_test_pass('\n'.join(markers).replace(order.hex(), changed.hex()), case)
+        with self.assertRaises(ValueError):
+            SERVER.require_test_pass('\n'.join(markers).replace('gap 200', 'gap 199'), case)
+
+    def test_concurrent_project_progress_matches_publication_inputs(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        loss = archive / '4f3cf50845654179ba339213071d1d72'
+        publication = archive / 'fe38bb5173e642aaa7052d5cca3d00ef'
+        self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
+        for run, case in ((loss, 'TestPostgresResilienceAPI'),
+                          (publication, 'TestPostgresMultiProcessPublicationRecoveryAPI')):
+            self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
+            SERVER.require_test_pass((run / 'contracts.stdout').read_text(), case)
+
+    def test_earlier_progress_runs_do_not_prove_concurrent_duplicates(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        pairs = [
+            ('9ff540155a4b4d48a4d2ea4cfae03d75', '7891b9b794cc4802ac9d93637a67af98'),
+            ('f2b3f955b6a94ef987ae6e20cdeaf035', '95f48ed1f24e4bcab21fb3ae54121cec'),
+        ]
+        for loss_id, publication_id in pairs:
+            with self.subTest(loss=loss_id):
+                loss, publication = archive / loss_id, archive / publication_id
+                self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
+                for run in (loss, publication):
+                    self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
+                with self.assertRaisesRegex(ValueError, 'project B progress'):
+                    SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+                SERVER.require_test_pass((publication / 'contracts.stdout').read_text(),
+                                         'TestPostgresMultiProcessPublicationRecoveryAPI')
+
+    def test_replay_only_runs_do_not_establish_fresh_revocation(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        pairs = [
+            ('dcf5a8b72242488f90b3cae40e87d796', '384467f7e43747c38e310cb49fac8ed0'),
+            ('00d26535632747709cec0715a09675be', '1d85c3693b5245c0930f00331ca6681d'),
+        ]
+        for loss_id, publication_id in pairs:
+            with self.subTest(loss=loss_id):
+                loss, publication = archive / loss_id, archive / publication_id
+                self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
+                for run in (loss, publication):
+                    self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
+                with self.assertRaisesRegex(ValueError, 'publication membership waits'):
+                    SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+
+    def test_live_revocation_matches_publication_and_preserves_first_failure(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        failed = archive / '839ea7a4afc043c1b6c129416b530c4c'
+        loss = archive / '24275048a3c745279c5a171b19a3136e'
+        publication = archive / '2bf231ccf32f4c45ba87fd231c7512b1'
+        self.assertFalse(json.loads((failed / 'result.json').read_text())['passed'])
+        original = (failed / 'contracts.stdout').read_text()
+        self.assertIn('replay/0:1', original)
+        with self.assertRaises(ValueError):
+            SERVER.require_test_pass(original, 'TestPostgresResilienceAPI')
+        self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
+        for run in (loss, publication):
+            self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
+        with self.assertRaisesRegex(ValueError, 'publication membership waits'):
+            SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+
+    def test_replay_continuity_matches_publication_inputs(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        loss = archive / '4145307568d74d23bd32a9af4dd1a8a3'
+        publication = archive / 'f979d193de1c45f6abcc747738bce06c'
+        self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
+        for run in (loss, publication):
+            self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
+        with self.assertRaisesRegex(ValueError, 'live revocation'):
+            SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+
+    def test_snapshot_content_matches_publication_inputs(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        loss = archive / 'e528aa86c6194109a4621f3732a7379f'
+        publication = archive / '8ab09bdbcc6b46708305ff1cb9e868e1'
+        self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
+        for run in (loss, publication):
+            self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
+        with self.assertRaisesRegex(ValueError, 'post-drain replay'):
+            SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+
+    def test_snapshot_receipts_match_publication_inputs(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        loss = archive / 'daed5e9c0df4430093305b8442a118bf'
+        publication = archive / '6eefa36930594058875defadd0a57a97'
+        self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
+        for run in (loss, publication):
+            self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
+        with self.assertRaisesRegex(ValueError, 'snapshot content'):
+            SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+
+    def test_peer_receipts_match_publication_inputs(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        loss = archive / '4d93fc1a14964c6dbef258c3ccf168ba'
+        publication = archive / '950b9cf2037445bfaa0b1789d48c7e38'
+        self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
+        for run in (loss, publication):
+            self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
+        with self.assertRaisesRegex(ValueError, 'snapshot receipt trace'):
+            SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+
+    def test_live_routing_retains_latency_failure_and_matches_publication(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        failed = archive / '8570a09632cb46f29b11d510b06e59e4'
+        self.assertFalse(json.loads((failed / 'result.json').read_text())['passed'])
+        self.assertIn('steady HTTP component budget exceeded', (failed / 'contracts.stdout').read_text())
+        loss = archive / '3bbed19a6233470f81b929d5bd86be44'
+        publication = archive / 'a5f6e0f8fbfc4a7ab35160f108abd93d'
+        self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
+        for run in (loss, publication):
+            self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
+        with self.assertRaisesRegex(ValueError, 'peer write origins'):
+            SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+
+    def test_api_loss_during_traffic_matches_publication_inputs(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        loss = archive / '5b0638e1a97247dfb3abb90575bf1044'
+        publication = archive / 'd897dc4c2d724742af7a938261e14c00'
+        self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
+        for run in (loss, publication):
+            self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
+        with self.assertRaisesRegex(ValueError, 'API handoff trace'):
+            SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+
+    def test_client_loss_alone_cannot_prove_api_recovery(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        loss = archive / 'ae5609e5bf404266934477be61bae3bd'
+        publication = archive / '94e17b7ee92349d68bcf4851aea019f5'
+        self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
+        for run in (loss, publication):
+            self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
+        with self.assertRaisesRegex(ValueError, 'client loss proof'):
+            SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+
+    def test_reply_loss_alone_cannot_prove_precommit_recovery(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        loss = archive / '083b88adf7ac4da0a939447e6b06942c'
+        publication = archive / 'a5b662acd04e4b1b9eaa6daa568128fb'
+        self.assertEqual((loss / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
+        for run in (loss, publication):
+            self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
+        with self.assertRaisesRegex(ValueError, 'client loss proof'):
+            SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+
+    def test_archived_claim_loss_and_fairness_failure(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        passed = archive / 'c5cb07ebc1654eb390f8cd6fdb236035'
+        failed = archive / 'd7a6a96f02dd487199acd281488ee602'
+        publication = archive / 'f9d242b1a8994043a66e7bfc9a38653b'
+        case = SERVER.contract_test(False, False, resilience=True)
+        self.assertEqual((passed / 'inputs.json').read_bytes(), (publication / 'inputs.json').read_bytes())
+        self.assertTrue(json.loads((passed / 'result.json').read_text())['passed'])
+        historical = (passed / 'contracts.stdout').read_text()
+        SERVER.check_turn_order(historical)
+        with self.assertRaisesRegex(ValueError, 'client loss proof'):
+            SERVER.require_test_pass(historical, case)
+        self.assertFalse(json.loads((failed / 'result.json').read_text())['passed'])
+        output = (failed / 'contracts.stdout').read_text()
+        self.assertIn('worker fairness/accounting <nil> 350 350 4 400 200 350 201', output)
+        with self.assertRaises(ValueError):
+            SERVER.require_test_pass(output, case)
 
     def test_worker_custody_uses_its_own_case_and_exact_measurement(self):
         test = SERVER.contract_test(False, False, True)

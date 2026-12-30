@@ -39,6 +39,9 @@ func savedLocalPublication(s localSession, w localWork, task, request string) (w
 }
 
 func recoverLocalProposal(ctx context.Context, s localSession, w localWork, role, repair, request string) (recoveredProposal, error) {
+	if w.Schema == singleWork && (role != "agent-a" || repair != "") {
+		return recoveredProposal{}, errors.New("single Go work requires original agent A task")
+	}
 	task := w.TaskA
 	if role == "agent-b" {
 		task = w.TaskB

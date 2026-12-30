@@ -18,6 +18,7 @@
 | [0016](0016-production-server-priority.md) | Accepted direction and execution priority; runtime admission pending B01 | PostgreSQL server metadata and first-release capacity for thousands of active agents across hundreds of repositories; B01/B02 precede further local-proof optimization. |
 | [0018](0018-bsd-lab-platform-profiles.md) | Accepted platform scope and source-only design direction | BSD services, host/guest/client profiles and explicit fixture/observer/ownership admission blockers. |
 | [0019](0019-source-review-and-explicit-qualification.md) | Accepted design/local source; activation pending | Candidate data review, portable execution and explicit native qualification with unchanged merge/release gates. |
+| [0020](0020-reviewed-go-tests.md) | Admitted local N03 design | Single reviewed Go proposal with independent offline regression and signed evidence. |
 
 Research findings become decisions through an ADR with evidence, consequences,
 and a revisit trigger. ADR 0005 selects bounded SQLite storage semantics with

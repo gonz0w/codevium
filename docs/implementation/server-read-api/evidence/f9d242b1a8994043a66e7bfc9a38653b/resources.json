@@ -1,0 +1,32 @@
+[
+  {
+    "elapsed_seconds": 2.547478916007094,
+    "owned_data_bytes": 48419558,
+    "vm_free_bytes": 10072412160
+  },
+  {
+    "elapsed_seconds": 5.05842845805455,
+    "owned_data_bytes": 48419558,
+    "vm_free_bytes": 10072678400
+  },
+  {
+    "elapsed_seconds": 7.559815000044182,
+    "owned_data_bytes": 50520806,
+    "vm_free_bytes": 10064994304
+  },
+  {
+    "elapsed_seconds": 10.013623791048303,
+    "owned_data_bytes": 50520806,
+    "vm_free_bytes": 10064994304
+  },
+  {
+    "elapsed_seconds": 12.468327125068754,
+    "owned_data_bytes": 135742278,
+    "vm_free_bytes": 9951023104
+  },
+  {
+    "elapsed_seconds": 14.97164604102727,
+    "owned_data_bytes": 135742278,
+    "vm_free_bytes": 9951023104
+  }
+]

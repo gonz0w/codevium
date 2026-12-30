@@ -7,6 +7,7 @@ import (
 	"crypto/x509"
 	"encoding/json"
 	"errors"
+	"log"
 	"net/http"
 	"slices"
 	"strings"
@@ -198,7 +199,14 @@ const (
 
 // Only a transaction known to have aborted can be retried. Every attempt
 // reauthenticates. An ambiguous COMMIT must be resolved by its receipt.
-func (s *Server) dispatchWorkflow(ctx context.Context, r *http.Request, project string, c wire.Command, origin workflowOrigin) ([]byte, string, bool, error) {
+func (s *Server) dispatchWorkflow(ctx context.Context, r *http.Request, project string, c wire.Command, origin workflowOrigin) (result []byte, incarnation string, replay bool, err error) {
+	if c.Action == "publish-revision" {
+		defer func() {
+			if label := publicationFailure(err); label != "" {
+				log.Print("publication failure: ", label)
+			}
+		}()
+	}
 	if r.TLS == nil || len(r.TLS.PeerCertificates) == 0 {
 		return nil, "", false, fault(401, "identity-rejected")
 	}
@@ -212,6 +220,33 @@ func (s *Server) dispatchWorkflow(ctx context.Context, r *http.Request, project 
 	}
 	return nil, "", false, fault(503, "unavailable")
 }
+
+// Report the final dispatch once, after transaction cleanup. Never format
+// raw database errors, request values or unrecognized fault categories.
+func publicationFailure(err error) string {
+	var f *wire.Fault
+	switch {
+	case err == nil:
+		return ""
+	case errors.As(err, &f):
+		switch f.Category {
+		case "unresolved-request":
+			return "commit-unknown"
+		case "scope-rejected", "identity-rejected", "invalid-envelope", "body-conflict", "change-conflict",
+			"expired-authority", "expired-request", "stale-base", "stale-incarnation", "stale-owner", "stale-version",
+			"content-limit", "project-quota", "content-unavailable", "lineage-unavailable", "recovering", "unavailable", "overloaded":
+			return f.Category
+		}
+		return "other-fault"
+	case errors.Is(err, context.DeadlineExceeded):
+		return "deadline"
+	case errors.Is(err, context.Canceled):
+		return "canceled"
+	default:
+		return "internal"
+	}
+}
+
 func (s *Server) workflowCommand(ctx context.Context, certs []*x509.Certificate, project string, c wire.Command, origin workflowOrigin) ([]byte, string, bool, error) {
 	c, err := workflowEnvelope(c)
 	if err != nil {

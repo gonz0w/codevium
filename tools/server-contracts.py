@@ -371,6 +371,79 @@ def recovery_records(stdout):
                 prior_peak_bytes=int(peak), recovery_ms=int(ms), reaped=reaped)
 
 
+def check_turn_order(stdout):
+    """Recompute gaps and claim counts from the 200-project fixture's ticket order."""
+    traces = [line.split('dispatch projects in ticket order ', 1)[1] for line in stdout.splitlines()
+              if 'dispatch projects in ticket order ' in line]
+    if len(traces) != 1 or not re.fullmatch('[0-9a-f]{700}', traces[0]):
+        raise ValueError('missing or malformed worker turn order')
+    order = bytes.fromhex(traces[0])
+    if order[:3] != bytes([5, 3, 6]):
+        raise ValueError('unexpected locked or recovery turns')
+    previous, counts, gap = {}, {}, 0
+    for position, project in enumerate(order, 1):
+        counts[project] = counts.get(project, 0) + 1
+        gap = max(gap, position - previous.get(project, 0))
+        previous[project] = position
+    if counts != {i: 16 if i <= 10 else 1 for i in range(1, 201)}:
+        raise ValueError('unexpected per-project claim counts')
+    if gap > 200 or re.findall(r'max opportunity gap ([0-9]+),', stdout) != [str(gap)]:
+        raise ValueError('worker turn gap exceeded or misreported')
+
+
+def require_snapshot_writes(stdout, total):
+    matches = re.findall(r'snapshot bracket ns (\d+)/(\d+), dispatch/completion/restored by key:'
+                         r'((?: \d+/\d+/(?:true|false)){120})$', stdout, re.MULTILINE)
+    if len(matches) != 1 or stdout.count('snapshot bracket ns') != 1:
+        raise ValueError('missing or duplicate snapshot receipt trace')
+    lo, hi, trace = matches[0]
+    lo, hi = int(lo), int(hi)
+    if not 35_000_000_000 <= lo <= hi < 65_000_000_000:
+        raise ValueError('invalid snapshot acquisition interval')
+    content = []
+    present = earlier = later = 0
+    for n, entry in enumerate(trace.split()):
+        sent, done, found = entry.split('/')
+        sent, done = int(sent), int(done)
+        # The two writes per thousand arrive at offsets 1 and 500.
+        i = n // 2 * 1000 + (1 if n % 2 == 0 else 500)
+        due_ms = i + min(i, 15000) + max(0, i - 45000)
+        if not due_ms * 1_000_000 <= sent <= done:
+            raise ValueError('impossible scheduled write timing')
+        if (done < lo and found != 'true') or (sent > hi and found != 'false'):
+            raise ValueError('restored write outside snapshot boundary')
+        earlier += done < lo
+        later += sent > hi
+        present += found == 'true'
+        if n >= 30:
+            content.append('1' if found == 'true' else '0')
+    if not earlier or not later or present + 4 != total:
+        raise ValueError('inconsistent snapshot receipt inventory')
+    blobs = re.findall(r'restored new blobs by key ([01]{90}), charged bytes (\d+), '
+                       r'both APIs verified 90 new blobs, live charged bytes (\d+)$', stdout, re.MULTILINE)
+    expected = (''.join(content), str(content.count('1') * 8192), str(90 * 8192))
+    if (stdout.count('restored new blobs by key') != 1 or blobs != [expected]
+            or set(content) != {'0', '1'}):
+        raise ValueError('inconsistent snapshot content or quota proof')
+    replay = re.findall(r'post-drain survivor/replacement exact 120/120 conflicts 120/120, '
+                        r'expired at start (\d+), snapshot keys (\d+), unchanged tables (\d+)$', stdout, re.MULTILINE)
+    tables = re.findall(r'fresh anchor refused restored authority, (\d+) application tables', stdout)
+    if (len(replay) != 1 or stdout.count('post-drain survivor/replacement') != 1
+            or not 0 < int(replay[0][0]) < 120 or int(replay[0][1]) != present
+            or tables != [replay[0][2]] or int(tables[0]) < 34):
+        raise ValueError('inconsistent post-drain replay proof')
+    live = re.findall(r'live revocation survivor/replacement warm receipts 1/1, '
+                      r'denied 3/3, allowed 3/3, unchanged tables (\d+)$', stdout, re.MULTILINE)
+    if stdout.count('live revocation survivor/replacement') != 1 or live != tables:
+        raise ValueError('missing or inconsistent live revocation proof')
+    waits = re.findall(r'publication membership wait commit=(false|true), continued ([24]), '
+                       r'blocked ([24]), verified ([24]), fresh ([02]), matched tables (\d+)$', stdout, re.MULTILINE)
+    if (stdout.count('publication membership wait') != 2
+            or waits != [('false', '2', '2', '2', '0', tables[0]),
+                          ('true', '4', '4', '4', '2', tables[0])]):
+        raise ValueError('missing or inconsistent publication membership waits')
+
+
 def require_test_pass(stdout, test, *, scheduled=True):
     # A skipped or unmatched -test.run also exits zero.
     passes = re.findall(r'^--- PASS: (\w+) \(', stdout, re.MULTILINE)
@@ -433,7 +506,67 @@ def require_test_pass(stdout, test, *, scheduled=True):
         elif 'warm read wave' in stdout:
             raise ValueError('fault probe inside sustained run')
     if test == 'TestPostgresResilienceAPI':
-        for marker in ('four workers verified 350 claims', 'fresh anchor refused restored authority',
+        check_turn_order(stdout)
+        loss = re.findall(r'client killed at first reply byte: peer receipt before replay, one 8192-byte charge, '
+                          r'peak RSS (\d+) bytes, elapsed (\d+) us$', stdout, re.MULTILINE)
+        aborted = re.findall(r'client killed at quota wait: transaction retired, zero effects, peer unknown, '
+                             r'original key committed once, peak RSS (\d+) bytes, elapsed (\d+) us$', stdout, re.MULTILINE)
+        traffic = re.findall(r'scheduled completions during quota wait probe: (\d+)$', stdout, re.MULTILINE)
+        overlap = re.findall(r'scheduled completions during client loss: (\d+)$', stdout, re.MULTILINE)
+        control = re.findall(r'Linux control kernel high-water RSS bytes: (\d+)$', stdout, re.MULTILINE)
+        snapshot = re.findall(r'all 60000 scheduled responses verified, snapshot receipts (\d+), final receipts (12[56])$',
+                              stdout, re.MULTILINE)
+        if (len(loss) != 1 or stdout.count('client killed at first reply byte') != 1
+                or len(aborted) != 1 or stdout.count('client killed at quota wait') != 1
+                or len(traffic) != 1 or not 0 < int(traffic[0]) <= 15000
+                or int(aborted[0][0]) <= 0 or not 0 < int(aborted[0][1]) <= 5_000_000
+                or len(overlap) != 1 or not 0 < int(overlap[0]) <= 15000
+                or len(control) != 1 or not 0 < int(control[0]) <= (512 << 20) - int(loss[0][0]) - int(aborted[0][0])
+                or int(loss[0][0]) <= 0 or not 0 < int(loss[0][1]) <= 5_000_000
+                or len(snapshot) != 1 or not 4 < int(snapshot[0][0]) < 124):
+            raise ValueError('missing or out-of-budget client loss proof')
+        recovery = re.findall(r'API killed at quota wait: unresolved PUT, zero effects, replacement committed once '
+                              r'and verified both seeds in (\d+) us$', stdout, re.MULTILINE)
+        progress = re.findall(r'survivor completions during API recovery: (\d+)$', stdout, re.MULTILINE)
+        if (len(recovery) != 1 or not 0 < int(recovery[0]) <= 30_000_000
+                or len(progress) != 1 or not 0 < int(progress[0]) <= (int(recovery[0]) // 2000 + 1)):
+            raise ValueError('missing or inconsistent API recovery proof')
+        routes = re.findall(r'scheduled calls (\d+), retry/rejoin arrivals by odd lane:((?: \d+/\d+)+)$',
+                            stdout, re.MULTILINE)
+        if len(routes) != 1 or routes[0][0] != '60016' or stdout.count('retry/rejoin arrivals') != 1:
+            raise ValueError('missing or duplicate API handoff trace')
+        pairs = routes[0][1].split()
+        if len(pairs) != 16:
+            raise ValueError('incomplete API handoff trace')
+        transitions = {}
+        for lane, pair in zip(range(1, 32, 2), pairs):
+            retry, rejoin = map(int, pair.split('/'))
+            if not (45000 <= retry < rejoin < 60000 and retry % 32 == rejoin % 32 == lane):
+                raise ValueError('invalid API handoff arrival or lane')
+            if retry % 1000 == 1:
+                raise ValueError('fresh write cannot trigger a handoff')
+            transitions[lane] = retry, rejoin
+        # The nth pair of keys is written at arrivals 1000*n+1 and 1000*n+500.
+        # Derive the first origin from that lane's actual switch points.
+        expected = []
+        for arrival in range(1, 60000, 1000):
+            retry, rejoin = transitions[arrival % 32]
+            expected.append('K' if arrival < retry else 'R' if arrival >= rejoin else 'S')
+            expected.append('S')
+        writes = re.findall(r'survivor and replacement verified 120 scheduled write acknowledgments, '
+                            r'origins by key: ([SKR]{120})$', stdout, re.MULTILINE)
+        if (writes != [''.join(expected)] or set(expected) != set('SKR')
+                or stdout.count('scheduled write acknowledgments') != 1):
+            raise ValueError('missing or inconsistent peer write origins')
+        require_snapshot_writes(stdout, int(snapshot[0][0]))
+        progress = re.findall(r'project B committed during revocation in (\d+) us, authorized 2, fresh 1, replays 1, reads verified 2, '
+                              r'same waiters 4, new receipts 1, charged bytes 0$', stdout, re.MULTILINE)
+        if (stdout.count('project B committed during revocation') != 1 or len(progress) != 1
+                or not 0 < int(progress[0]) <= 1_000_000 or snapshot[0][1] != '126'):
+            raise ValueError('missing or inconsistent project B progress')
+        for marker in ('claim COMMIT lost: project 3 original receipt recovered, replay dispatch fenced',
+                       'claimant killed before dispatch: project 6 original receipt recovered, replay dispatch fenced',
+                       'four workers verified 350 claims', 'fresh anchor refused restored authority',
                        'all 60000 scheduled responses verified'):
             if stdout.count(marker) != 1:
                 raise ValueError('missing unique resilience proof: ' + marker)
@@ -576,7 +709,7 @@ def main():
     if recovery:
         result['scope'] = '400-job backlog with a lost TLS reply, compiler interruption and PostgreSQL SIGKILL. Owned local volume, synthetic delivery only.'
     if args.resilience:
-        result['scope'] = 'Linux ARM64 worker claims, same-host restore denial and HTTP subset. No execution, off-host DR or CV-T17.'
+        result['scope'] = 'Linux ARM64 worker claims, client and API loss, same-host restore denial and HTTP subset. No execution, off-host DR or CV-T17.'
     if worker:
         result['scope'] = 'Linux ARM64 PostgreSQL worker custody and lost COMMIT recovery. Intercepted guests and oracle.'
         result['artifact_sha256'] = hashlib.sha256(artifact).hexdigest()

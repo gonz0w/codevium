@@ -229,3 +229,58 @@ inventory follows observer flush, and every successful run verifies absence of
 owned processes/resources/caches before discarding its private credentials/state.
 
 Under [ADR 0013](../adr/0013-current-verification-and-qualification-history.md), current complete observations and historical qualification are reported separately. Current numeric failures still fail capability CI. Earlier failed reports remain failed and archived; same-input history emits an explicit warning and blocks full qualification. Known unresolved evidence is additionally tracked and input-bound so a clean cache or a changed verification script cannot clear it.
+
+### Claim recovery candidate
+
+The [first recording of 1264b14](native-scenario-failures/failed-qualification-d9c4e6230bc9d3ab.json)
+completed all 30 schedules. Seed 17, repetition 1 had a 90.685 ms sampling
+gap against the 50 ms limit. Maximum observer work was 90.682 ms and
+maximum wait was 33.050 ms. The cause remains unknown. Cleanup counters
+were zero. The [same-input retry](https://github.com/gonz0w/codevium/blob/5618f14/docs/implementation/native-scenarios.json)
+passed all schedules. The [blocker inventory](../milestones/M2-local-kernel/qualification-blockers.json)
+binds the full failed report so a fresh checkout or a new source revision
+retains the hold without relying on private progress files.
+
+The [first recording after adding the blocker](native-scenario-failures/failed-qualification-3b0c006c19b5517a.json)
+on `8c7517e` completed all 30 schedules with a second failure. Seed 29,
+repetition 6 had a 60.325 ms gap. Maximum observer work was 60.321 ms
+and maximum wait was 36.770 ms. No owned processes or resources remained.
+The inventory retains both failures independently of subsequent runs.
+
+The [first API-loss product recording](native-scenario-failures/failed-qualification-da66f90f2e7411f6.json)
+on `c278446` completed all 30 schedules. Seed 29, repetition 6 recorded
+a 102.408 ms gap against the unchanged 50 ms limit. Maximum observer work
+was 102.386 ms and maximum wait was 9.786 ms. Cleanup counters were zero.
+The same schedule previously exceeded the limit on `8c7517e`. The cause
+remains unknown. The inventory retains the two observations separately.
+
+### Rotation sampling in CI run 52305042349
+
+[PR #136 CI](https://github.com/gonz0w/codevium/actions/runs/52305042349)
+on merge `750ee9c` completed [all six interruption schedules](native-scenario-failures/failed-interrupted-c38f386775186629.json).
+Only rotation failed. The maximum sample gap reached 202.185 ms against
+50 ms. Maximum observer work was 202.180 ms and maximum wait was
+12.242 ms. These maxima do not establish the cause. CI stopped before
+the normal matrix and PostgreSQL. The [qualification inventory](../milestones/M2-local-kernel/qualification-blockers.json)
+retains this seventh blocker across input changes and later passing runs.
+
+### Sampling gap in CI run 52367613699
+
+[PR #142 CI](https://github.com/gonz0w/codevium/actions/runs/52367613699)
+on merge `24e3ac1` completed [all 30 normal schedules](native-scenario-failures/failed-qualification-dff9fac6795860c4.json).
+Only seed 43, repetition 1 failed. The maximum sample gap reached
+122.689 ms against the unchanged 50 ms limit. Maximum observer work
+was 122.686 ms and maximum wait was 6.271 ms. These maxima do not
+establish the cause. CI stopped before PostgreSQL. The [qualification
+inventory](../milestones/M2-local-kernel/qualification-blockers.json)
+retains this eighth blocker across input changes and later passing runs.
+
+### Sampling gap during local project revocation verification
+
+The [local product matrix](native-scenario-failures/failed-qualification-ff390460a48045d5.json)
+on `ab1ce83` completed all 30 normal schedules. Only seed 17,
+repetition 9 failed. The maximum sample gap was 54.307 ms against the
+50 ms limit. Maximum observer wait was 51.134 ms and maximum observer
+work was 5.771 ms. These measurements do not establish the cause.
+Both owned cleanup counters were zero. The [qualification inventory](../milestones/M2-local-kernel/qualification-blockers.json)
+retains the ninth blocker across input changes and later passing runs.

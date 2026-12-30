@@ -59,6 +59,7 @@ type dispatchFixture struct {
 	Certificate        []byte
 	Incarnation, Nonce string
 	Expiry             int64
+	PauseAfterClaim    bool
 }
 
 func (d dispatchFixture) offers() []workerOffer {
@@ -101,6 +102,17 @@ func TestPostgresDispatcherChild(t *testing.T) {
 		t.Fatal(err)
 	}
 	offers := input.offers()
+	if input.PauseAfterClaim {
+		o, task, err := w.claimWorkerTurn(ctx, []*x509.Certificate{leaf}, []workerOffer{offers[80], offers[96]})
+		if err != nil || o.project != turnID(6) || task.OwnerEpoch != 1 || task.TaskID != turnID(1) {
+			t.Fatal("claim before client loss failed")
+		}
+		// Signal only the boundary. The parent must recover the receipt independently.
+		fmt.Fprintln(os.Stdout, "owned")
+		<-ctx.Done()
+		t.Fatal("client loss was not injected")
+	}
+
 	count := 0
 	for {
 		o, task, err := w.claimWorkerTurn(ctx, []*x509.Certificate{leaf}, offers)
@@ -118,7 +130,7 @@ func TestPostgresDispatcherChild(t *testing.T) {
 	t.Logf("committed %d claims", count)
 }
 
-func qualifyWorkerTurns(t *testing.T, ctx context.Context, db *pgx.Conn, cfg DatabaseConfig, nonce, inc string, ca *x509.Certificate, key *ecdsa.PrivateKey) {
+func qualifyWorkerTurns(t *testing.T, ctx context.Context, db *pgx.Conn, cfg DatabaseConfig, nonce, inc string, ca *x509.Certificate, key *ecdsa.PrivateKey, pgCert, pgKey []byte) {
 	t.Helper()
 	sql := func(q string, args ...any) {
 		t.Helper()
@@ -216,6 +228,7 @@ func qualifyWorkerTurns(t *testing.T, ctx context.Context, db *pgx.Conn, cfg Dat
 	if err = hold.Rollback(ctx); err != nil {
 		t.Fatal(err)
 	}
+	lostPeak := qualifyClaimLoss(t, ctx, db, fixture, runners[0], pgCert, pgKey)
 	var children []*exec.Cmd
 	var logs [4]bytes.Buffer
 	childCtx, cancel := context.WithTimeout(ctx, 23*time.Second)
@@ -237,7 +250,7 @@ func qualifyWorkerTurns(t *testing.T, ctx context.Context, db *pgx.Conn, cfg Dat
 		}
 		children = append(children, cmd)
 	}
-	var peak int64
+	peak := lostPeak
 	for i, cmd := range children {
 		if err := cmd.Wait(); err != nil {
 			t.Errorf("worker %d failed: %v %s", i, err, logs[i].String())
@@ -250,6 +263,7 @@ func qualifyWorkerTurns(t *testing.T, ctx context.Context, db *pgx.Conn, cfg Dat
 		t.Fatal("worker run or RSS invalid")
 	}
 	var tasks, receipts, owners, slots, projects, turns, maxGap int
+	var order string
 	err = db.QueryRow(ctx, `WITH ordered AS (SELECT project,row_number() OVER(ORDER BY ticket) AS n FROM public.turns),
  gaps AS (SELECT n-lag(n,1,0::bigint) OVER(PARTITION BY project ORDER BY n) AS gap FROM ordered)
  SELECT (SELECT count(*) FROM codevium.tasks WHERE owner_epoch=1 AND attempts=1 AND version=2 AND state='owned'),
@@ -257,7 +271,10 @@ func qualifyWorkerTurns(t *testing.T, ctx context.Context, db *pgx.Conn, cfg Dat
  (SELECT count(DISTINCT owner) FROM codevium.tasks),
  (SELECT count(*) FROM codevium.queue_slots WHERE project_id IS NULL),
  (SELECT count(*) FROM codevium.project_queue q JOIN fleet f ON f.project=q.project_id WHERE ready=0 AND active=depth),
- (SELECT count(*) FROM ordered),(SELECT max(gap) FROM gaps)`).Scan(&tasks, &receipts, &owners, &slots, &projects, &turns, &maxGap)
+ (SELECT count(*) FROM ordered),(SELECT max(gap) FROM gaps),
+ (SELECT string_agg(right(project,2),'' ORDER BY ticket) FROM public.turns)`).Scan(&tasks, &receipts, &owners, &slots, &projects, &turns, &maxGap, &order)
+	// All fixture IDs are 1..200. Preserve every turn, including failed runs.
+	t.Logf("dispatch projects in ticket order %s", order)
 	if err != nil || tasks != 350 || receipts != 350 || owners != 4 || slots != 400 || projects != 200 || turns != 350 || maxGap > 200 {
 		t.Fatal("worker fairness/accounting", err, tasks, receipts, owners, slots, projects, turns, maxGap)
 	}

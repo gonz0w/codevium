@@ -56,6 +56,17 @@ class StructuredSecurityReview(unittest.TestCase):
 
 
 class ArchiveReads(unittest.TestCase):
+    def test_archive_bases_survive_squash_and_branch_deletion(self):
+        # A local object or a PR parent can disappear on the next fresh checkout.
+        # Use only merged history and the retained server-qualification evidence ref.
+        archive = REVIEW.ROOT / 'docs/implementation/server-read-api/evidence'
+        bases = {entry['base_commit'] for path in archive.glob('*/sources.json')
+                 for entry in json.loads(path.read_bytes()).values()}
+        retained = subprocess.check_output(
+            ['git', 'rev-list', '2bcc459a3ca0f6dd49809296209d80b8d6306637',
+             '8428ed1f97abc940397954b32fe080c771495d47'], cwd=REVIEW.ROOT, text=True)
+        self.assertEqual(bases.difference(retained.splitlines()), set())
+
     def test_git_batch_preserves_binary_empty_and_absent_sources(self):
         env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, env, clear=True):
