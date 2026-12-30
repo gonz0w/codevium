@@ -71,7 +71,13 @@ def qualification_directory(prefix):
 def inputs():
     paths = [ROOT / 'go.mod', ROOT / 'go.sum', ROOT / '.go-version', ROOT / 'Makefile', Path(__file__).resolve(), ROOT / 'tools/scan-product.py', ROOT / 'tools/server-contracts.py', ROOT / 'tools/check-production-research.py', ROOT / 'tools/tests/test_server_contracts.py', ROOT / 'tools/tests/test_native_resource.py', ROOT / 'tools/governed-throughput.py', ROOT / 'tools/qualification-audit.py', ROOT / 'tools/tests/test_qualification.py', ROOT / 'docs/milestones/M2-local-kernel/qualification-matrix.json', ROOT / 'docs/milestones/M2-local-kernel/qualification-blockers.json', ROOT / 'docs/research/qualification/eight-builder-ci-failure.json', ROOT / 'docs/research/qualification/publication-sampling-failure.json',
              ROOT / 'docs/implementation/native-scenario-failures/failed-qualification-d9c4e6230bc9d3ab.json',
-             ROOT / 'docs/implementation/native-scenario-failures/failed-qualification-3b0c006c19b5517a.json', PINS,
+             ROOT / 'docs/implementation/native-scenario-failures/failed-qualification-3b0c006c19b5517a.json',
+             ROOT / 'docs/implementation/native-scenario-failures/failed-qualification-da66f90f2e7411f6.json', PINS,
+             ROOT / 'docs/implementation/native-scenario-failures/failed-qualification-ff390460a48045d5.json',
+             ROOT / 'docs/implementation/native-scenario-failures/failed-qualification-dff9fac6795860c4.json',
+             ROOT / 'docs/implementation/native-scenario-failures/failed-interrupted-31bdfedf23a2dbf9.json',
+             ROOT / 'docs/implementation/native-scenario-failures/failed-interrupted-c38f386775186629.json',
+             ROOT / 'docs/research/qualification/composition-ci-52188631183.json',
              ROOT / 'docs/research/qualification/wide-integration-probe.json', ROOT / 'docs/milestones/M2-local-kernel/schema.sql', ROOT / 'docs/milestones/M2-local-kernel/budgets.json']
     for name in ('cmd', 'internal', 'tools/kernel-workload', 'tools/native-resource'):
         paths.extend(p for p in (ROOT / name).rglob('*') if p.is_file() and '__pycache__' not in p.parts)

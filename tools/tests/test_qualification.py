@@ -10,6 +10,12 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 PROMOTION = runpy.run_path(str(ROOT / 'tools/governed-throughput.py'))
+LIVE_REVOCATION_FAILURE = 'docs/implementation/native-scenario-failures/failed-qualification-ff390460a48045d5.json'
+REPLAY_FAILURE = 'docs/implementation/native-scenario-failures/failed-qualification-dff9fac6795860c4.json'
+LOCAL_ROTATION_FAILURE = 'docs/implementation/native-scenario-failures/failed-interrupted-31bdfedf23a2dbf9.json'
+ROTATION_FAILURE = 'docs/implementation/native-scenario-failures/failed-interrupted-c38f386775186629.json'
+COMPOSITION_FAILURE = 'docs/research/qualification/composition-ci-52188631183.json'
+RESTART_FAILURE = 'docs/implementation/native-scenario-failures/failed-qualification-da66f90f2e7411f6.json'
 RECORD_FAILURE = 'docs/implementation/native-scenario-failures/failed-qualification-3b0c006c19b5517a.json'
 CLAIM_FAILURE = 'docs/implementation/native-scenario-failures/failed-qualification-d9c4e6230bc9d3ab.json'
 AUDIT = runpy.run_path(str(ROOT / 'tools/qualification-audit.py'))
@@ -74,7 +80,8 @@ class QualificationTests(unittest.TestCase):
         interrupted = json.loads((ROOT / report['compiled_interrupted_qualification']['report_path']).read_text())
         for name in ('docs/milestones/M2-local-kernel/qualification-blockers.json',
                      'docs/research/qualification/eight-builder-ci-failure.json',
-                     'docs/research/qualification/publication-sampling-failure.json', CLAIM_FAILURE, RECORD_FAILURE):
+                     'docs/research/qualification/publication-sampling-failure.json', CLAIM_FAILURE, RECORD_FAILURE, RESTART_FAILURE,
+                     COMPOSITION_FAILURE, ROTATION_FAILURE, REPLAY_FAILURE, LIVE_REVOCATION_FAILURE):
             report['input_sha256'][name] = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
         normal['input_sha256'] = dict(report['input_sha256'])
         interrupted['input_sha256'] = dict(report['input_sha256'])
@@ -98,7 +105,8 @@ class QualificationTests(unittest.TestCase):
     def test_blocker_evidence_must_be_present_and_input_bound(self):
         report, normal, interrupted = self.fixture()
         for key in ('docs/research/qualification/eight-builder-ci-failure.json',
-                    'docs/research/qualification/publication-sampling-failure.json', CLAIM_FAILURE, RECORD_FAILURE):
+                    'docs/research/qualification/publication-sampling-failure.json', CLAIM_FAILURE, RECORD_FAILURE, RESTART_FAILURE,
+                     COMPOSITION_FAILURE, ROTATION_FAILURE, REPLAY_FAILURE, LIVE_REVOCATION_FAILURE):
             original = report['input_sha256'][key]
             report['input_sha256'][key] = '0' * 64
             with self.assertRaisesRegex(ValueError, 'blocker evidence digest'):
@@ -108,9 +116,68 @@ class QualificationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'blocker inventory'):
             AUDIT['qualification_history'](report, normal, interrupted)
 
-    def test_claim_sampling_hold_survives_changed_inputs_without_private_history(self):
+    def test_rotation_sampling_failures_survive_changed_inputs(self):
+        inputs = runpy.run_path(str(ROOT / 'tools/product-check.py'))['inputs']()
+        history = AUDIT['qualification_history']({'input_sha256': inputs}, {}, {})
+        self.assertFalse(history['eligible'])
+        for path, candidate, gap, work, blocker in (
+                (ROTATION_FAILURE, '750ee9c56bd97beca04603f21c9f9622de7f2201', 202.185, 202.180,
+                 'ci-52305042349-rotation-sampling'),
+                (LOCAL_ROTATION_FAILURE, '88680e4099e1ff698a3435960c1c913c6746acdc', 56.973, 56.971,
+                 'local-88680e4-rotation-sampling')):
+            with self.subTest(path=path):
+                matrix = json.loads((ROOT / path).read_bytes())
+                self.assertEqual(matrix['candidate'], candidate)
+                self.assertFalse(matrix['all_runs_passed'])
+                self.assertEqual(len(matrix['runs']), 6)
+                failed, = [row for row in matrix['runs'] if row['failures']]
+                self.assertEqual(failed['schedule'], 'rotation')
+                resources = failed['result']['resources']
+                self.assertEqual(resources['max_sample_gap_ms'], gap)
+                self.assertEqual(resources['max_observer_work_ms'], work)
+                self.assertEqual(failed['failures'], [f'sampling outside budget: {gap} (max 50)'])
+                self.assertNotEqual(matrix['input_sha256'], inputs)
+                self.assertIn((blocker, path), [(row['id'], row['evidence_path']) for row in history['blockers']])
+
+    def test_ci_composition_hold_binds_original_workload(self):
+        witness = json.loads((ROOT / COMPOSITION_FAILURE).read_bytes())
+        workload, = witness['runs']
+        raw = (json.dumps(workload, indent=2) + '\n').encode()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), witness['source_report_sha256'])
+        self.assertFalse(workload['component_gates_passed'])
+        self.assertEqual(workload['failures'], ['composition p95 exceeded seed=43 repetition=0 placement=independent'])
+        self.assertEqual(len(workload['rounds']), 18)
+        budget = 'docs/milestones/M2-local-kernel/budgets.json'
+        data = (ROOT / budget).read_bytes()
+        self.assertEqual(hashlib.sha256(data).hexdigest(), witness['input_sha256'][budget])
+        limit = json.loads(data)['composition_p95_ms']
+        # Nearest-rank p95 for eight builders is the maximum.
+        failed = []
+        for row in workload['rounds']:
+            self.assertEqual(len(row['queue_ms']), 8)
+            peak = max(row['queue_ms'])
+            if peak > limit:
+                failed.append((row['seed'], row['repetition'], row['placement'], peak))
+        self.assertEqual(failed, [(43, 0, 'independent', 3104.6615)])
+        inputs = runpy.run_path(str(ROOT / 'tools/product-check.py'))['inputs']()
+        history = AUDIT['qualification_history']({'input_sha256': inputs}, {}, {})
+        self.assertFalse(history['eligible'])
+        self.assertIn('ci-52188631183-composition', [row['id'] for row in history['blockers']])
+
+    def test_ci_sampling_failure_keeps_original_schedule(self):
+        matrix = json.loads((ROOT / REPLAY_FAILURE).read_bytes())
+        self.assertFalse(matrix['all_runs_passed'])
+        failed, = [row for row in matrix['runs'] if row['failures']]
+        self.assertEqual((failed['schedule']['seed'], failed['schedule']['repetition']), (43, 1))
+        self.assertEqual(failed['failures'], ['sampling outside budget: 122.689 (max 50)'])
+        self.assertEqual(failed['result']['resources']['max_observer_work_ms'], 122.686)
+
+    def test_sampling_holds_survive_changed_inputs_without_private_history(self):
         inputs = runpy.run_path(str(ROOT / 'tools/product-check.py'))['inputs']()
         for path, candidate, gap in (
+                (LIVE_REVOCATION_FAILURE, 'ab1ce8307f6987565938f15f8e15581e69956aa3', 54.307),
+                (REPLAY_FAILURE, '24e3ac184f1914cef148627b28f1c666688f17c1', 122.689),
+                (RESTART_FAILURE, 'c27844661bbaeb87612d53d2572c9fadbf653644', 102.408),
                 (CLAIM_FAILURE, '1264b14c2a9d6d0496bd5e75dd695d94bcc51b5c', 90.685),
                 (RECORD_FAILURE, '8c7517e9cac09b8554133c3f7aba1716c49c8043', 60.325)):
             matrix = json.loads((ROOT / path).read_bytes())
@@ -123,7 +190,9 @@ class QualificationTests(unittest.TestCase):
         history = AUDIT['qualification_history']({'input_sha256': inputs}, {}, {})
         self.assertFalse(history['eligible'])
         ids = {row['id'] for row in history['blockers']}
-        self.assertTrue({'local-1264b14-native-sampling', 'local-8c7517e-native-sampling'} <= ids)
+        self.assertTrue({'local-1264b14-native-sampling', 'local-8c7517e-native-sampling',
+                         'local-c278446-native-sampling', 'ci-52367613699-native-sampling',
+                         'local-ab1ce83-native-sampling'} <= ids)
 
     def test_retained_normal_sampling_failure_matches_complete_matrix(self):
         witness = json.loads((ROOT / 'docs/research/qualification/publication-sampling-failure.json').read_text())

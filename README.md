@@ -40,6 +40,7 @@ provides current mTLS project discovery, verified binary content publication/rea
 and durable receipt recovery through PostgreSQL. Start with the [release queue](docs/backlog/README.md#work-queue).
 The [first-work workflow](docs/milestones/B-production-server/first-workflow.md)
 passed [production-route recovery checks](https://github.com/gonz0w/codevium/issues/59#issuecomment-7677921978).
+See [publication diagnostics](docs/implementation/publication-diagnostics.md) for uncertain replies.
 [N02](docs/implementation/worker-recovery.md) covers worker recovery
 and artifact capacity. Native qualification, full server load and restore
 testing remain open.

@@ -31,8 +31,27 @@ worker loss and API restart. Two [fault runs](docs/implementation/production-ser
 also exercised live compiler interruption and PostgreSQL loss. A delayed
 reply reproduced the TLS symptom. The original outcome remains unknown.
 See [claim recovery](docs/implementation/production-server.md#resolving-claims-before-dispatch)
-for the pre-dispatch boundary. Continue with client loss under load and independent restore
-before claiming capacity under
+for the pre-dispatch boundary. The [live routing check](docs/implementation/production-server.md#live-routing-after-api-loss)
+covered two client losses and API replacement under load. Both live APIs
+[reproduced all 120 write receipts](docs/implementation/production-server.md#receipt-continuity-across-api-loss),
+including 48 from the killed process. The [snapshot check](docs/implementation/production-server.md#client-acknowledgments-at-the-snapshot-boundary)
+matched all 40 earlier scheduled acknowledgments. The [content check](docs/implementation/production-server.md#restored-content-and-quota-charges)
+verified restored charges for 10 new blobs and live charges for all 90.
+The [replay check](docs/implementation/production-server.md#replay-after-api-replacement)
+verified all 120 keys through both live APIs after replacement. Both APIs enforced
+[project revocation](docs/implementation/production-server.md#project-revocation-after-api-replacement)
+on existing connections. [In-flight replays](docs/implementation/production-server.md#in-flight-replay-during-project-revocation)
+on both APIs waited for the membership decision and succeeded only after
+rollback. In the follow-up trial, two fresh uploads waited alongside
+both replays. Committing the revocation denied all four requests and left
+only the membership change. In a [separate trial](docs/implementation/production-server.md#independent-progress-during-the-membership-wait),
+project B committed in 5.725 ms while all four project A requests waited.
+With identical PUTs staged on both APIs, project B then received one
+fresh reply and one exact replay in 7.807 ms while the same four sessions
+waited. Both APIs read the new receipt. The duplicate added no charge.
+One scheduled replay had no HTTP status on the
+first run. The retry passed and the original cause remains unknown. Independent
+restore and sustained capacity remain open under
 [ADR 0016](docs/adr/0016-production-server-priority.md).
 
 [N02 #60](https://github.com/gonz0w/codevium/issues/60) stays open under

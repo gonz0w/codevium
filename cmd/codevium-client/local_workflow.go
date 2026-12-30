@@ -27,6 +27,8 @@ type installation struct {
 	Server      string            `json:"server"`
 }
 
+const singleWork = "codevium.local-go-work/v1"
+
 type localWork struct {
 	Baseline  string `json:"baseline"`
 	Objective string `json:"objective"`
@@ -181,7 +183,7 @@ func parsePaths(value string) ([]string, error) {
 	return paths, nil
 }
 
-func onboard(ctx context.Context, s localSession, dir, pathA, pathB, destination string) (localWork, error) {
+func onboard(ctx context.Context, s localSession, dir, pathA, pathB, destination string, single bool) (localWork, error) {
 	var work localWork
 	if !filepath.IsAbs(destination) || filepath.Clean(destination) != destination || security.Private(filepath.Dir(destination), true) != nil {
 		return work, errors.New("fresh work file needs an absolute path and private parent")
@@ -218,7 +220,14 @@ func onboard(ctx context.Context, s localSession, dir, pathA, pathB, destination
 	if err != nil {
 		return work, err
 	}
-	payload["initial_task"], payload["second_task"] = checkpoint(a, "agent-a", pathsA, deadline), checkpoint(b, "agent-b", pathsB, deadline)
+	payload["initial_task"] = checkpoint(a, "agent-a", pathsA, deadline)
+	schema := "codevium.local-work/v1"
+	if single {
+		b = ""
+		schema = singleWork
+	} else {
+		payload["second_task"] = checkpoint(b, "agent-b", pathsB, deadline)
+	}
 	if _, err := s.send(ctx, "create-objective", objective, nil, &base, 0, 0, payload); err != nil {
 		return work, err
 	}
@@ -226,7 +235,7 @@ func onboard(ctx context.Context, s localSession, dir, pathA, pathB, destination
 	if err != nil {
 		return work, err
 	}
-	work = localWork{base, objective, s.project, "codevium.local-work/v1", a, b, treeID}
+	work = localWork{base, objective, s.project, schema, a, b, treeID}
 	body, err := source.Canonical(work)
 	if err != nil {
 		return work, err
@@ -237,9 +246,9 @@ func onboard(ctx context.Context, s localSession, dir, pathA, pathB, destination
 func loadWork(path, project string) (localWork, error) {
 	var w localWork
 	raw, err := security.ReadPrivate(path, wire.MaxCommand)
-	if err != nil || source.DecodeCanonical(raw, &w) != nil || w.Schema != "codevium.local-work/v1" ||
+	if err != nil || source.DecodeCanonical(raw, &w) != nil || !(w.Schema == "codevium.local-work/v1" && source.ValidID(w.TaskB, 32) || w.Schema == singleWork && w.TaskB == "") ||
 		w.Project != project || !source.ValidID(w.Baseline, 64) || !source.ValidID(w.Tree, 64) ||
-		!source.ValidID(w.Objective, 32) || !source.ValidID(w.TaskA, 32) || !source.ValidID(w.TaskB, 32) || w.TaskA == w.TaskB {
+		!source.ValidID(w.Objective, 32) || !source.ValidID(w.TaskA, 32) || w.TaskA == w.TaskB {
 		return w, errors.New("invalid saved local work file")
 	}
 	return w, nil
@@ -270,6 +279,9 @@ func propose(ctx context.Context, s localSession, w localWork, role, dir, baseDi
 		if err != nil {
 			return "", err
 		}
+	}
+	if w.Schema == singleWork && (role != "agent-a" || repair != "") {
+		return "", errors.New("single Go work requires original agent A task")
 	}
 	task := w.TaskA
 	if role == "agent-b" {
@@ -336,11 +348,15 @@ func runLocalWorkflow(ctx context.Context, args []string, out, diagnostic io.Wri
 		role = "verifier"
 		action = gitExportCommand(f, work)
 	case "onboard":
+		single := f.Bool("single-go", false, "create one reviewed Go suite task")
 		dir := f.String("source", "", "clean Go project directory")
 		a := f.String("paths-a", ".", "comma-separated allowed paths for agent A")
 		b := f.String("paths-b", ".", "comma-separated allowed paths for agent B")
 		action = func(ctx context.Context, s localSession) (any, error) {
-			return onboard(ctx, s, *dir, *a, *b, *work)
+			if *single && *b != "." {
+				return nil, errors.New("single work excludes paths-b")
+			}
+			return onboard(ctx, s, *dir, *a, *b, *work, *single)
 		}
 	case "task-status":
 		agent := f.String("agent", "", "task slot agent-a or agent-b")
@@ -364,6 +380,9 @@ func runLocalWorkflow(ctx context.Context, args []string, out, diagnostic io.Wri
 			}
 			id := w.TaskA
 			if *agent == "agent-b" {
+				if w.TaskB == "" {
+					return nil, errors.New("no second task")
+				}
 				id = w.TaskB
 			}
 			if *repair != "" {

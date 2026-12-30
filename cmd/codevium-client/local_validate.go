@@ -201,6 +201,8 @@ type composeSelection struct {
 }
 
 func localValidationCommand(f *flag.FlagSet, work *string) func(context.Context, localSession) (any, error) {
+	var suite suiteInputs
+	suite.flags(f)
 	repairReads := f.Bool("repair-changed-reads", false, "allow one repair for read dependencies changed by the other proposal")
 	members := f.String("members", "", "comma-separated published revision IDs")
 	version := f.Int64("version", 1, "objective version before composition")
@@ -229,30 +231,48 @@ func localValidationCommand(f *flag.FlagSet, work *string) func(context.Context,
 		if *repairReads && (*current != "" || len(parts) != 2) {
 			return nil, errors.New("--repair-changed-reads requires two proposal revisions")
 		}
-		inputs, err := openVMInputs(*qemu, *kernel, *images)
-		if err != nil {
-			return nil, fmt.Errorf("worker unavailable: check --qemu, --kernel and --images: %w", err)
-		}
-		if *packages != "" {
-			inputs.tool.Packages = append(inputs.tool.Packages, strings.Split(*packages, ",")...)
-			slices.Sort(inputs.tool.Packages)
-			if err := localvm.CheckPackages(inputs.tool.Packages); err != nil {
-				return nil, err
-			}
-		}
-		body, err := os.ReadFile(*checks)
-		var tests []validation.HTTPCheck
-		if err != nil || len(body) > wire.MaxCommand || json.Unmarshal(body, &tests) != nil {
-			return nil, errors.New("bounded ordered HTTP checks file required")
-		}
 		issuer, signer, err := localVerifier(controller.state)
 		if err != nil {
 			return nil, err
 		}
-		manifest, err := validation.NewGoHTTPManifest(inputs.tool, issuer, w.Objective, signer.Public().(ed25519.PublicKey),
-			[]string{"http-oracle", "local-vm"}, tests)
-		if err != nil || manifest.Check() != nil {
-			return nil, errors.New("invalid local VM governing manifest or checks")
+		var inputs vmInputs
+		var manifest validation.Manifest
+		if w.Schema == singleWork {
+			if len(parts) != 1 || *checks != "" || *packages != "" || *qemu != "" || *kernel != "" || *images != "" {
+				return nil, errors.New("single Go work requires one fresh member and no VM options")
+			}
+			manifest, err = suite.manifest(issuer, w.Objective, signer.Public().(ed25519.PublicKey))
+			if err != nil {
+				return nil, err
+			}
+			if err = manifest.Check(); err != nil {
+				return nil, err
+			}
+		} else {
+			if suite.docker != "" || suite.image != "" || suite.pkg != "" || suite.reviewed != "" || suite.check != "" {
+				return nil, errors.New("reviewed Go suite requires single Go work")
+			}
+			inputs, err = openVMInputs(*qemu, *kernel, *images)
+			if err != nil {
+				return nil, fmt.Errorf("worker unavailable: check --qemu, --kernel and --images: %w", err)
+			}
+			if *packages != "" {
+				inputs.tool.Packages = append(inputs.tool.Packages, strings.Split(*packages, ",")...)
+				slices.Sort(inputs.tool.Packages)
+				if err := localvm.CheckPackages(inputs.tool.Packages); err != nil {
+					return nil, err
+				}
+			}
+			body, err := os.ReadFile(*checks)
+			var tests []validation.HTTPCheck
+			if err != nil || len(body) > wire.MaxCommand || json.Unmarshal(body, &tests) != nil {
+				return nil, errors.New("bounded ordered HTTP checks file required")
+			}
+			manifest, err = validation.NewGoHTTPManifest(inputs.tool, issuer, w.Objective, signer.Public().(ed25519.PublicKey),
+				[]string{"http-oracle", "local-vm"}, tests)
+			if err != nil || manifest.Check() != nil {
+				return nil, errors.New("invalid local VM governing manifest or checks")
+			}
 		}
 		verifier, err := openLocal(controller.state, "verifier")
 		if err != nil {
@@ -299,12 +319,21 @@ func localValidationCommand(f *flag.FlagSet, work *string) func(context.Context,
 		if err != nil {
 			return nil, fmt.Errorf("resume with --composition %s: %w", id, err)
 		}
-		artifact, failures, _, err := localvm.Run(ctx, inputs.images, manifest, view.Composition.TreeID, view.Tree, blobs, dir)
-		if err != nil {
-			return nil, fmt.Errorf("composition %s: %w", id, err)
-		}
-		if err := inputs.check(); err != nil {
-			return nil, fmt.Errorf("resume with --composition %s: %w", id, err)
+		var artifact []byte
+		var failures []string
+		if w.Schema == singleWork {
+			artifact, err = suite.run(ctx, manifest, view, blobs, dir)
+			if err != nil {
+				return nil, fmt.Errorf("composition %s held without evidence: %w", id, err)
+			}
+		} else {
+			artifact, failures, _, err = localvm.Run(ctx, inputs.images, manifest, view.Composition.TreeID, view.Tree, blobs, dir)
+			if err != nil {
+				return nil, fmt.Errorf("composition %s: %w", id, err)
+			}
+			if err := inputs.check(); err != nil {
+				return nil, fmt.Errorf("resume with --composition %s: %w", id, err)
+			}
 		}
 		artifactID, err := verifier.upload(ctx, artifact)
 		if err != nil {

@@ -54,7 +54,10 @@ func observeConsole(ctx context.Context, s localSession, w localWork, receipt, r
 		d.readReceipt(ctx, s, w, receipt, status)
 	}
 	if status.State == "ready" || status.State == "running" {
-		ids := []string{w.TaskA, w.TaskB}
+		ids := []string{w.TaskA}
+		if w.TaskB != "" {
+			ids = append(ids, w.TaskB)
+		}
 		if d.Repair != "" {
 			ids = []string{d.Repair}
 		}

@@ -630,6 +630,122 @@ passed in 16.27 seconds with the same 263 inputs. Both labs were cleaned
 up. These observations leave lost intent, sustained mixed load, independent
 recovery, the earlier 201-turn failure and full CV-T17 open.
 
+### API death during live uploads
+
+The [API-loss fixture](../../internal/server/api_loss_integration_test.go)
+moves the existing replacement into the 90-second `--resilience` window
+for BS-T04 and BS-T08. In this earlier run the fixture sent the final 15,000 scheduled
+requests to the survivor from 60 seconds onward. At 65 seconds, start
+a separate PUT on the original API, observe its transaction waiting on
+project B’s quota lock and kill and reap that API. Require the production
+client to return an unresolved outcome for the original key. Prove
+transaction retirement and zero effects as in the client-loss check above.
+
+Measure from the kill request through replacement startup, an unknown
+receipt lookup, original-key commit, content and charge checks, exact
+replay and both seed receipt reads. Count only survivor requests scheduled
+and completed inside that interval. After drain, compare the replacement’s
+receipts byte for byte with all 120 scheduled write replies. Those extra
+reads are outside the timed recovery and scheduled response counts.
+
+The [99.54-second run](server-read-api/evidence/5b0638e1a97247dfb3abb90575bf1044/contracts.stdout)
+measured **1.070077 seconds** against the 30-second restart limit.
+The survivor completed 531 requests during recovery. All 60,000 scheduled
+responses and 120 write receipts verified. The snapshot held 44 receipts,
+and the final 125 included two seeds, 120 scheduled writes, two client-loss
+probes and one recovered API upload. Final steady-window p95/p99 reached
+156.995/341.719 ms compared with 6.230/7.369 ms in the first window.
+Both passed the 250/1,000 ms limits. Peak scheduling lag reached 438.375 ms.
+This single run does not isolate the cause of the latency increase.
+
+The largest gap across 350 claims was 200. Same-host restore verified
+34 tables and 407 blobs and denied stale authority. The [publication
+check](server-read-api/evidence/d897dc4c2d724742af7a938261e14c00/result.json)
+passed in 16.44 seconds on identical 264 inputs. Both labs were cleaned
+up. Routing was preselected by the fixture and the controller retained
+intent. Automatic failover, lost intent, sustained load, independent
+recovery and CV-T17 remain open, as does the earlier 201-turn failure.
+
+The later [product sampling failure](native-resources.md) on `c278446`
+added a fifth portable qualification hold. The [refreshed publication
+check](server-read-api/evidence/f74b35fe82bd40e69011ba6e78975805/result.json)
+passed in 16.37 seconds with verified cleanup. Only the input inventory in
+`tools/product-check.py` changed among the 264 captured lab files. The Go
+and SQL sources and the resilience driver stayed identical.
+
+After the [CI composition failure](qualification.md#composition-latency-in-ci-run-52188631183),
+the sixth hold changed the same inventory. The [publication refresh](server-read-api/evidence/126a6c0d35ec46d7b651a2f93099b6dd/result.json)
+passed in 14.59 seconds with verified cleanup. Again, only
+`tools/product-check.py` differed among the 264 captured lab files.
+
+### Live routing after API loss
+
+For BS-T02, BS-T08 and BS-T09 the [routing fixture](../../internal/server/live_routing_test.go)
+keeps both APIs serving until the quota-blocked PUT loses its API. Each of
+the 16 affected lanes must observe connection loss, retry its read or exact
+known replay once on the survivor and resume on the verified replacement.
+Latency includes the retry from the original scheduled arrival. In this earlier run all 120 fresh
+scheduled writes stayed on the survivor. The separate interrupted PUT still
+requires reconciliation by its original key.
+
+The [first run](server-read-api/evidence/8570a09632cb46f29b11d510b06e59e4/contracts.stdout)
+recovered all lanes and verified the write replies but failed before the kill
+in the first 30-second window. Its p95/p99 reached 902.496/1,154.763 ms
+against 250/1,000 ms limits. Peak dispatch lag reached 1,342.734 ms.
+The cause remains unknown. The retry added per-lane call counts and
+five-second timing summaries after drain, keeping the same limits.
+
+The [99.29-second retry](server-read-api/evidence/3bbed19a6233470f81b929d5bd86be44/contracts.stdout)
+verified 60,000 scheduled responses in 60,016 application calls, excluding
+any internal transport retries. Recovery took 1.077440 seconds with 537
+survivor completions. The replacement matched all 120 write receipts.
+The first and last steady windows measured p95/p99 of 6.152/17.282 ms and
+8.293/11.066 ms. Both client losses passed. The largest gap in 350 claims
+was 200. Same-host restore verified 34 tables and 407 blobs.
+The [publication run](server-read-api/evidence/a5f6e0f8fbfc4a7ab35160f108abd93d/result.json)
+passed in 16.17 seconds on the same 265 inputs. Cleanup verified for all
+three labs. The fixture knows the endpoints and retains intent. Product
+discovery, automatic failover, independent restore and sustained capacity
+remain open along with the earlier 201-turn failure.
+
+After the [CI rotation failure](native-resources.md#rotation-sampling-in-ci-run-52305042349),
+the [publication refresh](server-read-api/evidence/fa94008691574a3583b2111f8fd6bdf7/result.json)
+passed in 16.46 seconds with verified cleanup. Only the input inventory in
+`tools/product-check.py` changed among the 265 lab inputs.
+
+### Receipt continuity across API loss
+
+For BS-T02, BS-T08 and BS-T09 the 90-second resilience fixture swaps
+the first two operations in each group of 1,000 arrivals. Both target
+project A. The 120 fresh PUTs retain their keys and payloads. Sixty use
+the survivor lanes at offset 500 and sixty use the odd lanes at offset
+1. Each odd lane starts on the API that will die, uses the survivor after
+a connection loss and returns to the verified replacement. A fresh PUT
+failure fails the run without retry. The separately blocked project B PUT
+still requires resolution under its original key.
+
+After drain, query every scheduled write receipt on both live APIs and
+compare each stored reply byte for byte with the original acknowledgment.
+These 240 reads fall outside scheduled traffic and the restart timer.
+The [driver](../../tools/server-contracts.py) derives the expected origin
+of each acknowledgment from its lane's retry and rejoin arrivals. It
+requires writes from all three processes, recorded in key order as `S`
+(survivor), `K` (killed API) and `R` (replacement). This checks receipt
+continuity on shared PostgreSQL storage. Independent storage recovery
+and automatic product routing remain separate gates.
+
+In the [100.02-second run](server-read-api/evidence/4d93fc1a14964c6dbef258c3ccf168ba/contracts.stdout),
+the killed API acknowledged **48 writes**, the survivor 61 and the
+replacement 11. Both live APIs reproduced all 120 replies. Recovery took
+1.058494 seconds with 528 survivor completions. All 16 affected lanes
+rejoined. The fixture verified 60,000 responses from 60,016 scheduled
+application calls. The first and last steady windows measured p95/p99
+of 6.716/24.917 ms and 6.825/7.783 ms. Both client losses passed.
+Four workers verified 350 claims with a maximum gap of 200. Same-host
+restore verified 34 tables and 407 blobs. The [publication check](server-read-api/evidence/950b9cf2037445bfaa0b1789d48c7e38/result.json)
+passed in 15.60 seconds on the same 265 inputs. Cleanup verified for
+both labs. The earlier latency and fairness failures remain unresolved.
+
 ### Restore under live traffic
 
 At 35 s of a 90 s two-project mTLS run, the driver exported a repeatable-read
@@ -643,6 +759,259 @@ The local copy and checks took 0.812 s. This is a denial and consistency test
 with fixture authority and shared cluster roles. It leaves independent backup
 storage, new logins, current signed witness reconciliation, outstanding
 effects, activation, and off-host RPO/RTO unqualified.
+
+### Client acknowledgments at the snapshot boundary
+
+For BS-T02, BS-T08 and BS-T09, the [restore check](../../internal/server/snapshot_receipts_test.go)
+compares the inactive database with the replies clients received. Matching
+source and restored table hashes alone would miss a receipt already absent
+from the source. The fixture records the interval from just before beginning
+the read-only transaction through the return of `pg_export_snapshot()`.
+All times use the load generator’s monotonic clock.
+
+For each of the 120 scheduled keys, require an exact reply if the client
+finished before the interval. Exclude writes dispatched after it. An
+overlapping call can fall on either side. Every present receipt must match
+the project, actor, key, content-write action, successful status and raw
+reply. Read the restored rows without activating the database. Wait for
+all sender lanes to finish before comparing their acknowledgments.
+
+The [driver](../../tools/server-contracts.py) independently checks dispatch
+and completion times against the schedule and snapshot interval. The number
+of present scheduled replies plus two seed writes and two client-loss probes
+must equal the snapshot total. This same-host check leaves off-host recovery,
+activation and post-snapshot replay open.
+
+The [100.98-second run](server-read-api/evidence/daed5e9c0df4430093305b8442a118bf/contracts.stdout)
+bracketed snapshot acquisition between 35.000863 and 35.002460 seconds.
+All 40 scheduled writes acknowledged before that interval matched exactly.
+All 79 dispatched afterward were absent. The remaining write started at
+35.001270 seconds and completed at 35.019018 seconds. Its absence was
+consistent with the snapshot. The two seeds and two client-loss probes
+brought the total to 44. The inactive restore verified 34 tables and
+407 blobs and denied authentication. The live database finished with
+125 receipts. Both live APIs reproduced all 120 scheduled write replies.
+
+All 60,000 scheduled responses verified. API recovery took 1.090649 seconds
+with 540 survivor completions. The maximum gap across 350 claims was 200.
+The [publication check](server-read-api/evidence/6eefa36930594058875defadd0a57a97/result.json)
+passed in 16.96 seconds on the same 266 inputs. Both labs verified cleanup.
+Earlier latency and fairness failures remain unresolved.
+
+### Restored content and quota charges
+
+For BS-T02, BS-T05, BS-T08 and BS-T09, the [content check](../../internal/server/snapshot_content_test.go)
+keeps the first 30 scheduled PUTs on the project A seed during both
+client-loss probes. Each of the remaining 90 PUTs repeats its own
+32-byte request key 256 times to produce a distinct 8 KiB body. This
+changes only the 90-second resilience fixture. Reads and known replays
+continue to use the original seeds.
+
+In the inactive restore, verify each blob’s length and content hash.
+For each new key, its expected project A blob must be present exactly
+when the corresponding receipt is present. The [driver](../../tools/server-contracts.py)
+checks all 90 membership decisions against the receipt trace, including
+any write overlapping snapshot acquisition. Require 8,192 bytes of
+project usage per restored new blob. The baseline includes usage after
+seeding and one project A client-loss upload. Both subsequent loss probes
+write to project B.
+
+After drain, read all 90 new payloads through both live APIs and compare
+the bytes with the original inputs. Require exactly 737,280 additional
+bytes of live project usage. These 180 reads are outside the scheduled
+responses and restart timer. The same-host fixture leaves independent
+storage recovery, activation and sustained capacity open.
+
+In the [101.20-second same-host run](server-read-api/evidence/e528aa86c6194109a4621f3732a7379f/contracts.stdout),
+all 40 earlier scheduled receipts matched and all 80 later writes were
+absent. The restored project contained exactly the first 10 new blobs
+and 81,920 additional charged bytes. The inactive restore verified 34
+tables and 417 blobs and denied authentication. Both live APIs returned
+all 90 new bodies and reproduced all 120 write replies. The live charge
+increased by exactly 737,280 bytes.
+
+All 60,000 scheduled responses verified. API recovery took 1.098250 seconds
+with 547 survivor completions. The maximum gap across 350 claims was 200.
+The [publication check](server-read-api/evidence/8ab09bdbcc6b46708305ff1cb9e868e1/result.json)
+passed in 16.53 seconds on the same 267 inputs. Both labs verified cleanup.
+The host switched power sources around lab startup. These observations
+do not establish sustained capacity or resolve prior latency and fairness
+failures.
+
+### Replay after API replacement
+
+For BS-T02, BS-T05, BS-T08 and BS-T09, the [replay check](../../internal/server/replay_continuity_test.go)
+keeps the original expiry for each acknowledged PUT. After the scheduled
+traffic drains, send a changed body with its correct content ID under the
+original key, project, incarnation and expiry to each live API. Require
+HTTP 409 with `body-conflict`. Then repeat the original PUT. Require an
+explicit replay, the current incarnation and the original response bytes.
+Compare ordered row hashes for every application table before and after
+the probes. Recheck receipts, content and usage through the existing checks.
+The 480 extra calls fall outside the scheduled arrivals and recovery timer.
+
+The [103.55-second run](server-read-api/evidence/4145307568d74d23bd32a9af4dd1a8a3/contracts.stdout)
+verified 240 exact replays and 240 conflicts. PostgreSQL’s clock showed
+72 of 120 requests had expired at the start of the probes. The inactive
+snapshot contained 40 scheduled keys. All 34 live application tables
+matched across the probes. API recovery took 1.073586 seconds with
+535 survivor completions. All 60,000 scheduled responses verified and
+the maximum gap across 350 claims was 200. The [publication check](server-read-api/evidence/f979d193de1c45f6abcc747738bce06c/result.json)
+passed in 15.54 seconds on the same 268 inputs. Both labs verified cleanup.
+
+The survivor and replacement shared the live database. The restored
+database remained inactive. Replay after off-host recovery, activation,
+sustained capacity and earlier latency and fairness failures remain open.
+
+After the [CI sampling failure](native-resources.md#sampling-gap-in-ci-run-52367613699),
+the [publication refresh](server-read-api/evidence/868b3f8c2ad64dbfad02dd4635cf4a2a/result.json)
+passed in 15.72 seconds with verified cleanup. Only the input inventory
+in `tools/product-check.py` changed among the 268 lab inputs.
+
+### Project revocation after API replacement
+
+For BS-T01, BS-T02 and BS-T08, the [revocation check](../../internal/server/live_revocation_test.go)
+opens one mTLS connection to each live API after the scheduled workload
+and replay checks finish. Both must return project A’s committed seed
+receipt. The disposable fixture then revokes that principal’s membership
+in A and increments its epoch in a single committed update. Each client
+allows only one TCP dial across all seven requests. A reconnect fails the test.
+
+On each existing connection, repeat A’s original PUT, query its receipt
+and read its content. Require HTTP 403 and the complete `scope-rejected`
+response with no replay or incarnation header. Repeat the three operations
+in project B using the same principal and request key. Require the original
+B reply, committed receipt and distinct content. Compare all application
+table hashes across the twelve requests following the membership change.
+
+The [first run](server-read-api/evidence/839ea7a4afc043c1b6c129416b530c4c/contracts.stdout)
+failed despite passing the revocation probes. In the final 30-second window,
+one scheduled replay returned no HTTP status (`replay/0`). The trace cannot
+identify its endpoint, arrival or cause. The next fixture records the arrival,
+endpoint role and underlying error type for this failure without logging URLs
+or changing which failures permit a retry. The missing response remains
+unresolved and blocks a claim of reliable replay under load.
+
+The [102.40-second retry](server-read-api/evidence/24275048a3c745279c5a171b19a3136e/contracts.stdout)
+verified both initial receipts, six denials and six successes over the two
+connections. All 34 tables matched. The run verified 350 claims, all 60,000
+scheduled responses, 240 exact replays and 240 conflicts. The
+[publication check](server-read-api/evidence/2bf231ccf32f4c45ba87fd231c7512b1/result.json)
+passed in 15.77 seconds with the same 269 inputs. Cleanup was verified
+for all three runs.
+
+After recording the [local sampling gap](native-resources.md#sampling-gap-during-local-project-revocation-verification),
+the [publication refresh](server-read-api/evidence/d8a2e2da37fe4c8eb5dbef125ccc80d7/result.json)
+passed in 15.55 seconds with verified cleanup. Only the input inventory in
+`tools/product-check.py` changed among the 269 lab inputs.
+
+The two processes share a live database. This fixture exercises a committed
+membership change after drain. It leaves the restored database inactive.
+Concurrent revocation, off-host activation and sustained capacity remain open.
+
+### In-flight replay during project revocation
+
+The [pending revocation fixture](../../internal/server/pending_revocation_test.go)
+extends BS-T01, BS-T02 and BS-T08 after drain. The surviving API and its
+replacement each receive project A’s original PUT on a warmed connection.
+With `Expect: 100-continue`, the client can pause after the server checks
+membership and releases its first transaction, before sending the body.
+
+In each trial, wait for every API response of HTTP 100 Continue. Update
+the membership in an open fixture transaction and release the bodies.
+Before deciding the transaction, require PostgreSQL to show a distinct
+API session per upload waiting on that transaction in the membership
+query. Keep the one-second lock timeout.
+
+1. **Rollback** — Send two replays. Both must return the original bytes
+   and incarnation with the replay flag. Compare all rows with the state
+   before the transaction.
+2. **Commit** — Alongside both replays, send one fresh PUT per API over
+   a separate connection. Check that the two request keys and two 8 KiB
+   blobs are distinct and absent from the project, with quota for both.
+   All four requests must return complete HTTP 403 scope denials before
+   the fresh requests expire according to PostgreSQL. Compare all rows
+   with the fixture’s view after its update and before releasing the
+   bodies. Apart from the membership change, only the independently
+   verified project B receipt described below may persist.
+
+The original post-commit checks for both projects still follow on the
+warmed connections. These probes run outside the timed workload. They
+do not explain the earlier missing replay response.
+
+#### Independent progress during the membership wait
+
+For BS-T02, wait for all four project A sessions to block, then send
+identical project B PUTs to the surviving and replacement APIs. Use B’s
+existing bytes, the same principal and one of A’s blocked fresh request
+keys. Hold both bodies until both APIs send HTTP 100 Continue. Measure
+from connection setup through the second complete reply. Within one
+second, either API may commit first. The other must return an exact
+replay. Read the new receipt through both APIs and directly from
+PostgreSQL before committing the revocation. Require the same four
+database sessions to still be waiting on the fixture transaction.
+
+The [progress check](../../internal/server/project_progress_test.go)
+compares the earlier receipt inventory with every row except B’s new
+receipt. It then includes that receipt in the final comparison of all
+tables. This adds one successful request to the previous 125, without
+changing blob storage, quota charges or the 60,000 scheduled arrivals.
+
+The [100.57-second resilience run](server-read-api/evidence/4f3cf50845654179ba339213071d1d72/contracts.stdout)
+received both replies in 7.807 ms. One API committed and the other replayed.
+Both returned the same receipt on read while the same four sessions waited.
+All four project A uploads were denied after commit. All 34 tables matched,
+with 126 successful receipts and no additional charge. The run verified
+350 claims and 60,000 scheduled responses. The
+[publication and recovery run](server-read-api/evidence/fe38bb5173e642aaa7052d5cca3d00ef/result.json)
+passed in 14.72 seconds on the same 273 inputs. Both labs verified cleanup.
+These post-drain observations do not establish sustained latency.
+
+After the [rotation sampling failure](interrupted-resources.md) on
+`88680e4`, the revised qualification inventory added the failed report.
+Only `tools/product-check.py` changed among the 273 lab inputs.
+The [publication refresh](server-read-api/evidence/9f029e79017747508e87420199ce5359/result.json)
+on `4f9d668` passed in 14.02 seconds with verified cleanup. The concurrent
+PUT observation belongs to the original pair of runs.
+
+The earlier single-writer [100.49-second resilience run](server-read-api/evidence/9ff540155a4b4d48a4d2ea4cfae03d75/contracts.stdout)
+observed project B’s reply in 5.725 ms. The replacement read the receipt
+while the same four sessions waited. All 34 tables matched after revocation,
+including 126 successful receipts and no additional quota charge. The run
+verified 350 claims and all 60,000 scheduled responses. The
+[publication check](server-read-api/evidence/7891b9b794cc4802ac9d93637a67af98/result.json)
+passed in 14.80 seconds on the same 273 inputs. Both labs verified cleanup.
+
+#### Earlier fresh upload trial
+
+The [100.72-second resilience run](server-read-api/evidence/f2b3f955b6a94ef987ae6e20cdeaf035/contracts.stdout)
+observed two blocked sessions on rollback and four on commit. Both fresh
+uploads and both replays were denied on commit. All 34 table hashes matched
+in each trial. The other project remained readable and replayable through
+both APIs. All 60,000 scheduled responses and 350 worker claims passed.
+The [publication and recovery run](server-read-api/evidence/95f48ed1f24e4bcab21fb3ae54121cec/result.json)
+passed in 14.84 seconds on the same 272 inputs. Both labs verified cleanup.
+The trials used a shared live PostgreSQL instance on Linux ARM64. Independent
+restore and sustained capacity remain open.
+
+#### Earlier replay-only trials
+
+The [100.71-second run](server-read-api/evidence/dcf5a8b72242488f90b3cae40e87d796/contracts.stdout)
+observed two blocked API sessions in each trial. Both exact replays succeeded
+on rollback and both were denied on commit. All 34 table hashes matched
+the expected state in each trial. The run verified 350 claims, 60,000
+scheduled responses and all six post-commit checks on each connection.
+The [publication run](server-read-api/evidence/384467f7e43747c38e310cb49fac8ed0/result.json)
+passed in 14.53 seconds on the same 270 inputs. Both labs verified cleanup.
+These results cover a shared live database after API replacement. The
+restored database stayed inactive.
+
+After integrating the [publication diagnostics](publication-diagnostics.md),
+the [100.64-second resilience run](server-read-api/evidence/00d26535632747709cec0715a09675be/contracts.stdout)
+again verified both waiting replays for each membership decision, all 34
+tables, 350 claims and 60,000 scheduled responses. The
+[publication check](server-read-api/evidence/1d85c3693b5245c0930f00331ca6681d/result.json)
+passed in 14.11 seconds on the same 272 inputs. Both labs verified cleanup.
 
 ### Thirty-minute HTTP result
 

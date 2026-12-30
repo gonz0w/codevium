@@ -35,41 +35,47 @@ func snapshotRows(t *testing.T, ctx context.Context, tx pgx.Tx) map[string][32]b
 	hashes := map[string][32]byte{}
 	for _, name := range names {
 		path := pgx.Identifier{"codevium", name}.Sanitize()
-		rows, err := tx.Query(ctx, `SELECT to_jsonb(r)::text COLLATE "C" FROM `+path+" r ORDER BY 1")
-		if err != nil {
-			t.Fatal(err)
-		}
-		h := sha256.New()
-		for rows.Next() {
-			raw := rows.RawValues()[0]
-			fmt.Fprintf(h, "%d:", len(raw))
-			h.Write(raw)
-		}
-		if rows.Err() != nil {
-			t.Fatal(rows.Err())
-		}
-		hashes[name] = [32]byte(h.Sum(nil))
+		hashes[name] = snapshotHash(t, ctx, tx, `SELECT to_jsonb(r)::text COLLATE "C" FROM `+path+" r ORDER BY 1")
 	}
 	return hashes
 }
 
-func restoreDuringLoad(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *pgx.ConnConfig, owner contractOwner, api DatabaseConfig, cert *x509.Certificate, actor string) int {
+func snapshotHash(t *testing.T, ctx context.Context, tx pgx.Tx, query string, args ...any) [32]byte {
+	t.Helper()
+	rows, err := tx.Query(ctx, query, args...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := sha256.New()
+	for rows.Next() {
+		raw := rows.RawValues()[0]
+		fmt.Fprintf(h, "%d:", len(raw))
+		h.Write(raw)
+	}
+	if rows.Err() != nil {
+		t.Fatal(rows.Err())
+	}
+	return [32]byte(h.Sum(nil))
+}
+
+func restoreDuringLoad(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *pgx.ConnConfig, owner contractOwner, api DatabaseConfig, cert *x509.Certificate, actor, project string, start time.Time) snapshotCut {
 	t.Helper()
 	started := time.Now()
 	ctx, cancel := context.WithTimeout(ctx, 18*time.Second)
 	defer cancel()
 	opts := pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly}
+	cut := snapshotCut{before: time.Since(start)}
 	snapshot, err := db.BeginTx(ctx, opts)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer rollback(snapshot)
 	var token string
-	var acknowledged int
 	if err = snapshot.QueryRow(ctx, "SELECT pg_export_snapshot()").Scan(&token); err != nil {
 		t.Fatal(err)
 	}
-	if err = snapshot.QueryRow(ctx, "SELECT count(*) FROM codevium.requests WHERE principal_id=$1 AND status=200", actor).Scan(&acknowledged); err != nil || acknowledged <= 2 {
+	cut.after = time.Since(start)
+	if err = snapshot.QueryRow(ctx, "SELECT count(*) FROM codevium.requests WHERE principal_id=$1 AND status=200", actor).Scan(&cut.total); err != nil || cut.total <= 4 {
 		t.Fatal("no live writes before backup", err)
 	}
 	expected := snapshotRows(t, ctx, snapshot)
@@ -127,23 +133,31 @@ func restoreDuringLoad(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *pgx
 	if !maps.Equal(expected, snapshotRows(t, ctx, read)) {
 		t.Fatal("restored application rows differ from exported snapshot")
 	}
-	rows, err := read.Query(ctx, "SELECT id,body,byte_length FROM codevium.blobs")
+	rows, err := read.Query(ctx, "SELECT project_id,id,body,byte_length FROM codevium.blobs")
 	if err != nil {
 		t.Fatal(err)
 	}
+	cut.blobs = make(map[string]bool)
 	blobs := 0
 	for rows.Next() {
-		var id string
+		var ownerProject, id string
 		var body []byte
 		var size int
-		if err := rows.Scan(&id, &body, &size); err != nil || size != len(body) || id != oracleBlobID(body) {
+		if err := rows.Scan(&ownerProject, &id, &body, &size); err != nil || size != len(body) || id != oracleBlobID(body) {
 			t.Fatal("restored blob failed independent hash")
+		}
+		if ownerProject == project {
+			cut.blobs[id] = true
 		}
 		blobs++
 	}
 	if rows.Err() != nil || blobs == 0 {
 		t.Fatal("restored content unavailable", rows.Err())
 	}
+	if err = read.QueryRow(ctx, "SELECT used_bytes FROM codevium.project_usage WHERE project_id=$1", project).Scan(&cut.used); err != nil {
+		t.Fatal(err)
+	}
+	cut.replies = restoredWrites(t, ctx, read, actor, project)
 	if err = read.Commit(ctx); err != nil {
 		t.Fatal(err)
 	}
@@ -166,7 +180,7 @@ func restoreDuringLoad(t *testing.T, ctx context.Context, db *pgx.Conn, cfg *pgx
 		t.Fatal("restored authority failed open or unexpected error", err)
 	}
 	t.Logf("fresh anchor refused restored authority, %d application tables and %d blobs verified, %d portable bytes in %s", len(expected), blobs, archive.data.Len(), time.Since(started))
-	return acknowledged
+	return cut
 }
 
 // A named field keeps io.Copy from bypassing Write via Buffer.ReadFrom.

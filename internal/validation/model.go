@@ -113,6 +113,7 @@ func Environment() []string {
 }
 
 type Manifest struct {
+	Suite         *GoSuite    `json:"go_suite,omitempty"`
 	CapabilityIDs []string    `json:"capability_ids"`
 	Environment   []string    `json:"environment"`
 	Issuer        string      `json:"issuer"`
@@ -141,7 +142,16 @@ func NewManifest(tool Tool, issuer, scope string, key ed25519.PublicKey, caps []
 func (m Manifest) ID() string { id, _ := source.ObjectID("policy", m); return id }
 func (m Manifest) Check() error {
 	var expected Manifest
-	if m.Profile == WorkloadProfile {
+	if m.Profile == GoTestProfile {
+		if m.Suite == nil {
+			return errors.New("missing Go suite")
+		}
+		var err error
+		expected, err = NewGoSuite(*m.Suite, m.Issuer, m.Scope, m.PublicKey)
+		if err != nil {
+			return err
+		}
+	} else if m.Profile == WorkloadProfile {
 		expected = NewWorkloadManifest(m.Tool, m.Issuer, m.Scope, m.PublicKey, m.CapabilityIDs)
 	} else if m.Profile == GoHTTPProfile {
 		var err error
@@ -162,7 +172,7 @@ func (m Manifest) Check() error {
 
 func toolPlatform(m Manifest) bool {
 	return m.Tool.Platform == runtime.GOOS+"/"+runtime.GOARCH ||
-		(m.Profile == GoHTTPProfile && m.Tool.Platform == "linux/arm64")
+		((m.Profile == GoHTTPProfile || m.Profile == GoTestProfile) && m.Tool.Platform == "linux/arm64")
 }
 
 type Predicate struct {
@@ -229,6 +239,9 @@ func Verify(e Envelope, m Manifest, c source.Composition, id string, artifact []
 	p, err := e.Decode(m.PublicKey)
 	if err != nil {
 		return p, err
+	}
+	if m.Profile == GoTestProfile && (m.Check() != nil || !p.Passed || !m.validSuiteResult(c, artifact)) {
+		return p, errors.New("invalid Go suite evidence")
 	}
 	want := Expected(m, c, id, source.ID("blob", artifact), Raw(artifact), policy, epoch, trust, issuerEpoch, p.Issued)
 	executionFailure := p.Purpose == "fixture-execution-failed" || p.Purpose == "fixture-cleanup-debt"
