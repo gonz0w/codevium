@@ -1386,6 +1386,29 @@
         "Publish the runbook and evidence with residual risks. No automatic cutover, retirement of GitHub, bulk migration or production-scale claim. Require a separate per-project move decision."
       ],
       "timebox": "One bounded alpha increment. Run focused regressions while editing and batch related changes for required CI. Record exact inputs, results and open failures. Reserve the integrated server rehearsal for L06."
+    },
+    {
+      "id": "N03",
+      "title": "feat(evidence): verify one reviewed non-HTTP Go proposal",
+      "milestone": "M3 Native runners",
+      "labels": [
+        "area/evidence",
+        "area/forge"
+      ],
+      "state": "open",
+      "dependencies": [
+        "L04"
+      ],
+      "objective": "Add a bounded reviewed-source verifier for one local Go proposal under N01. Preserve G02 and N02 qualification limits.",
+      "deliverables": [
+        "Bind one published task, the approved tree, a pinned offline tool environment and a controller regression to signed evidence.",
+        "Document failure, independent recovery and platform limits."
+      ],
+      "acceptance": [
+        "A real non-HTTP Go checkout passes the full offline gate with the correct edit. Reject a known bad edit before acceptance.",
+        "Verify the exact source and member after restart. Reject stale or incomplete evidence. Preserve HTTP and repair contracts."
+      ],
+      "timebox": "One integration batch for #154 and #155. No release or production qualification."
     }
   ]
 }

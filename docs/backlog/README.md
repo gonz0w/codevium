@@ -129,3 +129,11 @@ B01 transaction/content/claim research is recorded in the
 [PostgreSQL evidence batch](../research/production-server/README.md). The
 [production packet](../milestones/B-production-server/README.md) is admitted for
 implementation under [ADR 0017](../adr/0017-production-server-contracts.md).
+
+## Reviewed non-HTTP Go projects
+
+[Integration request #154](https://github.com/gonz0w/codevium/issues/154)
+maps to [N03 #155](https://github.com/gonz0w/codevium/issues/155) under N01.
+[ADR 0020](../adr/0020-reviewed-go-tests.md) limits this increment to one
+reviewed local Go revision. G02 still owns release custody. The local profile
+does not qualify N02 or change the production queue.

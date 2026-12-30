@@ -58,6 +58,10 @@ func releaseEvidence(ctx context.Context, verifier localSession, work localWork,
 		return result, proof, errors.New("acceptance evidence differs from committed receipt")
 	}
 	proof, err = env.Decode(key)
+	suite := len(proof.Required) == 1 && proof.Required[0] == validation.ContractTest && len(proof.CapabilityIDs) == 2 && proof.CapabilityIDs[0] == "go-regression" && proof.CapabilityIDs[1] == "offline-container"
+	if suite != (work.Schema == singleWork) || suite && len(proof.Members) != 1 {
+		return result, proof, errors.New("acceptance profile differs from work")
+	}
 	if err != nil || !proof.Passed || len(proof.Failures) != 0 || proof.Issuer != issuer ||
 		proof.Scope != work.Objective || proof.BaseRevision != work.Baseline ||
 		proof.Purpose != "governing-acceptance" || proof.CompositionID != result.Composition || !source.ValidID(proof.TreeID, 64) {
@@ -83,6 +87,9 @@ func localReleaseCommand(f *flag.FlagSet, work *string) func(context.Context, lo
 			return nil, errors.New("release output already exists or is unavailable")
 		}
 		w, err := loadWork(*work, controller.project)
+		if w.Schema == singleWork {
+			return nil, errors.New("reviewed Go suite grants no release authority")
+		}
 		if err != nil {
 			return nil, err
 		}

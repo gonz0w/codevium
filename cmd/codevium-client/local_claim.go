@@ -20,6 +20,9 @@ type localClaim struct {
 }
 
 func claimLocalTask(ctx context.Context, s localSession, work localWork, role, repair string, expired bool) (localClaim, error) {
+	if work.Schema == singleWork && (role != "agent-a" || repair != "") {
+		return localClaim{}, errors.New("single Go work requires original agent A task")
+	}
 	task := work.TaskA
 	if role == "agent-b" {
 		task = work.TaskB
