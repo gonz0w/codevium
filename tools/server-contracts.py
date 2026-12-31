@@ -456,6 +456,12 @@ def require_test_pass(stdout, test, *, scheduled=True):
                      'same membership waiters across DB deadline 2, identity-rejected 401 replies 2, matched tables 34')
             if stdout.count(marker) != 1 or not any(line.endswith(proof) for line in stdout.splitlines()):
                 raise ValueError(f'missing or inconsistent client {role} expiry proof')
+        for role in ('leaf', 'intermediate', 'root'):
+            marker = f'client {role} expiry during publication:'
+            proof = (marker + ' warm connections 2, fresh uploads 2, '
+                     'same quota waiters across DB deadline 2, expired-authority 409 replies 2, matched tables 34')
+            if stdout.count(marker) != 1 or not any(line.endswith(proof) for line in stdout.splitlines()):
+                raise ValueError(f'missing or inconsistent client {role} expiry during publication')
     if test in ('TestPostgresSaturationAPI', 'TestPostgresLoadRecoveryAPI'):
         saturation_resources(stdout)
         for marker in ('overflow 3400 rejected HTTP 429 queue-full zero effects',

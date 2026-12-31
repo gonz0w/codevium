@@ -45,7 +45,7 @@ requiring a project charter. A failed clock read denies authentication. The
 scripted transaction and disposable in-memory certificate regressions cover
 these completion-time boundaries. The two-API lab also checks charter expiry
 and membership restriction during actual waits. The [blocked publication checks](#blocked-publication-and-replay)
-cover client leaf, intermediate and root expiry during membership waits.
+cover client leaf, intermediate and root expiry during membership and quota waits.
 The full rotation matrix remains open.
 
 The BS-01/BS-06 stored-upload receipt validator also checks the documented canonical
@@ -450,13 +450,13 @@ incorrect digest. The same upload blocked past charter expiry must return 403
 before reaching that verification.
 
 The [client certificate test](../../internal/server/client_leaf_expiry_test.go)
-runs three trials in project C. A different certificate expires in each
+runs two sets of three trials in project C. A different certificate expires in each
 trial, starting with the leaf, then the intermediate, then the root. Each
 issuer trial uses a fresh client trust root and keeps the leaf and the other
 issuer valid for at least another minute. The API and PostgreSQL server
 credentials stay unchanged.
 
-In each trial, both APIs must first return
+In each authentication trial, both APIs must first return
 400 `body-mismatch` on its own connection. The fixture locks the membership
 row and repeats both PUTs on those connections with reconnects disabled.
 The same two PostgreSQL sessions must wait on that lock before and after
@@ -465,6 +465,27 @@ the selected certificate’s `NotAfter`, measured by the database clock. Both re
 must match their pre-control snapshots. The verifier requires one complete
 record per certificate. The earlier leaf trial alone cannot establish
 issuer expiry.
+
+The second set tests BS-T01 at publication after authentication. Each API
+warms its connection with the bad-digest control, then sends a different
+valid PUT with a fresh key, new bytes and enough quota. The fixture locks
+project C’s quota row. Both sessions must reach the quota update query
+before expiry and remain blocked across the same database deadline.
+PostgreSQL may queue one session behind the other, so the observer also
+accepts a waiter blocked by the direct quota waiter. Request and charter
+deadlines remain live. Both APIs must return 409 `expired-authority`
+without receipt metadata, and all 34 tables must match the initial snapshots.
+The verifier requires separate evidence for each certificate at both waits.
+
+The [December 31 publication run](server-read-api/evidence/1912392ff62647c2aa882d461f6ac487/contracts.stdout)
+passed all six trials on Linux ARM64. For each certificate, both APIs
+returned 401 after the membership wait and 409 after the quota wait. The
+fixture checked that the charter and both requests were still valid after
+the 409 replies. All 34 tables matched in each trial. The complete test
+took 33.11 seconds. [PostgreSQL peak memory](server-read-api/evidence/1912392ff62647c2aa882d461f6ac487/result.json)
+was 349,712,384 bytes with no OOM kills. Cleanup verified the absence of
+the owned container, volume and private directory. These trials cover
+content uploads only. Other operations and full BS-T01 remain open.
 
 The [December 31 chain expiry run](server-read-api/evidence/a2646a6b6c394b43a10d853ef71f0db6/contracts.stdout)
 passed all three trials on Linux ARM64. Both APIs returned 400 before each

@@ -2,7 +2,7 @@
   "schema": "codevium.server-read-evidence/v1",
   "date": "2026-12-31",
   "source_archive_base": "1ce25fee139c7042cdc4cc175a1621ce7424eee9",
-  "primary_run": "a2646a6b6c394b43a10d853ef71f0db6",
+  "primary_run": "1912392ff62647c2aa882d461f6ac487",
   "runs": [
     {
       "run": "223ed25ed11f410fa7c94b3514cc6977",
@@ -4519,6 +4519,44 @@
         },
         "control_kernel_high_water_bytes": 185876480,
         "conservative_api_peak_sum_bytes": 395153408
+      },
+      "resource_evidence_accepted": true
+    },
+    {
+      "run": "1912392ff62647c2aa882d461f6ac487",
+      "result": {
+        "passed": true,
+        "scope": "actual Linux ARM64 PostgreSQL TLS and publication/recovery API; not full BS-T01..10/CV-T17",
+        "returncode": 0,
+        "measured_seconds": 33.1071643747855,
+        "final_owned_data_bytes": 135626526,
+        "database_cgroup_peak_bytes": 349712384,
+        "database_memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "native_process_resources": {
+          "api_kernel_high_water_bytes": {
+            "3": 225615872,
+            "2": 150769664,
+            "1": 19394560
+          },
+          "control_kernel_high_water_bytes": 185991168,
+          "conservative_api_peak_sum_bytes": 395780096
+        }
+      },
+      "resources": {
+        "api_kernel_high_water_bytes": {
+          "3": 225615872,
+          "2": 150769664,
+          "1": 19394560
+        },
+        "control_kernel_high_water_bytes": 185991168,
+        "conservative_api_peak_sum_bytes": 395780096
       },
       "resource_evidence_accepted": true
     }
