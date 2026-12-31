@@ -66,6 +66,12 @@
       "evidence_path": "docs/implementation/native-scenario-failures/failed-qualification-d5fb08bdf321ecee.json",
       "evidence_sha256": "d5fb08bdf321ecee56756bcf0d55fb45e7e4667d30150225fbce57e2c4298e27",
       "reason": "Seed 17 repetition 3 recorded a 54.406 ms sampling gap against the 50 ms limit. Maximum observer wait was 52.790 ms. The cause remains unknown."
+    },
+    {
+      "id": "local-8b3fba2-native-sampling",
+      "evidence_path": "docs/implementation/native-scenario-failures/failed-qualification-bcdb24170449a017.json",
+      "evidence_sha256": "bcdb24170449a017032ba818986dc6cb8cf4e58966e144e29120e261678f4527",
+      "reason": "Seed 43 repetition 7 recorded sampling gaps of 107.517 ms and 67.050 ms against the 50 ms limit. The cause remains unknown."
     }
   ]
 }

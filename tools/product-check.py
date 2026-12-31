@@ -73,6 +73,7 @@ def inputs():
              ROOT / 'docs/implementation/native-scenario-failures/failed-qualification-d9c4e6230bc9d3ab.json',
              ROOT / 'docs/implementation/native-scenario-failures/failed-qualification-3b0c006c19b5517a.json',
              ROOT / 'docs/implementation/native-scenario-failures/failed-qualification-da66f90f2e7411f6.json', PINS,
+             ROOT / 'docs/implementation/native-scenario-failures/failed-qualification-bcdb24170449a017.json',
              ROOT / 'docs/implementation/native-scenario-failures/failed-qualification-d5fb08bdf321ecee.json',
              ROOT / 'docs/implementation/native-scenario-failures/failed-qualification-ff390460a48045d5.json',
              ROOT / 'docs/implementation/native-scenario-failures/failed-qualification-dff9fac6795860c4.json',

@@ -294,3 +294,12 @@ and maximum observer work was 36.173 ms. The cause remains unknown.
 No owned processes, build caches or resources remained after cleanup.
 The [qualification inventory](../milestones/M2-local-kernel/qualification-blockers.json)
 retains the failed recording across source changes and subsequent runs.
+
+The [next recording on 8b3fba2](native-scenario-failures/failed-qualification-bcdb24170449a017.json)
+passed all six interruption schedules and 29 of 30 normal schedules.
+Seed 17, repetition 3 passed this time. Seed 43, repetition 7 failed.
+Consecutive process sample timestamps show two gaps over 50 ms, first
+107.517 ms and then 67.050 ms. Maximum observer wait was 107.249 ms
+and maximum observer work was 67.047 ms. The summary does not identify
+the cause of either gap. Owned cleanup counters were zero. Both recordings
+remain separate qualification blockers.

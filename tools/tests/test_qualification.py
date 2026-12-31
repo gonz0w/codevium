@@ -10,6 +10,7 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 PROMOTION = runpy.run_path(str(ROOT / 'tools/governed-throughput.py'))
+ISSUER_RECORDING_FAILURE = 'docs/implementation/native-scenario-failures/failed-qualification-bcdb24170449a017.json'
 ISSUER_EXPIRY_FAILURE = 'docs/implementation/native-scenario-failures/failed-qualification-d5fb08bdf321ecee.json'
 LIVE_REVOCATION_FAILURE = 'docs/implementation/native-scenario-failures/failed-qualification-ff390460a48045d5.json'
 REPLAY_FAILURE = 'docs/implementation/native-scenario-failures/failed-qualification-dff9fac6795860c4.json'
@@ -173,9 +174,19 @@ class QualificationTests(unittest.TestCase):
         self.assertEqual(failed['failures'], ['sampling outside budget: 122.689 (max 50)'])
         self.assertEqual(failed['result']['resources']['max_observer_work_ms'], 122.686)
 
+    def test_issuer_recording_preserves_both_sampling_gaps(self):
+        matrix = json.loads((ROOT / ISSUER_RECORDING_FAILURE).read_bytes())
+        failed, = [row for row in matrix['runs'] if row['failures']]
+        self.assertEqual((failed['schedule']['seed'], failed['schedule']['repetition']), (43, 7))
+        samples = failed['result']['resource_trace']['process_rss_samples_us']
+        gaps = [b[0] - a[0] for a, b in zip(samples, samples[1:])]
+        self.assertEqual([gap for gap in gaps if gap > 50000], [107517, 67050])
+        self.assertEqual(failed['failures'], ['sampling outside budget: 107.517 (max 50)'])
+
     def test_sampling_holds_survive_changed_inputs_without_private_history(self):
         inputs = runpy.run_path(str(ROOT / 'tools/product-check.py'))['inputs']()
         for path, candidate, gap in (
+                (ISSUER_RECORDING_FAILURE, '8b3fba2001b443a20560bf27addae910cc5bbd72', 107.517),
                 (ISSUER_EXPIRY_FAILURE, 'ac3a76705cf80a1d9c928831a0e745c01a0354d1', 54.406),
                 (LIVE_REVOCATION_FAILURE, 'ab1ce8307f6987565938f15f8e15581e69956aa3', 54.307),
                 (REPLAY_FAILURE, '24e3ac184f1914cef148627b28f1c666688f17c1', 122.689),
@@ -194,7 +205,8 @@ class QualificationTests(unittest.TestCase):
         ids = {row['id'] for row in history['blockers']}
         self.assertTrue({'local-1264b14-native-sampling', 'local-8c7517e-native-sampling',
                          'local-c278446-native-sampling', 'ci-52367613699-native-sampling',
-                         'local-ab1ce83-native-sampling', 'local-ac3a767-native-sampling'} <= ids)
+                         'local-ab1ce83-native-sampling', 'local-ac3a767-native-sampling',
+                         'local-8b3fba2-native-sampling'} <= ids)
 
     def test_retained_normal_sampling_failure_matches_complete_matrix(self):
         witness = json.loads((ROOT / 'docs/research/qualification/publication-sampling-failure.json').read_text())
