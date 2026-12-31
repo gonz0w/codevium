@@ -827,20 +827,22 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 	get(agentA, first, path(b), 200)
 	// Exercise the peer's own project before adding the maximum-size blob
 	// to the full application snapshots. Restore its credential for root revocation.
-	shortPair, shortCert, _, _ := labLeaf(t, ca, caKey, peer, "", 3*time.Second)
 	rotatePeer := func(cert *x509.Certificate) {
 		sql("UPDATE codevium.principals SET credential_epoch=credential_epoch+1,cert_sha256=$1,certificate=$2,not_after=$3 WHERE id=$4", security.Fingerprint(cert.Raw), cert.Raw, cert.NotAfter, peer)
 	}
-	rotatePeer(shortCert)
 	endpoints := [2]string{first, second}
-	clientChainExpiry(t, deadline, admin, makeClient(shortPair), endpoints, c, peer, incarnation, "leaf", shortCert.NotAfter)
-	for _, role := range []string{"intermediate", "root"} {
-		pair, client, root, expiry := issuerExpiryChain(t, peer, role)
-		rootID := security.Fingerprint(root.Raw)
-		sql("INSERT INTO codevium.trust_roots VALUES($1,$2,1,false)", rootID, root.Raw)
-		rotatePeer(client)
-		clientChainExpiry(t, deadline, admin, makeClient(pair), endpoints, c, peer, incarnation, role, expiry)
-		sql("DELETE FROM codevium.trust_roots WHERE id=$1", rootID)
+	for _, quotaWait := range []bool{false, true} {
+		shortPair, shortCert, _, _ := labLeaf(t, ca, caKey, peer, "", 3*time.Second)
+		rotatePeer(shortCert)
+		clientChainExpiry(t, deadline, admin, makeClient(shortPair), endpoints, c, peer, incarnation, "leaf", shortCert.NotAfter, quotaWait)
+		for _, role := range []string{"intermediate", "root"} {
+			pair, client, root, expiry := issuerExpiryChain(t, peer, role)
+			rootID := security.Fingerprint(root.Raw)
+			sql("INSERT INTO codevium.trust_roots VALUES($1,$2,1,false)", rootID, root.Raw)
+			rotatePeer(client)
+			clientChainExpiry(t, deadline, admin, makeClient(pair), endpoints, c, peer, incarnation, role, expiry, quotaWait)
+			sql("DELETE FROM codevium.trust_roots WHERE id=$1", rootID)
+		}
 	}
 	rotatePeer(certB)
 	// Read the actual maximum incompressible object through the native API.
