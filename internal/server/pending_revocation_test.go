@@ -114,7 +114,7 @@ func stageUploads(t *testing.T, ctx context.Context, group *sync.WaitGroup, rele
 		ready[i] = make(chan struct{})
 		base := clients[endpoint]
 		if i >= len(endpoints) {
-			// The simultaneous fresh PUT needs its own HTTP/1.1 connection.
+			// A second simultaneous PUT needs its own HTTP/1.1 connection.
 			base = singleConnection(t, base)
 		}
 		client := *base

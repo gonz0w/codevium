@@ -564,6 +564,10 @@ def require_test_pass(stdout, test, *, scheduled=True):
         if (stdout.count('project B committed during revocation') != 1 or len(progress) != 1
                 or not 0 < int(progress[0]) <= 1_000_000 or snapshot[0][1] != '126'):
             raise ValueError('missing or inconsistent project B progress')
+        mixed = re.findall(r'project B mixed retries during revocation: authorized 4, survivor/replacement exact 1/1, '
+                           r'body conflicts 1/1, receipt reads 1/1, unchanged tables 34$', stdout, re.MULTILINE)
+        if stdout.count('project B mixed retries') != 1 or len(mixed) != 1:
+            raise ValueError('missing or inconsistent project B mixed retries')
         for marker in ('claim COMMIT lost: project 3 original receipt recovered, replay dispatch fenced',
                        'claimant killed before dispatch: project 6 original receipt recovered, replay dispatch fenced',
                        'four workers verified 350 claims', 'fresh anchor refused restored authority',

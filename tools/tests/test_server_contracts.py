@@ -170,6 +170,8 @@ class NativeServerEvidence(unittest.TestCase):
                    'expired at start 72, snapshot keys 40, unchanged tables 34',
                    'publication membership wait commit=false, continued 2, blocked 2, verified 2, fresh 0, matched tables 34',
                    'project B committed during revocation in 12500 us, authorized 2, fresh 1, replays 1, reads verified 2, same waiters 4, new receipts 1, charged bytes 0',
+                   'project B mixed retries during revocation: authorized 4, survivor/replacement exact 1/1, '
+                   'body conflicts 1/1, receipt reads 1/1, unchanged tables 34',
                    'publication membership wait commit=true, continued 4, blocked 4, verified 4, fresh 2, matched tables 34',
                    'live revocation survivor/replacement warm receipts 1/1, '
                    'denied 3/3, allowed 3/3, unchanged tables 34',
@@ -187,6 +189,12 @@ class NativeServerEvidence(unittest.TestCase):
                         progress.replace('bytes 0', 'bytes 8192')):
             with self.assertRaisesRegex(ValueError, 'project B progress'):
                 SERVER.require_test_pass(proof.replace(progress, invalid), case)
+        mixed = next(line for line in markers if line.startswith('project B mixed'))
+        for invalid in ('', mixed + '\n' + mixed, mixed.replace('authorized 4', 'authorized 3'),
+                        mixed.replace('exact 1/1', 'exact 2/0'), mixed.replace('conflicts 1/1', 'conflicts 0/2'),
+                        mixed.replace('reads 1/1', 'reads 1/0'), mixed.replace('tables 34', 'tables 33')):
+            with self.assertRaisesRegex(ValueError, 'mixed retries'):
+                SERVER.require_test_pass(proof.replace(mixed, invalid), case)
         live = next(line for line in markers if line.startswith('live revocation'))
         for invalid in ('', live + '\n' + live, live.replace('1/1', '1/0'),
                         live.replace('denied 3/3', 'denied 2/3'),
@@ -271,7 +279,18 @@ class NativeServerEvidence(unittest.TestCase):
         with self.assertRaises(ValueError):
             SERVER.require_test_pass('\n'.join(markers).replace('gap 200', 'gap 199'), case)
 
-    def test_concurrent_project_progress_matches_publication_inputs(self):
+    def test_mixed_retries_match_publication_inputs_and_binaries(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        loss = archive / 'fd7e117bb72b4166900fadbae1b8e945'
+        publication = archive / 'f49d3c54b6944755a136744963e82329'
+        for name in ('inputs.json', 'binaries.json', 'candidate.json'):
+            self.assertEqual((loss / name).read_bytes(), (publication / name).read_bytes())
+        for run, case in ((loss, 'TestPostgresResilienceAPI'),
+                          (publication, 'TestPostgresMultiProcessPublicationRecoveryAPI')):
+            self.assertTrue(json.loads((run / 'result.json').read_bytes())['passed'])
+            SERVER.require_test_pass((run / 'contracts.stdout').read_text(), case)
+
+    def test_duplicate_commit_alone_does_not_prove_mixed_retries(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
         loss = archive / '4f3cf50845654179ba339213071d1d72'
         publication = archive / 'fe38bb5173e642aaa7052d5cca3d00ef'
@@ -279,7 +298,11 @@ class NativeServerEvidence(unittest.TestCase):
         for run, case in ((loss, 'TestPostgresResilienceAPI'),
                           (publication, 'TestPostgresMultiProcessPublicationRecoveryAPI')):
             self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
-            SERVER.require_test_pass((run / 'contracts.stdout').read_text(), case)
+            if run == loss:
+                with self.assertRaisesRegex(ValueError, 'mixed retries'):
+                    SERVER.require_test_pass((run / 'contracts.stdout').read_text(), case)
+            else:
+                SERVER.require_test_pass((run / 'contracts.stdout').read_text(), case)
 
     def test_earlier_progress_runs_do_not_prove_concurrent_duplicates(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
