@@ -20,6 +20,12 @@ import (
 
 func testCA(t *testing.T) (*x509.Certificate, *ecdsa.PrivateKey, []byte) {
 	t.Helper()
+	cert, key := issueTestCA(t, "Codevium disposable server test CA", time.Now().Add(time.Hour), nil, nil)
+	return cert, key, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: cert.Raw})
+}
+
+func issueTestCA(t *testing.T, name string, until time.Time, parent *x509.Certificate, signer *ecdsa.PrivateKey) (*x509.Certificate, *ecdsa.PrivateKey) {
+	t.Helper()
 	key, e := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if e != nil {
 		t.Fatal(e)
@@ -28,8 +34,11 @@ func testCA(t *testing.T) (*x509.Certificate, *ecdsa.PrivateKey, []byte) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	template := &x509.Certificate{SerialNumber: serial, Subject: pkix.Name{CommonName: "Codevium disposable server test CA"}, IsCA: true, BasicConstraintsValid: true, KeyUsage: x509.KeyUsageCertSign, NotBefore: time.Now().Add(-time.Minute), NotAfter: time.Now().Add(time.Hour)}
-	der, e := x509.CreateCertificate(rand.Reader, template, template, &key.PublicKey, key)
+	template := &x509.Certificate{SerialNumber: serial, Subject: pkix.Name{CommonName: name}, IsCA: true, BasicConstraintsValid: true, KeyUsage: x509.KeyUsageCertSign, NotBefore: time.Now().Add(-time.Minute), NotAfter: until}
+	if parent == nil {
+		parent, signer = template, key
+	}
+	der, e := x509.CreateCertificate(rand.Reader, template, parent, &key.PublicKey, signer)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -37,7 +46,7 @@ func testCA(t *testing.T) (*x509.Certificate, *ecdsa.PrivateKey, []byte) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	return cert, key, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der})
+	return cert, key
 }
 func TestExplicitDatabaseTransportRejectsAmbientRoutingAndTLS(t *testing.T) {
 	_, _, root := testCA(t)

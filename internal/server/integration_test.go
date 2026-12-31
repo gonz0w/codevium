@@ -832,7 +832,16 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 		sql("UPDATE codevium.principals SET credential_epoch=credential_epoch+1,cert_sha256=$1,certificate=$2,not_after=$3 WHERE id=$4", security.Fingerprint(cert.Raw), cert.Raw, cert.NotAfter, peer)
 	}
 	rotatePeer(shortCert)
-	clientLeafExpiry(t, deadline, admin, makeClient(shortPair), [2]string{first, second}, c, peer, incarnation, shortCert.NotAfter)
+	endpoints := [2]string{first, second}
+	clientChainExpiry(t, deadline, admin, makeClient(shortPair), endpoints, c, peer, incarnation, "leaf", shortCert.NotAfter)
+	for _, role := range []string{"intermediate", "root"} {
+		pair, client, root, expiry := issuerExpiryChain(t, peer, role)
+		rootID := security.Fingerprint(root.Raw)
+		sql("INSERT INTO codevium.trust_roots VALUES($1,$2,1,false)", rootID, root.Raw)
+		rotatePeer(client)
+		clientChainExpiry(t, deadline, admin, makeClient(pair), endpoints, c, peer, incarnation, role, expiry)
+		sql("DELETE FROM codevium.trust_roots WHERE id=$1", rootID)
+	}
 	rotatePeer(certB)
 	// Read the actual maximum incompressible object through the native API.
 	large := make([]byte, 32<<20)

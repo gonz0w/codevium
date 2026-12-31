@@ -45,8 +45,8 @@ requiring a project charter. A failed clock read denies authentication. The
 scripted transaction and disposable in-memory certificate regressions cover
 these completion-time boundaries. The two-API lab also checks charter expiry
 and membership restriction during actual waits. The [blocked publication checks](#blocked-publication-and-replay)
-now cover client leaf expiry. Intermediate and root expiry during waits and
-the full rotation matrix still need native coverage.
+cover client leaf, intermediate and root expiry during membership waits.
+The full rotation matrix remains open.
 
 The BS-01/BS-06 stored-upload receipt validator also checks the documented canonical
 `{id,byte_length}` result, 64-hex content/incarnation identities and the original
@@ -450,16 +450,30 @@ incorrect digest. The same upload blocked past charter expiry must return 403
 before reaching that verification.
 
 The [client certificate test](../../internal/server/client_leaf_expiry_test.go)
-uses project C and a short-lived client leaf. Each API must first return
+runs three trials in project C. A different certificate expires in each
+trial, starting with the leaf, then the intermediate, then the root. Each
+issuer trial uses a fresh client trust root and keeps the leaf and the other
+issuer valid for at least another minute. The API and PostgreSQL server
+credentials stay unchanged.
+
+In each trial, both APIs must first return
 400 `body-mismatch` on its own connection. The fixture locks the membership
 row and repeats both PUTs on those connections with reconnects disabled.
 The same two PostgreSQL sessions must wait on that lock before and after
-the leaf’s `NotAfter`, measured by the database clock. Both replies must be
+the selected certificate’s `NotAfter`, measured by the database clock. Both replies must be
 401 `identity-rejected` with no receipt metadata. All 34 application tables
-must match their pre-control snapshots. Earlier charter runs cannot establish
-this result or cover intermediate and root certificate expiry.
+must match their pre-control snapshots. The verifier requires one complete
+record per certificate. The earlier leaf trial alone cannot establish
+issuer expiry.
 
-The [December 31 publication run](server-read-api/evidence/1f378e306be54c4589526e7192c51a1a/contracts.stdout)
+The [December 31 chain expiry run](server-read-api/evidence/a2646a6b6c394b43a10d853ef71f0db6/contracts.stdout)
+passed all three trials on Linux ARM64. Both APIs returned 400 before each
+wait and 401 after each deadline. The same two sessions waited across each
+deadline and all 34 tables matched in every trial. The complete publication
+test took 24.17 seconds. [PostgreSQL peak memory](server-read-api/evidence/a2646a6b6c394b43a10d853ef71f0db6/result.json)
+was 344,227,840 bytes with no OOM kills.
+
+The [December 31 leaf trial](server-read-api/evidence/1f378e306be54c4589526e7192c51a1a/contracts.stdout)
 passed both controls and both denials across the deadline. The same two
 sessions remained blocked and all 34 tables matched. The complete publication
 test took 17.05 seconds on Linux ARM64. The [resource record](server-read-api/evidence/1f378e306be54c4589526e7192c51a1a/result.json)

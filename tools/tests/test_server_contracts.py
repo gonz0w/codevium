@@ -279,24 +279,37 @@ class NativeServerEvidence(unittest.TestCase):
         with self.assertRaises(ValueError):
             SERVER.require_test_pass('\n'.join(markers).replace('gap 200', 'gap 199'), case)
 
-    def test_leaf_expiry_requires_both_warm_connections_and_unchanged_state(self):
+    def test_chain_expiry_requires_three_distinct_complete_trials(self):
         case = 'TestPostgresMultiProcessPublicationRecoveryAPI'
-        passed = f'--- PASS: {case} (14.00s)'
-        proof = ('client leaf expiry during authentication: warm connections 2, body-mismatch 400 controls 2, '
-                 'same membership waiters across DB deadline 2, identity-rejected 401 replies 2, matched tables 34')
-        SERVER.require_test_pass(proof + '\n' + passed, case)
-        for incomplete in ('', proof + '\n' + proof, proof.replace('connections 2', 'connections 1'),
-                           proof.replace('400', '403'), proof.replace('deadline 2', 'deadline 1'),
-                           proof.replace('401', '403'), proof.replace('34', '33'), proof + '0'):
-            with self.subTest(incomplete=incomplete), self.assertRaisesRegex(ValueError, 'client leaf expiry'):
-                SERVER.require_test_pass(incomplete + '\n' + passed, case)
+        passed = f'--- PASS: {case} (24.00s)'
+        trials = ('leaf', 'intermediate', 'root')
+        proof = [f'client {role} expiry during authentication: warm connections 2, body-mismatch 400 controls 2, '
+                 'same membership waiters across DB deadline 2, identity-rejected 401 replies 2, matched tables 34'
+                 for role in trials]
+        SERVER.require_test_pass('\n'.join([*proof, passed]), case)
+        for i, line in enumerate(proof):
+            for incomplete in ('', line + '\n' + line, proof[i-1], line.replace('connections 2', 'connections 1'),
+                               line.replace('400', '403'), line.replace('deadline 2', 'deadline 1'),
+                               line.replace('401', '403'), line.replace('34', '33'), line + '0'):
+                with self.subTest(role=trials[i], incomplete=incomplete), self.assertRaisesRegex(ValueError, 'expiry'):
+                    records = proof.copy()
+                    records[i] = incomplete
+                    SERVER.require_test_pass('\n'.join([*records, passed]), case)
 
-    def test_publication_run_covers_client_leaf_expiry(self):
+    def test_publication_run_covers_all_client_chain_deadlines(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
-        run = archive / '1f378e306be54c4589526e7192c51a1a'
+        run = archive / 'a2646a6b6c394b43a10d853ef71f0db6'
         self.assertTrue(json.loads((run / 'result.json').read_bytes())['passed'])
         SERVER.require_test_pass((run / 'contracts.stdout').read_text(),
                                  'TestPostgresMultiProcessPublicationRecoveryAPI')
+
+    def test_leaf_run_does_not_prove_issuer_expiry(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        run = archive / '1f378e306be54c4589526e7192c51a1a'
+        self.assertTrue(json.loads((run / 'result.json').read_bytes())['passed'])
+        with self.assertRaisesRegex(ValueError, 'client intermediate expiry'):
+            SERVER.require_test_pass((run / 'contracts.stdout').read_text(),
+                                     'TestPostgresMultiProcessPublicationRecoveryAPI')
 
     def test_mixed_retries_match_publication_inputs_and_binaries(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
