@@ -50,7 +50,9 @@ With identical PUTs staged on both APIs, project B then received one
 fresh reply and one exact replay in 7.807 ms while the same four sessions
 waited. In the mixed retry trial, both APIs replayed the new receipt and
 rejected changed bytes under the same key. All 34 tables matched and the
-duplicate added no charge.
+duplicate added no charge. In a [client expiry trial](docs/implementation/production-server.md#blocked-publication-and-replay),
+both warm connections returned 401 after waiting across the client certificate
+deadline. All 34 tables matched.
 One scheduled replay had no HTTP status on the
 first run. The retry passed and the original cause remains unknown. Independent
 restore and sustained capacity remain open under
