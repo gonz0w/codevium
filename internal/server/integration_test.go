@@ -831,19 +831,29 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 		sql("UPDATE codevium.principals SET credential_epoch=credential_epoch+1,cert_sha256=$1,certificate=$2,not_after=$3 WHERE id=$4", security.Fingerprint(cert.Raw), cert.Raw, cert.NotAfter, peer)
 	}
 	endpoints := [2]string{first, second}
-	for _, quotaWait := range []bool{false, true} {
+	eachDeadline := func(check func(*http.Client, string, time.Time)) {
 		shortPair, shortCert, _, _ := labLeaf(t, ca, caKey, peer, "", 3*time.Second)
 		rotatePeer(shortCert)
-		clientChainExpiry(t, deadline, admin, makeClient(shortPair), endpoints, c, peer, incarnation, "leaf", shortCert.NotAfter, quotaWait)
+		check(makeClient(shortPair), "leaf", shortCert.NotAfter)
 		for _, role := range []string{"intermediate", "root"} {
 			pair, client, root, expiry := issuerExpiryChain(t, peer, role)
 			rootID := security.Fingerprint(root.Raw)
 			sql("INSERT INTO codevium.trust_roots VALUES($1,$2,1,false)", rootID, root.Raw)
 			rotatePeer(client)
-			clientChainExpiry(t, deadline, admin, makeClient(pair), endpoints, c, peer, incarnation, role, expiry, quotaWait)
+			check(makeClient(pair), role, expiry)
 			sql("DELETE FROM codevium.trust_roots WHERE id=$1", rootID)
 		}
 	}
+	// The original request expires during the first two sets of trials.
+	history := seedReceiptHistory(t, deadline, admin, agentB, first, c, incarnation)
+	for _, quotaWait := range []bool{false, true} {
+		eachDeadline(func(client *http.Client, role string, expiry time.Time) {
+			clientChainExpiry(t, deadline, admin, client, endpoints, c, peer, incarnation, role, expiry, quotaWait)
+		})
+	}
+	eachDeadline(func(client *http.Client, role string, expiry time.Time) {
+		receiptWaitExpiry(t, deadline, admin, client, endpoints, history, role, expiry)
+	})
 	rotatePeer(certB)
 	// Read the actual maximum incompressible object through the native API.
 	large := make([]byte, 32<<20)

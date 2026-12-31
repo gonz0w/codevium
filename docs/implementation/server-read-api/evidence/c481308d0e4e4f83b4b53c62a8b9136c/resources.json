@@ -1,0 +1,87 @@
+[
+  {
+    "elapsed_seconds": 2.447260292014107,
+    "owned_data_bytes": 48419558,
+    "vm_free_bytes": 57680580608
+  },
+  {
+    "elapsed_seconds": 4.881562459049746,
+    "owned_data_bytes": 48419558,
+    "vm_free_bytes": 57680846848
+  },
+  {
+    "elapsed_seconds": 7.290771499974653,
+    "owned_data_bytes": 50520806,
+    "vm_free_bytes": 57673588736
+  },
+  {
+    "elapsed_seconds": 9.730990167008713,
+    "owned_data_bytes": 50520806,
+    "vm_free_bytes": 57673588736
+  },
+  {
+    "elapsed_seconds": 12.136831499869004,
+    "owned_data_bytes": 50561766,
+    "vm_free_bytes": 57673486336
+  },
+  {
+    "elapsed_seconds": 14.525167417014018,
+    "owned_data_bytes": 50561766,
+    "vm_free_bytes": 57673486336
+  },
+  {
+    "elapsed_seconds": 16.9248076248914,
+    "owned_data_bytes": 50561766,
+    "vm_free_bytes": 57673486336
+  },
+  {
+    "elapsed_seconds": 19.374827791936696,
+    "owned_data_bytes": 50561766,
+    "vm_free_bytes": 57673543680
+  },
+  {
+    "elapsed_seconds": 21.827956875087693,
+    "owned_data_bytes": 50446014,
+    "vm_free_bytes": 57673584640
+  },
+  {
+    "elapsed_seconds": 24.22435341705568,
+    "owned_data_bytes": 50446014,
+    "vm_free_bytes": 57673584640
+  },
+  {
+    "elapsed_seconds": 26.643467291956767,
+    "owned_data_bytes": 50446014,
+    "vm_free_bytes": 57677885440
+  },
+  {
+    "elapsed_seconds": 28.983458667062223,
+    "owned_data_bytes": 50446014,
+    "vm_free_bytes": 57677885440
+  },
+  {
+    "elapsed_seconds": 31.38591262488626,
+    "owned_data_bytes": 50446014,
+    "vm_free_bytes": 57677885440
+  },
+  {
+    "elapsed_seconds": 33.74935166700743,
+    "owned_data_bytes": 50635494,
+    "vm_free_bytes": 57677602816
+  },
+  {
+    "elapsed_seconds": 36.08921075006947,
+    "owned_data_bytes": 50635494,
+    "vm_free_bytes": 57677602816
+  },
+  {
+    "elapsed_seconds": 38.41994533408433,
+    "owned_data_bytes": 50635494,
+    "vm_free_bytes": 57677602816
+  },
+  {
+    "elapsed_seconds": 40.7867876670789,
+    "owned_data_bytes": 135976950,
+    "vm_free_bytes": 57559339008
+  }
+]

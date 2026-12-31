@@ -45,7 +45,7 @@ requiring a project charter. A failed clock read denies authentication. The
 scripted transaction and disposable in-memory certificate regressions cover
 these completion-time boundaries. The two-API lab also checks charter expiry
 and membership restriction during actual waits. The [blocked publication checks](#blocked-publication-and-replay)
-cover client leaf, intermediate and root expiry during membership and quota waits.
+cover client leaf, intermediate and root expiry during membership, quota and receipt waits.
 The full rotation matrix remains open.
 
 The BS-01/BS-06 stored-upload receipt validator also checks the documented canonical
@@ -450,7 +450,7 @@ incorrect digest. The same upload blocked past charter expiry must return 403
 before reaching that verification.
 
 The [client certificate test](../../internal/server/client_leaf_expiry_test.go)
-runs two sets of three trials in project C. A different certificate expires in each
+runs three sets of three trials in project C. A different certificate expires in each
 trial, starting with the leaf, then the intermediate, then the root. Each
 issuer trial uses a fresh client trust root and keeps the leaf and the other
 issuer valid for at least another minute. The API and PostgreSQL server
@@ -476,6 +476,31 @@ accepts a waiter blocked by the direct quota waiter. Request and charter
 deadlines remain live. Both APIs must return 409 `expired-authority`
 without receipt metadata, and all 34 tables must match the initial snapshots.
 The verifier requires separate evidence for each certificate at both waits.
+
+The [receipt wait trials](../../internal/server/receipt_wait_expiry_test.go)
+cover BS-T01 historical replay and receipt visibility. Before rotating the
+peer credential, the fixture publishes a new blob in project C. Once the
+original request has expired, each API must still replay its exact response
+and distinguish a committed key from an unknown key on separate connections.
+
+A row lock would leave ordinary reads free to proceed. In the disposable
+database only, the fixture locks `codevium.requests` in
+`ACCESS EXCLUSIVE` mode to block reads and writes. Both replay reservations and
+all four lookups must wait on the fixture transaction before and after
+the selected certificate deadline, with the same backend IDs and operations.
+All six replies must be exact 403 `scope-rejected` responses with no replay
+or incarnation headers. The charter must remain live and all 34 application
+tables must match the snapshot taken before the controls. This checks
+authority after a wait. It does not measure cross-project progress.
+
+The [December 31 receipt run](server-read-api/evidence/c481308d0e4e4f83b4b53c62a8b9136c/contracts.stdout)
+passed all nine certificate trials on Linux ARM64. In each receipt trial the
+same six sessions waited across expiry. Both APIs denied all three operations
+while the charter remained live. All 34 tables matched in each trial. The
+complete publication test took 42.02 seconds. [Peak database memory](server-read-api/evidence/c481308d0e4e4f83b4b53c62a8b9136c/result.json)
+was 338,288,640 bytes with no OOM kills. The owned container, volume and
+private directory were absent after cleanup. This result applies to upload
+receipts. Full BS-T01 and production qualification remain open.
 
 The [December 31 publication run](server-read-api/evidence/1912392ff62647c2aa882d461f6ac487/contracts.stdout)
 passed all six trials on Linux ARM64. For each certificate, both APIs

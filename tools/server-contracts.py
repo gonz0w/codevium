@@ -450,18 +450,19 @@ def require_test_pass(stdout, test, *, scheduled=True):
     if passes != [test]:
         raise ValueError('missing unique pass for ' + test)
     if test == 'TestPostgresMultiProcessPublicationRecoveryAPI':
-        for role in ('leaf', 'intermediate', 'root'):
-            marker = f'client {role} expiry during authentication:'
-            proof = (marker + ' warm connections 2, body-mismatch 400 controls 2, '
-                     'same membership waiters across DB deadline 2, identity-rejected 401 replies 2, matched tables 34')
-            if stdout.count(marker) != 1 or not any(line.endswith(proof) for line in stdout.splitlines()):
-                raise ValueError(f'missing or inconsistent client {role} expiry proof')
-        for role in ('leaf', 'intermediate', 'root'):
-            marker = f'client {role} expiry during publication:'
-            proof = (marker + ' warm connections 2, fresh uploads 2, '
-                     'same quota waiters across DB deadline 2, expired-authority 409 replies 2, matched tables 34')
-            if stdout.count(marker) != 1 or not any(line.endswith(proof) for line in stdout.splitlines()):
-                raise ValueError(f'missing or inconsistent client {role} expiry during publication')
+        proofs = {
+            'authentication': ('warm connections 2, body-mismatch 400 controls 2, same membership waiters '
+                               'across DB deadline 2, identity-rejected 401 replies 2, matched tables 34'),
+            'publication': ('warm connections 2, fresh uploads 2, same quota waiters across DB deadline 2, '
+                            'expired-authority 409 replies 2, matched tables 34'),
+            'receipt wait': ('warm connections 6, historical replays 2, committed lookups 2, unknown lookups 2, '
+                             'same waiters across DB deadline 6, scope-rejected 403 replies 6, charter live, matched tables 34'),
+        }
+        for stage, proof in proofs.items():
+            for role in ('leaf', 'intermediate', 'root'):
+                marker = f'client {role} expiry during {stage}:'
+                if stdout.count(marker) != 1 or not any(line.endswith(f'{marker} {proof}') for line in stdout.splitlines()):
+                    raise ValueError(f'missing or inconsistent client {role} expiry during {stage}')
     if test in ('TestPostgresSaturationAPI', 'TestPostgresLoadRecoveryAPI'):
         saturation_resources(stdout)
         for marker in ('overflow 3400 rejected HTTP 429 queue-full zero effects',
