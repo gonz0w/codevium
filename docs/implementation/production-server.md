@@ -957,6 +957,30 @@ receipt. It then includes that receipt in the final comparison of all
 tables. This adds one successful request to the previous 125, without
 changing blob storage, quota charges or the 60,000 scheduled arrivals.
 
+With that new receipt in the expected inventory, stage four more PUTs
+before releasing project A. Each live API receives one exact retry and one
+retry using project A’s blocked bytes and their correct blob ID. Keep B’s
+project, principal, request ID, incarnation and deadline fixed. Wait for
+all four HTTP 100 Continue responses before releasing the bodies. Both
+APIs must replay the original reply byte for byte and return HTTP 409
+with `body-conflict` for the changed bytes. Read both receipts again and
+compare all 34 tables before committing A’s revocation. Check the same
+four waiters and repeat the state comparison after commit. These retries
+fall outside the initial one-second publication measurement.
+
+The [mixed retry run](server-read-api/evidence/fd7e117bb72b4166900fadbae1b8e945/contracts.stdout)
+verified both decisions and the receipt on each API. The initial pair
+completed in 6.616 ms with one new receipt and no extra charge. The same
+four project A sessions waited through the retries. All 34 tables matched
+before and after revocation. The run verified 350 claims and all 60,000
+scheduled responses. The [resilience lab](server-read-api/evidence/fd7e117bb72b4166900fadbae1b8e945/result.json)
+took 101.07 seconds. The [publication and recovery lab](server-read-api/evidence/f49d3c54b6944755a136744963e82329/result.json)
+passed in 14.33 seconds with identical binaries and all 278 inputs matching.
+Both labs verified cleanup. Three unrelated QEMU guests were active at
+preflight, so the timings carry no isolated-host performance claim.
+
+The following runs predate the mixed retry check.
+
 The [100.57-second resilience run](server-read-api/evidence/4f3cf50845654179ba339213071d1d72/contracts.stdout)
 received both replies in 7.807 ms. One API committed and the other replayed.
 Both returned the same receipt on read while the same four sessions waited.

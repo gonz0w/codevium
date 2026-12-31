@@ -48,7 +48,9 @@ only the membership change. In a [separate trial](docs/implementation/production
 project B committed in 5.725 ms while all four project A requests waited.
 With identical PUTs staged on both APIs, project B then received one
 fresh reply and one exact replay in 7.807 ms while the same four sessions
-waited. Both APIs read the new receipt. The duplicate added no charge.
+waited. In the mixed retry trial, both APIs replayed the new receipt and
+rejected changed bytes under the same key. All 34 tables matched and the
+duplicate added no charge.
 One scheduled replay had no HTTP status on the
 first run. The retry passed and the original cause remains unknown. Independent
 restore and sustained capacity remain open under
