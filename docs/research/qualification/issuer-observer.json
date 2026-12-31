@@ -1,0 +1,109 @@
+{
+  "qualified": false,
+  "observations": [
+    {
+      "baseline_observer_sha256": "ba7bbd82ac7dd857007371bfeb10b7b28bcb4be70ea474a56637f0051e6738e8",
+      "instrumented_observer_sha256": "bc0eb41c445f02fa5709d96faf43f093708b6032c8b0cd3bc5f64a916af03b11",
+      "observer_binary_sha256": "68ad3eb298619fe359f355b04bb531ddfe8987a4003b2e83a22dcd7092660d14",
+      "binary_sha256": "5003e7138a8c89efc0244c3790070cbc51c7aadf232208d8d1394bfd23debeef",
+      "elapsed_seconds": 35.47107404191047,
+      "timebox_seconds": 280,
+      "version": "original",
+      "measure_sha256": "a3757e02aa4293e2c382eced29df87e2afd4f2ad42d96b3799516c24a85ba303",
+      "attempts": [
+        {
+          "schedule": [
+            17,
+            3
+          ],
+          "failures": [],
+          "raw_sample_sha256": "973196302e08bdf7c2d64b9c8254d9df13b078648406eb7edadb14eaf2c48d32",
+          "tick_count": 2453,
+          "max_tick_gap_ns": 7963000,
+          "phase_maxima_ns": {
+            "previous_work_ns": 1960000,
+            "previous_wait_ns": 7904000,
+            "phase_bsd_ns": 49000,
+            "phase_usage_ns": 68000,
+            "phase_children_ns": 1221000,
+            "phase_output_ns": 1812000,
+            "phase_cpu_ns": 621750
+          },
+          "slow_ticks": []
+        },
+        {
+          "schedule": [
+            43,
+            7
+          ],
+          "failures": [],
+          "raw_sample_sha256": "71a69ac66f247947170baf5fe81c55f04f07a128bc1709539b9eb5d94cb009a4",
+          "tick_count": 3089,
+          "max_tick_gap_ns": 12623000,
+          "phase_maxima_ns": {
+            "previous_work_ns": 9195000,
+            "previous_wait_ns": 10580000,
+            "phase_bsd_ns": 262000,
+            "phase_usage_ns": 2010000,
+            "phase_children_ns": 9087000,
+            "phase_output_ns": 5303000,
+            "phase_cpu_ns": 500458
+          },
+          "slow_ticks": []
+        }
+      ]
+    },
+    {
+      "baseline_observer_sha256": "029593217011d2042847d6ef8cedb016b4a05bddfdbe786c68608d77d0cf6cf1",
+      "instrumented_observer_sha256": "b24b82b8e64ca6bbf2435177be4e73e7e7373ca236214166ef5a413e61550f6c",
+      "observer_binary_sha256": "bd7ca1630c8d8f6edd1e43cb63d74408ac765ebd5e57f659a17cb177c7085f24",
+      "binary_sha256": "5003e7138a8c89efc0244c3790070cbc51c7aadf232208d8d1394bfd23debeef",
+      "elapsed_seconds": 38.671053332975134,
+      "timebox_seconds": 280,
+      "version": "corrected",
+      "measure_sha256": "f7f94177d398b82848664046a4133bf881b31e3251bbee97e2e422ecd3bb9d90",
+      "attempts": [
+        {
+          "schedule": [
+            17,
+            3
+          ],
+          "failures": [],
+          "raw_sample_sha256": "5431c48b1fd66d34cc120ccb9d3c4f853f2c68aa93f1f52fd4479124c5a185e6",
+          "tick_count": 2937,
+          "max_tick_gap_ns": 11190000,
+          "phase_maxima_ns": {
+            "previous_work_ns": 2392000,
+            "previous_wait_ns": 10955000,
+            "phase_bsd_ns": 162000,
+            "phase_usage_ns": 84000,
+            "phase_children_ns": 2360000,
+            "phase_output_ns": 380000,
+            "phase_cpu_ns": 520042
+          },
+          "slow_ticks": []
+        },
+        {
+          "schedule": [
+            43,
+            7
+          ],
+          "failures": [],
+          "raw_sample_sha256": "3807a6658f128e759ed6c6670e5cf70951a26af5080447e24f0bb20127800d27",
+          "tick_count": 3160,
+          "max_tick_gap_ns": 10321000,
+          "phase_maxima_ns": {
+            "previous_work_ns": 1669000,
+            "previous_wait_ns": 10133000,
+            "phase_bsd_ns": 316000,
+            "phase_usage_ns": 167000,
+            "phase_children_ns": 1563000,
+            "phase_output_ns": 124000,
+            "phase_cpu_ns": 522500
+          },
+          "slow_ticks": []
+        }
+      ]
+    }
+  ]
+}

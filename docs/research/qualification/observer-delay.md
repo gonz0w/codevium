@@ -93,3 +93,63 @@ observation. The [method and limitations](publication-cost/README.md) retain the
 predeclared scope and exact instrumented source. No observer correction is
 adopted. Both this local observation and the earlier CI observation remain in
 the portable full-M2 blocker inventory, regardless of fresh current results.
+
+## Client certificate trials
+
+The December 31 [issuer trial](../../implementation/native-resources.md#sampling-gap-during-client-issuer-expiry-verification)
+and its follow-up recorded three over-budget tick intervals. Recomputing
+consecutive ticks from the local raw files after checking their SHA-256
+against the archived reports gave these durations in milliseconds.
+
+| Candidate | Seed / repetition | Tick gap | Inside sample | Outside sample |
+| --- | --- | ---: | ---: | ---: |
+| ac3a767 | 17 / 3 | 54.406 | 1.616 | 52.790 |
+| 8b3fba2 | 43 / 7 | 107.517 | 0.268 | 107.249 |
+| 8b3fba2 | 43 / 7 | 67.050 | 67.047 | 0.003 |
+
+Outside time includes registration and scheduling. Four of six intervals
+with over 50 ms inside the poll in the local failed traces crossed a 64 KiB
+output boundary, including the 67.050 ms interval. The byte offsets of
+that interval were 3,734,805 to 3,735,922. This correlation motivated a
+controlled test. It cannot establish that a specific historical write blocked.
+
+### Controlled delays
+
+Use a private copy of the macOS sampler compiled with the product flags.
+Register the probe parent through stdin. For the output test, put a
+`funopen` sink in front of the file and delay its first 65,536-byte write
+with `usleep(70000)`. Collect two seconds of ticks. For the deadline test,
+insert `usleep(47000)` once just before evaluating the argument to
+`mach_wait_until`. Measure the pause and return with the same monotonic
+clock. Compare against the original sampler at 926a210.
+
+| Observation (ms) | Original | Corrected |
+| --- | ---: | ---: |
+| Maximum gap with delayed write | 71.586 | 6.930 |
+| Actual injected pause before waiting | 48.062 | 52.009 |
+| Additional time through return | 6.101 | 0.017 |
+| Maximum gap with injected pause | 54.297 | 52.164 |
+
+An earlier exploratory comparison gave 72.687 and 7.334 ms for delayed
+writes, and 55.143 and 47.451 ms for pauses. A subsequent corrected probe
+gave 6.389 and 52.166 ms. The timed comparison above separates the injected
+delay from any added sleep. The corrected loop still fails the 50 ms gate
+when the injected pause itself exceeds it. The [native regression](../../../tools/native-resource/trace_test.c)
+uses a controlled clock and a locked sink so it can check the deadline,
+byte order, capacity, write failure and close failure without relying on
+a particular host wake-up latency.
+
+### Workload diagnostics
+
+For each version, use the private instrumentation from
+[the observer diagnostic](../../../tools/observer-diagnostics.py) with
+`exercise_validation` in workload and delivery mode and
+`qualification_schedule` for 17/3 then 43/7. Use the normal resource
+checks and a 280-second alarm per pair. A separate Python thread sampled
+the monotonic clock at nominal 5 ms intervals for context. The
+[compact observations](issuer-observer.json) bind the actual sources
+and raw trace digests. Both pairs passed the diagnostic checks. Original
+maximum gaps were 7.963 and 12.623 ms, corrected gaps 11.190 and 10.321 ms.
+Neither pair reproduced the historical delays. These runs establish no
+speedup or guarantee of future cadence. [ADR 0008](../../adr/0008-native-sampling-and-terminal-accounting.md)
+retains the actual-gap gate and requires fresh verification.

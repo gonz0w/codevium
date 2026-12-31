@@ -105,7 +105,10 @@ sampling-work and wait durations separately; result summaries expose their
 maxima so a subsequent delay can be diagnosed without weakening coverage.
 Each poll's work consumes its five-ms period. The loop waits only to a future
 deadline measured from that poll's start; overdue work gets no extra sleep.
-Native cadence cases cover short, exactly full-period and overdue work.
+The observer fixes the Mach wake target before the poll. A separate
+writer drains up to four pending 64 KiB chunks in order. The poll fails on
+overflow. The harness requires successful output and close before accepting
+the trace. See the [delay experiments](../research/qualification/observer-delay.md#client-certificate-trials).
 
 Mach CPU counters are converted using the native timebase. A self-test compares
 live counters with `getrusage` and verifies that waited descendant CPU reaches
@@ -224,9 +227,11 @@ no failure is relabeled and the same actual-gap gate still applies.
 
 Trace rows use microseconds relative to the first sample. Process columns are
 `[elapsed_us, control_rss_bytes, executor_rss_bytes, auxiliary_rss_bytes]`; state
-columns are `[elapsed_us, managed_bytes, excluded_owned_cache_bytes]`. The final
-inventory follows observer flush, and every successful run verifies absence of
-owned processes/resources/caches before discarding its private credentials/state.
+columns are `[elapsed_us, managed_bytes, excluded_owned_cache_bytes]`.
+Before drain, state samples include a conservative 320 KiB allowance for
+the writer queue and formatter. The final inventory follows observer flush.
+Every successful run verifies absence of owned processes, resources and
+caches before discarding private credentials and state.
 
 Under [ADR 0013](../adr/0013-current-verification-and-qualification-history.md), current complete observations and historical qualification are reported separately. Current numeric failures still fail capability CI. Earlier failed reports remain failed and archived; same-input history emits an explicit warning and blocks full qualification. Known unresolved evidence is additionally tracked and input-bound so a clean cache or a changed verification script cannot clear it.
 
