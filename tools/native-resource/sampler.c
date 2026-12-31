@@ -25,6 +25,77 @@ struct entry { int pid, role, live, parent; unsigned long long birth, last, mach
 static struct entry entries[MAX_PROCESSES];
 static int count;
 static FILE *output;
+// Keep filesystem stalls off the sampling thread. A slot belongs to the
+// writer until its entire write succeeds. Never block for space or lose rows
+// and report success. The state sampler charges the full pending capacity.
+#define TRACE_CHUNK 65536
+#define TRACE_SLOTS 4
+static struct {
+    pthread_mutex_t lock;
+    pthread_cond_t ready;
+    pthread_t thread;
+    unsigned head, count;
+    int done, failed;
+    struct { char bytes[TRACE_CHUNK]; int size; } slots[TRACE_SLOTS];
+} trace = {.lock = PTHREAD_MUTEX_INITIALIZER, .ready = PTHREAD_COND_INITIALIZER};
+
+static int enqueue(void *unused, const char *bytes, int size) {
+    (void)unused;
+    pthread_mutex_lock(&trace.lock);
+    if (size < 0 || size > TRACE_CHUNK || trace.count == TRACE_SLOTS || trace.failed) {
+        trace.failed = 1;
+        pthread_mutex_unlock(&trace.lock);
+        errno = EIO;
+        return -1;
+    }
+    unsigned tail = (trace.head + trace.count) % TRACE_SLOTS;
+    memcpy(trace.slots[tail].bytes, bytes, size);
+    trace.slots[tail].size = size;
+    trace.count++;
+    pthread_cond_signal(&trace.ready);
+    pthread_mutex_unlock(&trace.lock);
+    return size;
+}
+
+static void *write_trace(void *arg) {
+    FILE *file = arg;
+    pthread_mutex_lock(&trace.lock);
+    for (;;) {
+        while (!trace.count && !trace.done) pthread_cond_wait(&trace.ready, &trace.lock);
+        if (!trace.count) break;
+        unsigned slot = trace.head;
+        size_t size = trace.slots[slot].size;
+        pthread_mutex_unlock(&trace.lock);
+        size_t written = fwrite(trace.slots[slot].bytes, 1, size, file);
+        pthread_mutex_lock(&trace.lock);
+        if (written != size || ferror(file)) {
+            trace.failed = 1;
+            break;
+        }
+        trace.head = (slot + 1) % TRACE_SLOTS;
+        trace.count--;
+    }
+    pthread_mutex_unlock(&trace.lock);
+    return NULL;
+}
+
+static int start_trace(FILE *file) {
+    if (setvbuf(file, NULL, _IONBF, 0)) return 1;
+    output = funopen(NULL, NULL, enqueue, NULL, NULL);
+    if (!output || setvbuf(output, NULL, _IOFBF, TRACE_CHUNK)) return 1;
+    return pthread_create(&trace.thread, NULL, write_trace, file);
+}
+
+static int finish_trace(FILE *file) {
+    int err = fclose(output);
+    pthread_mutex_lock(&trace.lock);
+    trace.done = 1;
+    pthread_cond_signal(&trace.ready);
+    pthread_mutex_unlock(&trace.lock);
+    if (pthread_join(trace.thread, NULL)) return 1;
+    return fclose(file) || err || trace.failed || trace.count;
+}
+
 static mach_timebase_info_data_t timebase;
 static unsigned long long last_sample_start, last_sample_end, last_sample_work;
 static unsigned long long period_remaining(unsigned long long start, unsigned long long now) {
@@ -179,15 +250,9 @@ static int self_test(void) {
     puts("native deadline cadence/interactive observer QoS, Mach-time/RSS/waited-descendant CPU and birth-bound zombie snapshots verified");
     return 0;
 }
-int main(int argc, char **argv) {
-    if (mach_timebase_info(&timebase) != KERN_SUCCESS || !timebase.denom) return 1;
-    if (observer_qos()) return 1;
-    if (argc == 2 && !strcmp(argv[1], "--self-test")) return self_test();
-    if (argc != 2) return 1;
-    output = fopen(argv[1], "wx"); if (!output) return 1;
-    if (fchmod(fileno(output), 0600)) return 1;
-    setvbuf(output, NULL, _IOFBF, 65536);
-    if (fcntl(STDIN_FILENO, F_SETFL, O_NONBLOCK)) return 1;
+static int observe(void) {
+    const unsigned long long period_ticks =
+        (unsigned long long)(((__uint128_t)PERIOD_NS * timebase.denom + timebase.numer-1) / timebase.numer);
     char input[4096]; size_t used = 0; int stopping = 0;
     while (!stopping) {
         ssize_t n = read(STDIN_FILENO, input + used, sizeof(input) - used - 1);
@@ -203,13 +268,29 @@ int main(int argc, char **argv) {
             used -= line - input; memmove(input, line, used);
             if (used == sizeof(input) - 1) return 1;
         } else if (errno != EAGAIN && errno != EINTR) return 1;
+        // A pause between checking the remaining budget and entering
+        // mach_wait_until must not move the original wake deadline.
+        unsigned long long deadline = mach_absolute_time() + period_ticks;
         int err = sample(); if (err) return err;
         unsigned long long remaining = period_remaining(last_sample_start, now_ns());
         if (!stopping && remaining) {
-            unsigned long long ticks = (unsigned long long)(((__uint128_t)remaining * timebase.denom + timebase.numer-1) / timebase.numer);
-            kern_return_t waited = mach_wait_until(mach_absolute_time()+ticks);
+            kern_return_t waited = mach_wait_until(deadline);
             if (waited != KERN_SUCCESS && waited != KERN_ABORTED) return 8;
         }
     }
-    return fclose(output) ? 1 : 0;
+    return 0;
+}
+
+int main(int argc, char **argv) {
+    if (mach_timebase_info(&timebase) != KERN_SUCCESS || !timebase.denom) return 1;
+    if (observer_qos()) return 1;
+    if (argc == 2 && !strcmp(argv[1], "--self-test")) return self_test();
+    if (argc != 2) return 1;
+    FILE *file = fopen(argv[1], "wx"); if (!file) return 1;
+    if (fchmod(fileno(file), 0600)) return 1;
+    if (fcntl(STDIN_FILENO, F_SETFL, O_NONBLOCK)) return 1;
+    if (start_trace(file)) return 1;
+    int err = observe();
+    if (finish_trace(file)) return 7;
+    return err;
 }

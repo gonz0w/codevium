@@ -13,6 +13,11 @@ import threading
 import time
 
 
+# Four queued chunks (including the in-flight write) plus the formatter.
+# The native sink test checks this bound against the compiled observer.
+TRACE_PENDING_BYTES = 5 * 65536
+
+
 def unique_bytes(roots, seen=None):
     """Logical regular-file bytes, once per device/inode; no followed symlinks."""
     seen = set() if seen is None else seen
@@ -214,7 +219,7 @@ class Measurement:
         except BaseException as error:
             self.errors.append(str(error))
 
-    def _disk_sample(self):
+    def _disk_sample(self, *, drained=False):
         for root in ('authority', 'restored'):
             try:
                 session = json.loads((self.directory / root / 'security/validation.run').read_text())
@@ -228,6 +233,9 @@ class Measurement:
                 pass
         seen = set()
         managed = unique_bytes([self.directory], seen)
+        if not drained:
+            # A delayed write must never make the measured peak smaller.
+            managed += TRACE_PENDING_BYTES
         cache = unique_bytes(self.caches, seen)
         self.disk_samples.append([time.monotonic_ns(), managed, cache])
 
@@ -244,7 +252,7 @@ class Measurement:
         time.sleep(.03)
         self.observer.stdin.close()
         self.observer.wait(timeout=5)
-        self._disk_sample()
+        self._disk_sample(drained=True)
         if self.observer.returncode:
             self.errors.append('native observer failed: ' + str(self.observer.returncode))
         summary, trace = summarize_processes(self.raw, self.control_pids, os.cpu_count())

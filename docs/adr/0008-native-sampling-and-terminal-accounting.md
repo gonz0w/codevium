@@ -90,3 +90,26 @@ specify remaining wait after short, exactly full-period and overdue work,
 including the observed 32.105-ms work duration. Actual gaps and phase durations
 remain recorded and the 50-ms gate is unchanged. A native read or scheduling
 delay can still fail it. Fresh recording and CI are required.
+
+## Isolate trace writes and fix the wake target
+
+Accepted for the test observer on December 31, 2026 under
+[the B02 investigation](https://github.com/gonz0w/codevium/issues/51#issuecomment-8258314555).
+[Controlled delays](../research/qualification/observer-delay.md#client-certificate-trials)
+exposed two ways the observer itself can extend a gap. The old loop wrote to
+the filesystem on the polling thread. It also added a previously calculated
+remaining wait to a fresh clock reading. A pause between those operations
+could move the requested deadline forward.
+
+Capture the absolute Mach deadline before sampling. Keep the monotonic
+timestamps and actual interval checks. Hand off complete trace chunks to
+one private writer thread in the observer process. Keep four 64 KiB slots,
+including the active write. A single slot cannot absorb a second flush while
+the first is in progress. Four slots give bounded headroom for short stalls.
+Fail on queue exhaustion, write or close errors, or an incomplete drain.
+Charge the entire 320 KiB capacity including the formatter to each pre-drain
+state sample. Keep the final measurement after the writer joins.
+
+This decision adds no service or product dependency. It does not authorize
+real-time priority, change the sampling limits or clear historical failures.
+An OS scheduling pause or kernel call can still violate the limit.

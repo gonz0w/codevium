@@ -4,6 +4,7 @@ import hashlib
 import os
 from pathlib import Path
 import runpy
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -14,6 +15,29 @@ PRODUCT = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'product-chec
 
 
 class NativeResourceTests(unittest.TestCase):
+    @unittest.skipUnless(sys.platform == 'darwin', 'native observer trace sink')
+    def test_trace_drain_preserves_order_and_rejects_incomplete_output(self):
+        source = Path(__file__).resolve().parents[1] / 'native-resource/trace_test.c'
+        with tempfile.TemporaryDirectory() as directory:
+            probe = Path(directory) / 'trace-test'
+            subprocess.run(['/usr/bin/clang', '-std=c11', '-D_DARWIN_C_SOURCE', '-Wall', '-Wextra',
+                            '-Werror', str(source), '-o', str(probe)], check=True, timeout=30)
+            for case in ('ordered', 'overflow', 'write', 'close'):
+                with self.subTest(case=case):
+                    capacity = subprocess.check_output([str(probe), case], timeout=5)
+                    self.assertEqual(int(capacity), MODULE['TRACE_PENDING_BYTES'])
+
+    def test_pending_trace_bytes_count_only_before_drain(self):
+        with tempfile.TemporaryDirectory() as directory:
+            measurement = MODULE['Measurement'].__new__(MODULE['Measurement'])
+            measurement.directory = Path(directory)
+            measurement.caches = set()
+            measurement.disk_samples = []
+            (measurement.directory / 'trace').write_bytes(b'abc')
+            measurement._disk_sample()
+            measurement._disk_sample(drained=True)
+            self.assertEqual([row[1] for row in measurement.disk_samples], [3 + 5 * 65536, 3])
+
     def test_current_matrix_pass_is_independent_of_retained_history(self):
         budgets = json.loads((Path(__file__).resolve().parents[2] / 'docs/milestones/M2-local-kernel/budgets.json').read_text())
         metric_names = ('control_rss_bytes', 'trusted_executor_rss_bytes', 'control_cpu_seconds_upper_bound',
