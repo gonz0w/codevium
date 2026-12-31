@@ -308,3 +308,14 @@ Consecutive process sample timestamps show two gaps over 50 ms, first
 and maximum observer work was 67.047 ms. The summary does not identify
 the cause of either gap. Owned cleanup counters were zero. Both recordings
 remain separate qualification blockers.
+
+### Verification after isolating trace writes
+
+The [normal recording](native-scenarios.json) on `06b9ac5` passed all
+30 schedules. The largest actual gap was 10.428 ms. Seed 17, repetition 3
+measured 6.483 ms and seed 43, repetition 7 measured 7.552 ms. All six
+[interruption schedules](interrupted-scenarios.json) passed with a maximum
+gap of 9.356 ms. The recording used the original 50 ms limit on a host
+with a coordinated quiet window. This result cannot separate the effects
+of the host workload from the [observer changes](../research/qualification/observer-delay.md#client-certificate-trials).
+All 12 historical qualification blockers remain open.
