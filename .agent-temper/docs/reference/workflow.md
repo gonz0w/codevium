@@ -399,6 +399,8 @@ Keep a compact checkpoint in the work item when work is interrupted or handed of
 - What has been completed, with actual verification and its scope.
 - What remains, including a named blocker or unresolved decision.
 - The next concrete action and any authority needed for it.
+- For unfinished resources, the [closeout record](artifact-lifecycle.md#register-and-close-resources)
+  and the first live fact to recheck before recovery.
 
 Do not paste a full conversation or maintain a second status journal. A new agent
 must recheck current state; the checkpoint is evidence and orientation, not a

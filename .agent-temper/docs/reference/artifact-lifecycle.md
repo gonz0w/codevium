@@ -31,6 +31,46 @@ period, daemon, manifest service or new tracker is required. Record current
 candidates and dispositions in the existing work item, not a parallel backlog.
 If a required decision is missing, pause only work that depends on it.
 
+## Register and close resources
+
+Before allocating a substantial resource, decide who can stop it and what will
+survive. Use one entry in the existing work record for resources that share a
+lifetime. Distinguish each resource that can be released separately.
+
+| Record | What the next operator needs |
+| --- | --- |
+| Identity and purpose | Work item, owner, run, executor, intended use and allocation request ID. Bind the returned resource ID and generation before use. A name or path can be reused. |
+| Lifetime | Owned ephemeral, reusable or shared, persistent, or externally owned. Record the closeout action, expiry or review event, holds, and who can authorize cleanup and recovery. Preserve unknowns. |
+| Dependencies and cost | Inputs and consumers, backing resources, location, expected additional peak including overlap, budget and free reserve. Include resources outside the checkout. |
+| Evidence | Source, tools, inputs, command, original result, needed diagnostics and where to verify them after cleanup. |
+
+1. **Register, then acquire.** Reserve the identity and budget before creation.
+   If creation is uncertain, reconcile the request with the provider before
+   retrying. Keep the entry current as dependencies change.
+2. **Finish or interrupt.** Capture the actual outcome on every exit. If no
+   result survived, record it as unknown. Save required evidence before stopping
+   workloads or releasing their data.
+3. **Stop, verify, then retire.** Recheck authority, identity, users, locks and
+   dependencies. Stop only authorized ephemeral workloads through their supported
+   interface. Verify shutdown. Release eligible dependents before their inputs.
+   A stopped resource can still need its disk. Confirm each retirement.
+4. **Reconcile or hold.** After a crash, inspect current inventory and owner
+   activity before proposing any action. A stale lease or missing heartbeat
+   alone proves nothing. Preview the exact scope and recheck it under separate
+   recovery authority. On uncertainty, hold the affected chain and continue
+   independent work.
+
+At handoff, append the cleanup result separately from the check result. Include
+verified stops and removals, measured allocation and free space or their limits,
+retained evidence, and each remaining hold's owner, reason, next action and
+review trigger. Recheck unfinished actions before resuming.
+
+| Fictional run | Decision at closeout |
+| --- | --- |
+| Library test writes a temporary index | Keep the failed assertion and input digest. Remove the owned index after its last reader closes. The test still failed. |
+| Service test starts a container | Verify the exact instance stopped. Keep the shared database and hold an unidentified second instance for its operator. |
+| Image test loses its executor | Hold the overlay while the owner is unknown. After authorized recovery and verified shutdown, retire only disposable output. Keep the base used by another VM. |
+
 ## Retain by purpose
 
 | Class | Default treatment, subject to local policy |
