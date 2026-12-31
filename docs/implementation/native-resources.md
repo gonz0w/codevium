@@ -284,3 +284,13 @@ repetition 9 failed. The maximum sample gap was 54.307 ms against the
 work was 5.771 ms. These measurements do not establish the cause.
 Both owned cleanup counters were zero. The [qualification inventory](../milestones/M2-local-kernel/qualification-blockers.json)
 retains the ninth blocker across input changes and later passing runs.
+
+### Sampling gap during client issuer expiry verification
+
+The [local recording on ac3a767](native-scenario-failures/failed-qualification-d5fb08bdf321ecee.json)
+completed 30 normal schedules. Seed 17, repetition 3 recorded a 54.406 ms
+sampling gap against the 50 ms limit. Maximum observer wait was 52.790 ms
+and maximum observer work was 36.173 ms. The cause remains unknown.
+No owned processes, build caches or resources remained after cleanup.
+The [qualification inventory](../milestones/M2-local-kernel/qualification-blockers.json)
+retains the failed recording across source changes and subsequent runs.

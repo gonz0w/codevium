@@ -10,6 +10,7 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 PROMOTION = runpy.run_path(str(ROOT / 'tools/governed-throughput.py'))
+ISSUER_EXPIRY_FAILURE = 'docs/implementation/native-scenario-failures/failed-qualification-d5fb08bdf321ecee.json'
 LIVE_REVOCATION_FAILURE = 'docs/implementation/native-scenario-failures/failed-qualification-ff390460a48045d5.json'
 REPLAY_FAILURE = 'docs/implementation/native-scenario-failures/failed-qualification-dff9fac6795860c4.json'
 LOCAL_ROTATION_FAILURE = 'docs/implementation/native-scenario-failures/failed-interrupted-31bdfedf23a2dbf9.json'
@@ -175,6 +176,7 @@ class QualificationTests(unittest.TestCase):
     def test_sampling_holds_survive_changed_inputs_without_private_history(self):
         inputs = runpy.run_path(str(ROOT / 'tools/product-check.py'))['inputs']()
         for path, candidate, gap in (
+                (ISSUER_EXPIRY_FAILURE, 'ac3a76705cf80a1d9c928831a0e745c01a0354d1', 54.406),
                 (LIVE_REVOCATION_FAILURE, 'ab1ce8307f6987565938f15f8e15581e69956aa3', 54.307),
                 (REPLAY_FAILURE, '24e3ac184f1914cef148627b28f1c666688f17c1', 122.689),
                 (RESTART_FAILURE, 'c27844661bbaeb87612d53d2572c9fadbf653644', 102.408),
@@ -192,7 +194,7 @@ class QualificationTests(unittest.TestCase):
         ids = {row['id'] for row in history['blockers']}
         self.assertTrue({'local-1264b14-native-sampling', 'local-8c7517e-native-sampling',
                          'local-c278446-native-sampling', 'ci-52367613699-native-sampling',
-                         'local-ab1ce83-native-sampling'} <= ids)
+                         'local-ab1ce83-native-sampling', 'local-ac3a767-native-sampling'} <= ids)
 
     def test_retained_normal_sampling_failure_matches_complete_matrix(self):
         witness = json.loads((ROOT / 'docs/research/qualification/publication-sampling-failure.json').read_text())
