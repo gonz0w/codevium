@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wrap one synchronous POSIX suite. Usage: run_retained.py SUITE -- COMMAND [ARGS...]"""
+"""Wrap one synchronous POSIX suite. Usage: run_retained.py SUITE -- COMMAND [ARGS...] or run_retained.py --migrate SUITE"""
 import hashlib
 import json
 import os
@@ -31,7 +31,7 @@ def settings():
             rt.require(policy.pop("runner", None) == script.relative_to(root).as_posix(),
                        "wrong retention entry point")
             rt.validate(policy)
-            rt.require(policy["keep"] == 3, "expected three completed cycles")
+            rt.require(policy["keep"] == 2, "expected two completed cycles")
             rt.require(policy["peak_bytes"] >= len(TRUNCATED), "log limit cannot hold a marker")
             return root, policy
         if (root / ".git").exists():
@@ -39,17 +39,18 @@ def settings():
     raise ValueError("missing retention.toml")
 
 
-def prepare(group, policy):
+def prepare(group, policy, *, migrate=False):
     home = Path.home()
     rt.require(home.is_absolute() and re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*", PROJECT),
                "invalid home or project")
     base = rt.location(home / ".temper-test-logs-v1")
     project = base / PROJECT
     for directory in (base, project):
-        directory.mkdir(mode=0o700, exist_ok=True)
+        if not migrate:
+            directory.mkdir(mode=0o700, exist_ok=True)
         rt.private_directory(directory)
     store = project / rt.digest(group)
-    if not store.exists():
+    if not migrate and not store.exists():
         rt.create(store, policy)
     # Every checkout shares the same suite window. Account for all project suites.
     rt.require(allocated_bytes([project]) + policy["peak_bytes"] <= policy["budget_bytes"],
@@ -125,14 +126,45 @@ def stream(command, log, limit):
     return 128 - status if status in {128 + sig for sig in (*CANCEL, signal.SIGKILL)} else status
 
 
+def migrate_window(store, group, policy):
+    """Rebind an idle, verified group. A second invocation reconciles surplus logs."""
+    with rt.exclusive(store) as (root, state):
+        old = state["policy"]
+        rt.require(old in (policy, dict(policy, keep=3)), "unexpected store limits")
+        rt.capacity(root, policy)
+        version = rt.ledger_version(root)
+        for row in state["reports"]:
+            rt.require(all(row[key] == value for key, value in group.items()), "wrong suite")
+            if not row["retired"]:
+                with (root / (row["id"] + ".log")).open("rb") as log:
+                    actual = hashlib.file_digest(log, "sha256").hexdigest()
+                rt.require(actual == row["sha256"], "log content changed")
+        rt.inventory(root, state)
+        rt.require(rt.ledger_version(root) == version, "store changed during migration")
+        if old != policy:
+            state["policy"] = policy
+            rt.save(root, state)
+        plan = rt.digest(state)
+    # Reacquire the lock and require a fresh matching plan before any removal.
+    receipt = rt.retire(store, plan)
+    receipt.update(group, previous_keep=old["keep"], keep=policy["keep"])
+    print("retention", json.dumps(receipt), file=sys.stderr)
+    return 0
+
+
 def main(args):
-    if len(args) < 3 or args[1] != "--" or not re.fullmatch(r"[A-Za-z0-9_.-]{1,96}", args[0]):
+    migrate = len(args) == 2 and args[0] == "--migrate"
+    if not migrate and (len(args) < 3 or args[1] != "--"):
+        raise ValueError(__doc__)
+    suite = args[1] if migrate else args[0]
+    if not re.fullmatch(r"[A-Za-z0-9_.-]{1,96}", suite):
         raise ValueError(__doc__)
     root, policy = settings()
-    suite = args[0]
     host = os.uname()
     group = dict(suite=suite, platform=host.sysname, arch=host.machine, command=PROJECT + "/" + suite)
-    store = prepare(group, policy)
+    store = prepare(group, policy, migrate=migrate)
+    if migrate:
+        return migrate_window(store, group, policy)
     status = None
 
     def execute(log, scratch):
