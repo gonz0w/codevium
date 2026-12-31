@@ -111,6 +111,7 @@
     "internal/server/authentication_freshness_test.go": "2ca3c460fb8c94d9e010958aaf95e09f56d4b176a4c6f7bd8b4cc4caa181eca6",
     "internal/server/chain_expiry_test.go": "99a56a330a3a140cc1a72d85819dbe85b92efbbc0830a7b7b3712fc4eda2bd6c",
     "internal/server/claim_loss_integration_test.go": "a91fd762a2b85da209bb76924b4cc0405ee7ea37502777552569655f59343e20",
+    "internal/server/client_leaf_expiry_test.go": "b95a5eaa2cdcf54bb674aa23670b649d9a5772cc0528ef792623f027ac117b09",
     "internal/server/client_loss_integration_test.go": "74437cd914b45390d2ceb9d4b9c5d5dcff6316c6104d769ca71c263bc725b3ce",
     "internal/server/command_assembly_test.go": "7f679c6ab38dc8b649bc0219f04a544a2f89d49f305be76c18e9d041d591f1be",
     "internal/server/commands.go": "7840824b3b027b53e672b55358a52514575b28c6f2646682eb0b55b4a3237092",
@@ -137,7 +138,7 @@
     "internal/server/install_witness.go": "517a2556800283ecff6a4b0420dba549d9b74b2cd6e03e6acfdeec4bcbff267b",
     "internal/server/integration_fixture_test.go": "039d233850dcadbee5d9df71b4da4d55e331bfc197cfc1cfa9715d9646b16389",
     "internal/server/integration_proxy_test.go": "ea091a3125301fb8a593553c0f09398cee1aeba4c0b5520e5a09ae3a1abbccf4",
-    "internal/server/integration_test.go": "f7b55c1d4f8bdb463151e8c72905d9942c1b57a7e38390b62b69876498a1ecba",
+    "internal/server/integration_test.go": "265d5423743857f9c99faca1b21ea06357a994005d41f1541a7d5823cc721086",
     "internal/server/leased_agent_test.go": "bf6fb97feb5d5387224be8a4ad722e6d0b8fab4499f806a6b3ff038a6f805d13",
     "internal/server/leased_contract_test.go": "4dd40ebffb00c586976e5f394233468b50aef2024bbdd232bb58b0805f17f0b9",
     "internal/server/leased_fixture_test.go": "b925dd6d7f771174ef26c09aa7fc8155158c40823120beefb9b9b20fdfbc7677",
@@ -145,7 +146,7 @@
     "internal/server/leased_pressure_test.go": "2fcad09b475ee1a583897db343e18e1ae859f206d706103e9694bf8c26b8f1b6",
     "internal/server/leased_queue_test.go": "2a0dcafea515cc711b3dedbf818f8a7208fe9c4f1023b1c9899d3c74b123299b",
     "internal/server/leased_schedule_test.go": "93a4a6b580996dfb5b499b1698f2cace6637fb177651b69e1b7273643b78ccdf",
-    "internal/server/live_revocation_test.go": "ce4508ce4e42d16fe27ee1dbc265cf661d0b2e09b528320138d0fd3dcb83d010",
+    "internal/server/live_revocation_test.go": "17c6348fa035986bf9b82d219bbce7a4a3997b6eee108c7e9ed5faab229a99f5",
     "internal/server/live_routing_test.go": "bf4bcf8792b07de00c3d23aa3cf76b36348586454625bb28a72bb294f323d2db",
     "internal/server/load_dispatch_test.go": "649ca840a0b4b2582cc75a90654094ae33b5e83ef2e47ef73fa808152dce1847",
     "internal/server/local_install.go": "0c351a877305ac5ddcac2b2133fe58e6bacf8faf245c0d9f94ff86840f6cf154",
@@ -354,10 +355,10 @@
     "tools/product-check.py": "e2b2226844c44d8d75903dc62a3c9ff97c0d307759994c9c6d245337c8ee851f",
     "tools/qualification-audit.py": "009279913c41211ab7e71011572dc2639f0caf115a8a90fb87accd757f6fef8c",
     "tools/scan-product.py": "58403539bd04773c8888b92577e18c78c4dabb9ae0d945fb4ec5d385d3fdbc90",
-    "tools/server-contracts.py": "c58e6b64493f3e9ca57c97097c6fac379a068b237d8bead79f1d2633bc08cc43",
+    "tools/server-contracts.py": "0a88cf941c3b962b621d4b26b47e5e19cfe0b4a0c56673dec57f0e2d0f742854",
     "tools/tests/test_native_resource.py": "4a611bd2cba103f1a95a8c4c492b52805c7545f631e0b3a30a20e0253424bc1e",
     "tools/tests/test_qualification.py": "e4ab8cbf79b3cc35090e3854d8933c53bed0f3e035ea7c8576f4fa6555271e4e",
-    "tools/tests/test_server_contracts.py": "ab55f105612aff900c2123c9c06ff22ca0c1fdcac43e0b1ea827a3d013279948"
+    "tools/tests/test_server_contracts.py": "0483dda77cab71733a05a004528292e4fcf1c21108aabd88ef4809708776da43"
   },
   "scanner_build": [
     "\tpath\tgolang.org/x/vuln/cmd/govulncheck",
@@ -381,7 +382,7 @@
   "scans": [
     {
       "mode": "source",
-      "raw_sha256": "47858a142e7ba3bf1f4d9dac09dcd5c5f81352ff77ab2d9a0d7985c8a82ffba8",
+      "raw_sha256": "d0289888159a2c36e37533a59e558b46d486543d22d21c05639a766627f6813e",
       "config": {
         "protocol_version": "v1.0.0",
         "scanner_name": "govulncheck",

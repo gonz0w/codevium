@@ -279,16 +279,37 @@ class NativeServerEvidence(unittest.TestCase):
         with self.assertRaises(ValueError):
             SERVER.require_test_pass('\n'.join(markers).replace('gap 200', 'gap 199'), case)
 
+    def test_leaf_expiry_requires_both_warm_connections_and_unchanged_state(self):
+        case = 'TestPostgresMultiProcessPublicationRecoveryAPI'
+        passed = f'--- PASS: {case} (14.00s)'
+        proof = ('client leaf expiry during authentication: warm connections 2, body-mismatch 400 controls 2, '
+                 'same membership waiters across DB deadline 2, identity-rejected 401 replies 2, matched tables 34')
+        SERVER.require_test_pass(proof + '\n' + passed, case)
+        for incomplete in ('', proof + '\n' + proof, proof.replace('connections 2', 'connections 1'),
+                           proof.replace('400', '403'), proof.replace('deadline 2', 'deadline 1'),
+                           proof.replace('401', '403'), proof.replace('34', '33'), proof + '0'):
+            with self.subTest(incomplete=incomplete), self.assertRaisesRegex(ValueError, 'client leaf expiry'):
+                SERVER.require_test_pass(incomplete + '\n' + passed, case)
+
+    def test_publication_run_covers_client_leaf_expiry(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        run = archive / '1f378e306be54c4589526e7192c51a1a'
+        self.assertTrue(json.loads((run / 'result.json').read_bytes())['passed'])
+        SERVER.require_test_pass((run / 'contracts.stdout').read_text(),
+                                 'TestPostgresMultiProcessPublicationRecoveryAPI')
+
     def test_mixed_retries_match_publication_inputs_and_binaries(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
         loss = archive / 'fd7e117bb72b4166900fadbae1b8e945'
         publication = archive / 'f49d3c54b6944755a136744963e82329'
         for name in ('inputs.json', 'binaries.json', 'candidate.json'):
             self.assertEqual((loss / name).read_bytes(), (publication / name).read_bytes())
-        for run, case in ((loss, 'TestPostgresResilienceAPI'),
-                          (publication, 'TestPostgresMultiProcessPublicationRecoveryAPI')):
+        for run in (loss, publication):
             self.assertTrue(json.loads((run / 'result.json').read_bytes())['passed'])
-            SERVER.require_test_pass((run / 'contracts.stdout').read_text(), case)
+        SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
+        with self.assertRaisesRegex(ValueError, 'client leaf expiry'):
+            SERVER.require_test_pass((publication / 'contracts.stdout').read_text(),
+                                     'TestPostgresMultiProcessPublicationRecoveryAPI')
 
     def test_duplicate_commit_alone_does_not_prove_mixed_retries(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
@@ -302,7 +323,8 @@ class NativeServerEvidence(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'mixed retries'):
                     SERVER.require_test_pass((run / 'contracts.stdout').read_text(), case)
             else:
-                SERVER.require_test_pass((run / 'contracts.stdout').read_text(), case)
+                with self.assertRaisesRegex(ValueError, 'client leaf expiry'):
+                    SERVER.require_test_pass((run / 'contracts.stdout').read_text(), case)
 
     def test_earlier_progress_runs_do_not_prove_concurrent_duplicates(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
@@ -318,8 +340,9 @@ class NativeServerEvidence(unittest.TestCase):
                     self.assertTrue(json.loads((run / 'result.json').read_text())['passed'])
                 with self.assertRaisesRegex(ValueError, 'project B progress'):
                     SERVER.require_test_pass((loss / 'contracts.stdout').read_text(), 'TestPostgresResilienceAPI')
-                SERVER.require_test_pass((publication / 'contracts.stdout').read_text(),
-                                         'TestPostgresMultiProcessPublicationRecoveryAPI')
+                with self.assertRaisesRegex(ValueError, 'client leaf expiry'):
+                    SERVER.require_test_pass((publication / 'contracts.stdout').read_text(),
+                                             'TestPostgresMultiProcessPublicationRecoveryAPI')
 
     def test_replay_only_runs_do_not_establish_fresh_revocation(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'

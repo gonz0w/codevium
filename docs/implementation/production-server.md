@@ -44,8 +44,9 @@ the principal binding check. Discovery refreshes certificate validity without
 requiring a project charter. A failed clock read denies authentication. The
 scripted transaction and disposable in-memory certificate regressions cover
 these completion-time boundaries. The two-API lab also checks charter expiry
-and membership restriction during actual waits. Expiry of individual certificates
-during waits and the full rotation matrix still need native coverage.
+and membership restriction during actual waits. The [blocked publication checks](#blocked-publication-and-replay)
+now cover client leaf expiry. Intermediate and root expiry during waits and
+the full rotation matrix still need native coverage.
 
 The BS-01/BS-06 stored-upload receipt validator also checks the documented canonical
 `{id,byte_length}` result, 64-hex content/incarnation identities and the original
@@ -447,6 +448,22 @@ the lock within the existing one-second timeout. In the authentication case
 an authorized control reaches body verification and returns 400 for an
 incorrect digest. The same upload blocked past charter expiry must return 403
 before reaching that verification.
+
+The [client certificate test](../../internal/server/client_leaf_expiry_test.go)
+uses project C and a short-lived client leaf. Each API must first return
+400 `body-mismatch` on its own connection. The fixture locks the membership
+row and repeats both PUTs on those connections with reconnects disabled.
+The same two PostgreSQL sessions must wait on that lock before and after
+the leaf’s `NotAfter`, measured by the database clock. Both replies must be
+401 `identity-rejected` with no receipt metadata. All 34 application tables
+must match their pre-control snapshots. Earlier charter runs cannot establish
+this result or cover intermediate and root certificate expiry.
+
+The [December 31 publication run](server-read-api/evidence/1f378e306be54c4589526e7192c51a1a/contracts.stdout)
+passed both controls and both denials across the deadline. The same two
+sessions remained blocked and all 34 tables matched. The complete publication
+test took 17.05 seconds on Linux ARM64. The [resource record](server-read-api/evidence/1f378e306be54c4589526e7192c51a1a/result.json)
+shows a PostgreSQL peak of 355,540,992 bytes and no OOM kills.
 
 The [December 13 run](server-read-api/evidence/9ea9884e80a64889aa4697ad17aef566/contracts.stdout)
 used PostgreSQL 18.6 and two mTLS API processes plus a replacement. An upload

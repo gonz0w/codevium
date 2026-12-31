@@ -38,9 +38,13 @@ func singleConnection(t *testing.T, base *http.Client) *http.Client {
 	return &http.Client{Transport: tr, Timeout: base.Timeout, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 }
 
+func exactUploadFault(r uploadResult, status int, category string) bool {
+	want := `{"category":"` + category + `","data":null,"incarnation":"","next_action":null,"reason":null,"request_id":"","schema":"codevium.responses/v1","versions":{"objective":0,"task":0}}`
+	return r.err == nil && r.status == status && r.replayed == "" && r.incarnation == "" && string(r.body) == want
+}
+
 func scopeDenied(r uploadResult) bool {
-	const denied = `{"category":"scope-rejected","data":null,"incarnation":"","next_action":null,"reason":null,"request_id":"","schema":"codevium.responses/v1","versions":{"objective":0,"task":0}}`
-	return r.err == nil && r.status == http.StatusForbidden && r.replayed == "" && r.incarnation == "" && bytes.Equal(r.body, []byte(denied))
+	return exactUploadFault(r, http.StatusForbidden, "scope-rejected")
 }
 
 func deniedRead(client *http.Client, url string) bool {

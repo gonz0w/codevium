@@ -825,6 +825,15 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 	restarted, _ := startAPI(3)
 	first = restarted
 	get(agentA, first, path(b), 200)
+	// Exercise the peer's own project before adding the maximum-size blob
+	// to the full application snapshots. Restore its credential for root revocation.
+	shortPair, shortCert, _, _ := labLeaf(t, ca, caKey, peer, "", 3*time.Second)
+	rotatePeer := func(cert *x509.Certificate) {
+		sql("UPDATE codevium.principals SET credential_epoch=credential_epoch+1,cert_sha256=$1,certificate=$2,not_after=$3 WHERE id=$4", security.Fingerprint(cert.Raw), cert.Raw, cert.NotAfter, peer)
+	}
+	rotatePeer(shortCert)
+	clientLeafExpiry(t, deadline, admin, makeClient(shortPair), [2]string{first, second}, c, peer, incarnation, shortCert.NotAfter)
+	rotatePeer(certB)
 	// Read the actual maximum incompressible object through the native API.
 	large := make([]byte, 32<<20)
 	if _, e = rand.Read(large); e != nil {
