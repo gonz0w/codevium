@@ -83,6 +83,18 @@ func TestIssuerExpiryChain(t *testing.T) {
 	}
 }
 
+func alignClientExpiry(t *testing.T, ctx context.Context, db *pgx.Conn, role string, expiry time.Time) {
+	t.Helper()
+	// Use the selected certificate deadline, never a later second.
+	now := databaseClock(t, ctx, db)
+	if pause := expiry.Sub(now) - 500*time.Millisecond; pause > 0 {
+		time.Sleep(pause)
+	}
+	if deadline, _ := lockExpiryWindow(databaseClock(t, ctx, db)); deadline != expiry.Unix() {
+		t.Fatal(role, "deadline outside lock window")
+	}
+}
+
 // A deliberately wrong digest distinguishes authentication failure from
 // reaching body verification or a later authority check during publication.
 func clientChainExpiry(t *testing.T, ctx context.Context, db *pgx.Conn, base *http.Client, endpoints [2]string, project, peer, inc, role string, expiry time.Time, quotaWait bool) {
@@ -122,14 +134,7 @@ func clientChainExpiry(t *testing.T, ctx context.Context, db *pgx.Conn, base *ht
 		status, category = http.StatusConflict, "expired-authority"
 	}
 
-	// Use the selected certificate deadline, never a later second.
-	now := databaseClock(t, ctx, db)
-	if pause := expiry.Sub(now) - 500*time.Millisecond; pause > 0 {
-		time.Sleep(pause)
-	}
-	if deadline, _ := lockExpiryWindow(databaseClock(t, ctx, db)); deadline != expiry.Unix() {
-		t.Fatal(role, "deadline outside lock window")
-	}
+	alignClientExpiry(t, ctx, db, role, expiry)
 	tx, err := db.Begin(ctx)
 	if err != nil {
 		t.Fatal(err)

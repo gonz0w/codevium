@@ -1,0 +1,33 @@
+=== RUN   TestPostgresMultiProcessPublicationRecoveryAPI
+    integration_test.go:822: heartbeat oracle: DB-time lease/deadline, exact duplicate/replay, unchanged version/checkpoint, stale owner/lock-wait expiry, independent project, current authority and lost-COMMIT recovery passed
+    integration_test.go:823: membership restriction committed ahead of a blocked replay: both replicas denied access, original receipt recovered after regrant
+    integration_test.go:823: publication oracle: one cross-replica receipt/effect, independent write, actor/action isolation, quota rollback, actual lost COMMIT, expired/incarnation replay passed
+    integration_test.go:824: API death at backend-observed pre-COMMIT boundary: no acknowledged success; same-key retry on second process committed once
+    integration_test.go:851: client leaf expiry during authentication: warm connections 2, body-mismatch 400 controls 2, same membership waiters across DB deadline 2, identity-rejected 401 replies 2, matched tables 34
+    integration_test.go:851: client intermediate expiry during authentication: warm connections 2, body-mismatch 400 controls 2, same membership waiters across DB deadline 2, identity-rejected 401 replies 2, matched tables 34
+    integration_test.go:851: client root expiry during authentication: warm connections 2, body-mismatch 400 controls 2, same membership waiters across DB deadline 2, identity-rejected 401 replies 2, matched tables 34
+    integration_test.go:851: client leaf expiry during publication: warm connections 2, fresh uploads 2, same quota waiters across DB deadline 2, expired-authority 409 replies 2, matched tables 34
+    integration_test.go:851: client intermediate expiry during publication: warm connections 2, fresh uploads 2, same quota waiters across DB deadline 2, expired-authority 409 replies 2, matched tables 34
+    integration_test.go:851: client root expiry during publication: warm connections 2, fresh uploads 2, same quota waiters across DB deadline 2, expired-authority 409 replies 2, matched tables 34
+    integration_test.go:855: client leaf expiry during receipt wait: warm connections 6, historical replays 2, committed lookups 2, unknown lookups 2, same waiters across DB deadline 6, scope-rejected 403 replies 6, charter live, matched tables 34
+    integration_test.go:855: client intermediate expiry during receipt wait: warm connections 6, historical replays 2, committed lookups 2, unknown lookups 2, same waiters across DB deadline 6, scope-rejected 403 replies 6, charter live, matched tables 34
+    integration_test.go:855: client root expiry during receipt wait: warm connections 6, historical replays 2, committed lookups 2, unknown lookups 2, same waiters across DB deadline 6, scope-rejected 403 replies 6, charter live, matched tables 34
+    integration_test.go:869: stalled/canceled maximum upload: byte admission, no authority lock over client IO, reservation reclamation and no receipt passed
+=== RUN   TestPostgresMultiProcessPublicationRecoveryAPI/request_during_quota_wait
+    lock_expiry_integration_test.go:190: blocked across DB deadline: 409 expired-authority, no receipt, blob or quota change; project B committed in 7.000815ms
+=== RUN   TestPostgresMultiProcessPublicationRecoveryAPI/charter_during_quota_wait
+    lock_expiry_integration_test.go:190: blocked across DB deadline: 409 expired-authority, no receipt, blob or quota change; project B committed in 10.126482ms
+=== RUN   TestPostgresMultiProcessPublicationRecoveryAPI/charter_during_authentication
+    lock_expiry_integration_test.go:190: blocked across DB deadline: 403 scope-rejected, no receipt, blob or quota change; project B committed in 6.258001ms
+=== NAME  TestPostgresMultiProcessPublicationRecoveryAPI
+    integration_test.go:967: actual PostgreSQL TLS, two independent API processes plus restart, durable publication/receipts and server-confirmed lost COMMIT acknowledgment, project/charter isolation, current cert/root revocation, binary integrity and fresh-anchor denial passed in 41.175s
+    integration_test.go:148: Linux control kernel high-water RSS bytes: 188080128
+    integration_test.go:623: Linux API process 3 kernel high-water RSS bytes: 227647488
+    integration_test.go:623: Linux API process 2 kernel high-water RSS bytes: 150577152
+    integration_test.go:623: Linux API process 1 kernel high-water RSS bytes: 19603456
+    integration_test.go:520: conservative sum of all API process high-water RSS bytes (including restart): 397828096
+--- PASS: TestPostgresMultiProcessPublicationRecoveryAPI (41.18s)
+    --- PASS: TestPostgresMultiProcessPublicationRecoveryAPI/request_during_quota_wait (0.40s)
+    --- PASS: TestPostgresMultiProcessPublicationRecoveryAPI/charter_during_quota_wait (1.00s)
+    --- PASS: TestPostgresMultiProcessPublicationRecoveryAPI/charter_during_authentication (1.00s)
+PASS

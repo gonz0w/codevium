@@ -55,7 +55,9 @@ the client leaf, intermediate and root expired separately while both APIs
 waited on membership. Both warm connections returned 401 and all 34 tables
 matched in each trial. In three further trials, valid uploads reached the
 quota lock before the certificate expired. Both APIs returned 409 after
-expiry and all 34 tables again matched.
+expiry and all 34 tables again matched. In the [receipt trials](docs/implementation/production-server.md#blocked-publication-and-replay),
+both APIs returned 403 for historical replays and for committed and unknown
+receipt lookups when the certificate expired during the database wait.
 One scheduled replay had no HTTP status on the
 first run. The retry passed and the original cause remains unknown. Independent
 restore and sustained capacity remain open under
