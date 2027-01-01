@@ -606,6 +606,27 @@ confirmed removal of the owned container, volume and private directory.
 These timings describe individual requests. The full BS-T01/02 matrix,
 multi-worker fairness, off-host restore and CV-T17 capacity remain open.
 
+### Same-key heartbeats across projects
+
+The [BS-T01/02 heartbeat trial](../../internal/server/commands_integration_test.go)
+sends the same actor, task, request ID and command bytes to both projects.
+While A waits on its task row, B must return within one second. The fixture
+reads B’s committed receipt and task before releasing A. After A’s lease
+expires, its lookup must report unknown while B returns the original receipt.
+The fixture then grants A a live lease and submits the same command again.
+Different task versions distinguish the two committed responses. Both APIs
+must reproduce each project’s bytes on lookup and replay without changing
+any of the 34 application tables.
+
+In the [January 1 Linux ARM64 run](server-read-api/evidence/aeb1a3c2a68342d3a536cb66209f3b0d/contracts.stdout),
+B returned in 10,044,678 ns while the same PostgreSQL backend for A
+remained blocked across lease expiry. Both commits, six receipt lookups,
+four exact replays and all 34 table comparisons passed. The
+[publication and recovery fixture](server-read-api/evidence/aeb1a3c2a68342d3a536cb66209f3b0d/result.json)
+took 73.18 seconds and PostgreSQL peaked at 360,914,944 bytes. The owned
+container, volume and private directory were absent after cleanup.
+This single observation leaves sustained capacity and full BS-T01/02 open.
+
 ## Worker turns, local restore and HTTP load
 
 [B02 #51](https://github.com/gonz0w/codevium/issues/51) · December 13, 2026.

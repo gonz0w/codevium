@@ -478,6 +478,11 @@ def require_test_pass(stdout, test, *, scheduled=True):
             require_expiry(f'{role} charter', 'pagination',
                            'warm connections 2, cursor controls 2, same waiters across DB deadline 2, '
                            'scope-rejected 403 replies 2, survivor pages 2, prior cursor checks 2, matched tables 34')
+        heartbeat = re.findall(
+            r'same-key heartbeat: B committed in ([1-9][0-9]{0,9}) ns while A blocked, stale A unknown, '
+            r'distinct commits 2, lookups 6, exact replays 4, matched tables 34$', stdout, re.MULTILINE)
+        if stdout.count('same-key heartbeat:') != 1 or len(heartbeat) != 1 or int(heartbeat[0]) > 1_000_000_000:
+            raise ValueError('missing or inconsistent same-key heartbeat proof')
     if test in ('TestPostgresSaturationAPI', 'TestPostgresLoadRecoveryAPI'):
         saturation_resources(stdout)
         for marker in ('overflow 3400 rejected HTTP 429 queue-full zero effects',

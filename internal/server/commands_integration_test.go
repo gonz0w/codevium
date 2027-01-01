@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"maps"
 	"net/http"
 	"strings"
 	"sync/atomic"
@@ -45,7 +46,8 @@ func heartbeatContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, agen
 	}
 	task, objective := strings.Repeat("d", 32), strings.Repeat("e", 32)
 	expectedCheckpoints := map[string]string{}
-	for _, project := range []string{a, b} {
+	// Distinct task versions make cross-project receipt swaps observable.
+	for i, project := range []string{a, b} {
 		sql(`INSERT INTO codevium.objectives(project_id,id,version,state,charter_id,budget_limit,deadline) SELECT project_id,$2,1,'running',charter_id,100,clock_timestamp()+interval '20 seconds' FROM codevium.project_authority WHERE project_id=$1`, project, objective)
 		var policy []byte
 		if e := admin.QueryRow(ctx, `SELECT p.body FROM codevium.policies p JOIN codevium.project_authority a ON a.project_id=p.project_id AND a.charter_id=p.id WHERE p.project_id=$1`, project).Scan(&policy); e != nil {
@@ -62,7 +64,7 @@ func heartbeatContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, agen
 		cpID := source.ID("blob", cp)
 		expectedCheckpoints[project] = cpID
 		sql(`INSERT INTO codevium.blobs(project_id,id,body,byte_length) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING`, project, cpID, cp, len(cp))
-		sql(`INSERT INTO codevium.tasks(project_id,id,objective_id,kind,state,owner,owner_epoch,version,lease_until,checkpoint_id,attempts) VALUES($1,$2,$3,'agent','owned',$4,1,7,clock_timestamp()+interval '2 seconds',$5,1)`, project, task, objective, actor, cpID)
+		sql(`INSERT INTO codevium.tasks(project_id,id,objective_id,kind,state,owner,owner_epoch,version,lease_until,checkpoint_id,attempts) VALUES($1,$2,$3,'agent','owned',$4,1,$6,clock_timestamp()+interval '2 seconds',$5,1)`, project, task, objective, actor, cpID, 7+i)
 	}
 	command := heartbeatCommand()
 	command.TaskID = &task
@@ -127,22 +129,44 @@ func heartbeatContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, agen
 		t.Fatal(e)
 	}
 	defer rollback(hold)
-	if _, e = hold.Exec(ctx, `UPDATE codevium.tasks SET lease_until=clock_timestamp()+interval '300 milliseconds' WHERE project_id=$1 AND id=$2`, a, task); e != nil {
+	leaseExpiry := nextLockDeadline(t, ctx, admin)
+	if _, e = hold.Exec(ctx, `UPDATE codevium.tasks SET lease_until=to_timestamp($3::bigint) WHERE project_id=$1 AND id=$2`, a, task, leaseExpiry); e != nil {
 		t.Fatal(e)
 	}
 	waiting := command
 	waiting.RequestID = strings.Repeat("a2", 16)
+	checkCommit := func(project string, wantVersion int64, reply uploadResult) {
+		t.Helper()
+		var stored []byte
+		var until time.Time
+		err := admin.QueryRow(ctx, `SELECT r.response,t.lease_until FROM codevium.requests r
+			JOIN codevium.tasks t ON t.project_id=r.project_id AND t.id=$4
+			JOIN codevium.objectives o ON o.project_id=t.project_id AND o.id=t.objective_id
+			WHERE r.project_id=$1 AND r.principal_id=$2 AND r.request_id=$3 AND r.action='heartbeat' AND r.status=200
+			AND t.owner=$2 AND t.owner_epoch=1 AND t.version=$5 AND t.checkpoint_id=$6 AND t.lease_until=o.deadline`,
+			project, actor, waiting.RequestID, task, wantVersion, expectedCheckpoints[project]).Scan(&stored, &until)
+		var envelope wire.Response
+		var renewal heartbeatResult
+		if err != nil || reply.replayed != "false" || reply.incarnation != inc || !bytes.Equal(stored, reply.body) ||
+			json.Unmarshal(stored, &envelope) != nil || envelope.RequestID != waiting.RequestID ||
+			envelope.Incarnation != inc || envelope.Versions.Task != wantVersion ||
+			json.Unmarshal(envelope.Data, &renewal) != nil || renewal != (heartbeatResult{task, 1, until.Unix()}) {
+			t.Fatal("project heartbeat disagrees with committed task and receipt", project, err)
+		}
+	}
 	go func() { results <- sendCommand(agent, first, a, waiting) }()
 	// Observe the real SQL lock boundary rather than assuming a goroutine ran.
-	waitForAPIBlock(t, ctx, hold)
+	pid := waitForAPIBlock(t, ctx, hold)
+	// Only the route changes. B must commit the identical key and body
+	// even while A holds an uncommitted reservation for that actor.
 	before := time.Now()
-	independent := command
-	independent.RequestID = strings.Repeat("a3", 16)
-	expect(agent, second, b, independent, 200)
-	if time.Since(before) > time.Second {
-		t.Fatal("unrelated project's heartbeat serialized")
+	bReply := expect(agent, second, b, waiting, 200)
+	elapsed := time.Since(before)
+	if elapsed > time.Second {
+		t.Fatal("unrelated project's heartbeat serialized", elapsed)
 	}
-	time.Sleep(350 * time.Millisecond)
+	checkCommit(b, 8, bReply)
+	holdAcrossDeadline(t, ctx, hold, pid, leaseExpiry)
 	if hold.Commit(ctx) != nil {
 		t.Fatal("held task release failed")
 	}
@@ -153,6 +177,41 @@ func heartbeatContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, agen
 	if e = admin.QueryRow(ctx, `SELECT count(*) FROM codevium.requests WHERE project_id=$1 AND principal_id=$2 AND request_id=$3`, a, actor, waiting.RequestID).Scan(&count); e != nil || count != 0 {
 		t.Fatal("rejected heartbeat left receipt reservation")
 	}
+	lookup := func(address, project string, body []byte) {
+		t.Helper()
+		r := waitRead(agent, address+"/v1/projects/"+project+"/receipts/"+waiting.RequestID)
+		want := `{"schema":"codevium.receipt-query/v1","request_id":"` + waiting.RequestID + `","state":`
+		if body == nil {
+			want += `"unknown","response":null,"status":null}`
+		} else {
+			want += `"committed","response":` + string(body) + `,"status":200}`
+		}
+		if r.err != nil || r.status != 200 || r.incarnation != inc || r.replayed != "" || string(r.body) != want {
+			t.Fatal("wrong project receipt after heartbeat", project, r.status, r.err)
+		}
+	}
+	lookup(second, a, nil)
+	lookup(first, b, bReply.body)
+
+	// A can use its rolled-back key once the fixture grants a live lease.
+	sql(`UPDATE codevium.tasks SET lease_until=clock_timestamp()+interval '10 seconds' WHERE project_id=$1 AND id=$2`, a, task)
+	aReply := expect(agent, first, a, waiting, 200)
+	checkCommit(a, 7, aReply)
+	snapshot := replayState(t, ctx, admin)
+	for _, address := range []string{first, second} {
+		for i, project := range []string{a, b} {
+			reply := [2]uploadResult{aReply, bReply}[i]
+			lookup(address, project, reply.body)
+			if !exactReplay(sendCommand(agent, address, project, waiting), inc, reply.body) {
+				t.Fatal("same-key heartbeat replay crossed project boundary", project)
+			}
+		}
+	}
+	if len(snapshot) != 34 || !maps.Equal(snapshot, replayState(t, ctx, admin)) {
+		t.Fatal("same-key heartbeat replay changed application state")
+	}
+	t.Logf("same-key heartbeat: B committed in %d ns while A blocked, stale A unknown, distinct commits 2, lookups 6, exact replays 4, matched tables %d", elapsed.Nanoseconds(), len(snapshot))
+
 	// The request deadline is distinct from the owner lease. Hold a still-live
 	// task until only the envelope expires, then require no mutation or receipt.
 	sql(`UPDATE codevium.tasks SET lease_until=clock_timestamp()+interval '10 seconds' WHERE project_id=$1 AND id=$2`, a, task)
@@ -172,7 +231,7 @@ func heartbeatContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, agen
 	expiring.RequestID = strings.Repeat("a7", 16)
 	expiring.ExpiresUnix = nextLockDeadline(t, ctx, admin)
 	go func() { results <- sendCommand(agent, first, a, expiring) }()
-	pid := waitForAPIBlock(t, ctx, hold)
+	pid = waitForAPIBlock(t, ctx, hold)
 	holdAcrossDeadline(t, ctx, hold, pid, expiring.ExpiresUnix)
 	if hold.Commit(ctx) != nil {
 		t.Fatal("request-expiry lock release failed")
