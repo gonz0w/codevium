@@ -8,7 +8,7 @@ outcome, resources, and operating boundaries; local or cloud agents coordinate
 source changes, validation, infrastructure, delivery, and maintenance through one
 durable model. The factory owns authoritative state across agent replacements.
 
-The central object is a change with intent, immutable revisions, dependencies,
+The core object is a change with intent, immutable revisions, dependencies,
 evidence, and delivery history. Source code, infrastructure, environments, and
 operating policies belong to a versioned system graph. Routine operation is
 designed to proceed without human review or manual pipeline handoffs. Users
