@@ -144,3 +144,13 @@ maps to [N03 #155](https://github.com/gonz0w/codevium/issues/155) under N01.
 [ADR 0020](../adr/0020-reviewed-go-tests.md) limits this increment to one
 reviewed local Go revision. G02 still owns release custody. The local profile
 does not qualify N02 or change the production queue.
+
+## Suite service reuse
+
+At milestone entry, check existing Suite services and planned capabilities before
+building a parallel implementation. Prefer qualified reuse. Record any gap, local
+fallback and recovery test in the owning issue. Preserve standalone operation and
+all native gates.
+
+- [#34](https://github.com/gonz0w/codevium/issues/34) Prefer existing provider capabilities before adding infrastructure controllers. Codevium owns service intent, approvals and receipts. Aervium owns delegated stack children. Reconcile lost results without creating a second writer.
+- [#21](https://github.com/gonz0w/codevium/issues/21) Use qualified Aervium (FWS) APIs for the first cloud adapter. Prefer Forge for isolated work and Horvium for protected exports when admitted. Preserve provider neutrality and independent recovery. No direct edits to delegated resources or custom AWS client requirement.
