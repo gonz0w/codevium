@@ -67,6 +67,10 @@ authenticated empty pages on both APIs.
 Both APIs also denied blocked empty pages after certificate expiry and
 blocked one-project pages when either the returned project or the next
 project lost authority. Fresh requests showed only the remaining project.
+With the same heartbeat key in two projects, B committed while A waited.
+After A’s stale rejection and a fresh fixture lease, both APIs replayed
+each project’s own receipt. See the [heartbeat trial](docs/implementation/production-server.md#same-key-heartbeats-across-projects).
+
 One scheduled replay had no HTTP status on the
 first run. The retry passed and the original cause remains unknown. Independent
 restore and sustained capacity remain open under

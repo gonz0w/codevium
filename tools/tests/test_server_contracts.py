@@ -309,6 +309,9 @@ class NativeServerEvidence(unittest.TestCase):
         proof.extend(f'{role} charter expiry during pagination: warm connections 2, cursor controls 2, '
                      'same waiters across DB deadline 2, scope-rejected 403 replies 2, survivor pages 2, '
                      'prior cursor checks 2, matched tables 34' for role in ('returned', 'lookahead'))
+        heartbeat = ('same-key heartbeat: B committed in 1000000000 ns while A blocked, stale A unknown, '
+                     'distinct commits 2, lookups 6, exact replays 4, matched tables 34')
+        passed = heartbeat + '\n' + passed
         SERVER.require_test_pass('\n'.join([*proof, passed]), case)
         for i, line in enumerate(proof):
             if i < len(trials):
@@ -345,12 +348,29 @@ class NativeServerEvidence(unittest.TestCase):
                     records[i] = incomplete
                     SERVER.require_test_pass('\n'.join([*records, passed]), case)
 
-    def test_archived_discovery_pagination_expiry(self):
+    def test_archived_same_key_heartbeat(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
-        run = archive / 'ba21744f9ccd46dcb0a8a8cf6dd391ac'
+        run = archive / 'aeb1a3c2a68342d3a536cb66209f3b0d'
         self.assertTrue(json.loads((run / 'result.json').read_bytes())['passed'])
         SERVER.require_test_pass((run / 'contracts.stdout').read_text(),
                                  'TestPostgresMultiProcessPublicationRecoveryAPI')
+
+    def test_pagination_run_does_not_prove_same_key_heartbeat(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        run = archive / 'ba21744f9ccd46dcb0a8a8cf6dd391ac'
+        self.assertTrue(json.loads((run / 'result.json').read_bytes())['passed'])
+        case = 'TestPostgresMultiProcessPublicationRecoveryAPI'
+        stdout = (run / 'contracts.stdout').read_text()
+        marker = ('same-key heartbeat: B committed in 123456 ns while A blocked, stale A unknown, '
+                  'distinct commits 2, lookups 6, exact replays 4, matched tables 34')
+        SERVER.require_test_pass(stdout + '\n' + marker, case)
+        for bad in ('', marker + '\n' + marker, marker + '0', marker.replace('123456', '1000000001'),
+                    marker.replace('123456', '0'), marker.replace('while A blocked', 'after release'),
+                    marker.replace('unknown', 'committed'), marker.replace('commits 2', 'commits 1'),
+                    marker.replace('lookups 6', 'lookups 5'), marker.replace('replays 4', 'replays 3'),
+                    marker.replace('tables 34', 'tables 33')):
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, 'same-key heartbeat'):
+                SERVER.require_test_pass(stdout + '\n' + bad, case)
 
     def test_charter_wait_run_does_not_prove_empty_discovery_expiry(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
