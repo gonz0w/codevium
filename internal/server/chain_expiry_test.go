@@ -538,3 +538,43 @@ func TestChainExpiryRevisionInspectReleasesReservation(t *testing.T) {
 		})
 	}
 }
+
+func TestMissingContentRequiresCurrentAuthority(t *testing.T) {
+	for _, tc := range []struct {
+		name, category string
+	}{
+		{"before", "not-found"}, {"at", "scope-rejected"}, {"after", "scope-rejected"},
+		{"charter", "scope-rejected"}, {"no-chain", "scope-rejected"}, {"clock-error", "unavailable"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := publicationInput()
+			now := f.now.Add(time.Second)
+			f.state.validUntil = now
+			clock := wfClock(now)
+			switch tc.name {
+			case "before":
+				f.state.validUntil = now.Add(time.Nanosecond)
+			case "after":
+				f.state.validUntil = now.Add(-time.Nanosecond)
+			case "charter":
+				f.state.validUntil = now.Add(time.Minute)
+				f.state.grant.Deadline = now.Unix()
+			case "no-chain":
+				f.state.validUntil = time.Time{}
+			case "clock-error":
+				clock.err = context.DeadlineExceeded
+			}
+			tx := f.tx(t, []revisionSQL{
+				{kind: "row", fragment: "SELECT byte_length FROM codevium.blobs", err: pgx.ErrNoRows},
+				clock,
+			})
+			s := newServer(nil, "unused")
+			body, inc, err := s.contentTransaction(context.Background(), tx, f.state, f.project, strings.Repeat("0", 64))
+			revisionFault(t, err, tc.category)
+			if body != nil || inc != "" || s.reserved != 0 || tx.commits != 0 || tx.rollbacks != 1 {
+				t.Fatal("missing content exposed data or leaked resources")
+			}
+			tx.done()
+		})
+	}
+}

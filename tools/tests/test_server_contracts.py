@@ -292,6 +292,9 @@ class NativeServerEvidence(unittest.TestCase):
         proof.extend(f'client {role} expiry during receipt wait: warm connections 6, historical replays 2, '
                      'committed lookups 2, unknown lookups 2, same waiters across DB deadline 6, '
                      'scope-rejected 403 replies 6, charter live, matched tables 34' for role in trials)
+        proof.extend(f'client {role} expiry during read wait: warm connections 6, content 200 controls 2, '
+                     'missing 404 controls 2, discovery 200 controls 2, same waiters across DB deadline 6, '
+                     'scope-rejected 403 replies 6, charter live, matched tables 34' for role in trials)
         SERVER.require_test_pass('\n'.join([*proof, passed]), case)
         for i, line in enumerate(proof):
             if i < len(trials):
@@ -301,10 +304,15 @@ class NativeServerEvidence(unittest.TestCase):
                           line.replace('expired-authority', 'expired-request'), line.replace('quota', 'membership')]
             else:
                 faults = [line.replace('403', '401'), line.replace('scope-rejected', 'identity-rejected'),
-                          line.replace('charter live, ', ''), line.replace('historical replays 2', 'historical replays 1'),
-                          line.replace('committed lookups 2', 'committed lookups 1'),
-                          line.replace('unknown lookups 2', 'unknown lookups 1')]
-            count = 6 if 'receipt wait:' in line else 2
+                          line.replace('charter live, ', '')]
+                if 'receipt wait:' in line:
+                    faults.extend(line.replace(field + ' 2', field + ' 1') for field in
+                                  ('historical replays', 'committed lookups', 'unknown lookups'))
+                else:
+                    faults.extend(line.replace(field, field + ' invalid') for field in
+                                  ('content 200', 'missing 404', 'discovery 200'))
+                    faults.append(line.replace('403 replies', '404 replies'))
+            count = 6 if ' wait:' in line else 2
             for field in ('connections', 'deadline', 'replies'):
                 faults.append(line.replace(f'{field} {count}', f'{field} {count - 1}'))
             for incomplete in ('', line + '\n' + line, proof[i-1], line.replace('34', '33'),
@@ -314,12 +322,20 @@ class NativeServerEvidence(unittest.TestCase):
                     records[i] = incomplete
                     SERVER.require_test_pass('\n'.join([*records, passed]), case)
 
-    def test_publication_run_covers_all_three_waits_for_each_certificate(self):
+    def test_archived_read_wait_expiry(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
-        run = archive / 'c481308d0e4e4f83b4b53c62a8b9136c'
+        run = archive / 'abe52a8996f749d593b5044ff9b1fd7c'
         self.assertTrue(json.loads((run / 'result.json').read_bytes())['passed'])
         SERVER.require_test_pass((run / 'contracts.stdout').read_text(),
                                  'TestPostgresMultiProcessPublicationRecoveryAPI')
+
+    def test_receipt_run_does_not_prove_read_expiry(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        run = archive / 'c481308d0e4e4f83b4b53c62a8b9136c'
+        self.assertTrue(json.loads((run / 'result.json').read_bytes())['passed'])
+        with self.assertRaisesRegex(ValueError, 'client leaf expiry during read wait'):
+            SERVER.require_test_pass((run / 'contracts.stdout').read_text(),
+                                     'TestPostgresMultiProcessPublicationRecoveryAPI')
 
     def test_quota_run_does_not_prove_receipt_wait_expiry(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'

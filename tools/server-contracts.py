@@ -457,6 +457,8 @@ def require_test_pass(stdout, test, *, scheduled=True):
                             'expired-authority 409 replies 2, matched tables 34'),
             'receipt wait': ('warm connections 6, historical replays 2, committed lookups 2, unknown lookups 2, '
                              'same waiters across DB deadline 6, scope-rejected 403 replies 6, charter live, matched tables 34'),
+            'read wait': ('warm connections 6, content 200 controls 2, missing 404 controls 2, discovery 200 controls 2, '
+                          'same waiters across DB deadline 6, scope-rejected 403 replies 6, charter live, matched tables 34'),
         }
         for stage, proof in proofs.items():
             for role in ('leaf', 'intermediate', 'root'):

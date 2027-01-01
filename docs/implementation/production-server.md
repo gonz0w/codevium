@@ -450,7 +450,7 @@ incorrect digest. The same upload blocked past charter expiry must return 403
 before reaching that verification.
 
 The [client certificate test](../../internal/server/client_leaf_expiry_test.go)
-runs three sets of three trials in project C. A different certificate expires in each
+runs four sets of three trials in project C. A different certificate expires in each
 trial, starting with the leaf, then the intermediate, then the root. Each
 issuer trial uses a fresh client trust root and keeps the leaf and the other
 issuer valid for at least another minute. The API and PostgreSQL server
@@ -492,6 +492,27 @@ All six replies must be exact 403 `scope-rejected` responses with no replay
 or incarnation headers. The charter must remain live and all 34 application
 tables must match the snapshot taken before the controls. This checks
 authority after a wait. It does not measure cross-project progress.
+
+The read trials check BS-T01 on both APIs. While the client is authorized,
+each API must return the exact stored bytes, a 404 for an absent blob and
+a discovery page containing only project C. In the disposable database,
+the fixture then locks `blobs` and `projects` in `ACCESS EXCLUSIVE` mode.
+The same four content queries and two discovery queries must wait across
+the certificate deadline. Each response must be 403 `scope-rejected` with
+no content, project list, ETag or incarnation. The charter must remain
+live and all 34 application tables must match. A missing blob requires the
+same fresh authority check as a successful read before returning its result.
+A database clock failure returns 503. The check adds one clock query for
+a miss and leaves the successful read path unchanged.
+
+The [January 1 read run](server-read-api/evidence/abe52a8996f749d593b5044ff9b1fd7c/contracts.stdout)
+passed all twelve certificate trials on Linux ARM64. For each of the three
+read trials, both APIs denied the existing blob, missing blob and discovery
+requests after expiry. The charter stayed live and all 34 tables matched.
+The publication test took 50.10 seconds. [Peak database memory](server-read-api/evidence/abe52a8996f749d593b5044ff9b1fd7c/result.json)
+was 364,183,552 bytes with no OOM kills. Cleanup confirmed the owned
+container, volume and private directory were absent. These trials cover
+the tested read paths only. Full BS-T01 remains open.
 
 The [December 31 receipt run](server-read-api/evidence/c481308d0e4e4f83b4b53c62a8b9136c/contracts.stdout)
 passed all nine certificate trials on Linux ARM64. In each receipt trial the

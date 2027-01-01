@@ -4,6 +4,7 @@ package server
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"io"
 	"maps"
 	"net/http"
@@ -13,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/gonz0w/codevium/internal/source"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -29,13 +31,16 @@ func seedReceiptHistory(t *testing.T, ctx context.Context, db *pgx.Conn, client 
 	return x
 }
 
-func receiptRead(client *http.Client, address, project, key string) uploadResult {
-	r, err := client.Get(address + "/v1/projects/" + project + "/receipts/" + key)
+func waitRead(client *http.Client, url string) uploadResult {
+	r, err := client.Get(url)
 	if err != nil {
 		return uploadResult{err: err}
 	}
 	defer r.Body.Close()
 	body, err := io.ReadAll(io.LimitReader(r.Body, 8193))
+	if r.StatusCode != http.StatusOK && len(r.Header.Values("ETag")) != 0 {
+		err = fmt.Errorf("unexpected ETag on status %d", r.StatusCode)
+	}
 	return uploadResult{body, r.StatusCode, r.Header.Get("Codevium-Replayed"), r.Header.Get("Codevium-Incarnation"), err}
 }
 
@@ -61,7 +66,7 @@ func receiptWaitExpiry(t *testing.T, ctx context.Context, db *pgx.Conn, base *ht
 		probes = append(probes, replay)
 		for _, key := range []string{x.key, unknown} {
 			client := singleConnection(t, base)
-			read := func() uploadResult { return receiptRead(client, address, x.project, key) }
+			read := func() uploadResult { return waitRead(client, address+"/v1/projects/"+x.project+"/receipts/"+key) }
 			r := read()
 			want := `{"schema":"codevium.receipt-query/v1","request_id":"` + key + `","state":"unknown","response":null,"status":null}`
 			if key == x.key {
@@ -73,6 +78,74 @@ func receiptWaitExpiry(t *testing.T, ctx context.Context, db *pgx.Conn, base *ht
 			probes = append(probes, read)
 		}
 	}
+	wait := lookupWait{
+		lock: "LOCK TABLE codevium.requests IN ACCESS EXCLUSIVE MODE",
+		pair: "INSERT INTO codevium.requests(",
+		four: "SELECT action,response,status FROM codevium.requests WHERE ",
+	}
+	n := wait.denyAfterExpiry(t, ctx, db, x.project, role, expiry, probes)
+	if len(before) != 34 || !maps.Equal(before, replayState(t, ctx, db)) {
+		t.Fatal("receipt wait changed application state")
+	}
+	t.Logf("client %s expiry during receipt wait: warm connections %d, historical replays 2, committed lookups 2, unknown lookups 2, same waiters across DB deadline %d, scope-rejected 403 replies %d, charter live, matched tables %d", role, len(probes), n, n, len(before))
+}
+
+func contentWaitExpiry(t *testing.T, ctx context.Context, db *pgx.Conn, base *http.Client, endpoints [2]string, x contentTarget, role string, expiry time.Time) {
+	t.Helper()
+	if endpoints[0] == endpoints[1] {
+		t.Fatal("expected distinct API endpoints")
+	}
+	before := replayState(t, ctx, db)
+	var probes []func() uploadResult
+	for _, address := range endpoints {
+		path := address + "/v1/projects/" + x.project + "/content/"
+		for _, url := range []string{path + x.id, path + strings.Repeat("0", 64), address + "/v1/projects"} {
+			client := singleConnection(t, base)
+			read := func() uploadResult { return waitRead(client, url) }
+			r := read()
+			switch url {
+			case path + x.id:
+				if r.err != nil || r.status != 200 || r.incarnation != x.inc || !bytes.Equal(r.body, x.body) {
+					t.Fatal("content control failed", r.status, r.err)
+				}
+			case address + "/v1/projects":
+				var page projectPage
+				want := projectEntry{ID: x.project, Name: "project-" + x.project[:1], SourceProfile: source.ServerSourceProfile}
+				if r.err != nil || r.status != 200 || r.incarnation != x.inc || source.DecodeCanonical(r.body, &page) != nil ||
+					page.Schema != "codevium.projects/v1" || page.NextCursor != nil || !slices.Equal(page.Projects, []projectEntry{want}) {
+					t.Fatal("discovery control failed", r.status, r.err)
+				}
+			default:
+				if !exactUploadFault(r, 404, "not-found") {
+					t.Fatal("missing content control failed", r.status, r.err)
+				}
+			}
+			probes = append(probes, read)
+		}
+	}
+	wait := lookupWait{
+		lock: "LOCK TABLE codevium.blobs, codevium.projects IN ACCESS EXCLUSIVE MODE",
+		pair: "SELECT p.id,p.name,p.source_profile,policy.id,policy.body FROM codevium.projects ",
+		four: "SELECT byte_length FROM codevium.blobs WHERE ",
+	}
+	n := wait.denyAfterExpiry(t, ctx, db, x.project, role, expiry, probes)
+	if len(before) != 34 || !maps.Equal(before, replayState(t, ctx, db)) {
+		t.Fatal("content wait changed application state")
+	}
+	t.Logf("client %s expiry during read wait: warm connections %d, content 200 controls 2, missing 404 controls 2, discovery 200 controls 2, same waiters across DB deadline %d, scope-rejected 403 replies %d, charter live, matched tables %d", role, len(probes), n, n, len(before))
+}
+
+// Each API issues one query of the first kind and two of the second.
+// Compare ordered PID sets by statement so a different wait cannot count.
+type lookupWait struct {
+	lock, pair, four string
+}
+
+func (w lookupWait) denyAfterExpiry(t *testing.T, ctx context.Context, db *pgx.Conn, project, role string, expiry time.Time, probes []func() uploadResult) int {
+	t.Helper()
+	if len(probes) != 6 {
+		t.Fatal("expected three probes on each API")
+	}
 	alignClientExpiry(t, ctx, db, role, expiry)
 	tx, err := db.Begin(ctx)
 	if err != nil {
@@ -81,19 +154,19 @@ func receiptWaitExpiry(t *testing.T, ctx context.Context, db *pgx.Conn, base *ht
 	var group sync.WaitGroup
 	defer group.Wait()
 	defer rollback(tx)
-	// Ordinary receipt SELECTs do not wait on row locks. This table lock
+	// Ordinary SELECTs do not wait on row locks. This table lock
 	// is confined to the disposable database and leaves authentication free.
-	if _, err := tx.Exec(ctx, "LOCK TABLE codevium.requests IN ACCESS EXCLUSIVE MODE"); err != nil {
+	if _, err := tx.Exec(ctx, w.lock); err != nil {
 		t.Fatal(err)
 	}
 	results := make([]uploadResult, len(probes))
 	for i, probe := range probes {
 		group.Go(func() { results[i] = probe() })
 	}
-	waiting := receiptWaiters(t, ctx, tx)
+	waiting := w.waiters(t, ctx, tx)
 	holdAcrossDeadline(t, ctx, tx, waiting[0], expiry.Unix())
-	if !slices.Equal(waiting, receiptWaiters(t, ctx, tx)) {
-		t.Fatal("receipt waiters changed across expiry")
+	if !slices.Equal(waiting, w.waiters(t, ctx, tx)) {
+		t.Fatal("lookup waiters changed across expiry")
 	}
 	if err := tx.Rollback(ctx); err != nil {
 		t.Fatal(err)
@@ -101,46 +174,41 @@ func receiptWaitExpiry(t *testing.T, ctx context.Context, db *pgx.Conn, base *ht
 	group.Wait()
 	for i, r := range results {
 		if !scopeDenied(r) {
-			t.Fatalf("receipt probe %d returned %d after expiry: %v", i, r.status, r.err)
+			t.Fatalf("lookup probe %d returned %d after expiry: %v", i, r.status, r.err)
 		}
 	}
 	// Charter expiry would produce the same denial as chain expiry.
 	var live bool
 	err = db.QueryRow(ctx, `SELECT to_timestamp((convert_from(p.body,'UTF8')::jsonb->>'deadline')::bigint) > clock_timestamp()
  FROM codevium.project_authority a JOIN codevium.policies p
- ON p.project_id=a.project_id AND p.id=a.charter_id WHERE a.project_id=$1`, x.project).Scan(&live)
+ ON p.project_id=a.project_id AND p.id=a.charter_id WHERE a.project_id=$1`, project).Scan(&live)
 	if err != nil || !live {
-		t.Fatal("charter must outlive receipt replies", err)
+		t.Fatal("charter must outlive lookup replies", err)
 	}
-	if len(before) != 34 || !maps.Equal(before, replayState(t, ctx, db)) {
-		t.Fatal("receipt wait changed application state")
-	}
-	t.Logf("client %s expiry during receipt wait: warm connections %d, historical replays 2, committed lookups 2, unknown lookups 2, same waiters across DB deadline %d, scope-rejected 403 replies %d, charter live, matched tables %d", role, len(probes), len(waiting), len(results), len(before))
+	return len(results)
 }
 
-// Keep the two replay reservations and four read-only lookups separate
-// when comparing backend identities on both sides of the deadline.
-func receiptWaiters(t *testing.T, ctx context.Context, tx pgx.Tx) []int32 {
+func (w lookupWait) waiters(t *testing.T, ctx context.Context, tx pgx.Tx) []int32 {
 	t.Helper()
 	for until := time.Now().Add(700 * time.Millisecond); time.Now().Before(until); {
 		if _, err := tx.Exec(ctx, "SELECT pg_stat_clear_snapshot()"); err != nil {
 			t.Fatal(err)
 		}
-		var writes, reads []int32
+		var pair, four []int32
 		err := tx.QueryRow(ctx, `SELECT
- array_agg(pid ORDER BY pid) FILTER (WHERE starts_with(query,'INSERT INTO codevium.requests(')),
- array_agg(pid ORDER BY pid) FILTER (WHERE starts_with(query,'SELECT action,response,status FROM codevium.requests WHERE '))
+ array_agg(pid ORDER BY pid) FILTER (WHERE starts_with(query,$1)),
+ array_agg(pid ORDER BY pid) FILTER (WHERE starts_with(query,$2))
  FROM pg_stat_activity WHERE datname=current_database() AND application_name='codevium-api'
  AND usename='codevium_api' AND state='active' AND wait_event_type='Lock'
- AND pg_backend_pid()=ANY(pg_blocking_pids(pid))`).Scan(&writes, &reads)
-		if err != nil || len(writes) > 2 || len(reads) > 4 {
-			t.Fatal("unexpected receipt waiters", writes, reads, err)
+ AND pg_backend_pid()=ANY(pg_blocking_pids(pid))`, w.pair, w.four).Scan(&pair, &four)
+		if err != nil || len(pair) > 2 || len(four) > 4 {
+			t.Fatal("unexpected lookup waiters", pair, four, err)
 		}
-		if len(writes) == 2 && len(reads) == 4 {
-			return append(writes, reads...)
+		if len(pair) == 2 && len(four) == 4 {
+			return append(pair, four...)
 		}
 		time.Sleep(5 * time.Millisecond)
 	}
-	t.Fatal("missing replay or lookup waiters on receipt lock")
+	t.Fatal("missing lookup waiters on fixture lock")
 	return nil
 }
