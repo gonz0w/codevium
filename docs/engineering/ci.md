@@ -365,3 +365,10 @@ inodes, log sizes and hashes. It changes only the directory and live log
 device numbers and the ledger checksum. It never retires a log or releases
 a hold. A matching inode alone cannot prove volume continuity. Stop on an
 unknown volume, a copied store, a stale plan or any other discrepancy.
+
+## Hosted source proposal
+
+See the [inactive hosted profile](ci-activation.md#proposed-standing-hosted-profile)
+for the separate standing activation decision, independent reviewer command,
+cold-tool acceptance and rollback. Local source remains the default until
+that decision. Product and native authority are unchanged.

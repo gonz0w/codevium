@@ -165,3 +165,89 @@ unexpected eligibility, failure or expiry stop the affected run. Verify the
 owned listener has stopped and is offline, then retire its admission, binding
 and registration. Preserve other controls. Reverting the workflow requires
 a separate reviewed transition. No standing activation or repeat is granted.
+
+## Proposed standing hosted profile
+
+This C01 transition is inactive. Its own verifier changes need separate
+independent review, qualification and approval. No signing key, hosted run,
+bootstrap, control change or merge is authorized by the proposal.
+
+### One-time setup after qualification
+
+1. Admit the protected base verifier, the standard GitHub-hosted macos-15
+   ARM64 image, pinned Python 3.14.7, exact cold toolchain digest and a
+   separate authorized review signer. Confirm the macOS image has compatible
+   OpenSSH, GitHub CLI, sufficient storage and the exact pinned Python.
+   Keep the private key outside Actions, the checkout and all job inputs.
+2. Set repository variable `CODEVIUM_C01_REVIEW_KEY` to that signer's public
+   ssh-ed25519 key. Leave `CODEVIUM_C01_TARGET` absent. After owner approval set
+   `CODEVIUM_HOSTED_SOURCE` to `v1`. Never overlap a policy transition with
+   standing mode. Removal restores the previous selection on future events.
+   Keep the new concurrency namespace during rollback to protect pending work.
+3. Prove one fresh ordinary run and negative controls before standing use.
+   Check wrong signer, stale revision, changed verifier, duplicate grant,
+   replay, failed tool setup, insufficient disk, non-source changes and product
+   isolation. Prove genuine required app 15368 results and the main audit.
+   Compare queue IDs before and after. Stop on unexpected effects.
+
+### Routine source PR
+
+Use a draft. Independently review its exact C01 post-images, policy and
+toolchain under the existing standing authority. The external reviewer prepares
+a JSON record outside the checkout. Use exactly these fields.
+
+| Field | Reviewed value |
+|---|---|
+| repository, profile | `gonz0w/codevium`, `macos-15-arm64` |
+| pr | Positive PR number as an integer |
+| base, head, tree | Full main and head commit IDs and composed tree ID |
+| contracts | Existing [C01 contracts](ci-policy.md) object for the reviewed files |
+| toolchain_sha256 | Independently admitted digest from the pinned toolchain |
+| expires_at | Integer epoch seconds, at most 1,200 seconds from issuance |
+
+Use the trusted verifier checkout for the following reviewer command. Replace
+the paths with reviewer-owned files. Start it immediately before marking ready.
+Only the authorized reviewer/controller may publish the public signed record.
+The record contains public hashes and paths. Never include private material.
+
+```sh
+python3 -I -B tools/ci-hosted.py --sign "$REVIEW" --key "$REVIEW_KEY_PATH" --watch > "$RECEIPT" &&
+  gh pr comment "$PR" --repo gonz0w/codevium --body-file "$RECEIPT"
+```
+
+The watcher ignores earlier runs and waits up to five minutes for one new
+event. It checks the actual PR, preview parents and tree before adding the
+integer run ID and signing. An existing controller may instead supply the
+reviewed run ID as `run` and omit `--watch`. A draft or unsigned revision
+cannot pass hygiene. A ready event or a fresh reviewed push supplies a new
+run without an empty commit. Do not retry or reuse an old receipt. PR
+comments are transport only. The procedure grants one exact first attempt
+and does not automate approval, publication by CI or merge.
+
+Hygiene waits up to three minutes for one valid signature, checks the current
+base verifier and ordinary source classification, writes an external owner-only
+admission and prepares tools on the disposable machine. The adapter verifies
+actual tool bytes and repeats its binding checks. The proposed hosted budget
+requires 4 GB free before setup and 2 GB afterward. Qualify these limits on a
+cold image and retain measurements before adoption. The 200 GB local reserve
+is unchanged. Hygiene has 20 minutes and metadata jobs five minutes each.
+Hosted DCO reads the protected base checker. Title rules are unchanged.
+
+Product labels retain dedicated local jobs. Full and verifier changes cannot
+pass standing hygiene. The optional bootstrap job stays off during hosted
+mode. For a separately authorized transition first disable hosted mode and
+use the approved transition procedure. Pushes to main receive a distinct
+signed squash and PR check audit. This replaces the held non-PR source job
+only while enabled. Native and release evidence remains separate.
+
+### One-time hosted transition for #179
+
+The approved transition on base `997846fd5c5f165b3674f63453150bafcb28db4a`
+uses a temporary value of `CODEVIUM_HOSTED_SOURCE` in place of v1. Join
+179, base SHA, reviewed head SHA, tree SHA and the exact C01 binary patch
+SHA-256 with hyphens. The first attempt must match all five fields before
+loading the reviewed helpers. The separate reviewer signature binds this run,
+source and toolchain. Hygiene requires POLICY_REVIEW and the existing exact
+bootstrap checks. Metadata checks remain required. Clear the temporary value
+after the trial. Only v1 allows standing operation and it cannot use this
+exception. Independent review and a successful ordinary canary remain required.
