@@ -768,7 +768,8 @@
         "Mapping from a service declaration to typed versioned plans and owned resource bindings, with observe/import/drift/replace/delete and explicit unsupported operations.",
         "An executable service example and dependency/partial-failure qualification shared with D01; adapters keep target API ownership and independent recovery limits.",
         "Apply ADR 0016 and B01 production admission; retain existing native/isolation/provider gates while replacing dependence on SQLite proof completion with the production server contract.",
-        "[A09](https://github.com/gonz0w/codevium/issues/91) explores how to distinguish declared readiness, behavior and configuration conformance. Consider the findings when specifying plan observations."
+        "[A09](https://github.com/gonz0w/codevium/issues/91) explores how to distinguish declared readiness, behavior and configuration conformance. Consider the findings when specifying plan observations.",
+        "Prefer existing provider capabilities before adding infrastructure controllers. Codevium owns service intent, approvals and receipts. Aervium owns delegated stack children. Reconcile lost results without creating a second writer."
       ],
       "acceptance": [
         "A first supported service can be declared and delivered without mandatory workflow YAML, Terraform/OpenTofu, Argo or arbitrary generated infrastructure programs.",
@@ -798,7 +799,8 @@
         "Just-in-time M4 design, operation matrix, adapter implementation slices, and end-to-end evidence.",
         "Provider-independent dependency/partial-failure contract and per-adapter qualification, with WAF/NAS/EdgeWall included only when actual capabilities and admitted scope warrant them.",
         "Use G02 exact-artifact/release/secret contracts and I01 service declarations in one native delivery flow; record actual available APIs and keep sibling project changes out of scope.",
-        "Use available [A09](https://github.com/gonz0w/codevium/issues/91) findings to select negative deployment checks. Real FWS evidence remains necessary for each claimed operation."
+        "Use available [A09](https://github.com/gonz0w/codevium/issues/91) findings to select negative deployment checks. Real FWS evidence remains necessary for each claimed operation.",
+        "Use qualified Aervium (FWS) APIs for the first cloud adapter. Prefer Forge for isolated work and Horvium for protected exports when admitted. Preserve provider neutrality and independent recovery. No direct edits to delegated resources or custom AWS client requirement."
       ],
       "acceptance": [
         "Run provisioning, release, health verification, drift, recovery, and teardown against actual available FWS services.",
