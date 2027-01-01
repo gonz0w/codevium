@@ -98,6 +98,22 @@ func holdAcrossDeadline(t *testing.T, ctx context.Context, hold pgx.Tx, pid int3
 	t.Fatal("database deadline did not cross within lock budget")
 }
 
+func setExpiringCharter(t *testing.T, ctx context.Context, admin *pgx.Conn, project string, grant charter, deadline int64) {
+	t.Helper()
+	grant.Deadline = deadline
+	raw, err := source.Canonical(grant)
+	if err != nil {
+		t.Fatal(err)
+	}
+	policy := source.ID("policy", raw)
+	if _, err = admin.Exec(ctx, "INSERT INTO codevium.policies VALUES($1,$2,$3)", project, policy, raw); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = admin.Exec(ctx, "UPDATE codevium.project_authority SET charter_id=$1,version=version+1,policy_epoch=policy_epoch+1 WHERE project_id=$2", policy, project); err != nil {
+		t.Fatal(err)
+	}
+}
+
 // Run after principal rotation. The last short charter stays expired for the
 // subsequent discovery, content and historical receipt checks.
 func publicationExpiryContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, client *http.Client, first, second, a, b, actor, inc string, grant charter) {
@@ -123,18 +139,7 @@ func publicationExpiryContracts(t *testing.T, ctx context.Context, admin *pgx.Co
 			expiry := deadline
 			if tc.expireCharter {
 				expiry += 30
-				grant.Deadline = deadline
-				raw, err := source.Canonical(grant)
-				if err != nil {
-					t.Fatal(err)
-				}
-				policy := source.ID("policy", raw)
-				if _, err = admin.Exec(ctx, "INSERT INTO codevium.policies VALUES($1,$2,$3)", a, policy, raw); err != nil {
-					t.Fatal(err)
-				}
-				if _, err = admin.Exec(ctx, "UPDATE codevium.project_authority SET charter_id=$1,version=version+1,policy_epoch=policy_epoch+1 WHERE project_id=$2", policy, a); err != nil {
-					t.Fatal(err)
-				}
+				setExpiringCharter(t, ctx, admin, a, grant, deadline)
 			}
 			lock := "SELECT project_id FROM codevium.project_usage WHERE project_id=$1 FOR UPDATE"
 			if tc.blockAuth {

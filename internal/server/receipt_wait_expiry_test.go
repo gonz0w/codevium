@@ -46,7 +46,7 @@ func waitRead(client *http.Client, url string) uploadResult {
 
 // Each API gets three dedicated connections. Prove that the old request
 // deadline permits replay and that both lookup results are distinguishable
-// before the selected certificate expires.
+// before the selected certificate or project charter expires.
 func receiptWaitExpiry(t *testing.T, ctx context.Context, db *pgx.Conn, base *http.Client, endpoints [2]string, x contentTarget, role string, expiry time.Time) {
 	t.Helper()
 	if endpoints[0] == endpoints[1] || databaseClock(t, ctx, db).Unix() <= x.expiry {
@@ -83,11 +83,12 @@ func receiptWaitExpiry(t *testing.T, ctx context.Context, db *pgx.Conn, base *ht
 		pair: "INSERT INTO codevium.requests(",
 		four: "SELECT action,response,status FROM codevium.requests WHERE ",
 	}
-	n := wait.denyAfterExpiry(t, ctx, db, x.project, role, expiry, probes)
+	n := wait.denyAfterExpiry(t, ctx, db, role, expiry, probes)
+	subject, control := lookupExpiryControl(t, ctx, db, base, endpoints, x, role, expiry)
 	if len(before) != 34 || !maps.Equal(before, replayState(t, ctx, db)) {
 		t.Fatal("receipt wait changed application state")
 	}
-	t.Logf("client %s expiry during receipt wait: warm connections %d, historical replays 2, committed lookups 2, unknown lookups 2, same waiters across DB deadline %d, scope-rejected 403 replies %d, charter live, matched tables %d", role, len(probes), n, n, len(before))
+	t.Logf("%s expiry during receipt wait: warm connections %d, historical replays 2, committed lookups 2, unknown lookups 2, same waiters across DB deadline %d, scope-rejected 403 replies %d, %s, matched tables %d", subject, len(probes), n, n, control, len(before))
 }
 
 func contentWaitExpiry(t *testing.T, ctx context.Context, db *pgx.Conn, base *http.Client, endpoints [2]string, x contentTarget, role string, expiry time.Time) {
@@ -128,11 +129,12 @@ func contentWaitExpiry(t *testing.T, ctx context.Context, db *pgx.Conn, base *ht
 		pair: "SELECT p.id,p.name,p.source_profile,policy.id,policy.body FROM codevium.projects ",
 		four: "SELECT byte_length FROM codevium.blobs WHERE ",
 	}
-	n := wait.denyAfterExpiry(t, ctx, db, x.project, role, expiry, probes)
+	n := wait.denyAfterExpiry(t, ctx, db, role, expiry, probes)
+	subject, control := lookupExpiryControl(t, ctx, db, base, endpoints, x, role, expiry)
 	if len(before) != 34 || !maps.Equal(before, replayState(t, ctx, db)) {
 		t.Fatal("content wait changed application state")
 	}
-	t.Logf("client %s expiry during read wait: warm connections %d, content 200 controls 2, missing 404 controls 2, discovery 200 controls 2, same waiters across DB deadline %d, scope-rejected 403 replies %d, charter live, matched tables %d", role, len(probes), n, n, len(before))
+	t.Logf("%s expiry during read wait: warm connections %d, content 200 controls 2, missing 404 controls 2, discovery 200 controls 2, same waiters across DB deadline %d, scope-rejected 403 replies %d, %s, matched tables %d", subject, len(probes), n, n, control, len(before))
 }
 
 // Each API issues one query of the first kind and two of the second.
@@ -141,12 +143,12 @@ type lookupWait struct {
 	lock, pair, four string
 }
 
-func (w lookupWait) denyAfterExpiry(t *testing.T, ctx context.Context, db *pgx.Conn, project, role string, expiry time.Time, probes []func() uploadResult) int {
+func (w lookupWait) denyAfterExpiry(t *testing.T, ctx context.Context, db *pgx.Conn, role string, expiry time.Time, probes []func() uploadResult) int {
 	t.Helper()
 	if len(probes) != 6 {
 		t.Fatal("expected three probes on each API")
 	}
-	alignClientExpiry(t, ctx, db, role, expiry)
+	alignAuthorityExpiry(t, ctx, db, role, expiry)
 	tx, err := db.Begin(ctx)
 	if err != nil {
 		t.Fatal(err)
@@ -177,15 +179,42 @@ func (w lookupWait) denyAfterExpiry(t *testing.T, ctx context.Context, db *pgx.C
 			t.Fatalf("lookup probe %d returned %d after expiry: %v", i, r.status, r.err)
 		}
 	}
-	// Charter expiry would produce the same denial as chain expiry.
-	var live bool
-	err = db.QueryRow(ctx, `SELECT to_timestamp((convert_from(p.body,'UTF8')::jsonb->>'deadline')::bigint) > clock_timestamp()
- FROM codevium.project_authority a JOIN codevium.policies p
- ON p.project_id=a.project_id AND p.id=a.charter_id WHERE a.project_id=$1`, project).Scan(&live)
-	if err != nil || !live {
-		t.Fatal("charter must outlive lookup replies", err)
-	}
 	return len(results)
+}
+
+// A scope denial alone cannot distinguish an expired chain from an expired
+// charter. Check the actual selected policy and the other authority separately.
+func lookupExpiryControl(t *testing.T, ctx context.Context, db *pgx.Conn, client *http.Client, endpoints [2]string, x contentTarget, role string, expiry time.Time) (string, string) {
+	t.Helper()
+	var deadline int64
+	err := db.QueryRow(ctx, `SELECT (convert_from(p.body,'UTF8')::jsonb->>'deadline')::bigint
+ FROM codevium.project_authority a JOIN codevium.policies p
+ ON p.project_id=a.project_id AND p.id=a.charter_id WHERE a.project_id=$1`, x.project).Scan(&deadline)
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := databaseClock(t, ctx, db).Unix()
+	if role != "charter" {
+		if deadline <= now {
+			t.Fatal("charter must outlive lookup replies")
+		}
+		return "client " + role, "charter live"
+	}
+	if deadline != expiry.Unix() || deadline > now {
+		t.Fatal("wrong project charter deadline")
+	}
+	// Fresh discovery after expiry still authenticates this peer, but must
+	// filter its only project before pagination on each API.
+	for _, address := range endpoints {
+		r := waitRead(client, address+"/v1/projects")
+		var page projectPage
+		if r.err != nil || r.status != http.StatusOK || r.incarnation != x.inc || r.replayed != "" ||
+			source.DecodeCanonical(r.body, &page) != nil || page.Schema != "codevium.projects/v1" ||
+			page.Projects == nil || len(page.Projects) != 0 || page.NextCursor != nil {
+			t.Fatal("expected authenticated empty discovery after charter expiry", r.status, r.err)
+		}
+	}
+	return "project charter", "authenticated empty pages 2"
 }
 
 func (w lookupWait) waiters(t *testing.T, ctx context.Context, tx pgx.Tx) []int32 {
