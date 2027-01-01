@@ -117,7 +117,7 @@
     "internal/server/client_loss_integration_test.go": "74437cd914b45390d2ceb9d4b9c5d5dcff6316c6104d769ca71c263bc725b3ce",
     "internal/server/command_assembly_test.go": "7f679c6ab38dc8b649bc0219f04a544a2f89d49f305be76c18e9d041d591f1be",
     "internal/server/commands.go": "7840824b3b027b53e672b55358a52514575b28c6f2646682eb0b55b4a3237092",
-    "internal/server/commands_integration_test.go": "54c31fa1d2d7a7769cb49eaf6bb2ba31e988d174c8ce973c8d1d341b6f369204",
+    "internal/server/commands_integration_test.go": "260a5f27069359b5845d7bbad2af982224be9502568f93b7ae0d9b4db42be0ab",
     "internal/server/commands_test.go": "7d560c26f1548798f31f3d150778bee9748cf50783e5f2f620df11ca7dd9cacd",
     "internal/server/config.go": "60ab2b376af668abd6a7869d273effc72e112c216a2df1a37d7dff2af4efa7da",
     "internal/server/content_expiry_test.go": "30ec24cede2f66545d9fce808399cf396f58e5a55a89339a3fd20c313671c6a0",
@@ -360,10 +360,10 @@
     "tools/product-check.py": "9599457bed6d717cda151d370e98b7d1dcd44d579091917da7fff0dd369f8980",
     "tools/qualification-audit.py": "009279913c41211ab7e71011572dc2639f0caf115a8a90fb87accd757f6fef8c",
     "tools/scan-product.py": "58403539bd04773c8888b92577e18c78c4dabb9ae0d945fb4ec5d385d3fdbc90",
-    "tools/server-contracts.py": "ab8967416cdba2ec6019fa6ef7c03a92845bc43c1543445659d61164ba10a09d",
+    "tools/server-contracts.py": "a5f09e6921ec88ffcdaf5331c50d331edeb206650be02567e7d5f51bca347016",
     "tools/tests/test_native_resource.py": "b4d7337486b3afdead795654bb0492e79b2d5117c82c722e801d1c2a56a7c659",
     "tools/tests/test_qualification.py": "c50d0fb9d7da0585785547ab41c1049ec7f40029189b2b0eee920eca5128dcc8",
-    "tools/tests/test_server_contracts.py": "1568ade2415feb5abacade750422e0e1de2f735718984a6f933976fa1ac4e81b"
+    "tools/tests/test_server_contracts.py": "51dd267ba543d038df29c0df98da32cb959ae522c794daa1228cc1be6727f709"
   },
   "scanner_build": [
     "\tpath\tgolang.org/x/vuln/cmd/govulncheck",
@@ -387,7 +387,7 @@
   "scans": [
     {
       "mode": "source",
-      "raw_sha256": "d0289888159a2c36e37533a59e558b46d486543d22d21c05639a766627f6813e",
+      "raw_sha256": "8faccc36fdb406b874e2b79b9d5aed06a26cf3da24da431eb24bbf9d4f78ba55",
       "config": {
         "protocol_version": "v1.0.0",
         "scanner_name": "govulncheck",
