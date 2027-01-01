@@ -75,7 +75,7 @@ class Hosted(unittest.TestCase):
             path.write_text(json.dumps(event))
             env = dict(fixture.env, GITHUB_EVENT_PATH=str(path), GITHUB_REPOSITORY_ID='1419631179',
                        GITHUB_REPOSITORY_OWNER_ID='15675079', RUNNER_TOOL_CACHE=tmp,
-                       EXECUTOR_TYPE='github-hosted', GITHUB_RUN_ATTEMPT='1', GITHUB_RUN_ID='123',
+                       HOSTED_PROFILE='v1', EXECUTOR_TYPE='github-hosted', GITHUB_RUN_ATTEMPT='1', GITHUB_RUN_ID='123',
                        GITHUB_REPOSITORY='gonz0w/codevium', REVIEW_KEY='fixture')
             record = dict(expires_at=int(time.time()) + 600, toolchain_sha256='a'*64,
                           contracts=fixture.fixture.policy['contracts'])
@@ -119,3 +119,18 @@ class Hosted(unittest.TestCase):
                 else:
                     with self.assertRaisesRegex(ValueError, 'drift'):
                         api['watch'](review, None)
+
+    def test_exact_policy_transition_is_separate(self):
+        api = runpy.run_path(str(ROOT / 'tools/ci-hosted.py'))
+        base, head, tree, patch = api['TRANSITION_BASE'], 'b'*40, 'c'*40, 'd'*64
+        grant = '-'.join(['179', base, head, tree, patch])
+        args = [179, base, head, tree]
+        self.assertIsNone(api['transition']('v1', *args))
+        self.assertEqual(api['transition'](grant, *args)['patch_sha256'], patch)
+        for i in range(4):
+            changed = args.copy()
+            changed[i] = 180 if i == 0 else 'e'*40
+            with self.assertRaises(ValueError):
+                api['transition'](grant, *changed)
+        with self.assertRaises(ValueError):
+            api['transition'](grant[:-1], *args)

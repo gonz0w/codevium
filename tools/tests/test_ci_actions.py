@@ -302,7 +302,7 @@ class SourceRunnerSelection(unittest.TestCase):
                     self.assertEqual([' '.join(x.split()) for x in job['runs-on']],
                                      ['self-hosted', 'macOS', 'ARM64', source])
                 else:
-                    hosted = "vars.CODEVIUM_HOSTED_SOURCE == 'v1' && github.event_name == 'pull_request' && vars.CODEVIUM_C01_TARGET == '' && !contains(github.event.pull_request.labels.*.name, 'codevium-product')"
+                    hosted = "(vars.CODEVIUM_HOSTED_SOURCE == 'v1' || (github.event.pull_request.number == 179 && github.run_attempt == 1 && github.event.pull_request.base.sha == '997846fd5c5f165b3674f63453150bafcb28db4a' && startsWith(vars.CODEVIUM_HOSTED_SOURCE, format('179-{0}-{1}-', github.event.pull_request.base.sha, github.event.pull_request.head.sha)))) && github.event_name == 'pull_request' && vars.CODEVIUM_C01_TARGET == '' && !contains(github.event.pull_request.labels.*.name, 'codevium-product')"
                     self.assertEqual(' '.join(workflow['env']['HOSTED_SOURCE'].split()), '${{ ' + hosted + ' }}')
                     expected = ("${{ fromJSON( " + hosted + ' && \'["macos-15"]\' || format(\'["self-hosted","macOS","ARM64","{0}"]\', '
                                 + dynamic[4:-3] + ") ) }}")

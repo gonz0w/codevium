@@ -2,7 +2,7 @@ name: Repository foundation
 
 on:
   pull_request:
-    types: [opened, reopened, synchronize]
+    types: [opened, reopened, synchronize, ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:
@@ -20,8 +20,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  HOSTED_PROFILE: ${{ vars.CODEVIUM_HOSTED_SOURCE }}
   HOSTED_SOURCE: >-
-    ${{ vars.CODEVIUM_HOSTED_SOURCE == 'v1' && github.event_name == 'pull_request' && vars.CODEVIUM_C01_TARGET == '' && !contains(github.event.pull_request.labels.*.name, 'codevium-product') }}
+    ${{ (vars.CODEVIUM_HOSTED_SOURCE == 'v1' || (github.event.pull_request.number == 179 && github.run_attempt == 1 && github.event.pull_request.base.sha == '997846fd5c5f165b3674f63453150bafcb28db4a' && startsWith(vars.CODEVIUM_HOSTED_SOURCE, format('179-{0}-{1}-', github.event.pull_request.base.sha, github.event.pull_request.head.sha)))) && github.event_name == 'pull_request' && vars.CODEVIUM_C01_TARGET == '' && !contains(github.event.pull_request.labels.*.name, 'codevium-product') }}
   C01_ISOLATED: >-
     ${{ github.event_name == 'pull_request' && github.repository_id == '1419631179' &&
         github.repository_owner_id == '15675079' && github.event.pull_request.head.repo.id == 1419631179 &&
@@ -39,7 +40,7 @@ jobs:
     name: ${{ github.event_name == 'workflow_dispatch' && inputs.observer_diagnostics && 'observer-diagnostics' || 'repo-hygiene' }}
     runs-on: >-
       ${{ fromJSON(
-        vars.CODEVIUM_HOSTED_SOURCE == 'v1' && github.event_name == 'pull_request' && vars.CODEVIUM_C01_TARGET == '' && !contains(github.event.pull_request.labels.*.name, 'codevium-product') && '["macos-15"]' ||
+        (vars.CODEVIUM_HOSTED_SOURCE == 'v1' || (github.event.pull_request.number == 179 && github.run_attempt == 1 && github.event.pull_request.base.sha == '997846fd5c5f165b3674f63453150bafcb28db4a' && startsWith(vars.CODEVIUM_HOSTED_SOURCE, format('179-{0}-{1}-', github.event.pull_request.base.sha, github.event.pull_request.head.sha)))) && github.event_name == 'pull_request' && vars.CODEVIUM_C01_TARGET == '' && !contains(github.event.pull_request.labels.*.name, 'codevium-product') && '["macos-15"]' ||
         format('["self-hosted","macOS","ARM64","{0}"]',
           github.event_name == 'pull_request' && github.repository_id == '1419631179' &&
             github.repository_owner_id == '15675079' && github.event.pull_request.head.repo.id == 1419631179 &&
@@ -58,7 +59,7 @@ jobs:
       pull-requests: read
     if: github.event_name != 'push' || vars.CODEVIUM_HOSTED_SOURCE != 'v1'
     timeout-minutes: >-
-      ${{ vars.CODEVIUM_HOSTED_SOURCE == 'v1' && github.event_name == 'pull_request' && vars.CODEVIUM_C01_TARGET == '' && !contains(github.event.pull_request.labels.*.name, 'codevium-product') && 20 || 45 }}
+      ${{ (vars.CODEVIUM_HOSTED_SOURCE == 'v1' || (github.event.pull_request.number == 179 && github.run_attempt == 1 && github.event.pull_request.base.sha == '997846fd5c5f165b3674f63453150bafcb28db4a' && startsWith(vars.CODEVIUM_HOSTED_SOURCE, format('179-{0}-{1}-', github.event.pull_request.base.sha, github.event.pull_request.head.sha)))) && github.event_name == 'pull_request' && vars.CODEVIUM_C01_TARGET == '' && !contains(github.event.pull_request.labels.*.name, 'codevium-product') && 20 || 45 }}
     steps:
       - name: Require trusted maintainer candidate
         env:
@@ -78,9 +79,21 @@ jobs:
         if: env.HOSTED_SOURCE == 'true'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -eu
           test "$(git rev-parse refs/remotes/origin/main)" = "$BASE_SHA"
+          if [ "$HOSTED_PROFILE" != v1 ]; then
+            test "$BASE_SHA" = "997846fd5c5f165b3674f63453150bafcb28db4a"
+            test "$GITHUB_REF" = refs/pull/179/merge
+            test "$GITHUB_RUN_ATTEMPT" = 1
+            test "$(git show -s --format=%P HEAD)" = "$BASE_SHA $HEAD_SHA"
+            tree=$(git rev-parse 'HEAD^{tree}')
+            test "$tree" = "$(git rev-parse "$HEAD_SHA^{tree}")"
+            patch=$(git diff --binary --no-ext-diff --no-textconv "$BASE_SHA" "$HEAD_SHA" | shasum -a 256 | cut -d' ' -f1)
+            test "$HOSTED_PROFILE" = "179-$BASE_SHA-$HEAD_SHA-$tree-$patch"
+            exit 0
+          fi
           git diff --exit-code --no-ext-diff --no-textconv "$BASE_SHA" HEAD -- \
             .github .githooks tools Makefile .python-version .gitleaks.toml .ci/source-policy.json
       - name: Select pinned hosted Python
@@ -156,7 +169,7 @@ jobs:
         run: |
           set -eu
           export PATH="$PWD/.tools/venv/bin:$PWD/.tools/bin:$PATH"
-          if [ "$TRANSITION" = true ]; then
+          if [ "$TRANSITION" = true ] || { [ "${HOSTED_SOURCE:-}" = true ] && [ "${HOSTED_PROFILE:-}" != v1 ]; }; then
             exec .tools/venv/bin/python3 tools/ci_actions.py --mode bootstrap --dossier "$RUNNER_TOOL_CACHE/codevium/c01/admission.json"
           fi
           exec .tools/venv/bin/python3 tools/ci_actions.py --mode standing --dossier "$RUNNER_TOOL_CACHE/codevium/c01/admission.json"
@@ -187,7 +200,7 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: >-
       ${{ fromJSON(
-        vars.CODEVIUM_HOSTED_SOURCE == 'v1' && github.event_name == 'pull_request' && vars.CODEVIUM_C01_TARGET == '' && !contains(github.event.pull_request.labels.*.name, 'codevium-product') && '["macos-15"]' ||
+        (vars.CODEVIUM_HOSTED_SOURCE == 'v1' || (github.event.pull_request.number == 179 && github.run_attempt == 1 && github.event.pull_request.base.sha == '997846fd5c5f165b3674f63453150bafcb28db4a' && startsWith(vars.CODEVIUM_HOSTED_SOURCE, format('179-{0}-{1}-', github.event.pull_request.base.sha, github.event.pull_request.head.sha)))) && github.event_name == 'pull_request' && vars.CODEVIUM_C01_TARGET == '' && !contains(github.event.pull_request.labels.*.name, 'codevium-product') && '["macos-15"]' ||
         format('["self-hosted","macOS","ARM64","{0}"]',
           github.event_name == 'pull_request' && github.repository_id == '1419631179' &&
             github.repository_owner_id == '15675079' && github.event.pull_request.head.repo.id == 1419631179 &&
@@ -218,7 +231,7 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: >-
       ${{ fromJSON(
-        vars.CODEVIUM_HOSTED_SOURCE == 'v1' && github.event_name == 'pull_request' && vars.CODEVIUM_C01_TARGET == '' && !contains(github.event.pull_request.labels.*.name, 'codevium-product') && '["macos-15"]' ||
+        (vars.CODEVIUM_HOSTED_SOURCE == 'v1' || (github.event.pull_request.number == 179 && github.run_attempt == 1 && github.event.pull_request.base.sha == '997846fd5c5f165b3674f63453150bafcb28db4a' && startsWith(vars.CODEVIUM_HOSTED_SOURCE, format('179-{0}-{1}-', github.event.pull_request.base.sha, github.event.pull_request.head.sha)))) && github.event_name == 'pull_request' && vars.CODEVIUM_C01_TARGET == '' && !contains(github.event.pull_request.labels.*.name, 'codevium-product') && '["macos-15"]' ||
         format('["self-hosted","macOS","ARM64","{0}"]',
           github.event_name == 'pull_request' && github.repository_id == '1419631179' &&
             github.repository_owner_id == '15675079' && github.event.pull_request.head.repo.id == 1419631179 &&
@@ -319,7 +332,7 @@ jobs:
 
   c01-bootstrap:
     name: c01-bootstrap-source
-    if: github.event_name == 'pull_request' && vars.CODEVIUM_HOSTED_SOURCE != 'v1'
+    if: github.event_name == 'pull_request' && vars.CODEVIUM_HOSTED_SOURCE == ''
     runs-on:
       - self-hosted
       - macOS

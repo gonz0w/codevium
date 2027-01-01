@@ -125,6 +125,19 @@ def approval(expected, public):
     raise ValueError('no signed approval for this run within three minutes')
 
 
+TRANSITION_BASE = '997846fd5c5f165b3674f63453150bafcb28db4a'
+
+
+def transition(profile, number, base, head, tree):
+    if profile == 'v1':
+        return None
+    prefix = f'179-{base}-{head}-{tree}-'
+    digest = profile.removeprefix(prefix)
+    require(number == 179 and base == TRANSITION_BASE and profile.startswith(prefix)
+            and re.fullmatch('[a-f0-9]{64}', digest), 'invalid one-time transition')
+    return dict(pr_number=number, base=base, head=head, tree=tree, patch_sha256=digest)
+
+
 def admit():
     env = os.environ
     require((platform.system(), platform.machine(), platform.python_version()) == ('Darwin', 'arm64', '3.14.7')
@@ -140,17 +153,19 @@ def admit():
     adapter = runpy.run_path('tools/ci_actions.py')
     policy = adapter['POLICY']
     tree = policy._git('.', 'rev-parse', merge + '^{tree}').decode().strip()
+    grant = transition(env['HOSTED_PROFILE'], event['number'], base, head, tree)
     expected = dict(repository=REPO, pr=event['number'], base=base, head=head, tree=tree,
                     profile=PROFILE, run=int(env['GITHUB_RUN_ID']))
     record = approval(expected, env['REVIEW_KEY'])
     rules = dict(schema=1, repository_id=1419631179, owner_id=15675079,
                  target_ref='refs/heads/main', contracts=record['contracts'])
-    dossier = dict(schema=1, repository_id=1419631179, owner_id=15675079, trusted_revision=base,
-                   policy=rules, bootstrap=None, native_hold='Hosted source only. Native held.',
+    dossier = dict(schema=1, repository_id=1419631179, owner_id=15675079, trusted_revision=head if grant else base,
+                   policy=rules, bootstrap=grant, native_hold='Hosted source only. Native held.',
                    expires_at=record['expires_at'], toolchain_sha256=record['toolchain_sha256'],
                    executor_profile=env['RUNNER_NAME'])
-    selected = adapter['prepare']('.', event, env, dossier, record['toolchain_sha256'], int(time.time()))
-    require(selected['route'] == 'SOURCE_ONLY', 'separate policy transition or full qualification required')
+    selected = adapter['prepare']('.', event, env, dossier, record['toolchain_sha256'], int(time.time()),
+                                  'bootstrap' if grant else 'standing')
+    require(selected['route'] == ('POLICY_REVIEW' if grant else 'SOURCE_ONLY'), 'separate policy transition or full qualification required')
     # Toolchain identity is checked again from actual bytes by ci_actions after cold setup.
     free = shutil.disk_usage('.').free
     print('hosted_free_bytes_before_setup', free)

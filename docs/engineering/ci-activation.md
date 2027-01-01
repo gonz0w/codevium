@@ -239,3 +239,15 @@ mode. For a separately authorized transition first disable hosted mode and
 use the approved transition procedure. Pushes to main receive a distinct
 signed squash and PR check audit. This replaces the held non-PR source job
 only while enabled. Native and release evidence remains separate.
+
+### One-time hosted transition for #179
+
+The approved transition on base `997846fd5c5f165b3674f63453150bafcb28db4a`
+uses a temporary value of `CODEVIUM_HOSTED_SOURCE` in place of v1. Join
+179, base SHA, reviewed head SHA, tree SHA and the exact C01 binary patch
+SHA-256 with hyphens. The first attempt must match all five fields before
+loading the reviewed helpers. The separate reviewer signature binds this run,
+source and toolchain. Hygiene requires POLICY_REVIEW and the existing exact
+bootstrap checks. Metadata checks remain required. Clear the temporary value
+after the trial. Only v1 allows standing operation and it cannot use this
+exception. Independent review and a successful ordinary canary remain required.
