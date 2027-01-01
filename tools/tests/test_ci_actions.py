@@ -239,6 +239,20 @@ class SourceRunnerSelection(unittest.TestCase):
     source_labels = {"self-hosted", "macos", "arm64", "codevium-c01-source"}
     native_labels = {"self-hosted", "macos", "arm64", "codevium-local"}
 
+    def test_title_step_matches_adapter_without_early_pipe_close(self):
+        import yaml
+        workflow = yaml.safe_load((ROOT / ".github/workflows/repository.yml").read_text())
+        steps = workflow["jobs"]["pr-title"]["steps"]
+        script = next(step["run"] for step in steps if step["name"] == "Validate title")
+        for title in ("docs: add a guide", "fix(ci)!: consume input", "test: " + "a" * 100,
+                      "test: " + "b" * 101, "docs: ab", "bad title", ""):
+            with self.subTest(title=title):
+                result = subprocess.run(["bash", "-eo", "pipefail", "-c", script],
+                                        env={"PATH": os.defpath, "PR_TITLE": title},
+                                        capture_output=True, timeout=5)
+                self.assertEqual(result.returncode == 0, ACTIONS.TITLE.fullmatch(title) is not None)
+                self.assertEqual(result.stdout, b"")
+
     def test_product_route_keeps_both_executors_disjoint(self):
         import yaml
         workflow = yaml.safe_load((ROOT / ".github/workflows/repository.yml").read_text())
