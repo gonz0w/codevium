@@ -64,6 +64,9 @@ matched after each trial.
 With the certificate chain still valid, both APIs denied twelve blocked
 requests across project charter expiry. Fresh discovery then returned
 authenticated empty pages on both APIs.
+Both APIs also denied blocked empty pages after certificate expiry and
+blocked one-project pages when either the returned project or the next
+project lost authority. Fresh requests showed only the remaining project.
 One scheduled replay had no HTTP status on the
 first run. The retry passed and the original cause remains unknown. Independent
 restore and sustained capacity remain open under

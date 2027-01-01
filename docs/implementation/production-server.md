@@ -515,6 +515,25 @@ with an empty project list and no cursor. All 34 tables must match their
 pre-control snapshots before the fixture changes the charter again. The
 certificate trials alone cannot establish these results.
 
+The paginated BS-T01 trials use two projects and a one-project page on
+both APIs. Before the wait, A must advertise a cursor and the next page
+must contain B. Expire either A or the lookahead B while the same two
+queries wait on the projects table. Both responses must be exact 403
+denials. Fresh requests on the same connections must return the survivor
+without a cursor. The original cursor must yield B if A expired and an
+empty page if B expired. Three separate empty-page trials require denial
+after leaf, intermediate or root expiry even when no row was selected.
+Every trial must preserve the same 34 application tables.
+
+The [January 1 pagination run](server-read-api/evidence/ba21744f9ccd46dcb0a8a8cf6dd391ac/contracts.stdout)
+passed all five discovery trials on Linux ARM64 alongside the prior fourteen
+expiry trials. Both APIs denied all ten blocked requests. After charter
+expiry the four fresh pages and four prior-cursor checks matched the
+expected results. All 34 tables matched in each trial. The publication
+test took 72.08 seconds. [Peak database memory](server-read-api/evidence/ba21744f9ccd46dcb0a8a8cf6dd391ac/result.json)
+was 359,526,400 bytes with no OOM kills. Cleanup verified the owned
+container, volume and private directory were absent. Full BS-T01 remains open.
+
 The [January 1 charter run](server-read-api/evidence/00cdd4229e814bb0a8d4e8e034cbd037/contracts.stdout)
 passed both charter trials and all twelve certificate trials on Linux ARM64.
 All twelve blocked charter requests returned 403. The four subsequent

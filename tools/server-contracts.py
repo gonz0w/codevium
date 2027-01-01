@@ -470,6 +470,14 @@ def require_test_pass(stdout, test, *, scheduled=True):
                 require_expiry(f'client {role}', stage, proof)
         for stage in ('receipt wait', 'read wait'):
             require_expiry('project charter', stage, proofs[stage].replace('charter live', 'authenticated empty pages 2'))
+        for role in ('leaf', 'intermediate', 'root'):
+            require_expiry(f'client {role}', 'empty discovery',
+                           'warm connections 2, empty controls 2, same waiters across DB deadline 2, '
+                           'scope-rejected 403 replies 2, charter live, matched tables 34')
+        for role in ('returned', 'lookahead'):
+            require_expiry(f'{role} charter', 'pagination',
+                           'warm connections 2, cursor controls 2, same waiters across DB deadline 2, '
+                           'scope-rejected 403 replies 2, survivor pages 2, prior cursor checks 2, matched tables 34')
     if test in ('TestPostgresSaturationAPI', 'TestPostgresLoadRecoveryAPI'):
         saturation_resources(stdout)
         for marker in ('overflow 3400 rejected HTTP 429 queue-full zero effects',

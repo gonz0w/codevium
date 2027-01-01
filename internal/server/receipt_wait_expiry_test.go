@@ -126,7 +126,7 @@ func contentWaitExpiry(t *testing.T, ctx context.Context, db *pgx.Conn, base *ht
 	}
 	wait := lookupWait{
 		lock: "LOCK TABLE codevium.blobs, codevium.projects IN ACCESS EXCLUSIVE MODE",
-		pair: "SELECT p.id,p.name,p.source_profile,policy.id,policy.body FROM codevium.projects ",
+		pair: discoveryWaitPrefix,
 		four: "SELECT byte_length FROM codevium.blobs WHERE ",
 	}
 	n := wait.denyAfterExpiry(t, ctx, db, role, expiry, probes)
@@ -137,16 +137,23 @@ func contentWaitExpiry(t *testing.T, ctx context.Context, db *pgx.Conn, base *ht
 	t.Logf("%s expiry during read wait: warm connections %d, content 200 controls 2, missing 404 controls 2, discovery 200 controls 2, same waiters across DB deadline %d, scope-rejected 403 replies %d, %s, matched tables %d", subject, len(probes), n, n, control, len(before))
 }
 
-// Each API issues one query of the first kind and two of the second.
+// Each API issues one query of the first kind and, if specified, two of the second.
 // Compare ordered PID sets by statement so a different wait cannot count.
 type lookupWait struct {
 	lock, pair, four string
 }
 
+func (w lookupWait) extraWaiters() int {
+	if w.four == "" {
+		return 0
+	}
+	return 4
+}
+
 func (w lookupWait) denyAfterExpiry(t *testing.T, ctx context.Context, db *pgx.Conn, role string, expiry time.Time, probes []func() uploadResult) int {
 	t.Helper()
-	if len(probes) != 6 {
-		t.Fatal("expected three probes on each API")
+	if len(probes) != 2+w.extraWaiters() || w.pair == "" {
+		t.Fatal("unexpected lookup probe count or missing query")
 	}
 	alignAuthorityExpiry(t, ctx, db, role, expiry)
 	tx, err := db.Begin(ctx)
@@ -186,13 +193,7 @@ func (w lookupWait) denyAfterExpiry(t *testing.T, ctx context.Context, db *pgx.C
 // charter. Check the actual selected policy and the other authority separately.
 func lookupExpiryControl(t *testing.T, ctx context.Context, db *pgx.Conn, client *http.Client, endpoints [2]string, x contentTarget, role string, expiry time.Time) (string, string) {
 	t.Helper()
-	var deadline int64
-	err := db.QueryRow(ctx, `SELECT (convert_from(p.body,'UTF8')::jsonb->>'deadline')::bigint
- FROM codevium.project_authority a JOIN codevium.policies p
- ON p.project_id=a.project_id AND p.id=a.charter_id WHERE a.project_id=$1`, x.project).Scan(&deadline)
-	if err != nil {
-		t.Fatal(err)
-	}
+	deadline := currentCharterDeadline(t, ctx, db, x.project)
 	now := databaseClock(t, ctx, db).Unix()
 	if role != "charter" {
 		if deadline <= now {
@@ -203,18 +204,22 @@ func lookupExpiryControl(t *testing.T, ctx context.Context, db *pgx.Conn, client
 	if deadline != expiry.Unix() || deadline > now {
 		t.Fatal("wrong project charter deadline")
 	}
-	// Fresh discovery after expiry still authenticates this peer, but must
-	// filter its only project before pagination on each API.
 	for _, address := range endpoints {
-		r := waitRead(client, address+"/v1/projects")
-		var page projectPage
-		if r.err != nil || r.status != http.StatusOK || r.incarnation != x.inc || r.replayed != "" ||
-			source.DecodeCanonical(r.body, &page) != nil || page.Schema != "codevium.projects/v1" ||
-			page.Projects == nil || len(page.Projects) != 0 || page.NextCursor != nil {
-			t.Fatal("expected authenticated empty discovery after charter expiry", r.status, r.err)
-		}
+		requireDiscoveryPage(t, waitRead(client, address+"/v1/projects"), x.inc, "", nil)
 	}
 	return "project charter", "authenticated empty pages 2"
+}
+
+func currentCharterDeadline(t *testing.T, ctx context.Context, db *pgx.Conn, project string) int64 {
+	t.Helper()
+	var deadline int64
+	err := db.QueryRow(ctx, `SELECT (convert_from(p.body,'UTF8')::jsonb->>'deadline')::bigint
+ FROM codevium.project_authority a JOIN codevium.policies p
+ ON p.project_id=a.project_id AND p.id=a.charter_id WHERE a.project_id=$1`, project).Scan(&deadline)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return deadline
 }
 
 func (w lookupWait) waiters(t *testing.T, ctx context.Context, tx pgx.Tx) []int32 {
@@ -226,14 +231,14 @@ func (w lookupWait) waiters(t *testing.T, ctx context.Context, tx pgx.Tx) []int3
 		var pair, four []int32
 		err := tx.QueryRow(ctx, `SELECT
  array_agg(pid ORDER BY pid) FILTER (WHERE starts_with(query,$1)),
- array_agg(pid ORDER BY pid) FILTER (WHERE starts_with(query,$2))
+ array_agg(pid ORDER BY pid) FILTER (WHERE starts_with(query,NULLIF($2,'')))
  FROM pg_stat_activity WHERE datname=current_database() AND application_name='codevium-api'
  AND usename='codevium_api' AND state='active' AND wait_event_type='Lock'
  AND pg_backend_pid()=ANY(pg_blocking_pids(pid))`, w.pair, w.four).Scan(&pair, &four)
-		if err != nil || len(pair) > 2 || len(four) > 4 {
+		if err != nil || len(pair) > 2 || len(four) > w.extraWaiters() {
 			t.Fatal("unexpected lookup waiters", pair, four, err)
 		}
-		if len(pair) == 2 && len(four) == 4 {
+		if len(pair) == 2 && len(four) == w.extraWaiters() {
 			return append(pair, four...)
 		}
 		time.Sleep(5 * time.Millisecond)
