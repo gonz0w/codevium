@@ -627,6 +627,22 @@ took 73.18 seconds and PostgreSQL peaked at 360,914,944 bytes. The owned
 container, volume and private directory were absent after cleanup.
 This single observation leaves sustained capacity and full BS-T01/02 open.
 
+The follow-up fixture removes only A’s heartbeat permission. On both APIs,
+A’s lookup and replay must return the exact scope denial while B’s lookup
+and replay must reproduce B’s original receipt. After the fixture restores
+permission, both APIs must return each project’s original bytes again.
+The test compares all 34 tables during revocation and against the original
+state after restoration.
+
+The [follow-up PostgreSQL/mTLS trial](server-read-api/evidence/6fed0d2e92254517bce03766d80f6622/contracts.stdout)
+passed on Linux ARM64. Both APIs denied A’s two lookups and two replays
+in total and returned B’s exact bytes for all four requests. After restoration,
+four lookups and four replays matched. All 34 tables matched in both phases.
+The [fixture](server-read-api/evidence/6fed0d2e92254517bce03766d80f6622/result.json)
+took 72.79 seconds. The owned container, volume and private directory were
+removed. This tests a completed membership change. It does not establish
+ordering for revocations concurrent with a heartbeat.
+
 ## Worker turns, local restore and HTTP load
 
 [B02 #51](https://github.com/gonz0w/codevium/issues/51) · December 13, 2026.
