@@ -61,6 +61,9 @@ receipt lookups when the certificate expired during the database wait.
 Both APIs also returned 403 for existing and missing content and project
 discovery across each of the three certificate expirations. All 34 tables
 matched after each trial.
+With the certificate chain still valid, both APIs denied twelve blocked
+requests across project charter expiry. Fresh discovery then returned
+authenticated empty pages on both APIs.
 One scheduled replay had no HTTP status on the
 first run. The retry passed and the original cause remains unknown. Independent
 restore and sustained capacity remain open under

@@ -45,7 +45,7 @@ requiring a project charter. A failed clock read denies authentication. The
 scripted transaction and disposable in-memory certificate regressions cover
 these completion-time boundaries. The two-API lab also checks charter expiry
 and membership restriction during actual waits. The [blocked publication checks](#blocked-publication-and-replay)
-cover client leaf, intermediate and root expiry during membership, quota and receipt waits.
+cover client leaf, intermediate and root expiry during membership, quota, receipt and read waits.
 The full rotation matrix remains open.
 
 The BS-01/BS-06 stored-upload receipt validator also checks the documented canonical
@@ -504,6 +504,24 @@ live and all 34 application tables must match. A missing blob requires the
 same fresh authority check as a successful read before returning its result.
 A database clock failure returns 503. The check adds one clock query for
 a miss and leaves the successful read path unchanged.
+
+Two further BS-T01 trials keep the peer’s original certificate chain and
+expire only its project charter. The fixture installs a short charter before
+each set of controls, then holds the six receipt or read queries across its
+database deadline. Each blocked request must return the exact 403 denial.
+The fixture checks the selected policy deadline and verifies that both APIs
+still authenticate the peer after expiry. Fresh discovery must return 200
+with an empty project list and no cursor. All 34 tables must match their
+pre-control snapshots before the fixture changes the charter again. The
+certificate trials alone cannot establish these results.
+
+The [January 1 charter run](server-read-api/evidence/00cdd4229e814bb0a8d4e8e034cbd037/contracts.stdout)
+passed both charter trials and all twelve certificate trials on Linux ARM64.
+All twelve blocked charter requests returned 403. The four subsequent
+discovery responses were authenticated empty pages. Each trial preserved
+all 34 tables. The publication test took 56.72 seconds. [Peak database memory](server-read-api/evidence/00cdd4229e814bb0a8d4e8e034cbd037/result.json)
+was 372,797,440 bytes with no OOM kills. Cleanup confirmed the owned
+container, volume and private directory were absent. Full BS-T01 remains open.
 
 The [January 1 read run](server-read-api/evidence/abe52a8996f749d593b5044ff9b1fd7c/contracts.stdout)
 passed all twelve certificate trials on Linux ARM64. For each of the three

@@ -279,7 +279,7 @@ class NativeServerEvidence(unittest.TestCase):
         with self.assertRaises(ValueError):
             SERVER.require_test_pass('\n'.join(markers).replace('gap 200', 'gap 199'), case)
 
-    def test_chain_expiry_requires_all_waits_for_every_certificate(self):
+    def test_expiry_requires_all_certificate_and_charter_waits(self):
         case = 'TestPostgresMultiProcessPublicationRecoveryAPI'
         passed = f'--- PASS: {case} (24.00s)'
         trials = ('leaf', 'intermediate', 'root')
@@ -295,6 +295,14 @@ class NativeServerEvidence(unittest.TestCase):
         proof.extend(f'client {role} expiry during read wait: warm connections 6, content 200 controls 2, '
                      'missing 404 controls 2, discovery 200 controls 2, same waiters across DB deadline 6, '
                      'scope-rejected 403 replies 6, charter live, matched tables 34' for role in trials)
+        proof.extend([
+            'project charter expiry during receipt wait: warm connections 6, historical replays 2, '
+            'committed lookups 2, unknown lookups 2, same waiters across DB deadline 6, '
+            'scope-rejected 403 replies 6, authenticated empty pages 2, matched tables 34',
+            'project charter expiry during read wait: warm connections 6, content 200 controls 2, '
+            'missing 404 controls 2, discovery 200 controls 2, same waiters across DB deadline 6, '
+            'scope-rejected 403 replies 6, authenticated empty pages 2, matched tables 34',
+        ])
         SERVER.require_test_pass('\n'.join([*proof, passed]), case)
         for i, line in enumerate(proof):
             if i < len(trials):
@@ -303,8 +311,12 @@ class NativeServerEvidence(unittest.TestCase):
                 faults = [line.replace('409', '401'), line.replace('fresh uploads 2', 'fresh uploads 1'),
                           line.replace('expired-authority', 'expired-request'), line.replace('quota', 'membership')]
             else:
-                faults = [line.replace('403', '401'), line.replace('scope-rejected', 'identity-rejected'),
-                          line.replace('charter live, ', '')]
+                faults = [line.replace('403', '401'), line.replace('scope-rejected', 'identity-rejected')]
+                if line.startswith('project charter'):
+                    faults.extend([line.replace('authenticated empty pages 2', 'charter live'),
+                                   line.replace('authenticated empty pages 2', 'authenticated empty pages 1')])
+                else:
+                    faults.append(line.replace('charter live, ', ''))
                 if 'receipt wait:' in line:
                     faults.extend(line.replace(field + ' 2', field + ' 1') for field in
                                   ('historical replays', 'committed lookups', 'unknown lookups'))
@@ -322,12 +334,20 @@ class NativeServerEvidence(unittest.TestCase):
                     records[i] = incomplete
                     SERVER.require_test_pass('\n'.join([*records, passed]), case)
 
-    def test_archived_read_wait_expiry(self):
+    def test_archived_charter_wait_expiry(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
-        run = archive / 'abe52a8996f749d593b5044ff9b1fd7c'
+        run = archive / '00cdd4229e814bb0a8d4e8e034cbd037'
         self.assertTrue(json.loads((run / 'result.json').read_bytes())['passed'])
         SERVER.require_test_pass((run / 'contracts.stdout').read_text(),
                                  'TestPostgresMultiProcessPublicationRecoveryAPI')
+
+    def test_chain_wait_run_does_not_prove_charter_expiry(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        run = archive / 'abe52a8996f749d593b5044ff9b1fd7c'
+        self.assertTrue(json.loads((run / 'result.json').read_bytes())['passed'])
+        with self.assertRaisesRegex(ValueError, 'project charter expiry during receipt wait'):
+            SERVER.require_test_pass((run / 'contracts.stdout').read_text(),
+                                     'TestPostgresMultiProcessPublicationRecoveryAPI')
 
     def test_receipt_run_does_not_prove_read_expiry(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
