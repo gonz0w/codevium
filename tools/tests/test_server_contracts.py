@@ -303,6 +303,12 @@ class NativeServerEvidence(unittest.TestCase):
             'missing 404 controls 2, discovery 200 controls 2, same waiters across DB deadline 6, '
             'scope-rejected 403 replies 6, authenticated empty pages 2, matched tables 34',
         ])
+        proof.extend(f'client {role} expiry during empty discovery: warm connections 2, empty controls 2, '
+                     'same waiters across DB deadline 2, scope-rejected 403 replies 2, charter live, matched tables 34'
+                     for role in trials)
+        proof.extend(f'{role} charter expiry during pagination: warm connections 2, cursor controls 2, '
+                     'same waiters across DB deadline 2, scope-rejected 403 replies 2, survivor pages 2, '
+                     'prior cursor checks 2, matched tables 34' for role in ('returned', 'lookahead'))
         SERVER.require_test_pass('\n'.join([*proof, passed]), case)
         for i, line in enumerate(proof):
             if i < len(trials):
@@ -312,7 +318,10 @@ class NativeServerEvidence(unittest.TestCase):
                           line.replace('expired-authority', 'expired-request'), line.replace('quota', 'membership')]
             else:
                 faults = [line.replace('403', '401'), line.replace('scope-rejected', 'identity-rejected')]
-                if line.startswith('project charter'):
+                if 'during pagination:' in line:
+                    faults.extend(line.replace(field + ' 2', field + ' 1') for field in
+                                  ('cursor controls', 'survivor pages', 'prior cursor checks'))
+                elif line.startswith('project charter'):
                     faults.extend([line.replace('authenticated empty pages 2', 'charter live'),
                                    line.replace('authenticated empty pages 2', 'authenticated empty pages 1')])
                 else:
@@ -320,7 +329,9 @@ class NativeServerEvidence(unittest.TestCase):
                 if 'receipt wait:' in line:
                     faults.extend(line.replace(field + ' 2', field + ' 1') for field in
                                   ('historical replays', 'committed lookups', 'unknown lookups'))
-                else:
+                elif 'empty discovery:' in line:
+                    faults.append(line.replace('empty controls 2', 'empty controls 1'))
+                elif 'read wait:' in line:
                     faults.extend(line.replace(field, field + ' invalid') for field in
                                   ('content 200', 'missing 404', 'discovery 200'))
                     faults.append(line.replace('403 replies', '404 replies'))
@@ -334,12 +345,20 @@ class NativeServerEvidence(unittest.TestCase):
                     records[i] = incomplete
                     SERVER.require_test_pass('\n'.join([*records, passed]), case)
 
-    def test_archived_charter_wait_expiry(self):
+    def test_archived_discovery_pagination_expiry(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
-        run = archive / '00cdd4229e814bb0a8d4e8e034cbd037'
+        run = archive / 'ba21744f9ccd46dcb0a8a8cf6dd391ac'
         self.assertTrue(json.loads((run / 'result.json').read_bytes())['passed'])
         SERVER.require_test_pass((run / 'contracts.stdout').read_text(),
                                  'TestPostgresMultiProcessPublicationRecoveryAPI')
+
+    def test_charter_wait_run_does_not_prove_empty_discovery_expiry(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        run = archive / '00cdd4229e814bb0a8d4e8e034cbd037'
+        self.assertTrue(json.loads((run / 'result.json').read_bytes())['passed'])
+        with self.assertRaisesRegex(ValueError, 'client leaf expiry during empty discovery'):
+            SERVER.require_test_pass((run / 'contracts.stdout').read_text(),
+                                     'TestPostgresMultiProcessPublicationRecoveryAPI')
 
     def test_chain_wait_run_does_not_prove_charter_expiry(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
