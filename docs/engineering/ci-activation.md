@@ -132,3 +132,36 @@ old full workflow while native work is held. Restore captured writable settings
 only under recovery authority and verify them. Unknown mutations need
 reconciliation, never blind retries. Source reverts need checks/authority; force
 pushes, forged passes and history rewrites are not recovery shortcuts.
+
+## Isolated runs for the title fix and agent documentation
+
+The [bounded owner decision](https://github.com/gonz0w/codevium/issues/171#issuecomment-8290284732)
+covers #177 and #172 only. Leave `CODEVIUM_C01_TARGET` absent outside admission.
+Its format is `pr-<number>-<full-base-sha>-<full-head-sha>`. Check the remote
+source, independent review, toolchain and actual merge before execution.
+A matching variable alone cannot authorize work.
+
+For an owner-authored, same-repository first attempt to main without the product
+label, an exact binding selects the dedicated repository runner. Its only
+custom label is `codevium-c01-isolated`. Never add the shared or product labels.
+Use fresh private caches and the existing C01 admission format. Keep this
+runner offline until all four jobs match the one selected event and no other
+job is eligible. Limit the listener to 20 minutes and cleanup to two minutes
+per PR. Preserve unrelated runs, including pending main pushes.
+
+- For #177 only on base `2bea91846af48a1f25ab6ca02c5dd6bc1a8cd61e`, separately
+  review and admit the complete candidate verifier and binary patch. Require
+  the external bootstrap object to match PR, base, head, tree and patch digest.
+  Both hygiene and the separate bootstrap job run the existing bootstrap
+  verifier. Require both to pass, along with title and DCO. This is a
+  one-time policy transition. It leaves the standing classifier unchanged.
+- After verifying the signed canonical merge, update #172 to that base.
+  Recheck the reviewed document bytes and pin their exact hashes. Use the
+  canonical verifier, ordinary standing hygiene and null bootstrap. The
+  separate nonrequired bootstrap job must refuse absent bootstrap admission.
+
+Inspect the actual job results and bindings. Keep native checks held. On drift,
+unexpected eligibility, failure or expiry stop the affected run. Verify the
+owned listener has stopped and is offline, then retire its admission, binding
+and registration. Preserve other controls. Reverting the workflow requires
+a separate reviewed transition. No standing activation or repeat is granted.
