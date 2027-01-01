@@ -15,6 +15,16 @@ Updates arrive as reviewable changes with updated hashes and validation.
 Dependabot covers GitHub Actions and Python requirements; add Go coverage when
 a module exists. Never install an unpinned remote script as a bootstrap shortcut.
 
+For [PR #166](https://github.com/gonz0w/codevium/pull/166), the pinned
+ShellCheck 0.11.0 Darwin ARM64 executable received SIGKILL on macOS 27.4
+in both the development checkout and a fresh isolated installation.
+Both copies had the same SHA-256. The [0.12.0 release](https://github.com/koalaman/shellcheck/releases/tag/v0.12.0)
+passed the unchanged lint command on that host. All four archive hashes
+were verified, with execution tested on Darwin ARM64 only. After
+`make tools`, `make test` checks the installed version and requires
+SC2086 on an unquoted expansion. A killed linter cannot satisfy that check.
+Keep the existing lint gate and refresh pinned tools through the bootstrap.
+
 The [M2 admission review](../research/admission/findings.md) selects the pinned
 MIT cgo SQLite binding and its exact local compiler/SDK/core profile, compares
 simpler alternatives, records advisory/license evidence and fixes an upgrade and

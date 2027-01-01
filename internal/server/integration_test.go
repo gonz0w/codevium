@@ -854,6 +854,9 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 	eachDeadline(func(client *http.Client, role string, expiry time.Time) {
 		receiptWaitExpiry(t, deadline, admin, client, endpoints, history, role, expiry)
 	})
+	eachDeadline(func(client *http.Client, role string, expiry time.Time) {
+		contentWaitExpiry(t, deadline, admin, client, endpoints, history, role, expiry)
+	})
 	rotatePeer(certB)
 	// Read the actual maximum incompressible object through the native API.
 	large := make([]byte, 32<<20)

@@ -58,6 +58,9 @@ quota lock before the certificate expired. Both APIs returned 409 after
 expiry and all 34 tables again matched. In the [receipt trials](docs/implementation/production-server.md#blocked-publication-and-replay),
 both APIs returned 403 for historical replays and for committed and unknown
 receipt lookups when the certificate expired during the database wait.
+Both APIs also returned 403 for existing and missing content and project
+discovery across each of the three certificate expirations. All 34 tables
+matched after each trial.
 One scheduled replay had no HTTP status on the
 first run. The retry passed and the original cause remains unknown. Independent
 restore and sustained capacity remain open under

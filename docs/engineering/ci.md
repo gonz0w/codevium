@@ -343,3 +343,20 @@ Stop on refusal, partial removal or an unexpected writer. Preserve the
 ledger and all holds. Never edit the ledger or switch homes to avoid
 a refusal. Keep the compatible runner when rolling back other changes.
 Retired log detail cannot be restored from a digest.
+
+### Recover a changed filesystem device number
+
+If a remount changes the device number, ordinary runs still stop. Confirm
+the original volume, account, path, suite and prior evidence independently.
+Stop admissions for that group. With owner approval, preview one group with
+`python3 -B tools/recover_log_device.py SUITE OLD_DEVICE CURRENT_DEVICE`.
+Compare the ledger digest, report and hold inventory with prior records.
+Only for a verified device-only change, repeat with `--apply PLAN` using
+the exact preview token. Keep both receipts and check the result with
+`tools/retention.py inspect`. Each account needs its own verification.
+
+The command takes the normal directory lock and checks the policy, group,
+inodes, log sizes and hashes. It changes only the directory and live log
+device numbers and the ledger checksum. It never retires a log or releases
+a hold. A matching inode alone cannot prove volume continuity. Stop on an
+unknown volume, a copied store, a stale plan or any other discrepancy.

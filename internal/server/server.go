@@ -379,6 +379,11 @@ func (s *Server) contentTransaction(ctx context.Context, tx pgx.Tx, state sessio
 	var length int64
 	e := tx.QueryRow(ctx, "SELECT byte_length FROM codevium.blobs WHERE project_id=$1 AND id=$2", project, id).Scan(&length)
 	if errors.Is(e, pgx.ErrNoRows) {
+		// Absence is also a lookup result. The query may have waited past
+		// the client chain or charter deadline after authentication.
+		if e = currentReceiptCharter(ctx, tx, state); e != nil {
+			return nil, "", e
+		}
 		return nil, "", fault(404, "not-found")
 	}
 	if e != nil {
