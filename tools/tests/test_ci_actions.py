@@ -253,18 +253,53 @@ class SourceRunnerSelection(unittest.TestCase):
                 self.assertEqual(result.returncode == 0, ACTIONS.TITLE.fullmatch(title) is not None)
                 self.assertEqual(result.stdout, b"")
 
+    def test_isolated_transition_uses_existing_verifier_only_for_177(self):
+        import yaml
+        workflow = yaml.safe_load((ROOT / ".github/workflows/repository.yml").read_text())
+        job = workflow['jobs']['hygiene']
+        step = next(s for s in job['steps'] if s['name'] == 'Execute source checks and truthful route acceptance')
+        self.assertEqual(step['env']['TRANSITION'],
+                         "${{ env.C01_ISOLATED == 'true' && github.event.pull_request.number == 177 }}")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tool = root / '.tools/venv/bin/python3'
+            tool.parent.mkdir(parents=True)
+            tool.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\nexit 9\n')
+            tool.chmod(0o700)
+            for flag, mode in [('true', 'bootstrap'), ('false', 'standing'), ('', 'standing')]:
+                result = subprocess.run(['bash', '-eo', 'pipefail', '-c', step['run']], cwd=root,
+                                        env={'TRANSITION': flag, 'PATH': os.defpath, 'RUNNER_TOOL_CACHE': tmp},
+                                        capture_output=True, text=True, timeout=5)
+                self.assertEqual(result.returncode, 9)
+                self.assertEqual(result.stdout.splitlines(), ['tools/ci_actions.py', '--mode', mode,
+                                                               '--dossier', tmp + '/codevium/c01/admission.json'])
+
     def test_product_route_keeps_both_executors_disjoint(self):
         import yaml
         workflow = yaml.safe_load((ROOT / ".github/workflows/repository.yml").read_text())
         select = "github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'codevium-product')"
         self.assertEqual(workflow["env"]["PRODUCT_ROUTE"], "${{ " + select + " }}")
-        dynamic = "${{ " + select + " && 'codevium-product' || 'codevium-c01-source' }}"
+        isolated = (
+            "github.event_name == 'pull_request' && github.repository_id == '1419631179' && "
+            "github.repository_owner_id == '15675079' && github.event.pull_request.head.repo.id == 1419631179 && "
+            "github.event.pull_request.user.id == 15675079 && github.base_ref == 'main' && "
+            "github.run_attempt == 1 && !contains(github.event.pull_request.labels.*.name, 'codevium-product') && "
+            "((github.event.pull_request.number == 177 && "
+            "github.event.pull_request.base.sha == '2bea91846af48a1f25ab6ca02c5dd6bc1a8cd61e') || "
+            "github.event.pull_request.number == 172) && "
+            "vars.CODEVIUM_C01_TARGET == format('pr-{0}-{1}-{2}', github.event.pull_request.number, "
+            "github.event.pull_request.base.sha, github.event.pull_request.head.sha)"
+        )
+        self.assertEqual(' '.join(workflow['env']['C01_ISOLATED'].split()), "${{ " + isolated + " }}")
+        prefix = "${{ " + isolated + " && 'codevium-c01-isolated' || "
+        source = prefix + "'codevium-c01-source' }}"
+        dynamic = prefix + select + " && 'codevium-product' || 'codevium-c01-source' }}"
         jobs = workflow["jobs"]
         self.assertEqual(set(jobs), {"hygiene", "pr-title", "dco", "c01-bootstrap"})
         for name, job in jobs.items():
             with self.subTest(job=name):
-                selector = 'codevium-c01-source' if name == 'c01-bootstrap' else dynamic
-                self.assertEqual(job['runs-on'], ['self-hosted', 'macOS', 'ARM64', selector])
+                selector = source if name == 'c01-bootstrap' else dynamic
+                self.assertEqual([' '.join(x.split()) for x in job['runs-on']], ['self-hosted', 'macOS', 'ARM64', selector])
         checks = {s['name']: s for s in jobs['hygiene']['steps']}
         self.assertEqual(checks['Execute source checks and truthful route acceptance']['if'], "env.PRODUCT_ROUTE != 'true'")
         product = checks['Run admitted full product verification']
