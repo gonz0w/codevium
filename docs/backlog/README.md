@@ -145,6 +145,28 @@ maps to [N03 #155](https://github.com/gonz0w/codevium/issues/155) under N01.
 reviewed local Go revision. G02 still owns release custody. The local profile
 does not qualify N02 or change the production queue.
 
+## Application lifecycle studies
+
+Carry the [operating model](../architecture/infrastructure.md#operating-a-delivered-application)
+into milestone design review. These planning requests leave the canonical
+contracts and current execution order unchanged.
+
+- **M4** — I01 [#34](https://github.com/gonz0w/codevium/issues/34) and D01
+  [#21](https://github.com/gonz0w/codevium/issues/21) should trace two releases
+  of one revision through resource replacement and rollback. Compare A09
+  [behavior evidence](https://github.com/gonz0w/codevium/issues/91) with
+  delivery receipts. Exercise lost replies and missing markers.
+- **M5** — For O01 [#22](https://github.com/gonz0w/codevium/issues/22),
+  extend [regression](https://github.com/gonz0w/codevium/issues/92) and
+  [overlap](https://github.com/gonz0w/codevium/issues/93) studies with missed
+  incident revisions and restart after dispatch. Drop the final hint on
+  an idle connection and crash after checkpointing before dispatch. Verify
+  bounded catch-up and recovery of the pending work. Reconcile the
+  [policy exercise](https://github.com/gonz0w/codevium/issues/175) and
+  [optimization study](https://github.com/gonz0w/codevium/issues/174)
+  with the canonical backlog before admission. Require one investigation
+  per eligible transition, no unauthorized effects and a no-change baseline.
+
 ## Suite service reuse
 
 At milestone entry, check existing Suite services and planned capabilities before

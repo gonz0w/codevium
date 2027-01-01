@@ -1,0 +1,56 @@
+name: Canonical source audit
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+    name: Signed integration evidence
+    if: vars.CODEVIUM_HOSTED_SOURCE == 'v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Match the signed squash to one PR and its real checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          python3 -I - <<'PY'
+          import json
+          import os
+          import subprocess
+
+          repo = os.environ['GITHUB_REPOSITORY']
+          sha = os.environ['GITHUB_SHA']
+
+          def get(path):
+              return json.loads(subprocess.check_output(['gh', 'api', f'repos/{repo}/{path}'], timeout=20))
+
+          commit = get(f'commits/{sha}')
+          if not commit['commit']['verification']['verified'] or [
+              p['sha'] for p in commit['parents']
+          ] != [os.environ['BEFORE']]:
+              raise SystemExit('Expected one signed linear integration')
+          pr, = [p for p in get(f'commits/{sha}/pulls') if p['merged_at']
+                 and p['merge_commit_sha'] == sha and p['base']['ref'] == 'main']
+          head = pr['head']['sha']
+          if get(f'commits/{head}')['commit']['tree'] != commit['commit']['tree']:
+              raise SystemExit('Integrated tree differs from reviewed head')
+          checks = get(f'commits/{head}/check-runs?per_page=100')
+          if len(checks['check_runs']) != checks['total_count']:
+              raise SystemExit('Incomplete checks')
+          for name in ('repo-hygiene', 'pr-title', 'dco'):
+              check, = [c for c in checks['check_runs'] if c['name'] == name and c['app']['id'] == 15368]
+              if check['conclusion'] != 'success':
+                  raise SystemExit(f'Unsuccessful {name}')
+              print(name, check['id'])
+          print('Signed integration', sha, 'PR', pr['number'], 'head', head, 'Native qualification not assessed')
+          PY
