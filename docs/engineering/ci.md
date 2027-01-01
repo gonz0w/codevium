@@ -26,6 +26,11 @@ existing runner selection, evidence or required checks.
 
 ## Active gates
 
+The [one-time isolated route](ci-activation.md#isolated-runs-for-the-title-fix-and-agent-documentation)
+uses an independently admitted bootstrap for #177 and ordinary source checks
+for #172. Existing source and product selectors remain the defaults.
+
+
 The [product route](local-product-ci.md) supplies all three required checks
 for reviewed, labeled product PRs. Its dedicated runner verifies the bound
 merge with the full verifier. The following describes the source route.
@@ -360,3 +365,10 @@ inodes, log sizes and hashes. It changes only the directory and live log
 device numbers and the ledger checksum. It never retires a log or releases
 a hold. A matching inode alone cannot prove volume continuity. Stop on an
 unknown volume, a copied store, a stale plan or any other discrepancy.
+
+## Hosted source proposal
+
+See the [inactive hosted profile](ci-activation.md#proposed-standing-hosted-profile)
+for the separate standing activation decision, independent reviewer command,
+cold-tool acceptance and rollback. Local source remains the default until
+that decision. Product and native authority are unchanged.

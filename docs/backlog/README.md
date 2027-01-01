@@ -176,3 +176,12 @@ all native gates.
 
 - [#34](https://github.com/gonz0w/codevium/issues/34) Prefer existing provider capabilities before adding infrastructure controllers. Codevium owns service intent, approvals and receipts. Aervium owns delegated stack children. Reconcile lost results without creating a second writer.
 - [#21](https://github.com/gonz0w/codevium/issues/21) Use qualified Aervium (FWS) APIs for the first cloud adapter. Prefer Forge for isolated work and Horvium for protected exports when admitted. Preserve provider neutrality and independent recovery. No direct edits to delegated resources or custom AWS client requirement.
+
+## Optional agent tools
+
+At B02 review the [MCP adapter boundary](../architecture/baseline.md#optional-mcp-adapter)
+against the direct API. Compare a scoped read and receipt lookup from two
+clients across reconnect, revocation and wrong-project access. At I01/D01
+consider a typed preview only after the underlying operation is qualified.
+Prove stale intent cannot publish or initiate delivery. Separate admission
+is required for effects. This study adds no milestone dependency. A2A is deferred.

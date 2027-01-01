@@ -239,18 +239,74 @@ class SourceRunnerSelection(unittest.TestCase):
     source_labels = {"self-hosted", "macos", "arm64", "codevium-c01-source"}
     native_labels = {"self-hosted", "macos", "arm64", "codevium-local"}
 
+    def test_title_step_matches_adapter_without_early_pipe_close(self):
+        import yaml
+        workflow = yaml.safe_load((ROOT / ".github/workflows/repository.yml").read_text())
+        steps = workflow["jobs"]["pr-title"]["steps"]
+        script = next(step["run"] for step in steps if step["name"] == "Validate title")
+        for title in ("docs: add a guide", "fix(ci)!: consume input", "test: " + "a" * 100,
+                      "test: " + "b" * 101, "docs: ab", "bad title", ""):
+            with self.subTest(title=title):
+                result = subprocess.run(["bash", "-eo", "pipefail", "-c", script],
+                                        env={"PATH": os.defpath, "PR_TITLE": title},
+                                        capture_output=True, timeout=5)
+                self.assertEqual(result.returncode == 0, ACTIONS.TITLE.fullmatch(title) is not None)
+                self.assertEqual(result.stdout, b"")
+
+    def test_isolated_transition_uses_existing_verifier_only_for_177(self):
+        import yaml
+        workflow = yaml.safe_load((ROOT / ".github/workflows/repository.yml").read_text())
+        job = workflow['jobs']['hygiene']
+        step = next(s for s in job['steps'] if s['name'] == 'Execute source checks and truthful route acceptance')
+        self.assertEqual(step['env']['TRANSITION'],
+                         "${{ env.C01_ISOLATED == 'true' && github.event.pull_request.number == 177 }}")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tool = root / '.tools/venv/bin/python3'
+            tool.parent.mkdir(parents=True)
+            tool.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\nexit 9\n')
+            tool.chmod(0o700)
+            for flag, mode in [('true', 'bootstrap'), ('false', 'standing'), ('', 'standing')]:
+                result = subprocess.run(['bash', '-eo', 'pipefail', '-c', step['run']], cwd=root,
+                                        env={'TRANSITION': flag, 'PATH': os.defpath, 'RUNNER_TOOL_CACHE': tmp},
+                                        capture_output=True, text=True, timeout=5)
+                self.assertEqual(result.returncode, 9)
+                self.assertEqual(result.stdout.splitlines(), ['tools/ci_actions.py', '--mode', mode,
+                                                               '--dossier', tmp + '/codevium/c01/admission.json'])
+
     def test_product_route_keeps_both_executors_disjoint(self):
         import yaml
         workflow = yaml.safe_load((ROOT / ".github/workflows/repository.yml").read_text())
         select = "github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'codevium-product')"
         self.assertEqual(workflow["env"]["PRODUCT_ROUTE"], "${{ " + select + " }}")
-        dynamic = "${{ " + select + " && 'codevium-product' || 'codevium-c01-source' }}"
+        isolated = (
+            "github.event_name == 'pull_request' && github.repository_id == '1419631179' && "
+            "github.repository_owner_id == '15675079' && github.event.pull_request.head.repo.id == 1419631179 && "
+            "github.event.pull_request.user.id == 15675079 && github.base_ref == 'main' && "
+            "github.run_attempt == 1 && !contains(github.event.pull_request.labels.*.name, 'codevium-product') && "
+            "((github.event.pull_request.number == 177 && "
+            "github.event.pull_request.base.sha == '2bea91846af48a1f25ab6ca02c5dd6bc1a8cd61e') || "
+            "github.event.pull_request.number == 172) && "
+            "vars.CODEVIUM_C01_TARGET == format('pr-{0}-{1}-{2}', github.event.pull_request.number, "
+            "github.event.pull_request.base.sha, github.event.pull_request.head.sha)"
+        )
+        self.assertEqual(' '.join(workflow['env']['C01_ISOLATED'].split()), "${{ " + isolated + " }}")
+        prefix = "${{ " + isolated + " && 'codevium-c01-isolated' || "
+        source = prefix + "'codevium-c01-source' }}"
+        dynamic = prefix + select + " && 'codevium-product' || 'codevium-c01-source' }}"
         jobs = workflow["jobs"]
         self.assertEqual(set(jobs), {"hygiene", "pr-title", "dco", "c01-bootstrap"})
         for name, job in jobs.items():
             with self.subTest(job=name):
-                selector = 'codevium-c01-source' if name == 'c01-bootstrap' else dynamic
-                self.assertEqual(job['runs-on'], ['self-hosted', 'macOS', 'ARM64', selector])
+                if name == 'c01-bootstrap':
+                    self.assertEqual([' '.join(x.split()) for x in job['runs-on']],
+                                     ['self-hosted', 'macOS', 'ARM64', source])
+                else:
+                    hosted = "(vars.CODEVIUM_HOSTED_SOURCE == 'v1' || (github.event.pull_request.number == 179 && github.run_attempt == 1 && github.event.pull_request.base.sha == '997846fd5c5f165b3674f63453150bafcb28db4a' && startsWith(vars.CODEVIUM_HOSTED_SOURCE, format('179-{0}-{1}-', github.event.pull_request.base.sha, github.event.pull_request.head.sha)))) && github.event_name == 'pull_request' && vars.CODEVIUM_C01_TARGET == '' && !contains(github.event.pull_request.labels.*.name, 'codevium-product')"
+                    self.assertEqual(' '.join(workflow['env']['HOSTED_SOURCE'].split()), '${{ ' + hosted + ' }}')
+                    expected = ("${{ fromJSON( " + hosted + ' && \'["macos-15"]\' || format(\'["self-hosted","macOS","ARM64","{0}"]\', '
+                                + dynamic[4:-3] + ") ) }}")
+                    self.assertEqual(' '.join(job['runs-on'].split()), expected)
         checks = {s['name']: s for s in jobs['hygiene']['steps']}
         self.assertEqual(checks['Execute source checks and truthful route acceptance']['if'], "env.PRODUCT_ROUTE != 'true'")
         product = checks['Run admitted full product verification']

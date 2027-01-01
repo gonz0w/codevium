@@ -112,3 +112,19 @@ is implemented for configured synthetic adapters by
 incarnation/worker fences and orphan blocking. Unconfigured/unreconciled provider
 state remains fail-closed; source proposals cannot self-accept or execute. K04
 must govern accepted artifacts before normal delivery can start.
+
+## Optional MCP adapter
+
+The [agent work design](https://github.com/gonz0w/codevium/issues/8) keeps
+Codevium authoritative across client replacement. A future Model Context
+Protocol (MCP) adapter may expose a reviewed subset of authenticated public
+operations. Start with reading an assigned revision and looking up a receipt.
+A new session must recover the same authorized state without a chat transcript.
+
+Map each tool to a versioned input and output schema and a specific permission.
+Recheck project membership, assignment and current authority on each call.
+Do not forward client tokens to workers or expose an Admin API through discovery.
+Treat previews as proposals. Any later publication requires the same lease,
+revision, idempotency and independent acceptance checks as a direct client.
+Reconcile an interrupted submission by receipt before any retry. Keep the
+direct client usable with MCP disabled. Agent2Agent (A2A) is deferred.
