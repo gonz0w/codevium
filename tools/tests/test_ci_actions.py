@@ -298,8 +298,15 @@ class SourceRunnerSelection(unittest.TestCase):
         self.assertEqual(set(jobs), {"hygiene", "pr-title", "dco", "c01-bootstrap"})
         for name, job in jobs.items():
             with self.subTest(job=name):
-                selector = source if name == 'c01-bootstrap' else dynamic
-                self.assertEqual([' '.join(x.split()) for x in job['runs-on']], ['self-hosted', 'macOS', 'ARM64', selector])
+                if name == 'c01-bootstrap':
+                    self.assertEqual([' '.join(x.split()) for x in job['runs-on']],
+                                     ['self-hosted', 'macOS', 'ARM64', source])
+                else:
+                    hosted = "vars.CODEVIUM_HOSTED_SOURCE == 'v1' && github.event_name == 'pull_request' && vars.CODEVIUM_C01_TARGET == '' && !contains(github.event.pull_request.labels.*.name, 'codevium-product')"
+                    self.assertEqual(' '.join(workflow['env']['HOSTED_SOURCE'].split()), '${{ ' + hosted + ' }}')
+                    expected = ("${{ fromJSON( " + hosted + ' && \'["macos-15"]\' || format(\'["self-hosted","macOS","ARM64","{0}"]\', '
+                                + dynamic[4:-3] + ") ) }}")
+                    self.assertEqual(' '.join(job['runs-on'].split()), expected)
         checks = {s['name']: s for s in jobs['hygiene']['steps']}
         self.assertEqual(checks['Execute source checks and truthful route acceptance']['if'], "env.PRODUCT_ROUTE != 'true'")
         product = checks['Run admitted full product verification']

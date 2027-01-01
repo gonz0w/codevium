@@ -2,6 +2,7 @@ name: Repository foundation
 
 on:
   pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:
@@ -15,16 +16,12 @@ permissions:
   contents: read
 
 concurrency:
-  # Keep these two merge pushes separate from any pending main run.
-  group: >-
-    foundation-${{ github.workflow }}-${{ github.ref }}${{
-      github.event_name == 'push' &&
-      (contains(github.event.head_commit.message, ' (#177)') ||
-       contains(github.event.head_commit.message, ' (#172)')) &&
-      format('-isolated-{0}', github.run_id) || '' }}
-  cancel-in-progress: true
+  group: foundation-v2-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 env:
+  HOSTED_SOURCE: >-
+    ${{ vars.CODEVIUM_HOSTED_SOURCE == 'v1' && github.event_name == 'pull_request' && vars.CODEVIUM_C01_TARGET == '' && !contains(github.event.pull_request.labels.*.name, 'codevium-product') }}
   C01_ISOLATED: >-
     ${{ github.event_name == 'pull_request' && github.repository_id == '1419631179' &&
         github.repository_owner_id == '15675079' && github.event.pull_request.head.repo.id == 1419631179 &&
@@ -40,12 +37,11 @@ env:
 jobs:
   hygiene:
     name: ${{ github.event_name == 'workflow_dispatch' && inputs.observer_diagnostics && 'observer-diagnostics' || 'repo-hygiene' }}
-    runs-on:
-      - self-hosted
-      - macOS
-      - ARM64
-      - >-
-        ${{ github.event_name == 'pull_request' && github.repository_id == '1419631179' &&
+    runs-on: >-
+      ${{ fromJSON(
+        vars.CODEVIUM_HOSTED_SOURCE == 'v1' && github.event_name == 'pull_request' && vars.CODEVIUM_C01_TARGET == '' && !contains(github.event.pull_request.labels.*.name, 'codevium-product') && '["macos-15"]' ||
+        format('["self-hosted","macOS","ARM64","{0}"]',
+          github.event_name == 'pull_request' && github.repository_id == '1419631179' &&
             github.repository_owner_id == '15675079' && github.event.pull_request.head.repo.id == 1419631179 &&
             github.event.pull_request.user.id == 15675079 && github.base_ref == 'main' &&
             github.run_attempt == 1 && !contains(github.event.pull_request.labels.*.name, 'codevium-product') &&
@@ -55,11 +51,14 @@ jobs:
             vars.CODEVIUM_C01_TARGET == format('pr-{0}-{1}-{2}', github.event.pull_request.number,
             github.event.pull_request.base.sha, github.event.pull_request.head.sha) &&
             'codevium-c01-isolated' ||
-            github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'codevium-product') && 'codevium-product' || 'codevium-c01-source' }}
+            github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'codevium-product') && 'codevium-product' || 'codevium-c01-source')
+      ) }}
     permissions:
       contents: read
       pull-requests: read
-    timeout-minutes: 45
+    if: github.event_name != 'push' || vars.CODEVIUM_HOSTED_SOURCE != 'v1'
+    timeout-minutes: >-
+      ${{ vars.CODEVIUM_HOSTED_SOURCE == 'v1' && github.event_name == 'pull_request' && vars.CODEVIUM_C01_TARGET == '' && !contains(github.event.pull_request.labels.*.name, 'codevium-product') && 20 || 45 }}
     steps:
       - name: Require trusted maintainer candidate
         env:
@@ -75,6 +74,29 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Check protected verifier inputs before hosted imports
+        if: env.HOSTED_SOURCE == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -eu
+          test "$(git rev-parse refs/remotes/origin/main)" = "$BASE_SHA"
+          git diff --exit-code --no-ext-diff --no-textconv "$BASE_SHA" HEAD -- \
+            .github .githooks tools Makefile .python-version .gitleaks.toml .ci/source-policy.json
+      - name: Select pinned hosted Python
+        if: env.HOSTED_SOURCE == 'true'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14.7'
+          architecture: arm64
+          check-latest: false
+      - name: Verify signed source approval
+        if: env.HOSTED_SOURCE == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEW_KEY: ${{ vars.CODEVIUM_C01_REVIEW_KEY }}
+          EXECUTOR_TYPE: ${{ runner.environment }}
+        run: python3 -I -B tools/ci-hosted.py
       - name: Verify independently admitted source before helpers
         if: env.PRODUCT_ROUTE != 'true'
         run: |
@@ -116,8 +138,16 @@ jobs:
           if unknown:
               raise SystemExit('Untracked checkout input is not admitted.')
           PY
+      - name: Prepare cold source tools
+        if: env.HOSTED_SOURCE == 'true'
+        timeout-minutes: 5
+        run: |
+          set -eu
+          test ! -e .tools
+          python3 -I -B tools/bootstrap-tools.py
+          python3 -I -c 'import shutil, sys; free = shutil.disk_usage(".").free; print("hosted_free_bytes_after_setup", free); sys.exit(free < 2000000000)'
       - name: Attach scoped local tool cache
-        if: env.PRODUCT_ROUTE != 'true'
+        if: env.PRODUCT_ROUTE != 'true' && env.HOSTED_SOURCE != 'true'
         run: python3 tools/ci-cache.py
       - name: Execute source checks and truthful route acceptance
         if: env.PRODUCT_ROUTE != 'true'
@@ -155,12 +185,11 @@ jobs:
   pr-title:
     name: pr-title
     if: github.event_name == 'pull_request'
-    runs-on:
-      - self-hosted
-      - macOS
-      - ARM64
-      - >-
-        ${{ github.event_name == 'pull_request' && github.repository_id == '1419631179' &&
+    runs-on: >-
+      ${{ fromJSON(
+        vars.CODEVIUM_HOSTED_SOURCE == 'v1' && github.event_name == 'pull_request' && vars.CODEVIUM_C01_TARGET == '' && !contains(github.event.pull_request.labels.*.name, 'codevium-product') && '["macos-15"]' ||
+        format('["self-hosted","macOS","ARM64","{0}"]',
+          github.event_name == 'pull_request' && github.repository_id == '1419631179' &&
             github.repository_owner_id == '15675079' && github.event.pull_request.head.repo.id == 1419631179 &&
             github.event.pull_request.user.id == 15675079 && github.base_ref == 'main' &&
             github.run_attempt == 1 && !contains(github.event.pull_request.labels.*.name, 'codevium-product') &&
@@ -170,7 +199,8 @@ jobs:
             vars.CODEVIUM_C01_TARGET == format('pr-{0}-{1}-{2}', github.event.pull_request.number,
             github.event.pull_request.base.sha, github.event.pull_request.head.sha) &&
             'codevium-c01-isolated' ||
-            github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'codevium-product') && 'codevium-product' || 'codevium-c01-source' }}
+            github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'codevium-product') && 'codevium-product' || 'codevium-c01-source')
+      ) }}
     timeout-minutes: 5
     steps:
       - name: Require trusted maintainer candidate
@@ -186,12 +216,11 @@ jobs:
   dco:
     name: dco
     if: github.event_name == 'pull_request'
-    runs-on:
-      - self-hosted
-      - macOS
-      - ARM64
-      - >-
-        ${{ github.event_name == 'pull_request' && github.repository_id == '1419631179' &&
+    runs-on: >-
+      ${{ fromJSON(
+        vars.CODEVIUM_HOSTED_SOURCE == 'v1' && github.event_name == 'pull_request' && vars.CODEVIUM_C01_TARGET == '' && !contains(github.event.pull_request.labels.*.name, 'codevium-product') && '["macos-15"]' ||
+        format('["self-hosted","macOS","ARM64","{0}"]',
+          github.event_name == 'pull_request' && github.repository_id == '1419631179' &&
             github.repository_owner_id == '15675079' && github.event.pull_request.head.repo.id == 1419631179 &&
             github.event.pull_request.user.id == 15675079 && github.base_ref == 'main' &&
             github.run_attempt == 1 && !contains(github.event.pull_request.labels.*.name, 'codevium-product') &&
@@ -201,7 +230,8 @@ jobs:
             vars.CODEVIUM_C01_TARGET == format('pr-{0}-{1}-{2}', github.event.pull_request.number,
             github.event.pull_request.base.sha, github.event.pull_request.head.sha) &&
             'codevium-c01-isolated' ||
-            github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'codevium-product') && 'codevium-product' || 'codevium-c01-source' }}
+            github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'codevium-product') && 'codevium-product' || 'codevium-c01-source')
+      ) }}
     timeout-minutes: 5
     steps:
       - name: Require trusted maintainer candidate
@@ -215,8 +245,20 @@ jobs:
           path: ${{ env.PRODUCT_ROUTE == 'true' && format('product-dco-{0}', github.run_id) || '.' }}
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha }}
+      - name: Read the protected DCO checker for hosted source
+        if: env.HOSTED_SOURCE == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          test "$(git rev-parse refs/remotes/origin/main)" = "$BASE_SHA"
+          git merge-base --is-ancestor "$BASE_SHA" "$HEAD_SHA"
+          git show "$BASE_SHA:tools/check-dco.py" > "$RUNNER_TEMP/hosted-dco.py"
+          python3 -I "$RUNNER_TEMP/hosted-dco.py" "$BASE_SHA" "$HEAD_SHA"
       - name: Verify independently admitted source before helpers
-        if: env.PRODUCT_ROUTE != 'true'
+        if: env.PRODUCT_ROUTE != 'true' && env.HOSTED_SOURCE != 'true'
         run: |
           python3 - <<'PY'
           import json, os, re, stat, subprocess
@@ -257,7 +299,7 @@ jobs:
               raise SystemExit('Untracked checkout input is not admitted.')
           PY
       - name: Verify author sign-offs
-        if: env.PRODUCT_ROUTE != 'true'
+        if: env.PRODUCT_ROUTE != 'true' && env.HOSTED_SOURCE != 'true'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -277,7 +319,7 @@ jobs:
 
   c01-bootstrap:
     name: c01-bootstrap-source
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && vars.CODEVIUM_HOSTED_SOURCE != 'v1'
     runs-on:
       - self-hosted
       - macOS
