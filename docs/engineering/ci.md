@@ -26,6 +26,11 @@ existing runner selection, evidence or required checks.
 
 ## Active gates
 
+The [one-time isolated route](ci-activation.md#isolated-runs-for-the-title-fix-and-agent-documentation)
+uses an independently admitted bootstrap for #177 and ordinary source checks
+for #172. Existing source and product selectors remain the defaults.
+
+
 The [product route](local-product-ci.md) supplies all three required checks
 for reviewed, labeled product PRs. Its dedicated runner verifies the bound
 merge with the full verifier. The following describes the source route.

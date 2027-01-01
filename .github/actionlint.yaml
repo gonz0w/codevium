@@ -2,4 +2,5 @@ self-hosted-runner:
   labels:
     - codevium-local
     - codevium-c01-source
+    - codevium-c01-isolated
     - codevium-product
