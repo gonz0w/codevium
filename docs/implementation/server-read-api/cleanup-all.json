@@ -802,5 +802,11 @@
     "container_absent": true,
     "volume_absent": true,
     "private_directory_absent": true
+  },
+  {
+    "run": "6fed0d2e92254517bce03766d80f6622",
+    "container_absent": true,
+    "volume_absent": true,
+    "private_directory_absent": true
   }
 ]

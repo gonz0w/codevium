@@ -198,15 +198,21 @@ func heartbeatContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, agen
 	aReply := expect(agent, first, a, waiting, 200)
 	checkCommit(a, 7, aReply)
 	snapshot := replayState(t, ctx, admin)
-	for _, address := range []string{first, second} {
-		for i, project := range []string{a, b} {
-			reply := [2]uploadResult{aReply, bReply}[i]
-			lookup(address, project, reply.body)
-			if !exactReplay(sendCommand(agent, address, project, waiting), inc, reply.body) {
-				t.Fatal("same-key heartbeat replay crossed project boundary", project)
-			}
+	checkReceipt := func(address, project string, body []byte) {
+		t.Helper()
+		lookup(address, project, body)
+		if !exactReplay(sendCommand(agent, address, project, waiting), inc, body) {
+			t.Fatal("same-key heartbeat replay crossed project boundary", project)
 		}
 	}
+	checkBoth := func() {
+		t.Helper()
+		for _, address := range []string{first, second} {
+			checkReceipt(address, a, aReply.body)
+			checkReceipt(address, b, bReply.body)
+		}
+	}
+	checkBoth()
 	if len(snapshot) != 34 || !maps.Equal(snapshot, replayState(t, ctx, admin)) {
 		t.Fatal("same-key heartbeat replay changed application state")
 	}
@@ -299,8 +305,18 @@ func heartbeatContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, agen
 	newRequest.ExpiresUnix = time.Now().Add(40 * time.Second).Unix()
 	expect(agent, second, a, newRequest, 409)
 	sql(`UPDATE codevium.server_meta SET resource_incarnation=$1`, inc)
-	// Current action revocation also denies the stored historical receipt.
+	// Revoke only A's heartbeat action. Both projects still have a committed
+	// receipt for the same actor and key, distinguishable by task version.
+	beforeRevocation := replayState(t, ctx, admin)
 	sql(`UPDATE codevium.memberships SET actions=$1 WHERE project_id=$2 AND principal_id=$3`, []string{"content:read", "content:write", "project:discover"}, a, actor)
+	revoked := replayState(t, ctx, admin)
+	for _, address := range []string{first, second} {
+		if !scopeDenied(waitRead(agent, address+"/v1/projects/"+a+"/receipts/"+waiting.RequestID)) ||
+			!scopeDenied(sendCommand(agent, address, a, waiting)) {
+			t.Fatal("revoked same-key heartbeat must return exact scope denial")
+		}
+		checkReceipt(address, b, bReply.body)
+	}
 	expect(agent, second, a, lost, 403)
 	r, e := agent.Get(second + "/v1/projects/" + a + "/receipts/" + lost.RequestID)
 	if e != nil {
@@ -310,6 +326,14 @@ func heartbeatContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, agen
 	if r.StatusCode != 403 {
 		t.Fatal("revoked heartbeat receipt exposed")
 	}
+	if len(revoked) != 34 || !maps.Equal(revoked, replayState(t, ctx, admin)) {
+		t.Fatal("heartbeat probes changed state during revocation")
+	}
 	sql(`UPDATE codevium.memberships SET actions=$1 WHERE project_id=$2 AND principal_id=$3`, []string{"content:read", "content:write", "heartbeat", "project:discover"}, a, actor)
+	checkBoth()
+	if len(beforeRevocation) != 34 || !maps.Equal(beforeRevocation, replayState(t, ctx, admin)) {
+		t.Fatal("heartbeat state differs after restoring authority")
+	}
+	t.Log("same-key heartbeat revocation: A denied lookups 2, denied replays 2, B exact lookups 2, exact replays 2, restored lookups 4, restored replays 4, matched tables 34 in both phases")
 	t.Log("heartbeat oracle: DB-time lease/deadline, exact duplicate/replay, unchanged version/checkpoint, stale owner/lock-wait expiry, independent project, current authority and lost-COMMIT recovery passed")
 }

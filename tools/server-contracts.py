@@ -483,6 +483,11 @@ def require_test_pass(stdout, test, *, scheduled=True):
             r'distinct commits 2, lookups 6, exact replays 4, matched tables 34$', stdout, re.MULTILINE)
         if stdout.count('same-key heartbeat:') != 1 or len(heartbeat) != 1 or int(heartbeat[0]) > 1_000_000_000:
             raise ValueError('missing or inconsistent same-key heartbeat proof')
+        marker = 'same-key heartbeat revocation:'
+        proof = (marker + ' A denied lookups 2, denied replays 2, B exact lookups 2, exact replays 2, '
+                 'restored lookups 4, restored replays 4, matched tables 34 in both phases')
+        if stdout.count(marker) != 1 or not any(line.endswith(proof) for line in stdout.splitlines()):
+            raise ValueError('missing or inconsistent same-key heartbeat revocation proof')
     if test in ('TestPostgresSaturationAPI', 'TestPostgresLoadRecoveryAPI'):
         saturation_resources(stdout)
         for marker in ('overflow 3400 rejected HTTP 429 queue-full zero effects',
