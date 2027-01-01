@@ -159,7 +159,9 @@ contracts and current execution order unchanged.
 - **M5** — For O01 [#22](https://github.com/gonz0w/codevium/issues/22),
   extend [regression](https://github.com/gonz0w/codevium/issues/92) and
   [overlap](https://github.com/gonz0w/codevium/issues/93) studies with missed
-  incident revisions and restart after dispatch. Reconcile the
+  incident revisions and restart after dispatch. Drop the final hint on
+  an idle connection and crash after checkpointing before dispatch. Verify
+  bounded catch-up and recovery of the pending work. Reconcile the
   [policy exercise](https://github.com/gonz0w/codevium/issues/175) and
   [optimization study](https://github.com/gonz0w/codevium/issues/174)
   with the canonical backlog before admission. Require one investigation

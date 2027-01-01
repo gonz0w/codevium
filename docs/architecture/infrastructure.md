@@ -92,12 +92,15 @@ the phase, occurrence time and receipt reference when available. Keep the
 observed outcome separate from intended state. If delivery of a marker fails,
 allow authorized readers to catch up from retained history.
 
-Treat incident notifications as hints. Fetch current authorized evidence by
-issuer, tenant, incident ID and revision. Link the affected deployment
-candidates without assuming causality. Persist a unique investigation key
-for each eligible transition before advancing the reader checkpoint. On
-restart reconcile existing work. Recover an expired cursor with a scoped
-snapshot and subsequent changes, preserving any missing interval.
+Treat incident notifications as hints. On reconnect and at bounded intervals
+even when idle, compare the authorized cursor with the owner's watermark.
+Fetch missing revisions by issuer, tenant, incident ID and revision. Link
+the affected deployment candidates without assuming causality. For each
+eligible transition persist a unique scoped investigation key together with
+recoverable pending work or its completed result before or atomically with
+advancing the cursor. On restart reconcile that work before dispatch. Recover
+an expired cursor with a scoped snapshot and subsequent changes, preserving
+any missing interval.
 
 An agent can investigate within its read grant. Before applying a proposal,
 check the current policy generation, environment, allowed operation, target
