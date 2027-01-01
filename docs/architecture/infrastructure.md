@@ -74,3 +74,42 @@ operations are available. A tested operation matrix controls claims.
 Common services should have concise declarations, while the underlying plan
 remains inspectable by agents and operators. Declaration syntax is selected only
 after comparing typed data, a constrained language, and SDK approaches.
+
+## Operating a delivered application
+
+[Design scope #173](https://github.com/gonz0w/codevium/issues/173) extends
+the service graph for future delivery and maintenance. It introduces no
+required monitoring product or live provider capability.
+
+Bind stable application, environment and component identities to the
+authenticated tenant and project. Keep immutable revision, artifact digest,
+deployment, attempt and time-bounded resource bindings distinct. A retry
+reconciles its original operation. A rollback is a new deployment. Preserve
+an uncertain result until the provider confirms it.
+
+Publish a scoped deployment reference from durable delivery history. Include
+the phase, occurrence time and receipt reference when available. Keep the
+observed outcome separate from intended state. If delivery of a marker fails,
+allow authorized readers to catch up from retained history.
+
+Treat incident notifications as hints. Fetch current authorized evidence by
+issuer, tenant, incident ID and revision. Link the affected deployment
+candidates without assuming causality. Persist a unique investigation key
+for each eligible transition before advancing the reader checkpoint. On
+restart reconcile existing work. Recover an expired cursor with a scoped
+snapshot and subsequent changes, preserving any missing interval.
+
+An agent can investigate within its read grant. Before applying a proposal,
+check the current policy generation, environment, allowed operation, target
+revision, lease, concurrency, spend and rollback limits. Routine changes may
+proceed under standing authority. Escalate uncovered actions and refuse
+revoked grants. Keep resource controllers responsible for runtime scaling.
+Use provider APIs to change authorized limits without taking over delegated
+resources. Reconcile unknown effects before retry or compensation.
+
+Periodically compare a bounded candidate against the unchanged application
+at comparable traffic. Track cost per successful request, latency, errors
+and availability over a declared window. Skip unstable windows and incomplete
+samples. Require a minimum gain, a cooldown and an independent behavior
+check. Record the rejected alternative or a versioned proposal. Apply the
+same delivery controls and verify recovery independently of alert closure.
