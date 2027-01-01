@@ -858,6 +858,16 @@ func runPostgresContract(t *testing.T, scenario postgresScenario) {
 		contentWaitExpiry(t, deadline, admin, client, endpoints, history, role, expiry)
 	})
 	rotatePeer(certB)
+	// Keep the original, long-lived peer chain and expire only project C.
+	// Install each short grant before the controls and application snapshot.
+	nextCharter := func() time.Time {
+		expiry := databaseClock(t, deadline, admin).Truncate(time.Second).Add(3 * time.Second)
+		setExpiringCharter(t, deadline, admin, c, grant, expiry.Unix())
+		return expiry
+	}
+	receiptWaitExpiry(t, deadline, admin, agentB, endpoints, history, "charter", nextCharter())
+	contentWaitExpiry(t, deadline, admin, agentB, endpoints, history, "charter", nextCharter())
+	sql("UPDATE codevium.project_authority SET charter_id=$1,version=version+1,policy_epoch=policy_epoch+1 WHERE project_id=$2", policy, c)
 	// Read the actual maximum incompressible object through the native API.
 	large := make([]byte, 32<<20)
 	if _, e = rand.Read(large); e != nil {

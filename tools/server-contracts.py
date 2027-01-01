@@ -460,11 +460,16 @@ def require_test_pass(stdout, test, *, scheduled=True):
             'read wait': ('warm connections 6, content 200 controls 2, missing 404 controls 2, discovery 200 controls 2, '
                           'same waiters across DB deadline 6, scope-rejected 403 replies 6, charter live, matched tables 34'),
         }
+        def require_expiry(subject, stage, proof):
+            marker = f'{subject} expiry during {stage}:'
+            if stdout.count(marker) != 1 or not any(line.endswith(f'{marker} {proof}') for line in stdout.splitlines()):
+                raise ValueError(f'missing or inconsistent {subject} expiry during {stage}')
+
         for stage, proof in proofs.items():
             for role in ('leaf', 'intermediate', 'root'):
-                marker = f'client {role} expiry during {stage}:'
-                if stdout.count(marker) != 1 or not any(line.endswith(f'{marker} {proof}') for line in stdout.splitlines()):
-                    raise ValueError(f'missing or inconsistent client {role} expiry during {stage}')
+                require_expiry(f'client {role}', stage, proof)
+        for stage in ('receipt wait', 'read wait'):
+            require_expiry('project charter', stage, proofs[stage].replace('charter live', 'authenticated empty pages 2'))
     if test in ('TestPostgresSaturationAPI', 'TestPostgresLoadRecoveryAPI'):
         saturation_resources(stdout)
         for marker in ('overflow 3400 rejected HTTP 429 queue-full zero effects',

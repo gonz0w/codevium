@@ -83,9 +83,9 @@ func TestIssuerExpiryChain(t *testing.T) {
 	}
 }
 
-func alignClientExpiry(t *testing.T, ctx context.Context, db *pgx.Conn, role string, expiry time.Time) {
+func alignAuthorityExpiry(t *testing.T, ctx context.Context, db *pgx.Conn, role string, expiry time.Time) {
 	t.Helper()
-	// Use the selected certificate deadline, never a later second.
+	// Use the selected authority deadline, never a later second.
 	now := databaseClock(t, ctx, db)
 	if pause := expiry.Sub(now) - 500*time.Millisecond; pause > 0 {
 		time.Sleep(pause)
@@ -134,7 +134,7 @@ func clientChainExpiry(t *testing.T, ctx context.Context, db *pgx.Conn, base *ht
 		status, category = http.StatusConflict, "expired-authority"
 	}
 
-	alignClientExpiry(t, ctx, db, role, expiry)
+	alignAuthorityExpiry(t, ctx, db, role, expiry)
 	tx, err := db.Begin(ctx)
 	if err != nil {
 		t.Fatal(err)
