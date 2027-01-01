@@ -299,7 +299,7 @@ the approved deadline. The C01 verifier's direct Python source checks and
 optional bootstrap keep their separate controls. The approved operators still own disposition of external product
 receipts, lab artifacts and other operational evidence.
 
-Keep the last three completed results per suite, host platform and
+Keep the last two completed results per suite, host platform and
 architecture across checkouts for the same account. Inside
 `$HOME/.temper-test-logs-v1/codevium`, each group has a private
 directory with a compact `cycles.json` report and individual logs. A failure
@@ -330,3 +330,16 @@ Check wiring with the disposable Make fixtures and runner tests in
 `tools/tests/test_make_retention.py` and `tools/tests/test_run_retained.py`.
 Verify each real entry point under its required gate before reporting
 operational acceptance. Recheck after an entry point or dependency changes.
+
+Before the first two-cycle run on a bound three-cycle store, coordinate
+all checkouts and stop new admissions for that suite. Confirm holds first.
+With owner approval and an idle group, run
+`python3 -B tools/run_retained.py --migrate SUITE` with the exact Make suite
+name under its normal account on the original host OS and architecture.
+Keep the receipt. This verifies limits, log contents, group and ledger
+under lock, updates the window and retires only expired unheld logs
+against a matching plan. A repeat rechecks the current state.
+Stop on refusal, partial removal or an unexpected writer. Preserve the
+ledger and all holds. Never edit the ledger or switch homes to avoid
+a refusal. Keep the compatible runner when rolling back other changes.
+Retired log detail cannot be restored from a digest.

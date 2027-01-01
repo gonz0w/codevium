@@ -1,5 +1,5 @@
 runner = "tools/run_retained.py"
-keep = 3
+keep = 2
 budget_bytes = 536870912
 peak_bytes = 67108864
 reserve_bytes = 1073741824

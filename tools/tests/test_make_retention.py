@@ -38,7 +38,7 @@ class MakeRetentionTests(unittest.TestCase):
                              {"cycles.json"} | {r["id"] + ".log" for r in rows if not r["retired"]})
         return result
 
-    def test_test_target_holds_failure_then_retires_one_old_pass(self):
+    def test_test_target_holds_failure_then_retires_two_old_passes(self):
         fake = self.project / ".tools/venv/bin/python3"
         fake.parent.mkdir(parents=True)
         fake.write_text('#!/bin/sh\necho "fixture $*"\nexit "$FIXTURE_EXIT"\n')
@@ -53,7 +53,7 @@ class MakeRetentionTests(unittest.TestCase):
         rows = groups["core-tools"]
         self.assertTrue(rows[0]["hold"])
         self.assertEqual(rows[0]["exit_code"], 17)
-        self.assertEqual([r["retired"] for r in rows], [False, True, False, False, False])
+        self.assertEqual([r["retired"] for r in rows], [False, True, True, False, False])
 
     def test_verify_and_qualify_route_the_original_suite_commands(self):
         result = subprocess.run(["make", "-n", "qualify"], cwd=self.project, text=True,
