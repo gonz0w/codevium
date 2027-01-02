@@ -216,6 +216,22 @@
     "N03": {
       "number": 155,
       "url": "https://github.com/gonz0w/codevium/issues/155"
+    },
+    "G05": {
+      "number": 188,
+      "url": "https://github.com/gonz0w/codevium/issues/188"
+    },
+    "G06": {
+      "number": 189,
+      "url": "https://github.com/gonz0w/codevium/issues/189"
+    },
+    "G07": {
+      "number": 190,
+      "url": "https://github.com/gonz0w/codevium/issues/190"
+    },
+    "G08": {
+      "number": 191,
+      "url": "https://github.com/gonz0w/codevium/issues/191"
     }
   }
 }
