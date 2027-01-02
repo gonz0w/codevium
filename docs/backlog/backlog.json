@@ -901,6 +901,37 @@
       "state": "open"
     },
     {
+      "id": "G04",
+      "title": "feat(forge): serve authorized knowledge for one selected assignment",
+      "milestone": "M6 Native forge replacement",
+      "labels": [
+        "implementation",
+        "area/forge"
+      ],
+      "dependencies": [
+        "P01",
+        "B01",
+        "L02",
+        "L04"
+      ],
+      "objective": "Give two authorized clients the same current facts for one explicitly selected assignment after restart. G04 can proceed before B02 and G02 qualification.",
+      "deliverables": [
+        "Admit a bounded PRD, EDD and TDD under the existing design process. Reuse authenticated task, revision, checkpoint and receipt operations. Document any missing contract before implementation.",
+        "Resolve the objective, constraints, task scope, immutable baseline, dependencies, applicable decisions, acceptance criteria, permitted failure evidence, budget and recovery references. Bind facts to authorized record IDs and versions.",
+        "Expose bounded references and status only. Exclude broad discovery, artifact downloads, release control, credentials and private verifier inputs. Keep authorization, decisions and work order in Codevium.",
+        "Document supported correction proposals and sanitized progress under a live grant. Distinguish drafts from accepted records. Preserve original receipt recovery and report unsupported operations.",
+        "Give [Forge #219](https://github.com/gonz0w/GoPi/issues/219) the client contract and evidence. [Forge #225](https://github.com/gonz0w/GoPi/issues/225) owns the existing known-task view. Reuse G04 in [G01](https://github.com/gonz0w/codevium/issues/31)."
+      ],
+      "acceptance": [
+        "Two authorized clients recover matching facts for one selected task after restart without shared chat or local workflow history. Mark unavailable facts without exposing denied records.",
+        "Supersede a decision without changing source. Reject stale context, cross-project access and revoked access on the next request, including cached references.",
+        "Verify progress and proposal status against current authority. Reconcile an uncertain submission by its original receipt without a duplicate effect.",
+        "Record the supported operations and limits. G01 still requires P01, B02 and G02 for full discovery and integrated qualification. Preserve BS-T01 through BS-T10, CV-T17 and all production release gates."
+      ],
+      "timebox": "One selected assignment and two clients. Reuse applicable pilot evidence. No model benchmark or repeated production campaign.",
+      "state": "open"
+    },
+    {
       "id": "G03",
       "title": "epic(migration): import existing projects and export portable native history",
       "milestone": "M6 Native forge replacement",

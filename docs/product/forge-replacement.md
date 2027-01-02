@@ -65,6 +65,11 @@ their canonical dependencies now consume B01/B02. Preserve K05's open gates and
 historical evidence. This change reprioritizes work without claiming a completed
 forge, qualified runners or real providers.
 
+[G04](../backlog/README.md#selected-assignment-before-full-discovery) can serve
+one selected assignment before B02 and G02 qualification after its own design admission.
+G01 retains the full CV-017 gate, including integrated artifact access.
+G02 retains CV-018. B02 retains BS-T01 through BS-T10 and CV-T17.
+
 1. Complete K03 native plans/effects, K04 independent acceptance and K05 integrated
    local qualification. P01 does not block or expand their admitted scope.
 2. Qualify N01 real isolated runners, then G02 artifacts/releases/secrets. Extend

@@ -7,6 +7,17 @@ tests cannot substitute for the applicable contract.
 See [cross-client recovery and discovery](../product/forge-console.md#milestone-evidence)
 for G01 and O01. Test CV-T13 independently of Forge.
 
+## Selected assignment checks
+
+For [G04](../backlog/README.md#selected-assignment-before-full-discovery),
+use two authorized clients and one selected task. Compare the cited versions
+after restart. Replace a decision while source stays fixed. Check that both
+clients discard stale facts. Test project isolation and revocation before
+reuse. Reconcile an uncertain progress update through the original receipt.
+Record missing facts and unsupported operations. Reuse matching pilot evidence.
+G01 still requires discovery without a preselected work file and integrated
+artifact checks. All production qualification gates remain in force.
+
 ## Alpha test cadence
 
 Group related stories into one working candidate. The
