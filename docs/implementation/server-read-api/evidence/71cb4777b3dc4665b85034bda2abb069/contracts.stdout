@@ -1,0 +1,49 @@
+=== RUN   TestPostgresMultiProcessPublicationRecoveryAPI
+    integration_test.go:822: same-key heartbeat: B committed in 8750896 ns while A blocked, stale A unknown, distinct commits 2, lookups 6, exact replays 4, matched tables 34
+    integration_test.go:822: heartbeat membership wait commit=false: same waiters 4, B exact lookups 2, B exact replays 2, A original lookups 2, A original replays 2, matched tables 34
+    integration_test.go:822: heartbeat membership wait commit=true: same waiters 4, B exact lookups 2, B exact replays 2, A scope-rejected lookups 2, A scope-rejected replays 2, matched tables 34
+    integration_test.go:822: same-key heartbeat revocation: A denied lookups 2, denied replays 2, B exact lookups 2, exact replays 2, restored lookups 4, restored replays 4, matched tables 34 in both phases
+    integration_test.go:822: fresh heartbeat wait commit=true: same waiters 2, B exact lookups 2, B exact replays 2, A scope-rejected 2, receipts 0, matched tables 34
+    integration_test.go:822: fresh heartbeat wait commit=false: same waiters 2, B exact lookups 2, B exact replays 2, A renewed 1, exact replay 1, receipts 1, matched tables 34
+    integration_test.go:822: heartbeat oracle: DB-time lease/deadline, exact duplicate/replay, unchanged version/checkpoint, stale owner/lock-wait expiry, independent project, current authority and lost-COMMIT recovery passed
+    integration_test.go:823: membership restriction committed ahead of a blocked replay: both replicas denied access, original receipt recovered after regrant
+    integration_test.go:823: publication oracle: one cross-replica receipt/effect, independent write, actor/action isolation, quota rollback, actual lost COMMIT, expired/incarnation replay passed
+    integration_test.go:824: API death at backend-observed pre-COMMIT boundary: no acknowledged success; same-key retry on second process committed once
+    integration_test.go:851: client leaf expiry during authentication: warm connections 2, body-mismatch 400 controls 2, same membership waiters across DB deadline 2, identity-rejected 401 replies 2, matched tables 34
+    integration_test.go:851: client intermediate expiry during authentication: warm connections 2, body-mismatch 400 controls 2, same membership waiters across DB deadline 2, identity-rejected 401 replies 2, matched tables 34
+    integration_test.go:851: client root expiry during authentication: warm connections 2, body-mismatch 400 controls 2, same membership waiters across DB deadline 2, identity-rejected 401 replies 2, matched tables 34
+    integration_test.go:851: client leaf expiry during publication: warm connections 2, fresh uploads 2, same quota waiters across DB deadline 2, expired-authority 409 replies 2, matched tables 34
+    integration_test.go:851: client intermediate expiry during publication: warm connections 2, fresh uploads 2, same quota waiters across DB deadline 2, expired-authority 409 replies 2, matched tables 34
+    integration_test.go:851: client root expiry during publication: warm connections 2, fresh uploads 2, same quota waiters across DB deadline 2, expired-authority 409 replies 2, matched tables 34
+    integration_test.go:855: client leaf expiry during receipt wait: warm connections 6, historical replays 2, committed lookups 2, unknown lookups 2, same waiters across DB deadline 6, scope-rejected 403 replies 6, charter live, matched tables 34
+    integration_test.go:855: client intermediate expiry during receipt wait: warm connections 6, historical replays 2, committed lookups 2, unknown lookups 2, same waiters across DB deadline 6, scope-rejected 403 replies 6, charter live, matched tables 34
+    integration_test.go:855: client root expiry during receipt wait: warm connections 6, historical replays 2, committed lookups 2, unknown lookups 2, same waiters across DB deadline 6, scope-rejected 403 replies 6, charter live, matched tables 34
+    integration_test.go:858: client leaf expiry during read wait: warm connections 6, content 200 controls 2, missing 404 controls 2, discovery 200 controls 2, same waiters across DB deadline 6, scope-rejected 403 replies 6, charter live, matched tables 34
+    integration_test.go:858: client intermediate expiry during read wait: warm connections 6, content 200 controls 2, missing 404 controls 2, discovery 200 controls 2, same waiters across DB deadline 6, scope-rejected 403 replies 6, charter live, matched tables 34
+    integration_test.go:858: client root expiry during read wait: warm connections 6, content 200 controls 2, missing 404 controls 2, discovery 200 controls 2, same waiters across DB deadline 6, scope-rejected 403 replies 6, charter live, matched tables 34
+    integration_test.go:861: client leaf expiry during empty discovery: warm connections 2, empty controls 2, same waiters across DB deadline 2, scope-rejected 403 replies 2, charter live, matched tables 34
+    integration_test.go:861: client intermediate expiry during empty discovery: warm connections 2, empty controls 2, same waiters across DB deadline 2, scope-rejected 403 replies 2, charter live, matched tables 34
+    integration_test.go:861: client root expiry during empty discovery: warm connections 2, empty controls 2, same waiters across DB deadline 2, scope-rejected 403 replies 2, charter live, matched tables 34
+    integration_test.go:871: project charter expiry during receipt wait: warm connections 6, historical replays 2, committed lookups 2, unknown lookups 2, same waiters across DB deadline 6, scope-rejected 403 replies 6, authenticated empty pages 2, matched tables 34
+    integration_test.go:872: project charter expiry during read wait: warm connections 6, content 200 controls 2, missing 404 controls 2, discovery 200 controls 2, same waiters across DB deadline 6, scope-rejected 403 replies 6, authenticated empty pages 2, matched tables 34
+    integration_test.go:878: returned charter expiry during pagination: warm connections 2, cursor controls 2, same waiters across DB deadline 2, scope-rejected 403 replies 2, survivor pages 2, prior cursor checks 2, matched tables 34
+    integration_test.go:878: lookahead charter expiry during pagination: warm connections 2, cursor controls 2, same waiters across DB deadline 2, scope-rejected 403 replies 2, survivor pages 2, prior cursor checks 2, matched tables 34
+    integration_test.go:892: stalled/canceled maximum upload: byte admission, no authority lock over client IO, reservation reclamation and no receipt passed
+=== RUN   TestPostgresMultiProcessPublicationRecoveryAPI/request_during_quota_wait
+    lock_expiry_integration_test.go:195: blocked across DB deadline: 409 expired-authority, no receipt, blob or quota change; project B committed in 5.719949ms
+=== RUN   TestPostgresMultiProcessPublicationRecoveryAPI/charter_during_quota_wait
+    lock_expiry_integration_test.go:195: blocked across DB deadline: 409 expired-authority, no receipt, blob or quota change; project B committed in 6.596387ms
+=== RUN   TestPostgresMultiProcessPublicationRecoveryAPI/charter_during_authentication
+    lock_expiry_integration_test.go:195: blocked across DB deadline: 403 scope-rejected, no receipt, blob or quota change; project B committed in 6.007511ms
+=== NAME  TestPostgresMultiProcessPublicationRecoveryAPI
+    integration_test.go:990: actual PostgreSQL TLS, two independent API processes plus restart, durable publication/receipts and server-confirmed lost COMMIT acknowledgment, project/charter isolation, current cert/root revocation, binary integrity and fresh-anchor denial passed in 71.041s
+    integration_test.go:148: Linux control kernel high-water RSS bytes: 199237632
+    integration_test.go:623: Linux API process 3 kernel high-water RSS bytes: 228827136
+    integration_test.go:623: Linux API process 2 kernel high-water RSS bytes: 117153792
+    integration_test.go:623: Linux API process 1 kernel high-water RSS bytes: 19808256
+    integration_test.go:520: conservative sum of all API process high-water RSS bytes (including restart): 365789184
+--- PASS: TestPostgresMultiProcessPublicationRecoveryAPI (71.05s)
+    --- PASS: TestPostgresMultiProcessPublicationRecoveryAPI/request_during_quota_wait (0.38s)
+    --- PASS: TestPostgresMultiProcessPublicationRecoveryAPI/charter_during_quota_wait (1.00s)
+    --- PASS: TestPostgresMultiProcessPublicationRecoveryAPI/charter_during_authentication (1.00s)
+PASS

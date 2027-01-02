@@ -75,7 +75,9 @@ Restoring access recovered both original receipts. During a
 [pending revocation](docs/implementation/production-server.md#heartbeat-requests-during-revocation),
 the four waiting requests returned A’s original responses after rollback
 and exact denials after commit. B’s lookups and replays succeeded during
-both waits. See the [heartbeat trial](docs/implementation/production-server.md#same-key-heartbeats-across-projects).
+both waits. For [fresh renewals](docs/implementation/production-server.md#fresh-heartbeat-renewals-during-revocation),
+commit denied both requests without a receipt. Rollback allowed one
+renewal and an exact replay. See the [heartbeat trial](docs/implementation/production-server.md#same-key-heartbeats-across-projects).
 
 One scheduled replay had no HTTP status on the
 first run. The retry passed and the original cause remains unknown. Independent

@@ -32,6 +32,13 @@ class NativeServerEvidence(unittest.TestCase):
         'A scope-rejected lookups 2, A scope-rejected replays 2, matched tables 34',
     )
 
+    renewal_waits = (
+        'fresh heartbeat wait commit=true: same waiters 2, B exact lookups 2, B exact replays 2, '
+        'A scope-rejected 2, receipts 0, matched tables 34',
+        'fresh heartbeat wait commit=false: same waiters 2, B exact lookups 2, B exact replays 2, '
+        'A renewed 1, exact replay 1, receipts 1, matched tables 34',
+    )
+
     def test_disk_stream_requires_current_complete_sample(self):
         child = Mock()
         child.stdin.write.return_value = 2
@@ -322,7 +329,7 @@ class NativeServerEvidence(unittest.TestCase):
                      'prior cursor checks 2, matched tables 34' for role in ('returned', 'lookahead'))
         heartbeat = ('same-key heartbeat: B committed in 1000000000 ns while A blocked, stale A unknown, '
                      'distinct commits 2, lookups 6, exact replays 4, matched tables 34')
-        passed = '\n'.join(self.heartbeat_waits) + '\n' + self.revocation + '\n' + heartbeat + '\n' + passed
+        passed = '\n'.join(self.heartbeat_waits + self.renewal_waits) + '\n' + self.revocation + '\n' + heartbeat + '\n' + passed
         SERVER.require_test_pass('\n'.join([*proof, passed]), case)
         for i, line in enumerate(proof):
             if i < len(trials):
@@ -359,12 +366,33 @@ class NativeServerEvidence(unittest.TestCase):
                     records[i] = incomplete
                     SERVER.require_test_pass('\n'.join([*records, passed]), case)
 
-    def test_archived_pending_heartbeat_revocation(self):
+    def test_archived_fresh_renewals(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
-        run = archive / '5b4f7c43cd1e483181ee82a67450f0c8'
+        run = archive / '71cb4777b3dc4665b85034bda2abb069'
         self.assertTrue(json.loads((run / 'result.json').read_bytes())['passed'])
         SERVER.require_test_pass((run / 'contracts.stdout').read_text(),
                                  'TestPostgresMultiProcessPublicationRecoveryAPI')
+
+    def test_historical_replies_do_not_prove_fresh_renewals(self):
+        archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
+        run = archive / '5b4f7c43cd1e483181ee82a67450f0c8'
+        self.assertTrue(json.loads((run / 'result.json').read_bytes())['passed'])
+        previous = (run / 'contracts.stdout').read_text()
+
+        def check(*lines):
+            SERVER.require_test_pass('\n'.join([previous, *lines]), 'TestPostgresMultiProcessPublicationRecoveryAPI')
+
+        with self.assertRaisesRegex(ValueError, 'fresh heartbeat wait'):
+            check()
+        check(*self.renewal_waits)
+        for i, line in enumerate(self.renewal_waits):
+            other = self.renewal_waits[1-i]
+            fields = line.split(': ')[1].split(', ')
+            for bad in ('', other, line + '\n' + line, line + ' extra',
+                        line.replace('commit=true', 'commit=no').replace('commit=false', 'commit=yes'),
+                        *(line.replace(field, field[:-1] + '9') for field in fields)):
+                with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, 'fresh heartbeat wait'):
+                    check(other, bad)
 
     def test_completed_revocation_does_not_prove_pending_heartbeat_order(self):
         archive = Path(__file__).resolve().parents[2] / 'docs/implementation/server-read-api/evidence'
@@ -376,7 +404,7 @@ class NativeServerEvidence(unittest.TestCase):
         def check(*lines):
             SERVER.require_test_pass('\n'.join([*lines, previous]), case)
 
-        check(*self.heartbeat_waits)
+        check(*self.heartbeat_waits, *self.renewal_waits)
         with self.assertRaisesRegex(ValueError, 'heartbeat membership wait'):
             check()
         for i, line in enumerate(self.heartbeat_waits):
@@ -397,7 +425,7 @@ class NativeServerEvidence(unittest.TestCase):
         run = archive / 'aeb1a3c2a68342d3a536cb66209f3b0d'
         self.assertTrue(json.loads((run / 'result.json').read_bytes())['passed'])
         case = 'TestPostgresMultiProcessPublicationRecoveryAPI'
-        historical = '\n'.join([*self.heartbeat_waits, (run / 'contracts.stdout').read_text()])
+        historical = '\n'.join([*self.heartbeat_waits, *self.renewal_waits, (run / 'contracts.stdout').read_text()])
         marker = self.revocation
         passed = '--- PASS: ' + case + ' ('
 
@@ -419,7 +447,7 @@ class NativeServerEvidence(unittest.TestCase):
         self.assertTrue(json.loads((run / 'result.json').read_bytes())['passed'])
         case = 'TestPostgresMultiProcessPublicationRecoveryAPI'
         stdout = (run / 'contracts.stdout').read_text()
-        stdout += '\n' + '\n'.join([self.revocation, *self.heartbeat_waits])
+        stdout += '\n' + '\n'.join([self.revocation, *self.heartbeat_waits, *self.renewal_waits])
         marker = ('same-key heartbeat: B committed in 123456 ns while A blocked, stale A unknown, '
                   'distinct commits 2, lookups 6, exact replays 4, matched tables 34')
         SERVER.require_test_pass(stdout + '\n' + marker, case)
