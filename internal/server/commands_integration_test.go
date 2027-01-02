@@ -8,7 +8,9 @@ import (
 	"io"
 	"maps"
 	"net/http"
+	"slices"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -177,9 +179,8 @@ func heartbeatContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, agen
 	if e = admin.QueryRow(ctx, `SELECT count(*) FROM codevium.requests WHERE project_id=$1 AND principal_id=$2 AND request_id=$3`, a, actor, waiting.RequestID).Scan(&count); e != nil || count != 0 {
 		t.Fatal("rejected heartbeat left receipt reservation")
 	}
-	lookup := func(address, project string, body []byte) {
+	checkLookup := func(r uploadResult, project string, body []byte) {
 		t.Helper()
-		r := waitRead(agent, address+"/v1/projects/"+project+"/receipts/"+waiting.RequestID)
 		want := `{"schema":"codevium.receipt-query/v1","request_id":"` + waiting.RequestID + `","state":`
 		if body == nil {
 			want += `"unknown","response":null,"status":null}`
@@ -189,6 +190,10 @@ func heartbeatContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, agen
 		if r.err != nil || r.status != 200 || r.incarnation != inc || r.replayed != "" || string(r.body) != want {
 			t.Fatal("wrong project receipt after heartbeat", project, r.status, r.err)
 		}
+	}
+	lookup := func(address, project string, body []byte) {
+		t.Helper()
+		checkLookup(waitRead(agent, address+"/v1/projects/"+project+"/receipts/"+waiting.RequestID), project, body)
 	}
 	lookup(second, a, nil)
 	lookup(first, b, bReply.body)
@@ -308,7 +313,29 @@ func heartbeatContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, agen
 	// Revoke only A's heartbeat action. Both projects still have a committed
 	// receipt for the same actor and key, distinguishable by task version.
 	beforeRevocation := replayState(t, ctx, admin)
-	sql(`UPDATE codevium.memberships SET actions=$1 WHERE project_id=$2 AND principal_id=$3`, []string{"content:read", "content:write", "project:discover"}, a, actor)
+	for _, commit := range []bool{false, true} {
+		replies := pendingHeartbeatRevocation(t, ctx, admin, agent, [2]string{first, second}, a, actor, waiting, commit, func(address string) {
+			checkReceipt(address, b, bReply.body)
+		})
+		for _, reply := range replies {
+			if commit {
+				if !scopeDenied(reply.lookup) || !scopeDenied(reply.replay) {
+					t.Fatal("pending heartbeat disclosed a revoked receipt")
+				}
+			} else {
+				checkLookup(reply.lookup, a, aReply.body)
+				if !exactReplay(reply.replay, inc, aReply.body) {
+					t.Fatal("rollback changed the original heartbeat replay")
+				}
+			}
+		}
+		outcome := "original"
+		if commit {
+			outcome = "scope-rejected"
+		}
+		t.Logf("heartbeat membership wait commit=%t: same waiters 4, B exact lookups 2, B exact replays 2, A %s lookups 2, A %s replays 2, matched tables 34", commit, outcome, outcome)
+	}
+	// Repeat the probes after commit to cover requests arriving after revocation.
 	revoked := replayState(t, ctx, admin)
 	for _, address := range []string{first, second} {
 		if !scopeDenied(waitRead(agent, address+"/v1/projects/"+a+"/receipts/"+waiting.RequestID)) ||
@@ -336,4 +363,59 @@ func heartbeatContracts(t *testing.T, ctx context.Context, admin *pgx.Conn, agen
 	}
 	t.Log("same-key heartbeat revocation: A denied lookups 2, denied replays 2, B exact lookups 2, exact replays 2, restored lookups 4, restored replays 4, matched tables 34 in both phases")
 	t.Log("heartbeat oracle: DB-time lease/deadline, exact duplicate/replay, unchanged version/checkpoint, stale owner/lock-wait expiry, independent project, current authority and lost-COMMIT recovery passed")
+}
+
+type heartbeatReplies struct {
+	lookup, replay uploadResult
+}
+
+// Observe the same four blocked database sessions on either side of the B
+// probes. In the commit case, include only the fixture change in the oracle.
+func pendingHeartbeatRevocation(t *testing.T, ctx context.Context, db *pgx.Conn, agent *http.Client, endpoints [2]string, project, actor string, cmd wire.Command, commit bool, checkOther func(string)) [2]heartbeatReplies {
+	t.Helper()
+	if endpoints[0] == endpoints[1] {
+		t.Fatal("expected distinct heartbeat APIs")
+	}
+	expected := replayState(t, ctx, db)
+	tx, err := db.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var group sync.WaitGroup
+	defer group.Wait()
+	defer rollback(tx)
+	tag, err := tx.Exec(ctx, `UPDATE codevium.memberships SET actions=array_remove(actions,'heartbeat')
+		WHERE project_id=$1 AND principal_id=$2 AND NOT revoked AND 'heartbeat'=ANY(actions)`, project, actor)
+	if err != nil || tag.RowsAffected() != 1 {
+		t.Fatal("expected one active heartbeat membership", err)
+	}
+	if commit {
+		expected = snapshotRows(t, ctx, tx)
+	}
+	var replies [2]heartbeatReplies
+	for i, address := range endpoints {
+		url := address + "/v1/projects/" + project + "/receipts/" + cmd.RequestID
+		group.Go(func() { replies[i].lookup = waitRead(agent, url) })
+		group.Go(func() { replies[i].replay = sendCommand(agent, address, project, cmd) })
+	}
+	blocked := waitForMembershipRequests(t, ctx, tx, 4)
+	for _, address := range endpoints {
+		checkOther(address)
+	}
+	if !slices.Equal(blocked, waitForMembershipRequests(t, ctx, tx, 4)) {
+		t.Fatal("heartbeat waiters changed during project B probes")
+	}
+	if commit {
+		err = tx.Commit(ctx)
+	} else {
+		err = tx.Rollback(ctx)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	group.Wait()
+	if len(expected) != 34 || !maps.Equal(expected, replayState(t, ctx, db)) {
+		t.Fatal("pending heartbeat probes changed application state")
+	}
+	return replies
 }

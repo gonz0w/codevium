@@ -71,7 +71,11 @@ With the same heartbeat key in two projects, B committed while A waited.
 After A’s stale rejection and a fresh fixture lease, both APIs replayed
 each project’s own receipt. Revoking A’s heartbeat permission denied A’s
 lookups and replays on both APIs while B retained its original response.
-Restoring access recovered both original receipts. See the [heartbeat trial](docs/implementation/production-server.md#same-key-heartbeats-across-projects).
+Restoring access recovered both original receipts. During a
+[pending revocation](docs/implementation/production-server.md#heartbeat-requests-during-revocation),
+the four waiting requests returned A’s original responses after rollback
+and exact denials after commit. B’s lookups and replays succeeded during
+both waits. See the [heartbeat trial](docs/implementation/production-server.md#same-key-heartbeats-across-projects).
 
 One scheduled replay had no HTTP status on the
 first run. The retry passed and the original cause remains unknown. Independent

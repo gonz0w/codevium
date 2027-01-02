@@ -116,7 +116,7 @@ func clientChainExpiry(t *testing.T, ctx context.Context, db *pgx.Conn, base *ht
 
 	lock := "SELECT 1 FROM codevium.memberships WHERE project_id=$1 AND principal_id=$2 AND NOT revoked FOR UPDATE"
 	args := []any{project, peer}
-	waitForUploads := waitForMembershipUploads
+	waitForUploads := waitForMembershipRequests
 	status, category := http.StatusUnauthorized, "identity-rejected"
 	var requestDeadline int64
 	if quotaWait {
