@@ -643,6 +643,25 @@ took 72.79 seconds. The owned container, volume and private directory were
 removed. This tests a completed membership change. It does not establish
 ordering for revocations concurrent with a heartbeat.
 
+### Heartbeat requests during revocation
+
+The next fixture holds A’s membership change open. Each API must block
+one receipt lookup and one heartbeat replay for A. While the same four
+PostgreSQL sessions wait, both APIs must return B’s original receipt and
+replay. Rolling back must return A’s original responses. Committing must
+deny all four A requests without disclosing the receipt. Both trials compare
+all 34 tables with the expected state for that decision. The completed
+revocation and restoration controls still run afterward.
+
+The [January 2 PostgreSQL/mTLS trial](server-read-api/evidence/5b4f7c43cd1e483181ee82a67450f0c8/contracts.stdout)
+passed on Linux ARM64. In each trial the same four A sessions remained
+blocked while B completed two lookups and two replays. Rollback returned
+A’s four original responses. Commit returned four exact scope denials.
+All 34 tables matched in both trials. The [publication and recovery fixture](server-read-api/evidence/5b4f7c43cd1e483181ee82a67450f0c8/result.json)
+took 74.24 seconds. Cleanup removed the owned container, volume and private
+directory. This covers historical replies. It leaves fresh heartbeat
+renewals during a membership change and full BS-T01/02 open.
+
 ## Worker turns, local restore and HTTP load
 
 [B02 #51](https://github.com/gonz0w/codevium/issues/51) · December 13, 2026.

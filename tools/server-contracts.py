@@ -488,6 +488,15 @@ def require_test_pass(stdout, test, *, scheduled=True):
                  'restored lookups 4, restored replays 4, matched tables 34 in both phases')
         if stdout.count(marker) != 1 or not any(line.endswith(proof) for line in stdout.splitlines()):
             raise ValueError('missing or inconsistent same-key heartbeat revocation proof')
+        wait = 'heartbeat membership wait'
+        for commit, outcome in (('false', 'original'), ('true', 'scope-rejected')):
+            marker = f'{wait} commit={commit}:'
+            proof = (f'{marker} same waiters 4, B exact lookups 2, B exact replays 2, '
+                     f'A {outcome} lookups 2, A {outcome} replays 2, matched tables 34')
+            if not any(line.endswith(proof) for line in stdout.splitlines()):
+                raise ValueError('missing or inconsistent ' + marker)
+        if stdout.count(wait) != 2:
+            raise ValueError('unexpected heartbeat membership wait count')
     if test in ('TestPostgresSaturationAPI', 'TestPostgresLoadRecoveryAPI'):
         saturation_resources(stdout)
         for marker in ('overflow 3400 rejected HTTP 429 queue-full zero effects',

@@ -38,7 +38,7 @@ func (p pendingUpload) RoundTrip(r *http.Request) (*http.Response, error) {
 
 // Both API processes must be waiting on this transaction's membership
 // update at the same time. An unrelated wait or a late request cannot count.
-func waitForMembershipUploads(t *testing.T, ctx context.Context, tx pgx.Tx, want int) []int32 {
+func waitForMembershipRequests(t *testing.T, ctx context.Context, tx pgx.Tx, want int) []int32 {
 	t.Helper()
 	for until := time.Now().Add(700 * time.Millisecond); time.Now().Before(until); {
 		if _, err := tx.Exec(ctx, "SELECT pg_stat_clear_snapshot()"); err != nil {
@@ -61,7 +61,7 @@ func waitForMembershipUploads(t *testing.T, ctx context.Context, tx pgx.Tx, want
 		}
 		time.Sleep(5 * time.Millisecond)
 	}
-	t.Fatal("not all uploads waited on the pending membership change")
+	t.Fatal("not all requests waited on the pending membership change")
 	return nil
 }
 
@@ -168,12 +168,12 @@ func pendingRevocation(t *testing.T, ctx context.Context, db *pgx.Conn, clients 
 	}
 	resume()
 	var elapsed time.Duration
-	blocked := waitForMembershipUploads(t, ctx, tx, len(targets))
+	blocked := waitForMembershipRequests(t, ctx, tx, len(targets))
 	if commit {
 		// Reuse one blocked request key in the other project, with B's
 		// existing bytes. Neither the blob nor the charge may change.
 		elapsed = publishWhileBlocked(t, ctx, tx, clients, endpoints, actor, b, targets[len(endpoints)], expected)
-		if !slices.Equal(blocked, waitForMembershipUploads(t, ctx, tx, len(targets))) {
+		if !slices.Equal(blocked, waitForMembershipRequests(t, ctx, tx, len(targets))) {
 			t.Fatal("membership waiters changed during project B publication")
 		}
 		err = tx.Commit(ctx)
