@@ -32,3 +32,14 @@ regexes = [
     # Run 4f3cf508: monotonic nanoseconds and boolean membership only.
     '''^\s*integration_test\.go:746: snapshot bracket ns 35000143126/35000711923, dispatch/completion/restored by key: 2163228/14955760/true(?: [0-9]+/[0-9]+/true){39}(?: [0-9]+/[0-9]+/false){80}\s*$''',
 ]
+
+# Gitleaks 8.30.1 splits the ff3bb30 fixture line at byte 125000, inside
+# "public_key". The full line is enforced in test_fixture_key_scan.py.
+[[rules]]
+id = "generic-api-key"
+[[rules.allowlists]]
+description = "Recorded public Ed25519 validation key at the report chunk boundary"
+condition = "AND"
+paths = ['^docs/implementation/work-results\.json$']
+regexTarget = "line"
+regexes = ['^ic_key": "mIPuNSYazijDxldYSJ4khbS2yOuJFw9G\+N15RXNgMqo=",$']
