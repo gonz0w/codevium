@@ -36,6 +36,31 @@ Keep project knowledge and authority in Codevium.
 G01 retains P01, B02 and G02 for full discovery and qualification.
 G04 grants no production, artifact or release authority.
 
+### M6 standards for selected work
+
+Keep the existing queue and design admission limits. These contracts extend
+selected assignments without changing G04, G01 or S01 prerequisites.
+
+| Codevium contract | Requires | Forge consumer |
+|---|---|---|
+| [G05 approved versions](https://github.com/gonz0w/codevium/issues/188) | P01, B01, L02 | [#227 adoption view](https://github.com/gonz0w/GoPi/issues/227) |
+| [G06 applicable rules](https://github.com/gonz0w/codevium/issues/189) | G04, G05 | [#226 bounded context](https://github.com/gonz0w/GoPi/issues/226) |
+| [G07 verification plan](https://github.com/gonz0w/codevium/issues/190) | G06 | [#227 evidence view](https://github.com/gonz0w/GoPi/issues/227) |
+| [G08 hygiene and handoff](https://github.com/gonz0w/codevium/issues/191) | G06 | [#228 local closeout](https://github.com/gonz0w/GoPi/issues/228) |
+
+Any project can configure its own sources through the Codevium service.
+Treat agent-temper, suite-standards and aether-standards as examples only.
+Resolve stable identities separately from mutable repository metadata.
+Neither product hardcodes source names, locations, layouts or defaults.
+A metadata refresh cannot approve new content or extend access.
+
+Publishers maintain their own standards. Codevium records approved versions,
+resolves obligations and decides acceptance. Forge applies local safeguards
+and explains the authorized results. Keep required checks and focused
+regressions with each change. Reuse valid evidence. Reserve integrated
+evaluation and optional tuning for [Forge #224](https://github.com/gonz0w/GoPi/issues/224)
+after [#218](https://github.com/gonz0w/GoPi/issues/218).
+
 ## Work queue
 
 Use the [canonical contracts](backlog.json) for prerequisites and acceptance.

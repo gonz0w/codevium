@@ -932,6 +932,113 @@
       "state": "open"
     },
     {
+      "id": "G05",
+      "title": "feat(forge): pin approved project and component standards",
+      "milestone": "M6 Native forge replacement",
+      "labels": [
+        "implementation",
+        "area/forge"
+      ],
+      "dependencies": [
+        "P01",
+        "B01",
+        "L02"
+      ],
+      "objective": "Provide a reusable standards framework through the existing Codevium service. Any project can register its own sources and explicitly adopt reviewed versions without client or server code changes.",
+      "deliverables": [
+        "Use existing project records for draft, review, release and adoption. Bind source, immutable digest, version, scope, owner and approval. Support project defaults and component selections.",
+        "Distinguish enforceable policy, observable contracts, advisory guidance and evidence references. Map only reviewed rules to supported checks. Prose cannot grant permissions or execute commands.",
+        "Export a portable lock and bounded authorized bundle for other clients. Show upgrade impact, conflicting requirements and rollback before approval. Extend existing services without a separate daemon or rules language.",
+        "Expose the authorized selection and upgrade differences for gonz0w/GoPi#227.",
+        "Expose authorized registration, discovery, refresh, update and retirement through the common API and CLI. Separate stable source identity from mutable owner, repository name, location, ref, layout and descriptive metadata. Validate untrusted updates and retain history. Keep credentials outside manifests and prompts.",
+        "Use agent-temper, suite-standards and aether-standards only as configurable examples. No built-in repository names, URLs, branches, paths, family-specific logic or required defaults in either product."
+      ],
+      "acceptance": [
+        "A moving upstream branch cannot alter a pinned assignment. Reconstruct the same selection from approved records and reject tampered or unavailable required inputs.",
+        "Resolve overlapping scopes deterministically. Block unresolved mandatory conflicts. Record permitted exceptions with owner, reason, scope and expiry. Never waive mandatory safety or qualification.",
+        "Configure all three examples and an unrelated fourth source through the same interface. Rename, move and retire a source without a build or deployment. Refresh metadata without silently changing approved content or trust. Reject unauthorized redirects and preserve audit history."
+      ],
+      "timebox": "Use small manifest fixtures for source changes and one project with two scopes. Keep required gates. No live repository or model benchmark.",
+      "state": "open"
+    },
+    {
+      "id": "G06",
+      "title": "feat(forge): resolve applicable standards for a selected assignment",
+      "milestone": "M6 Native forge replacement",
+      "labels": [
+        "implementation",
+        "area/forge"
+      ],
+      "dependencies": [
+        "G04",
+        "G05"
+      ],
+      "objective": "Extend selected assignment knowledge with the smallest authorized set of applicable obligations and references, shared by all clients.",
+      "deliverables": [
+        "Resolve project, component, changed paths, role, phase, grant and revision against the approved selection. Apply relevant ownership, work limits, decision, documentation, handoff and closeout rules.",
+        "Return stable IDs, applicability reasons, required actions, evidence links, exceptions and on-demand details. Bind to the selection and authority versions. Keep prompts and local ranking in Forge.",
+        "Use existing server enforcement and receipt paths for mandatory transitions. Record unsupported requirements and stop affected work. Leave discovery and production APIs with G01 and B02.",
+        "Supply the applicable records for gonz0w/GoPi#226. Forge owns prompt selection.",
+        "Resolve by stable IDs, declared capabilities and authorized metadata from G05. Revalidate changed bindings and access separately from pinned content. Support new sources without repository-specific branches."
+      ],
+      "acceptance": [
+        "Two clients agree on required actions after restart. A scope change, expired exception, superseded decision or revoked grant invalidates affected cached facts before use.",
+        "No unrelated component material, denied records or private verifier inputs reach the client. A client omission cannot bypass a required server check."
+      ],
+      "timebox": "Reuse G04 fixtures and add focused scope and invalidation cases. No model trial.",
+      "state": "open"
+    },
+    {
+      "id": "G07",
+      "title": "feat(forge): plan required checks and validate evidence reuse",
+      "milestone": "M6 Native forge replacement",
+      "labels": [
+        "implementation",
+        "area/forge"
+      ],
+      "dependencies": [
+        "G06"
+      ],
+      "objective": "Give each assignment an explainable verification plan while retaining independent acceptance in Codevium.",
+      "deliverables": [
+        "Map changed contracts and impact to mandatory checks, focused regressions, reusable results and outstanding evidence. Reuse existing verifier and receipt records. Keep advisory local results distinct.",
+        "Match authorized evidence to immutable inputs, composition, applicable standards, check version, environment, provenance and validity. Explain each reuse or rerun. Require fresh execution wherever policy demands it.",
+        "Defer optional benchmarking and tuning to gonz0w/GoPi#224. Earlier experiments require a blocking uncertainty, decision rule, approved cap and stop condition.",
+        "Supply plan and evidence explanations for gonz0w/GoPi#227."
+      ],
+      "acceptance": [
+        "An unchanged qualifying result satisfies only its permitted obligation. Missing, stale, revoked or mismatched evidence leaves the check pending. A change to standards alone can invalidate a result.",
+        "Trace the decision through source, obligation, check and independent outcome. Preserve all required CI, security, production, recovery and release gates including S01."
+      ],
+      "timebox": "Exercise one reusable and one invalidated case using existing records. No new benchmark program.",
+      "state": "open"
+    },
+    {
+      "id": "G08",
+      "title": "feat(forge): record workspace hygiene and closeout obligations",
+      "milestone": "M6 Native forge replacement",
+      "labels": [
+        "implementation",
+        "area/forge"
+      ],
+      "dependencies": [
+        "G06"
+      ],
+      "objective": "Make storage limits, safe handoff and closeout explicit for an authorized assignment without duplicating server storage management.",
+      "deliverables": [
+        "Describe required preflight, artifact ownership, resource limits, retention and holds in the assignment. Where adopted, retain actual results and useful diagnostics with at most two detailed completed log cycles for disposable logs.",
+        "Record protected investigations, unique work, recovery assets and shared backing chains. Define evidence for retiring verified disposable media and reporting unresolved cleanup. Leave server reclamation and recovery to O02.",
+        "Reuse checkpoints and receipts for bounded handoff of revision, decisions, outstanding obligations, retained evidence and next action. Keep local filesystem operations in Forge.",
+        "Supply local preflight and closeout requirements for gonz0w/GoPi#228."
+      ],
+      "acceptance": [
+        "A restart recovers outstanding work without chat history. Refuse a clean closeout claim for missing required evidence or unresolved mandatory cleanup.",
+        "A retention limit grants no delete authority. Unknown ownership, a hold or a shared dependency prevents disposal. Repeated reports have no duplicate effect."
+      ],
+      "timebox": "Use a synthetic manifest and existing receipt tests. No destructive storage trial.",
+      "state": "open"
+    },
+    {
       "id": "G03",
       "title": "epic(migration): import existing projects and export portable native history",
       "milestone": "M6 Native forge replacement",
