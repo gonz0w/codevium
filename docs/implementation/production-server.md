@@ -662,6 +662,31 @@ took 74.24 seconds. Cleanup removed the owned container, volume and private
 directory. This covers historical replies. It leaves fresh heartbeat
 renewals during a membership change and full BS-T01/02 open.
 
+### Fresh heartbeat renewals during revocation
+
+Both APIs submit an identical unused request
+for A while its heartbeat permission is changing. The same two database
+sessions must remain blocked across B’s historical lookups and replays.
+Commit must deny both submissions and leave all 34 tables unchanged apart
+from the membership edit. Restoring permission must recover the baseline.
+
+The rollback trial reuses that command before the original lease expires.
+One response must match a newly stored receipt and the extended lease at
+the objective deadline. The other must replay the exact response. A read-only
+comparison substitutes the original lease and excludes that one new receipt
+to check every other value across the 34 tables. The historical trial above
+cannot establish these outcomes. BS-T01/02 remain open.
+
+The first setup failed before provisioning when the VM stopped. A separate
+inspection confirmed that no owned objects remained. The authorized
+[replacement trial](server-read-api/evidence/71cb4777b3dc4665b85034bda2abb069/contracts.stdout)
+passed on the same signed source tree on Linux ARM64 with PostgreSQL 18.6
+and mTLS. Commit denied both submissions with zero receipts. Rollback
+produced one renewal, one exact replay and one receipt. Both trials matched
+all 34 tables after the expected changes. The [full fixture](server-read-api/evidence/71cb4777b3dc4665b85034bda2abb069/result.json)
+took 71.71 seconds. The owned container, volume and private directory were
+absent after cleanup and the VM returned to stopped.
+
 ## Worker turns, local restore and HTTP load
 
 [B02 #51](https://github.com/gonz0w/codevium/issues/51) · December 13, 2026.

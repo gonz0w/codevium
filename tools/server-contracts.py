@@ -497,6 +497,15 @@ def require_test_pass(stdout, test, *, scheduled=True):
                 raise ValueError('missing or inconsistent ' + marker)
         if stdout.count(wait) != 2:
             raise ValueError('unexpected heartbeat membership wait count')
+        wait = 'fresh heartbeat wait'
+        for commit, outcome in (('true', 'scope-rejected 2, receipts 0'),
+                                ('false', 'renewed 1, exact replay 1, receipts 1')):
+            proof = (f'{wait} commit={commit}: same waiters 2, B exact lookups 2, B exact replays 2, '
+                     f'A {outcome}, matched tables 34')
+            if not any(line.endswith(proof) for line in stdout.splitlines()):
+                raise ValueError('missing or inconsistent ' + wait)
+        if stdout.count(wait) != 2:
+            raise ValueError('unexpected fresh heartbeat wait count')
     if test in ('TestPostgresSaturationAPI', 'TestPostgresLoadRecoveryAPI'):
         saturation_resources(stdout)
         for marker in ('overflow 3400 rejected HTTP 429 queue-full zero effects',
