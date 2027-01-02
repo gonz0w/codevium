@@ -23,6 +23,19 @@ to [GoPi 06](https://github.com/gonz0w/GoPi/milestone/12). G01 owns shared
 work discovery and O01 owns unattended recovery. Keep model-driven trials
 in GoPi. They do not reorder the queue or reopen the alpha client issues.
 
+## Selected assignment before full discovery
+
+[G04 #185](https://github.com/gonz0w/codevium/issues/185) can enter design admission
+after P01, B01, L02 and L04. Its M6 milestone groups the work with G01.
+It can proceed alongside B02 within existing work limits.
+Use one explicit assignment and the authenticated pilot operations.
+Keep project knowledge and authority in Codevium.
+[Forge #225](https://github.com/gonz0w/GoPi/issues/225) can display a known task now.
+[Forge #219](https://github.com/gonz0w/GoPi/issues/219) needs #225 and the verified G04 contract.
+
+G01 retains P01, B02 and G02 for full discovery and qualification.
+G04 grants no production, artifact or release authority.
+
 ## Work queue
 
 Use the [canonical contracts](backlog.json) for prerequisites and acceptance.
@@ -110,7 +123,7 @@ P01 (#30) records that contract. G01 (#31) owns projects/work/docs; G02 (#32)
 owns artifacts/releases/secrets; G03 (#33) owns adoption and portable history;
 I01 (#34) owns concise service declarations; O02 (#35) owns independent
 recovery/upgrades/retention; S01 (#36) qualifies self-hosting and comparative
-outcomes at M6. All seven contracts are published with stable issue markers.
+outcomes at M6. G04 (#185) covers the selected assignment under G01.
 
 K03 native infrastructure and K04 governed validation are implemented as coherent
 capabilities; K05 retains its own qualification gates. P01 adds no M2
