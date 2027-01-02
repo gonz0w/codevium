@@ -1,5 +1,5 @@
 {
-  "reviewed_on": "2027-01-01",
+  "reviewed_on": "2027-01-02",
   "input_sha256": {
     ".go-version": "eb1d369c6cecb6ae3217b13669346d9dd0d76293741e613bd6cac689733fe4c0",
     "Makefile": "1af22c211cb6f13acb4fa6f8e6af348feab32bef72de49cc6924c667dd6659a6",
@@ -113,11 +113,11 @@
     "internal/server/authentication_freshness_test.go": "2ca3c460fb8c94d9e010958aaf95e09f56d4b176a4c6f7bd8b4cc4caa181eca6",
     "internal/server/chain_expiry_test.go": "a37b10319ed14a5e573e11ceabe8724dff66548f4badeaf2f160289e62b0790e",
     "internal/server/claim_loss_integration_test.go": "a91fd762a2b85da209bb76924b4cc0405ee7ea37502777552569655f59343e20",
-    "internal/server/client_leaf_expiry_test.go": "182992451c8af16b5a53ad00a2bdf9a8e5b078faaa1ec67f4b6bbac75248a0a8",
+    "internal/server/client_leaf_expiry_test.go": "9723e0d5736daf29e474ea01fe6802e295796ce227ccebe97a76626767c8d263",
     "internal/server/client_loss_integration_test.go": "74437cd914b45390d2ceb9d4b9c5d5dcff6316c6104d769ca71c263bc725b3ce",
     "internal/server/command_assembly_test.go": "7f679c6ab38dc8b649bc0219f04a544a2f89d49f305be76c18e9d041d591f1be",
     "internal/server/commands.go": "7840824b3b027b53e672b55358a52514575b28c6f2646682eb0b55b4a3237092",
-    "internal/server/commands_integration_test.go": "571ba2eeee05d8839942af10219f794b071d54921e839cefcbf8290f74ce8ffc",
+    "internal/server/commands_integration_test.go": "6fb9995449da781d8fdfa0dc37634d9861d9325ef94a8f7c5eda01736fd55434",
     "internal/server/commands_test.go": "7d560c26f1548798f31f3d150778bee9748cf50783e5f2f620df11ca7dd9cacd",
     "internal/server/config.go": "60ab2b376af668abd6a7869d273effc72e112c216a2df1a37d7dff2af4efa7da",
     "internal/server/content_expiry_test.go": "30ec24cede2f66545d9fce808399cf396f58e5a55a89339a3fd20c313671c6a0",
@@ -158,7 +158,7 @@
     "internal/server/local_poc.go": "f3a25b29ded7a594799b74dec7244843bef70043cae2fa0579904f23d7ebdc22",
     "internal/server/local_poc_test.go": "fae023b105def91babfb1641d3a7db669748b3a991f6e663a1ae59c013f4e5de",
     "internal/server/lock_expiry_integration_test.go": "d8a342844767c61cf34325379b8da3d0b0cc9ed2bb51c086773dbcad80f0ca31",
-    "internal/server/pending_revocation_test.go": "cb5a9885495b7e86010ce82f0674b93b4ba7805b4b94e9539e4080867f7090f3",
+    "internal/server/pending_revocation_test.go": "59de658262d3af35d7c297a5dcf72e7e9c86cbf7e88d82a987f823674eb7e254",
     "internal/server/project_admin_integration_test.go": "b5928124d0a9d8536e5b7dd0c60835475e22cd8776843041407d26a4120817b0",
     "internal/server/project_progress_test.go": "3e53eea8911e46b2cab41c24c1bfe4dedf923f632b7fc71150b644360d60233c",
     "internal/server/publication.go": "a4c748c71751a94c3e3a133e271cd12dfc9881a4248140297fd87fa494489765",
@@ -360,10 +360,10 @@
     "tools/product-check.py": "9599457bed6d717cda151d370e98b7d1dcd44d579091917da7fff0dd369f8980",
     "tools/qualification-audit.py": "009279913c41211ab7e71011572dc2639f0caf115a8a90fb87accd757f6fef8c",
     "tools/scan-product.py": "58403539bd04773c8888b92577e18c78c4dabb9ae0d945fb4ec5d385d3fdbc90",
-    "tools/server-contracts.py": "aeff7c48030b7b5d04f15a7f648d77ac2e8cc4d258c6ceb9d4fba1ca6aed515e",
+    "tools/server-contracts.py": "b3761b4a1e6eecf6f955def2e57def314eb66011c1fa4a665b43ce77b6c0adc8",
     "tools/tests/test_native_resource.py": "b4d7337486b3afdead795654bb0492e79b2d5117c82c722e801d1c2a56a7c659",
     "tools/tests/test_qualification.py": "c50d0fb9d7da0585785547ab41c1049ec7f40029189b2b0eee920eca5128dcc8",
-    "tools/tests/test_server_contracts.py": "38ba31bedc94a1c57cdd6726df9a27cf935c4cbe200718be1be984b736135b7d"
+    "tools/tests/test_server_contracts.py": "558facb3c97ac838db37868686265bc248a0274ce7af5eda67656952c3702344"
   },
   "scanner_build": [
     "\tpath\tgolang.org/x/vuln/cmd/govulncheck",
@@ -387,7 +387,7 @@
   "scans": [
     {
       "mode": "source",
-      "raw_sha256": "db78b9087b4f9c5bbaa1185ecf7ce119fad4f25560a957e383edab9c32614edd",
+      "raw_sha256": "8faccc36fdb406b874e2b79b9d5aed06a26cf3da24da431eb24bbf9d4f78ba55",
       "config": {
         "protocol_version": "v1.0.0",
         "scanner_name": "govulncheck",

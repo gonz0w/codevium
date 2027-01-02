@@ -653,7 +653,7 @@ deny all four A requests without disclosing the receipt. Both trials compare
 all 34 tables with the expected state for that decision. The completed
 revocation and restoration controls still run afterward.
 
-The [January 2 PostgreSQL/mTLS trial](server-read-api/evidence/5b4f7c43cd1e483181ee82a67450f0c8/contracts.stdout)
+The [January 2 UTC PostgreSQL/mTLS trial](server-read-api/evidence/5b4f7c43cd1e483181ee82a67450f0c8/contracts.stdout)
 passed on Linux ARM64. In each trial the same four A sessions remained
 blocked while B completed two lookups and two replays. Rollback returned
 A’s four original responses. Commit returned four exact scope denials.
